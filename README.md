@@ -17,8 +17,8 @@ live in this repo. Nothing on the site loads from Wix. To add a year's card, dro
 the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
 
 ## Games
-14 Points and Sheng Ji are single files: `static/14-points/index.html` and
-`static/sheng-ji/index.html`. These are now the copies to edit. The older
+14 Points, Sheng Ji and Riichi Mahjong are single files: `static/14-points/index.html`,
+`static/sheng-ji/index.html` and `static/riichi-mahjong/index.html`. These are now the copies to edit. The older
 copies on PythonAnywhere are no longer what the site serves.
 
 ## What still lives elsewhere
