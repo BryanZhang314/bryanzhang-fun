@@ -278,7 +278,7 @@ def home(c):
     <div class="doors">
       <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
       <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send one friend a link and play from two phones.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('riichi-mahjong')}"><h3>Riichi Mahjong <span lang="zh">立直麻将</span></h3><p>Tenhou rules, in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
+      <a class="door" href="{c.link('riichi-mahjong')}"><h3>Riichi Mahjong <span lang="zh">立直麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
     </div>
   </section>
   <section class="cat">
@@ -419,10 +419,10 @@ def privacy(c):
 
 PAGES = {
     "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, two card games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points and Sheng Ji, two card games you can play in the browser.", body=games),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji and Riichi Mahjong — games you can play in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
-    "riichi-mahjong": dict(title="Riichi Mahjong 立直麻将", desc="Riichi mahjong (Tenhou rules, no red fives) in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Riichi Mahjong"),
+    "riichi-mahjong": dict(title="Riichi Mahjong 立直麻将", desc="Five mahjong games in one — riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan — in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Riichi Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
     "about": dict(title="About", desc="About Bryan and this site.", body=about),
@@ -430,7 +430,7 @@ PAGES = {
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
 PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh">升级</span>', "80 points. Two to four players, or solo against the computers.")
-PAGES["riichi-mahjong"]["body"] = game_page("riichi-mahjong", 'Riichi Mahjong <span lang="zh">立直麻将</span>', "Tenhou rules, no red fives. Solo against the computers, or online with friends.")
+PAGES["riichi-mahjong"]["body"] = game_page("riichi-mahjong", 'Riichi Mahjong <span lang="zh">立直麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
 
 
 def header(c, current):
