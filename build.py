@@ -20,6 +20,7 @@ ROUTES = {
     "games": ("/games/", "games"),
     "14-points": ("/14-points/", "fourteen-points"),
     "sheng-ji": ("/sheng-ji/", "sheng-ji"),
+    "riichi-mahjong": ("/riichi-mahjong/", "riichi-mahjong"),
     "drink-diary": ("/drink-diary/", "drink-diary"),
     "cards": ("/bryan-xingjia-holiday-card/", "cards"),
     "about": ("/about/", "about"),
@@ -28,11 +29,15 @@ ROUTES = {
 
 # These two pages are the game files themselves (static/<name>/index.html), not a
 # shell around a frame, so they load fast and their invite links stay short.
-GAME_FILES = {"14-points", "sheng-ji"}
+GAME_FILES = {"14-points", "sheng-ji", "riichi-mahjong"}
 
 EMBEDS = {
     "14-points": "https://bryanzhang.pythonanywhere.com/14-points/14-points.html",
     "sheng-ji": "https://bryanzhang.pythonanywhere.com/sheng-ji/Sheng-Ji-80-points.html",
+    # Riichi Mahjong has no PythonAnywhere copy: the game file in this repo IS
+    # the page. This URL is only used by the preview stand-in ("open in a new
+    # tab") and by game_page's embed fallback; the live site never frames it.
+    "riichi-mahjong": "https://www.bryanzhang.fun/riichi-mahjong/",
     "drink-diary": "https://beverage-journal.onrender.com/public/",
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
@@ -273,6 +278,7 @@ def home(c):
     <div class="doors">
       <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
       <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send one friend a link and play from two phones.</p><span class="go">Play &rarr;</span></a>
+      <a class="door" href="{c.link('riichi-mahjong')}"><h3>Riichi Mahjong <span lang="zh">立直麻将</span></h3><p>Tenhou rules, in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
     </div>
   </section>
   <section class="cat">
@@ -313,6 +319,12 @@ def games(c):
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, pass one device around, or open a room and send a friend the link.</p>
     <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
+  </div>
+  <div class="game">
+    <span class="eyebrow">Solo, or online with friends</span>
+    <h2>Riichi Mahjong <span lang="zh">立直麻将</span></h2>
+    <p>Tenhou rules, no red fives, in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <a class="btn" href="{c.link('riichi-mahjong')}">Play Riichi Mahjong</a>
   </div>
 </div>
 """
@@ -410,6 +422,7 @@ PAGES = {
     "games": dict(title="Games", desc="14 Points and Sheng Ji, two card games you can play in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
+    "riichi-mahjong": dict(title="Riichi Mahjong 立直麻将", desc="Riichi mahjong (Tenhou rules, no red fives) in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Riichi Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
     "about": dict(title="About", desc="About Bryan and this site.", body=about),
@@ -417,6 +430,7 @@ PAGES = {
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
 PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh">升级</span>', "80 points. Two to four players, or solo against the computers.")
+PAGES["riichi-mahjong"]["body"] = game_page("riichi-mahjong", 'Riichi Mahjong <span lang="zh">立直麻将</span>', "Tenhou rules, no red fives. Solo against the computers, or online with friends.")
 
 
 def header(c, current):
