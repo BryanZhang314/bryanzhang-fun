@@ -20,7 +20,7 @@ ROUTES = {
     "games": ("/games/", "games"),
     "14-points": ("/14-points/", "fourteen-points"),
     "sheng-ji": ("/sheng-ji/", "sheng-ji"),
-    "riichi-mahjong": ("/riichi-mahjong/", "riichi-mahjong"),
+    "mahjong": ("/mahjong/", "mahjong"),
     "drink-diary": ("/drink-diary/", "drink-diary"),
     "cards": ("/bryan-xingjia-holiday-card/", "cards"),
     "about": ("/about/", "about"),
@@ -29,15 +29,15 @@ ROUTES = {
 
 # These two pages are the game files themselves (static/<name>/index.html), not a
 # shell around a frame, so they load fast and their invite links stay short.
-GAME_FILES = {"14-points", "sheng-ji", "riichi-mahjong"}
+GAME_FILES = {"14-points", "sheng-ji", "mahjong"}
 
 EMBEDS = {
     "14-points": "https://bryanzhang.pythonanywhere.com/14-points/14-points.html",
     "sheng-ji": "https://bryanzhang.pythonanywhere.com/sheng-ji/Sheng-Ji-80-points.html",
-    # Riichi Mahjong has no PythonAnywhere copy: the game file in this repo IS
+    # Mahjong has no PythonAnywhere copy: the game file in this repo IS
     # the page. This URL is only used by the preview stand-in ("open in a new
     # tab") and by game_page's embed fallback; the live site never frames it.
-    "riichi-mahjong": "https://www.bryanzhang.fun/riichi-mahjong/",
+    "mahjong": "https://www.bryanzhang.fun/mahjong/",
     "drink-diary": "https://beverage-journal.onrender.com/public/",
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
@@ -287,7 +287,7 @@ def home(c):
     <div class="doors">
       <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
       <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send one friend a link and play from two phones.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('riichi-mahjong')}"><h3>Riichi Mahjong <span lang="zh">立直麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
+      <a class="door" href="{c.link('mahjong')}"><h3>Mahjong <span lang="zh">麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
     </div>
   </section>
   <section class="cat">
@@ -331,9 +331,9 @@ def games(c):
   </div>
   <div class="game">
     <span class="eyebrow">Solo, or online with friends</span>
-    <h2>Riichi Mahjong <span lang="zh">立直麻将</span></h2>
-    <p>Tenhou rules, no red fives, in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
-    <a class="btn" href="{c.link('riichi-mahjong')}">Play Riichi Mahjong</a>
+    <h2>Mahjong <span lang="zh">麻将</span></h2>
+    <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
   </div>
 </div>
 """
@@ -428,10 +428,10 @@ def privacy(c):
 
 PAGES = {
     "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, two card games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points, Sheng Ji and Riichi Mahjong — games you can play in the browser.", body=games),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong — games you can play in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
-    "riichi-mahjong": dict(title="Riichi Mahjong 立直麻将", desc="Five mahjong games in one — riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan — in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Riichi Mahjong"),
+    "mahjong": dict(title="Mahjong 麻将", desc="Five mahjong games in one — riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan — in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
     "about": dict(title="About", desc="About Bryan and this site.", body=about),
@@ -439,7 +439,7 @@ PAGES = {
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
 PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh">升级</span>', "80 points. Two to four players, or solo against the computers.")
-PAGES["riichi-mahjong"]["body"] = game_page("riichi-mahjong", 'Riichi Mahjong <span lang="zh">立直麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
+PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
 
 
 def header(c, current):
@@ -502,6 +502,17 @@ def redirect_page(to):
             f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
 
 
+def redirect_page_qs(to):
+    # Same shape as redirect_page, but a plain meta refresh drops the query
+    # string, and invite links carry the room code in it (?room=XXXX). The
+    # script runs first and carries the query (and hash) over; the refresh
+    # is only the no-JavaScript fallback.
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+            f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{ORIGIN}{to}">'
+            f'<script>location.replace("{to}" + location.search + location.hash);</script></head>'
+            f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
+
+
 def build_site():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -519,6 +530,11 @@ def build_site():
     os.makedirs(os.path.join(OUT, "about-1"))
     with open(os.path.join(OUT, "about-1", "index.html"), "w") as f:
         f.write(redirect_page("/about/"))
+    # the old address for Mahjong (was Riichi Mahjong); invite links carry
+    # the room code in the query, so this redirect preserves it
+    os.makedirs(os.path.join(OUT, "riichi-mahjong"))
+    with open(os.path.join(OUT, "riichi-mahjong", "index.html"), "w") as f:
+        f.write(redirect_page_qs("/mahjong/"))
     # photos, card scans and link-preview images live in ./static and are copied as-is
     static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
     if os.path.isdir(static):
