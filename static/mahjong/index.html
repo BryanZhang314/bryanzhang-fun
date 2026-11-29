@@ -2412,7 +2412,7 @@ const STR = {
   title:["麻将 · Mahjong", "麻将"],
   tagline:["Four players, 136 tiles, Tenhou rules without red fives. Build four sets and a pair, call lizhi when you're one tile away, and win with at least one scoring pattern.", "四人、136张牌，天凤规则（无赤宝牌）。凑成四组加一对，听牌可以立直，至少要有一番才能和牌。"],
   solo:["play solo", "单人游戏"], soloSub:["you and three computers", "你和三个电脑"],
-  resume:["resume your game", "继续上次的对局"], resumeSub:["{r} · you have {p}", "{r} · 你有{p}点"],
+  resume:["resume your game", "继续上次的对局"], resumeV:["resume {g} · {r}", "继续{g} · {r}"], onResumeV:["resume {g} room · {r}", "继续{g}房间 · {r}"], resumeSub2:["you have {p}", "你有{p}点"], resumeSub:["{r} · you have {p}", "{r} · 你有{p}点"],
   name:["your name", "你的名字"], diff:["computers", "电脑难度"], length:["length", "局数"],
   easy:["easy", "简单"], medium:["medium", "中等"], hard:["hard", "困难"], veryhard:["very hard", "很难"],
   lenEast:["東 only (short)", "東风战（短）"], lenSouth:["東 + 南 (full)", "東南战（完整）"], lenAll:["東南西北 (long)", "四风战（长）"],
@@ -4594,7 +4594,7 @@ const $ = (id) => document.getElementById(id);
 const S = { name:"", diff:"medium", length:"south", sound:true, music:true, lang:"en", nums:true, talk:true, game:"riichi", speed:"normal", bigText:false, cue:false };
 const PACE = { relaxed:1.5, normal:1, fast:.5 };
 const G = { M:null, me:0, run:0, asking:null, sel:null, lizhiMode:false, waiting:null, lastDiscard:null, hint:null, log:[], session:null, online:false, guest:false, spectator:false, setupStep:null, setupMsg:"", endSum:null, hostAway:false };
-const SAVE_S = "riichi-settings-v1", SAVE_M = "riichi-match-v1";
+const SAVE_S = "riichi-settings-v1", SAVE_M = "riichi-match-v1", SAVE_MV = "riichi-matches-v2";
 const ENGINE = { easy:"easy", medium:"medium", hard:"hard", veryhard:"veryhard" };
 const STYLES = [":bold", ":careful", ""];      // Mei fights, Bo folds, Lan plays it straight
 function loadSettings(){ let had = false; try { const o = JSON.parse(localStorage.getItem(SAVE_S) || "{}") || {}; had = !!o.lang; Object.assign(S, o); } catch(e){}
@@ -4605,9 +4605,18 @@ function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(S)); 
    the hand loop keeps its place in local variables, so a hand can't be picked up in the middle; a refresh (or quit
    and resume) instead deals the same hand again from the same wall, with the points as they were when it began.
    so a bad deal can't be re-rolled, and points paid during a hand (a lizhi stick, a sichuan win) aren't lost or kept. */
-function saveMatch(){ const M = G.M; if (G.guest) return; const sn = (M && M.snap) || M; try { if (!M || M.over) localStorage.removeItem(SAVE_M); else localStorage.setItem(SAVE_M, JSON.stringify({ players:M.players, scores:sn.scores, length:M.length, firstDealer:M.firstDealer, handNo:sn.handNo, honba:sn.honba, sticks:sn.sticks, session:G.session, stats:sn.stats, id:M.id, rule:M.rule, dealerSeat:sn.dealerSeat, seed:M.seed == null ? undefined : M.seed,
-    net:G.online && NET.role === "host" ? { relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, watchers:NET.watchers, ts:Date.now() } : undefined })); } catch(e){} }
-function loadMatch(){ try { return JSON.parse(localStorage.getItem(SAVE_M) || "null"); } catch(e){ return null; } }
+function saveMatch(){ const M = G.M; if (G.guest || !M) return; const sn = M.snap || M, all = loadMatches(), rule = RULESETS[M.rule] ? M.rule : "riichi"; try { if (M.over) delete all[rule]; else all[rule] = JSON.parse(JSON.stringify({ players:M.players, scores:sn.scores, length:M.length, firstDealer:M.firstDealer, handNo:sn.handNo, honba:sn.honba, sticks:sn.sticks, session:G.session, stats:sn.stats, id:M.id, rule:M.rule, dealerSeat:sn.dealerSeat, seed:M.seed == null ? undefined : M.seed,
+    net:G.online && NET.role === "host" ? { relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, watchers:NET.watchers, ts:Date.now() } : undefined })); localStorage.setItem(SAVE_MV, JSON.stringify(all)); } catch(e){} }
+/* one saved match per game (riichi, race, hong kong...), so a save in one never shows up as "resume" in another
+   and starting a new match in one leaves the others alone. the single save from before this (SAVE_M) is filed
+   under its own game the first time it is seen */
+function loadMatches(){
+  let all = {}; try { all = JSON.parse(localStorage.getItem(SAVE_MV) || "null") || {}; } catch(e){ all = {}; }
+  if (typeof all !== "object" || Array.isArray(all)) all = {};
+  try { const raw = localStorage.getItem(SAVE_M); if (raw != null){ const old = JSON.parse(raw); if (old && Array.isArray(old.players)){ const r = RULESETS[old.rule] ? old.rule : "riichi"; if (!all[r]) all[r] = old; localStorage.setItem(SAVE_MV, JSON.stringify(all)); } localStorage.removeItem(SAVE_M); } } catch(e){}
+  return all;
+}
+function loadMatch(rule){ const o = loadMatches()[rule || S.game]; return o && Array.isArray(o.players) && Array.isArray(o.scores) ? o : null; }
 const nameOf = (s) => (G.M || PZ.M).players[s].name;
 const posOf = (s) => (s - G.me + 4) % 4;
 const roundLabel = (handNo, rule) => (RULESETS[rule || (G.M && G.M.rule) || "riichi"] || {}).noWinds ? t("handN", { n:handNo + 1 }) : t("roundName", { w:windName(27 + Math.floor(handNo / 4)), n:handNo % 4 + 1 });
@@ -4678,11 +4687,12 @@ function renderSetup(){
     $("langBtn2").addEventListener("click", toggleLang);
     return;
   }
-  const saved = loadMatch();
+  const saved = loadMatch(S.game);                                  // only the save of the game picked below
   const ch = document.createElement("div"); ch.className = "choices";
   if (saved){
     const r = document.createElement("button"); r.className = "choice resume"; r.id = "chResume";
-    r.innerHTML = esc(t(saved.net ? "onResume" : "resume")) + "<span>" + esc(t("resumeSub", { r:roundLabel(saved.handNo, saved.rule), p:saved.scores[0] })) + (saved.net ? " · " + esc(t("onRoom", { c:saved.net.code })) : "") + "</span>";
+    r.dataset.rule = S.game;
+    r.innerHTML = esc(t(saved.net ? "onResumeV" : "resumeV", { g:t("g_" + S.game), r:roundLabel(saved.handNo, S.game) })) + "<span>" + esc(t("resumeSub2", { p:saved.scores[0] })) + (saved.net ? " · " + esc(t("onRoom", { c:saved.net.code })) : "") + "</span>";
     r.addEventListener("click", () => saved.net ? resumeOnline(saved) : startMatch(saved)); ch.appendChild(r);
   }
   const sid = netSavedId();
@@ -5248,6 +5258,7 @@ window.SHELL_CFG = {
   ladder:{
     plain:true,
     get rungs(){ return ladderRungs(); },          // read by the shell every time it draws: the three tables of the game picked in options
+    groups:() => GAMES.map(g => ({ label:t("g_" + g), rungs:["easy", "medium", "hard"].map(d => ({ d:g + ":" + d, name:t("g_" + g) + " · " + t("ldTable", { n:t("cpuNames").split(",")[LADDER_HOST[d]] }) })) })),   // every game's three tables, for the stats sheet
     start:(d) => ladderStart(d),
     result:() => { const M = G.M; if (G.online || !M || !M.over) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
   },
