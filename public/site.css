@@ -1,6 +1,6 @@
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
-  --blush:#EBC3CA; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
+  --blush:#F3C6CF; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
   --display:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --body:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color-scheme:light;
