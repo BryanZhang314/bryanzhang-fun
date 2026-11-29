@@ -86,6 +86,12 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .slot.card{display:block}
 .slot.card img{position:static;width:100%;height:auto}
 .slot.card.empty{aspect-ratio:3/4;display:flex}
+/* a card scan shows through a window of one fixed shape (--ar), placed over the card's own box in the file
+   (--w, --x, --y from scan_box in build.py), so the white paper around the card is out of view. A paired
+   card's window is rounded like the card's own corners. */
+.slot.card .scan{display:block;position:relative;overflow:hidden;aspect-ratio:var(--ar)}
+.slot.card .scan img{position:absolute;left:var(--x);top:var(--y);width:var(--w);max-width:none;height:auto}
+.slot.card .scan.round{border-radius:6.8%/4.9%}
 .slot .missing{position:absolute;inset:0 0 40px 0;display:grid;place-items:center;text-align:center;padding:12px;font-size:.85rem;color:var(--olive);font-weight:500}
 
 /* embeds */

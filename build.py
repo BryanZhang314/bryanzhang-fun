@@ -133,6 +133,12 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .slot.card{display:block}
 .slot.card img{position:static;width:100%;height:auto}
 .slot.card.empty{aspect-ratio:3/4;display:flex}
+/* a card scan shows through a window of one fixed shape (--ar), placed over the card's own box in the file
+   (--w, --x, --y from scan_box in build.py), so the white paper around the card is out of view. A paired
+   card's window is rounded like the card's own corners. */
+.slot.card .scan{display:block;position:relative;overflow:hidden;aspect-ratio:var(--ar)}
+.slot.card .scan img{position:absolute;left:var(--x);top:var(--y);width:var(--w);max-width:none;height:auto}
+.slot.card .scan.round{border-radius:6.8%/4.9%}
 .slot .missing{position:absolute;inset:0 0 40px 0;display:grid;place-items:center;text-align:center;padding:12px;font-size:.85rem;color:var(--olive);font-weight:500}
 
 /* embeds */
@@ -446,12 +452,15 @@ class Ctx:
             return ""   # the stand-in carries its own link
         return f'<a class="quiet own" href="{e(EMBEDS[key])}">Open it on its own page</a>'
 
-    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False):
+    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False, scan=None, rounded=False):
         cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ""
         if self.preview:
             return f'<figure class="slot {kind} empty"><div class="missing">Image goes here</div>{cap}</figure>'
         dims = f' width="{w}" height="{h}"' if w and h else ""
-        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>{cap}</figure>'
+        img = f'<img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>'
+        if scan:   # a card scan shown through its card box: the style comes from scan_box()
+            img = f'<span class="scan{" round" if rounded else ""}" style="{scan}">{img}</span>'
+        return f'<figure class="slot {kind}">{img}{cap}</figure>'
 
 # The welcome clip from the old site's header. It starts on its own once per browser
 # session. Browsers block sound until the visitor has touched the page, so when the
@@ -629,12 +638,29 @@ def drink(c):
 CARDS = "/img/cards/"
 CARD_YEARS = [
     ("2026", "On its way", []),
-    ("2025", "Alhambra", [("2025-front.webp", 620, 838), ("2025-back.webp", 624, 855)]),
-    ("2024", "HD Museum", [("2024-front.webp", 593, 804), ("2024-back.webp", 614, 806)]),
-    ("2023", "Tokyo", [("2023-front.webp", 606, 798), ("2023-back.webp", 594, 791)]),
-    ("2022", "New Jersey", [("2022.webp", 1300, 831)]),
-    ("2021", "Harlem", [("2021.webp", 695, 884)]),
+    ("2025", "Alhambra", [("2025-front.webp", 620, 838, (7, 0, 610, 837)), ("2025-back.webp", 624, 855, (12, 7, 615, 845))]),
+    ("2024", "HD Museum", [("2024-front.webp", 593, 804, (17, 11, 576, 788)), ("2024-back.webp", 614, 806, (34, 12, 592, 789))]),
+    ("2023", "Tokyo", [("2023-front.webp", 606, 798, (26, 10, 585, 787)), ("2023-back.webp", 594, 791, (21, 6, 580, 783))]),
+    ("2022", "New Jersey", [("2022.webp", 1300, 831, (0, 0, 1299, 830))]),
+    ("2021", "Harlem", [("2021.webp", 695, 884, (1, 0, 691, 880))]),
 ]
+# Each scan is (file, width, height, card box). The scans are photos of the card on white paper,
+# each with a different margin, so the box says where the card itself sits in the file: left,
+# top, right, bottom, in the file's own pixels (the first and last column and row that are card
+# rather than paper). The page shows only that box, so a front and its back come out the same
+# shape and no white paper shows in the dark theme. The files are never cropped. For a new scan,
+# measure the box in any image editor; (0, 0, width - 1, height - 1) shows the whole file.
+CARD_SHAPE = (18, 25)   # the printed cards are all this shape (the six paired scans measure 0.718 to 0.721)
+CARD_TRIM = 3           # pixels shaved inside the box, so no sliver of paper is left at an edge
+
+
+def scan_box(w, h, box, paired):
+    """The inline style that places a scan so only its card box shows (see .scan in CSS)."""
+    x0, y0, x1, y1 = box
+    bx, by = x0 + CARD_TRIM, y0 + CARD_TRIM
+    bw, bh = x1 - x0 + 1 - 2 * CARD_TRIM, y1 - y0 + 1 - 2 * CARD_TRIM
+    ar = f"{CARD_SHAPE[0]}/{CARD_SHAPE[1]}" if paired else f"{bw}/{bh}"
+    return f"--ar:{ar};--w:{w / bw * 100:.3f}%;--x:{-bx / bw * 100:.3f}%;--y:{-by / bh * 100:.3f}%"
 # The card list's year and whether it is taking names. These two are the only place to change
 # when the year turns: the home page's dark block reads both. Add the new year at the top of
 # CARD_YEARS and LIST_YEAR follows; set LIST_OPEN to False once the cards are out.
@@ -649,10 +675,10 @@ def cards(c):
     for year, where, imgs in CARD_YEARS:
         if imgs:
             if len(imgs) == 2:   # a front and a back, in that order
-                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h)
-                               for (n, w, h), side in zip(imgs, ("Front", "Back")))
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h, scan=scan_box(w, h, box, True), rounded=True)
+                               for (n, w, h, box), side in zip(imgs, ("Front", "Back")))
             else:
-                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h, scan=scan_box(w, h, box, False)) for n, w, h, box in imgs)
             body = f'<div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>'
         else:
             body = "<p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p>"
