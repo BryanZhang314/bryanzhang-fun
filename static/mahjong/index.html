@@ -105,6 +105,8 @@ html[data-table="tea"] .mid .plate .lz,html[data-table="tea"] .mid .plate .vs{pa
 .plate .w.zh{background:var(--red-bg);color:#fff;}
 .plate .lz{background:#fff;color:var(--red-bg);border-radius:4px;padding:0 .3rem;font-size:.7rem;}
 .plate .nm{overflow:hidden;text-overflow:ellipsis;max-width:6rem;}
+/* phones: side plates put the score under the name, so a long name never squeezes the centre panel */
+@media (max-width:520px){ html:not([data-table="tea"]) .mid .seat{max-width:calc(50% - 2.9rem);} html:not([data-table="tea"]) .mid .plate{flex-wrap:wrap;justify-content:center;border-radius:14px;row-gap:0;} html:not([data-table="tea"]) .mid .plate .nm + span{flex-basis:100%;text-align:center;} .center{min-width:5.2rem;} }
 .pond{display:grid;gap:1px;--tw:var(--pw);min-height:calc(var(--pw) * 4 / 3);}
 .p0 .pond,.p2 .pond{grid-template-columns:repeat(8,var(--pw));min-height:calc(var(--pw) * 4);}
 .p1 .pond,.p3 .pond{grid-template-columns:repeat(4,var(--pw));min-height:calc(var(--pw) * 8);align-content:start;}
