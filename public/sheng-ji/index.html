@@ -395,7 +395,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=5">
+<link rel="stylesheet" href="/shared/shell.css?v=6">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -4568,10 +4568,11 @@ function relayUrl(){
 }
 function roomFromUrl(){ try { return (new URLSearchParams(location.search).get("room") || "").toUpperCase().slice(0, 4); } catch(e){ return ""; } }
 async function netCall(path, obj, get){
-  const url = NET.relay + path;
-  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
+  const url = NET.relay + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a relay that hangs is treated like one that refuses
+  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
     // text/plain keeps it a "simple" request: no CORS preflight
-    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
+    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+  clearTimeout(tm);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
   return j;
@@ -5485,6 +5486,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=5"></script>
+<script src="/shared/shell.js?v=6"></script>
 </body>
 </html>

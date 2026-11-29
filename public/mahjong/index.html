@@ -258,7 +258,7 @@ p.coach{display:block;margin:.5rem 0;}
 <meta property="og:url" content="https://www.bryanzhang.fun/mahjong/">
 <meta property="og:image" content="https://www.bryanzhang.fun/img/og/mahjong.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/shared/shell.css?v=5">
+<link rel="stylesheet" href="/shared/shell.css?v=6">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -3067,9 +3067,10 @@ const NET = { relay:null, role:null, code:null, token:null, pid:null, after:0, v
 function relayUrl(){ try { const q = new URLSearchParams(location.search).get("relay"); if (q) return q.replace(/\/$/, ""); } catch(e){} return RELAY_DEFAULT; }
 function roomFromUrl(){ try { return (new URLSearchParams(location.search).get("room") || "").toUpperCase().slice(0, 4); } catch(e){ return ""; } }
 async function netCall(path, obj, get){
-  const url = NET.relay + path;
-  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
-    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });   // text/plain: no CORS preflight
+  const url = NET.relay + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a relay that hangs is treated like one that refuses
+  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
+    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });   // text/plain: no CORS preflight
+  clearTimeout(tm);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
   return j;
@@ -5618,6 +5619,6 @@ window.SHELL_CFG = {
   css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);padding-bottom:var(--sh-bot)}"
 };
 </script>
-<script src="/shared/shell.js?v=5"></script>
+<script src="/shared/shell.js?v=6"></script>
 </body>
 </html>

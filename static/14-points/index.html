@@ -852,7 +852,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=5">
+<link rel="stylesheet" href="/shared/shell.css?v=6">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -3488,11 +3488,13 @@
         if (winIdx >= 0 && G.players[winIdx] === me) outcome = "beat " + (others[0] ? others[0].name : "the table");
         else if (winIdx >= 0) outcome = "lost to " + G.players[winIdx].name;
         else outcome = "tied at " + top + " pts";
-        G.dailyLine = "14 Points #" + G.daily.num + " · " + me.score + " pts · " + me.stats.steals +
-          (me.stats.steals === 1 ? " steal" : " steals") + " · " + outcome;
+        const zhShare = look.lang === "zh";
+        if (zhShare) outcome = winIdx >= 0 && G.players[winIdx] === me ? "赢了 " + (others[0] ? others[0].name : "全桌") : winIdx >= 0 ? "输给 " + G.players[winIdx].name : top + " 分打平";
+        G.dailyLine = zhShare ? "14 点 #" + G.daily.num + " · " + me.score + " 分 · 抢牌 " + me.stats.steals + " 次 · " + outcome
+          : "14 Points #" + G.daily.num + " · " + me.score + " pts · " + me.stats.steals + (me.stats.steals === 1 ? " steal" : " steals") + " · " + outcome;
         const run = recordDaily(G.daily.num);
         refreshDailyInfo();
-        if (run.streak >= 2) G.dailyLine += " · \u{1F525} " + run.streak + "-day streak";
+        if (run.streak >= 2) G.dailyLine += " · \u{1F525} " + (zhShare ? "连续 " + run.streak + " 天" : run.streak + "-day streak");
         $("dailyLine").textContent = G.dailyLine;
         $("dailyCopied").textContent = "";
         box.classList.remove("hidden");
@@ -4497,11 +4499,12 @@
       }
       function roomFromUrl(){ try { return (new URLSearchParams(location.search).get("room") || "").toUpperCase().slice(0, 4); } catch(e){ return ""; } }
       async function netCall(path, obj, get){
-        const url = NET.relay + path;
-        const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
+        const url = NET.relay + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a relay that hangs is treated like one that refuses
+        const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
           // text/plain keeps it a "simple" request: no CORS preflight
-          : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
-        const j = await r.json().catch(() => ({}));
+          : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+        clearTimeout(tm);
+  const j = await r.json().catch(() => ({}));
         if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
         return j;
       }
@@ -5076,6 +5079,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:flex-start;justify-content:safe center}@media (min-width:900px){.sh-p14 .table-grid .felt .inplay > #field{grid-row:3}.sh-p14 .table-grid .felt .inplay > #pilesSec{grid-row:3;grid-column:2;align-self:start}}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=5"></script>
+<script src="/shared/shell.js?v=6"></script>
 </body>
 </html>
