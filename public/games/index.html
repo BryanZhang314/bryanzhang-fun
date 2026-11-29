@@ -36,6 +36,7 @@
     <span class="eyebrow">2 to 4 players, or solo<span class="dstate" data-daily="14-points" data-pre=" &middot; daily: " hidden></span></span>
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
+    <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
     <a class="btn" href="/14-points/">Play 14 Points</a>
     </div>
   </div>
@@ -45,6 +46,7 @@
     <span class="eyebrow">2 to 4 players, or solo<span class="dstate" data-daily="sheng-ji" data-pre=" &middot; daily: " hidden></span></span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
+    <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
     <a class="btn" href="/sheng-ji/">Play Sheng Ji</a>
     </div>
   </div>
@@ -54,11 +56,31 @@
     <span class="eyebrow">Solo, or online with friends<span class="dstate" data-daily="mahjong" data-pre=" &middot; daily: " hidden></span></span>
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
     <a class="btn" href="/mahjong/">Play Mahjong</a>
     </div>
   </div>
 </div>
 <script>
+(function(){
+  var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function show(id,text){
+    document.getElementById(id).textContent=text;
+    document.getElementById(id+"Row").hidden=false;
+  }
+  function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function board(g,id,line){
+    get("https://bryanzhang.pythonanywhere.com/sj/board/top?g="+g+"&day="+(num-1)).then(function(j){
+      var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
+      show(id,line(top));
+    }).catch(function(){});
+  }
+  function run(top){return top.streak>1?", "+top.streak+" days running":"";}
+  board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
+  board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
+  board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
+})();
+</script><script>
 (function(){
   var d=new Date(), p=function(n){return (n<10?"0":"")+n;}, day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
   var num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);

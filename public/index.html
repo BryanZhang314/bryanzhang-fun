@@ -100,7 +100,6 @@
 (function(){
   var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
   document.getElementById("liveDeal").textContent=" #"+num;
-  function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
   /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
   var ROWS=["liveWin","liveSj","liveMj"];
   function show(id,text){
@@ -111,6 +110,7 @@
       row.querySelector(".k").textContent=first?"Yesterday":""; first=false;
     }
   }
+  function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
   function board(g,id,line){
     get("https://bryanzhang.pythonanywhere.com/sj/board/top?g="+g+"&day="+(num-1)).then(function(j){
       var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
