@@ -26,9 +26,20 @@
 <header class="top"><div class="wrap"><a class="brand" href="/">Bryan&#x27;s Cyber-Physiognomy</a><nav class="nav" aria-label="Site"><a href="/bryan-xingjia-holiday-card/" data-nav="cards">Holiday Card</a><a href="/games/" data-nav="games">Games</a><a href="/drink-diary/" data-nav="drink-diary">Drink Diary</a><a href="/about/" data-nav="about">About</a></nav></div></header>
 <main><div class="wrap">
 <div class="hero">
-  <div class="stack">
+  <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
     <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
+  </div>
+  <div class="today">
+    <span class="eyebrow">2026 card list is open</span>
+    <h2>Holiday Card</h2>
+    <p>Tell us where to send yours, or check we still have your address right. Cards go out before the year ends.</p>
+    <div class="row">
+      <a class="btn" href="/bryan-xingjia-holiday-card/">Get on the card list</a>
+      <a class="quiet" href="/bryan-xingjia-holiday-card/#past-cards">See past cards</a>
+    </div>
+  </div>
+  <div class="stack extras">
     <div class="row"><button class="btn ghost" type="button" id="welcomeBtn" aria-pressed="false">&#9654; Play welcome</button>
     <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio></div>
     <script>
@@ -50,23 +61,20 @@
       <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
     </div>
   </div>
-  <div class="today">
-    <span class="eyebrow">2026 card list is open</span>
-    <h2>Holiday Card</h2>
-    <p>Tell us where to send yours, or check we still have your address right. Cards go out before the year ends.</p>
-    <div class="row">
-      <a class="btn" href="/bryan-xingjia-holiday-card/">Get on the card list</a>
-      <a class="quiet" href="/bryan-xingjia-holiday-card/#past-cards">See past cards</a>
-    </div>
-  </div>
 </div>
 
 <div class="cats">
   <section class="cat">
-    <h2>Cards</h2>
-    <div class="doors">
-      <a class="door" href="/bryan-xingjia-holiday-card/"><h3>Card sign-up</h3><p>Once a year we mail out a card. Get on the list or fix your address.</p><span class="go">Sign up &rarr;</span></a>
-      <a class="door" href="/bryan-xingjia-holiday-card/#past-cards"><h3>Past cards</h3><p>Every card we've sent since 2021: Harlem, New Jersey, Tokyo, HD Museum, Alhambra.</p><span class="go">Look &rarr;</span></a>
+    <h2>Today</h2>
+    <div class="lately">
+    <ul>
+      <li><span class="k">Daily deal</span><span><a href="/14-points/">14 Points<span id="liveDeal"></span></a><span class="dstate" data-daily="14-points" data-pre=" &mdash; " hidden></span>. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily puzzles</span><span><a href="/sheng-ji/?daily=1">Sheng Ji</a>, one hand<span class="dstate" data-daily="sheng-ji" data-pre=" &mdash; " hidden></span>. <a href="/mahjong/?daily=1">Mahjong</a>, three hands<span class="dstate" data-daily="mahjong" data-pre=" &mdash; " hidden></span>. Same for everyone, new at midnight.</span></li>
+      <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
+      <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
+      <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
+      <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="/drink-diary/" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
+    </ul>
     </div>
   </section>
   <section class="cat">
@@ -83,18 +91,6 @@
       <a class="door" href="/drink-diary/"><h3>Drink Diary</h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go">Read &rarr;</span></a>
     </div>
   </section>
-</div>
-
-<div class="lately">
-  <h2>Today</h2>
-  <ul>
-    <li><span class="k">Daily deal</span><span><a href="/14-points/">14 Points<span id="liveDeal"></span></a><span class="dstate" data-daily="14-points" data-pre=" &mdash; " hidden></span>. The same shuffle for everyone, with a board for the day.</span></li>
-    <li><span class="k">Daily puzzles</span><span><a href="/sheng-ji/?daily=1">Sheng Ji</a>, one hand<span class="dstate" data-daily="sheng-ji" data-pre=" &mdash; " hidden></span>. <a href="/mahjong/?daily=1">Mahjong</a>, three hands<span class="dstate" data-daily="mahjong" data-pre=" &mdash; " hidden></span>. Same for everyone, new at midnight.</span></li>
-    <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
-    <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
-    <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
-    <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="/drink-diary/" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
-  </ul>
 </div>
 <script>
 (function(){

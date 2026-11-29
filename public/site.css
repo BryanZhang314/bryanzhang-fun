@@ -39,7 +39,11 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
 /* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+/* the hero in source order is intro, card block, extras, so a phone gets the card block straight after the
+   lede; on a wide screen the card block takes the right column and the other two stack on the left */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 36px;align-items:start}
+.hero .intro,.hero .extras{grid-column:1}
+.hero .today{grid-column:2;grid-row:1/span 2}
 .today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .today h2,.today .eyebrow{color:var(--paper)}
 .today h2{font-size:1.9rem}
@@ -54,8 +58,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .door h3{font-size:1.3rem}
 .door .go{font-weight:600;color:var(--olive);white-space:nowrap}
 .door:hover h3{text-decoration:underline;text-underline-offset:.15em}
-.lately{margin-top:44px}
-.lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lately{padding:22px 0}
+.lately ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
 .lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
@@ -133,6 +137,9 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 @media (max-width:720px){
   main{padding:28px 0 48px}
   .hero,.split,.games{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-rows:none;row-gap:24px}
+  .hero .today{grid-column:1;grid-row:auto}
+  .lately{padding:10px 0 18px}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}

@@ -86,7 +86,11 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
 /* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+/* the hero in source order is intro, card block, extras, so a phone gets the card block straight after the
+   lede; on a wide screen the card block takes the right column and the other two stack on the left */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 36px;align-items:start}
+.hero .intro,.hero .extras{grid-column:1}
+.hero .today{grid-column:2;grid-row:1/span 2}
 .today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .today h2,.today .eyebrow{color:var(--paper)}
 .today h2{font-size:1.9rem}
@@ -101,8 +105,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .door h3{font-size:1.3rem}
 .door .go{font-weight:600;color:var(--olive);white-space:nowrap}
 .door:hover h3{text-decoration:underline;text-underline-offset:.15em}
-.lately{margin-top:44px}
-.lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lately{padding:22px 0}
+.lately ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
 .lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
@@ -180,6 +184,9 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 @media (max-width:720px){
   main{padding:28px 0 48px}
   .hero,.split,.games{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-rows:none;row-gap:24px}
+  .hero .today{grid-column:1;grid-row:auto}
+  .lately{padding:10px 0 18px}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}
@@ -407,14 +414,9 @@ def home(c):
     welcome = "" if c.preview else WELCOME
     return f"""
 <div class="hero">
-  <div class="stack">
+  <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
     <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
-    {welcome}
-    <div class="thanks">
-      <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
-      <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
-    </div>
   </div>
   <div class="today">
     <span class="eyebrow">2026 card list is open</span>
@@ -425,14 +427,27 @@ def home(c):
       <a class="quiet" href="{past}">See past cards</a>
     </div>
   </div>
+  <div class="stack extras">
+    {welcome}
+    <div class="thanks">
+      <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
+      <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
+    </div>
+  </div>
 </div>
 
 <div class="cats">
   <section class="cat">
-    <h2>Cards</h2>
-    <div class="doors">
-      <a class="door" href="{c.link('cards')}"><h3>Card sign-up</h3><p>Once a year we mail out a card. Get on the list or fix your address.</p><span class="go">Sign up &rarr;</span></a>
-      <a class="door" href="{past}"><h3>Past cards</h3><p>Every card we've sent since 2021: Harlem, New Jersey, Tokyo, HD Museum, Alhambra.</p><span class="go">Look &rarr;</span></a>
+    <h2>Today</h2>
+    <div class="lately">
+    <ul>
+      <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
+      <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
+      <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
+      <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
+      <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
+    </ul>
     </div>
   </section>
   <section class="cat">
@@ -449,18 +464,6 @@ def home(c):
       <a class="door" href="{c.link('drink-diary')}"><h3>Drink Diary</h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go">Read &rarr;</span></a>
     </div>
   </section>
-</div>
-
-<div class="lately">
-  <h2>Today</h2>
-  <ul>
-    <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
-    <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
-    <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
-    <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
-    <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
-    <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
-  </ul>
 </div>
 {"" if c.preview else LIVE + DAILY_STATE}
 """
