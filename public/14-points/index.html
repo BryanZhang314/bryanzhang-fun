@@ -377,7 +377,7 @@
       .inplay-sub{font-size:.86rem;font-weight:700;color:var(--ink-soft);line-height:1.4;margin:0 0 .45rem;}
       .inplay-sub b{color:var(--ink);}
       .inplay .zone-label{font-size:.85rem;margin-bottom:.35rem;}
-      .chip .ptop .inplay-mini{display:inline-block;background:var(--gold);color:#fff;font-size:.58rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:.08rem .38rem;vertical-align:1px;white-space:nowrap;}
+      .chip .ptop .inplay-mini{display:inline-block;background:var(--gold);color:#fff;font-size:.66rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:.08rem .38rem;vertical-align:1px;white-space:nowrap;}
       .statusrow{display:flex;align-items:flex-start;gap:.6rem;}
       .statusrow .status{flex:1;}
       .helpwrap{position:relative;flex:none;}
@@ -404,9 +404,9 @@
         .pilewrap{min-width:54px;}
         .pilewrap .card{--w:46px;}
         .pilewrap.armed,.pilewrap.own{padding:.25rem .3rem .2rem;}
-        .piletag{font-size:.56rem;padding:.14rem .4rem;margin-bottom:.25rem;}
+        .piletag{font-size:.66rem;padding:.14rem .4rem;margin-bottom:.25rem;}
         .pilewrap .who{font-size:.64rem;max-width:82px;margin-top:.2rem;}
-        .pileempty{width:46px;height:62px;font-size:.58rem;}
+        .pileempty{width:46px;height:62px;font-size:.66rem;}
         .dock .card.big{--w:60px;}
         .dock .hand{min-height:84px;gap:.45rem;}
         .dock .handfelt{padding:.35rem .5rem .4rem;}
@@ -445,7 +445,8 @@
       @keyframes eyePulse{from{box-shadow:0 0 0 2px rgba(178,58,48,.3);}to{box-shadow:0 0 0 7px rgba(178,58,48,.5);}}
       .card.revealed{outline-color:var(--gold);box-shadow:var(--shadow-lg);}
       .card.flipin{animation:flipIn .45s ease;}
-      @keyframes flipIn{0%{transform:rotateY(90deg) scale(.92);opacity:.3;}100%{transform:none;opacity:1;}}
+      /* a fade only. the old edge-on flip made the card measure a pixel wide for a moment, and the shell's fly-in, which scales by measured width, blew it up to fill the screen */
+      @keyframes flipIn{0%{opacity:.3;}100%{opacity:1;}}
       .flycard{position:fixed;z-index:80;pointer-events:none;margin:0;transition:transform .55s cubic-bezier(.25,.7,.3,1),opacity .55s ease;}
       .floater{position:fixed;z-index:90;font-weight:900;font-size:1.15rem;pointer-events:none;animation:floatUp 1.15s ease forwards;text-shadow:0 1px 3px rgba(255,255,255,.75);}
       .floater.neg{color:var(--red);}
@@ -603,14 +604,14 @@
         #gameScreen .pilewrap{min-width:48px;}
         #gameScreen .pilewrap .card{--w:38px;}
         #gameScreen .pilewrap.armed,#gameScreen .pilewrap.own{padding:.2rem .25rem .18rem;}
-        #gameScreen .piletag{font-size:.52rem;padding:.1rem .35rem;margin-bottom:.18rem;}
-        #gameScreen .pilewrap .who{font-size:.6rem;margin-top:.15rem;max-width:74px;}
-        #gameScreen .pileempty{width:38px;height:51px;font-size:.52rem;}
+        #gameScreen .piletag{font-size:.66rem;padding:.1rem .35rem;margin-bottom:.18rem;}
+        #gameScreen .pilewrap .who{font-size:.66rem;margin-top:.15rem;max-width:74px;}
+        #gameScreen .pileempty{width:38px;height:51px;font-size:.66rem;line-height:1.1;}
         /* deck: a slim strip — thumbnail on its side, count beside it */
         #gameScreen .deckrow{margin-top:.35rem;gap:.6rem;align-items:center;flex-wrap:nowrap;}
         #gameScreen .deckpile{display:flex;align-items:center;gap:.4rem;width:auto;text-align:left;flex:none;}
         #gameScreen .deckimg{width:26px;height:35px;border-radius:5px;flex:none;}
-        #gameScreen .deckpile div.ph{width:26px;height:35px;font-size:.5rem;padding:.1rem;flex:none;}
+        #gameScreen .deckpile div.ph{width:auto;min-width:26px;max-width:4.2rem;height:auto;min-height:35px;font-size:.66rem;line-height:1.15;padding:.1rem .3rem;flex:none;}
         #gameScreen .deckpile .n{font-size:.8rem;margin-top:0;white-space:nowrap;}
         #gameScreen #lastSet{min-width:0 !important;}
         #gameScreen .lastset{padding:.3rem .5rem;margin-top:0;border-radius:8px;}
@@ -783,6 +784,24 @@
       .tips-list{margin:.6rem 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.6rem;}
       .tips-list li{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;font-size:.95rem;line-height:1.4;font-weight:600;color:var(--ink-soft);}
       .tips-list li b{color:var(--ink);font-weight:900;}
+      .rules-list{gap:.4rem;}
+      .rules-list li{padding:.45rem .7rem;font-size:.9rem;line-height:1.35;}
+      .rv-sum{font-weight:900;font-size:1.02rem;margin:.5rem 0 .2rem;text-align:left;}
+      .rv-sum div{margin:.15rem 0;}
+      #reviewNote{text-align:left;margin:.2rem 0 .6rem;}
+      .rv-list{display:flex;flex-direction:column;gap:.5rem;text-align:left;}
+      .rv-row{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:.5rem .7rem;}
+      .rv-row.diff{background:#fff;border-color:var(--gold);}
+      .rv-top{display:flex;gap:.5rem;align-items:baseline;font-size:.86rem;font-weight:900;}
+      .rv-top .rv-who{color:var(--ink-soft);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+      .rv-top .rv-mark{margin-left:auto;color:var(--ink-soft);white-space:nowrap;}
+      .rv-row.diff .rv-mark{color:var(--gold);}
+      .rv-line{display:flex;gap:.45rem;align-items:baseline;flex-wrap:wrap;margin-top:.25rem;font-size:.95rem;font-weight:700;}
+      .rv-line .rv-k{flex:0 0 6em;font-size:.78rem;font-weight:900;color:var(--ink-soft);}
+      .rv-line .rv-c{font-weight:900;white-space:nowrap;}
+      .rv-line .rv-c.red{color:var(--red);}
+      .rv-line .rv-x{color:var(--ink-soft);font-size:.82rem;}
+      .rv-line .rv-pts{margin-left:auto;color:var(--ink-soft);font-size:.84rem;white-space:nowrap;}
     
       /* four actions on one row: room for "make set · 12" and "drop + draw" on a phone */
       .actions .btn.act-set{flex:1.4 1 0;}
@@ -1024,7 +1043,7 @@
           <span class="chaosbadge hidden" id="chaosBadge">chaos mode</span>
           <span class="tiny" id="gameMeta"></span>
           <span class="spacer"></span>
-          <button class="btn ghost small" id="tutBtnGame">tutorial</button>
+          <button class="btn ghost small" id="tutBtnGame">rules</button>
           <button class="btn ghost small" data-tips type="button">tips</button>
           <button class="btn ghost small" id="fitBtnGame" type="button" aria-pressed="true">fit: on</button>
           <div class="settingswrap">
@@ -1112,6 +1131,7 @@
               <div class="statusrow">
                 <div class="status" id="status">…</div>
                 <div class="tiny hidden" id="suggestNote" role="status" style="text-align:center;font-weight:600;margin-top:.2rem"></div>
+                <div class="tiny hidden" id="netNote" role="status" style="text-align:center;font-weight:600;margin-top:.2rem"></div>
                 <div class="helpwrap hidden" id="helpWrap">
                   <button class="helpbtn" id="helpBtn" type="button" aria-label="what do I do here?">?</button>
                   <div class="tooltip hidden" id="helpTip" role="tooltip"></div>
@@ -1149,6 +1169,26 @@
       </div>
     </div>
 
+    <!-- ================= RULES CARD (in a game) ================= -->
+    <div class="overlay hidden" id="rulesOverlay" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="box tips-box">
+        <div class="tut-head">
+          <h2 id="rulesTitle">rules</h2>
+          <button class="btn ghost small" id="rulesClose" type="button">✕ close</button>
+        </div>
+        <ul class="tips-list rules-list">
+          <li><b>make 14.</b> hand cards plus exactly one field card. ace is 1, jack 11, queen 12, king 13.</li>
+          <li><b>suits score.</b> every card in the set counts: ♠ 4, ♥ 3, ♣ 2, ♦ 1.</li>
+          <li><b>jokers.</b> a joker counts 7, scores 4, and only goes with the other joker.</li>
+          <li><b>after a set.</b> draw back to 4, then put one hand card on the field.</li>
+          <li><b>no set.</b> drop + draw: one card to the field, one from the deck.</li>
+          <li><b>the end.</b> with the deck gone nobody draws, and a pass still puts a card on the field. it is over when everyone passes in a row. cards left in hand score nothing.</li>
+          <li id="rulesMean"><b>mean mode.</b> the top card of each opponent's pile is a field card too. take it and its points move to you. you choose how your set stacks, and only the top can be taken.</li>
+        </ul>
+        <div style="display:flex;justify-content:center;margin-top:.7rem"><button class="btn ghost" id="rulesTut" type="button">full tutorial →</button></div>
+      </div>
+    </div>
+
     <!-- ================= TUTORIAL OVERLAY ================= -->
     <div class="overlay hidden" id="tutOverlay" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
       <div class="box tut-box">
@@ -1171,7 +1211,7 @@
           <span class="spacer"></span>
           <button class="btn" id="tutNext" type="button">Next →</button>
         </div>
-        <p class="tiny" style="margin:.6rem 0 0">You can open this any time — from setup or with the <b>tutorial</b> button during a game. Opening it pauses the game; closing it won’t disturb a game in progress.</p>
+        <p class="tiny" style="margin:.6rem 0 0">You can open this any time — from setup or with the <b>rules</b> button during a game. Opening it pauses the game; closing it won’t disturb a game in progress.</p>
       </div>
     </div>
 
@@ -1218,6 +1258,19 @@
         </div>
         <div class="standings" id="endStandings"></div>
         <div id="endBtns" style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <!-- ================= REVIEW ================= -->
+    <div class="overlay hidden" id="reviewOverlay" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+      <div class="box tips-box">
+        <div class="tut-head">
+          <h2 id="reviewTitle">review</h2>
+          <button class="btn ghost small" id="reviewClose" type="button">✕ close</button>
+        </div>
+        <div class="rv-sum" id="reviewSum"></div>
+        <p class="tiny" id="reviewNote">each turn next to what the suggest button would have picked, from what you could see then.</p>
+        <div class="rv-list" id="reviewList"></div>
       </div>
     </div>
 
@@ -1512,6 +1565,7 @@
         lastSet:null,          // {playerIdx, cards:[...], points}
         busy:false, viewing:-1, // viewing = player idx whose hand is revealed (-1 none)
         log:[],
+        review:[],             // one entry per human turn: what was played and what suggest would have played
         gameId:0,              // bumped on every new game/match/quit — stale timers check it and die quietly
         turnDeckEmpty:false,   // did the current turn START with the deck already empty? (final-chance counting)
         revealNote:null,       // private note shown to a player only after the pass-and-play hand-off
@@ -1528,7 +1582,8 @@
         _endChampHuman:false,  // series champion was a human (for the confetti call)
       };
       const NET = { role:null, relay:null, code:null, token:null, pid:null, seat:-1, after:0, v:0, timer:null, ticking:false,
-        guests:[], extras:[], cpus:0, mean:true, started:false, dirty:false, pushT:null, hostName:"", lobby:null, endInfo:null, shownEnd:null, err:"", msg:"" };
+        guests:[], extras:[], cpus:0, mean:true, started:false, dirty:false, pushT:null, hostName:"", lobby:null, endInfo:null, shownEnd:null, err:"", msg:"",
+        peers:{}, awaySig:"", fails:0, lastHost:0, hostAway:false, turnAt:0, turnN:0, autoN:-1, idleShown:false, beatAt:0 };
       const backSrc = () => BACKS.find(b => b.id === G.cardBack).src;
       /* paint the chosen back once, as a CSS variable — card backs all
          over the table use background-image:var(--back-img), so a render
@@ -2097,6 +2152,7 @@
          is playing and could steal it. with several humans
          (pass-and-play), it follows whose turn it is. */
       function pilePerspectiveIdx(){
+        if (NET.role) return NET.seat;            // in a room every phone has its own seat
         return humanCount() === 1
           ? G.players.findIndex(x => x.type === "human")
           : G.current;
@@ -2106,7 +2162,7 @@
         G.players.forEach((p, i) => {
           const chip = document.createElement("div");
           chip.className = "chip" + (i === G.current && G.phase !== "over" ? " turn" : "") + (i === pulseIdx ? " pulse" : "");
-          const tag = p.type === "human" ? "human" : "cpu · " + p.diff;
+          const tag = p.type === "human" ? (NET.role === "host" && peerAway(p.pid) ? "away" : "human") : "cpu · " + p.diff;
           const top = p.pile && p.pile.length ? p.pile[p.pile.length - 1] : null;
           /* in mean mode an opponent's pile top is a live card, and the
              chip says so outright — a bare "K♠ on top" reads like a
@@ -2123,7 +2179,7 @@
             (G.matchGames > 1 ? " · " + p.wins + " game" + (p.wins === 1 ? "" : "s") + " won" : "") +
             " · points by suit: ♠ " + suitTotals(p).spades + ", ♥ " + suitTotals(p).hearts + ", ♣ " + suitTotals(p).clubs + ", ♦ " + suitTotals(p).diamonds;
           chip.innerHTML =
-            '<span class="nm">' + esc(chipName(p)) + '</span> <span class="tag' + (p.type === "cpu" && p.diff === "hard" ? " cpu-hard" : "") + '">' + tag + "</span>" +
+            '<span class="nm">' + esc(chipName(p)) + (tag === "away" ? '<span class="awaynote"> · away</span>' : "") + '</span> <span class="tag' + (p.type === "cpu" && p.diff === "hard" ? " cpu-hard" : "") + '">' + tag + "</span>" +
             '<span class="sc">' + p.score + " pts</span>" +
             '<span class="ptop">· ' + topHtml + "</span>";
           /* the chip's "· K♠ on top" is itself a steal target: on your
@@ -2313,7 +2369,17 @@
           help.classList.add("hidden");
           return;
         }
-        if (NET.role && G.current !== NET.seat){ st.innerHTML = "<b>" + esc(p.name) + "</b> is playing…"; help.classList.add("hidden"); return; }
+        if (NET.role && G.current !== NET.seat){
+          const away = NET.role === "host" && peerAway(p.pid);
+          st.innerHTML = "<b>" + esc(p.name) + "</b> " + (away ? "is away." : "is playing…"); help.classList.add("hidden");
+          /* a guest who has dropped off, or sat on a turn for a minute, can have a computer play it */
+          if (NET.role === "host" && NET.autoN !== NET.turnN && (away || Date.now() - NET.turnAt > 60000)){
+            const b = document.createElement("button"); b.className = "btn ghost"; b.type = "button"; b.id = "netTakeBtn"; b.textContent = "let a computer play this turn";
+            b.addEventListener("click", () => netTakeOver(G.current));
+            act.appendChild(b);
+          }
+          return;
+        }
         if (G.viewing !== G.current){ st.textContent = "…"; help.classList.add("hidden"); return; }
         help.classList.remove("hidden");
         if (G.phase === "order" && G.pendingOrder){
@@ -2449,26 +2515,100 @@
       /* suggest: selects the move the hard computer would make from this seat —
          the best-scoring set (a steal counts double), or the safest card to drop.
          it only selects; the player still presses make set or drop + draw. */
+      /* what the suggest button picks for this player right now: a set
+         ({kind:"set", set, total, count}) or, with no set to make, the card
+         to give up ({kind:"drop", card}). the review uses the same answer. */
+      const setSwing = (st) => st.points + (st.fieldOwner >= 0 ? st.field.pts : 0);
+      function suggestFor(idx){
+        const p = G.players[idx]; if (!p) return null;
+        const sets = findSetsFor(idx), mv = hardMove(idx);
+        if (!mv || (mv.kind === "drop" && !mv.card)) return null;
+        if (mv.kind === "set") return { kind:"set", set:mv.set, total:setSwing(mv.set), count:sets.length, top:sets.every(s => setSwing(s) <= setSwing(mv.set)) };
+        return { kind:"drop", card:mv.card, held:sets.length > 0 };
+      }
+      /* ---------- post-game review ----------
+         every human turn is written down as it is played, next to what
+         suggest would have done from the same table. */
+      const rvCard = (c) => ({ id:c.id, suit:c.suit, value:c.value, pts:c.pts, label:c.label, jcolor:c.jcolor });
+      function recordTurn(idx, move){
+        try {
+          const p = G.players[idx]; if (!p || p.type !== "human") return;
+          const sg = suggestFor(idx);
+          const pack = (m) => m.kind === "set"
+            ? { k:"set", cards:m.set.hand.map(rvCard), field:rvCard(m.set.field), steal:m.set.fieldOwner >= 0, pts:setSwing(m.set) }
+            : { k:"drop", cards:[rvCard(m.card)] };
+          const played = pack(move), sug = sg ? pack(sg) : null;
+          const ids = (x) => x.cards.map(c => c.id).sort().join(",") + "|" + (x.field ? x.field.id : "");
+          /* a different set worth the same counts as a match: suggest only breaks that tie */
+          const same = !!sug && played.k === sug.k && (ids(played) === ids(sug) ||
+            (played.k === "set" ? played.pts === sug.pts : played.cards[0].value === sug.cards[0].value && played.cards[0].pts === sug.cards[0].pts));
+          G.review.push({ seat:idx, n:G.review.filter(r => r.seat === idx).length + 1, played, sug, same });
+        } catch(e){}
+      }
+      /* whose turns this screen may show: in a room only this phone's seat */
+      function reviewRows(){
+        const rows = Array.isArray(G.review) ? G.review : [];
+        return NET.role ? rows.filter(r => r.seat === NET.seat) : rows;
+      }
+      function rvMoveLine(label, m){
+        const line = document.createElement("div"); line.className = "rv-line";
+        const add = (cls, text) => { const e = document.createElement("span"); e.className = cls; e.textContent = text; line.appendChild(e); return e; };
+        const card = (c) => add("rv-c" + (c.suit === "hearts" || c.suit === "diamonds" || (c.suit === "joker" && c.jcolor === "red") ? " red" : ""),
+          c.suit === "joker" ? (c.jcolor === "red" ? "red joker" : "black joker") : c.label + SUIT_INFO[c.suit].sym);
+        add("rv-k", label);
+        if (m.k === "set"){
+          m.cards.forEach(card); add("rv-x", m.steal ? "+ pile top" : "+ field"); card(m.field);
+          add("rv-pts", "+" + m.pts + " pts");
+        } else { add("rv-x", "gave up"); card(m.cards[0]); }
+        return line;
+      }
+      function showReview(){
+        const rows = reviewRows(), list = $("reviewList"), sum = $("reviewSum");
+        list.innerHTML = ""; sum.innerHTML = "";
+        const seats = [...new Set(rows.map(r => r.seat))].sort((a, b) => a - b);
+        for (const st of seats){
+          const mine = rows.filter(r => r.seat === st), d = document.createElement("div");
+          if (seats.length > 1){ const b = document.createElement("b"); b.textContent = G.players[st] ? G.players[st].name : ""; d.appendChild(b); d.appendChild(document.createTextNode(" · ")); }
+          const tx = document.createElement("span"); tx.textContent = mine.filter(r => r.same).length + " of " + mine.length + " turns matched the suggestion.";
+          d.appendChild(tx); sum.appendChild(d);
+        }
+        if (!rows.length){ const d = document.createElement("div"); d.textContent = "no turns to review."; sum.appendChild(d); }
+        for (const r of rows){
+          const row = document.createElement("div"); row.className = "rv-row" + (r.same ? "" : " diff");
+          const top = document.createElement("div"); top.className = "rv-top";
+          const t1 = document.createElement("span"); t1.textContent = "turn " + r.n; top.appendChild(t1);
+          if (seats.length > 1){ const w = document.createElement("span"); w.className = "rv-who"; w.textContent = G.players[r.seat] ? G.players[r.seat].name : ""; top.appendChild(w); }
+          const mk = document.createElement("span"); mk.className = "rv-mark"; mk.textContent = r.same ? "matched" : "different"; top.appendChild(mk);
+          row.appendChild(top);
+          row.appendChild(rvMoveLine("played", r.played));
+          if (!r.same && r.sug) row.appendChild(rvMoveLine("suggested", r.sug));
+          list.appendChild(row);
+        }
+        $("reviewOverlay").classList.remove("hidden");
+        const bx = $("reviewOverlay").querySelector(".box"); if (bx) bx.scrollTop = 0; $("reviewOverlay").scrollTop = 0;
+      }
+      function addReviewBtn(){
+        const btns = $("endBtns"); if (!btns || !reviewRows().length || btns.querySelector("#reviewBtn")) return;
+        const b = document.createElement("button"); b.className = "btn ghost"; b.id = "reviewBtn"; b.type = "button"; b.textContent = "review";
+        b.addEventListener("click", showReview);
+        btns.appendChild(b);
+      }
+      $("reviewClose").addEventListener("click", () => $("reviewOverlay").classList.add("hidden"));
       function doSuggest(){
         if (G.busy || G.phase !== "play" || !isHumanTurn()) return;
-        const p = cur();
-        const sets = findSetsFor(G.current);
+        const sg = suggestFor(G.current);
         G.selHand.clear(); G.selField = null;
-        if (sets.length){
-          const unseen = unseenCards(p);
-          const pick = sets.slice().sort((a, b) =>
-            (b.points + (b.fieldOwner >= 0 ? b.field.pts : 0)) - (a.points + (a.fieldOwner >= 0 ? a.field.pts : 0)) ||
-            fieldThreat(b.field, unseen) - fieldThreat(a.field, unseen) ||
-            b.hand.length - a.hand.length)[0];
+        if (sg && sg.kind === "set"){
+          const pick = sg.set;
           pick.hand.forEach(c => G.selHand.add(c.id));
           G.selField = pick.field.id;
-          const total = pick.points + (pick.fieldOwner >= 0 ? pick.field.pts : 0);
-          G.suggestNote = pick.fieldOwner >= 0 ? "suggest: this set is worth " + total + " to you and takes the top card off a pile."
-            : sets.length > 1 ? "suggest: your highest-scoring set, " + pick.points + " points." : "suggest: your only set, " + pick.points + " points.";
-        } else if (p.hand.length){
-          const c = chooseSwapCard(p);
-          if (c) G.selHand.add(c.id);
-          G.suggestNote = "suggest: no set this turn. this card gives the others the least.";
+          G.suggestNote = !sg.top ? "suggest: " + sg.total + " points, and it leaves the next player less."
+            : pick.fieldOwner >= 0 ? "suggest: this set is worth " + sg.total + " to you and takes the top card off a pile."
+            : sg.count > 1 ? "suggest: your highest-scoring set, " + pick.points + " points." : "suggest: your only set, " + pick.points + " points.";
+        } else if (sg){
+          G.selHand.add(sg.card.id);
+          G.suggestNote = sg.held ? "suggest: pass with this card. it ends better than the set."
+            : "suggest: no set this turn. this card gives the others the least.";
         }
         sndPick(); renderAll();
         const sn = $("suggestNote"); if (sn && G.suggestNote){ sn.textContent = G.suggestNote; sn.classList.remove("hidden"); if (look.lang === "zh") zhNode(sn); }
@@ -2498,7 +2638,7 @@
       function logMsg(html){ G.log.unshift(html); if (G.screen === "game") renderLog(); }
       function renderAll(pulseIdx){
         renderBackSwitch(); renderScores(pulseIdx); renderOrderPanel(); renderField(); renderHand(); renderStatus(); renderLog();
-        renderFinalBanner(); applyHints();
+        renderFinalBanner(); applyHints(); netNoteRender();
         if (NET.role === "host" && NET.started){ NET.dirty = true; netPushSoon(); }
       }
       /* pile ordering, at the top of the table: the moment a human
@@ -2735,7 +2875,7 @@
          quitting or restarting in between) and it waits while the
          tutorial overlay is open, so the computers never play on
          behind the tutorial */
-      function tutIsOpen(){ return !$("tutOverlay").classList.contains("hidden"); }
+      function tutIsOpen(){ return !$("tutOverlay").classList.contains("hidden") || !$("rulesOverlay").classList.contains("hidden"); }   // the rules card pauses the computers too
       function later(fn, ms){
         const id = G.gameId;
         const tick = () => {
@@ -2755,6 +2895,7 @@
         G.deck = buildDeck();
         rngFn = null;
         G.field = [];
+        G.review = [];
         G.statsRecorded = false;
         NET.endInfo = null;
         for (const p of G.players){ p.hand = []; p.score = 0; p.sets = []; p.pile = []; p.stats = freshStats(); }
@@ -2791,8 +2932,17 @@
         if (p.type === "human" && NET.role === "host"){
           /* online: each phone shows its own hand, so there is no hand-off screen */
           G.viewing = G.current === NET.seat ? G.current : -1;
+          NET.turnAt = Date.now(); NET.turnN++; NET.idleShown = false;
           renderAll();
           maybeAutoPass();
+          if (p.away && G.current !== NET.seat){
+            if (peerAway(p.pid)){
+              const seat = G.current, tn = NET.turnN; NET.autoN = tn;
+              logMsg("<b>" + esc(p.name) + "</b> is away — a computer plays this turn.");
+              renderAll(); later(() => netAutoStep(seat, tn), 900);
+            }
+            else p.away = false;
+          }
           return;
         }
         if (p.type === "human"){
@@ -2861,9 +3011,10 @@
          the turn that was being played. */
       const SAVE_KEY = "14points-game-v1";
       function saveGame(){
+        if (NET.role === "host"){ roomSave(); return; }
         if (NET.role || G.starterGame || !G.players.length) return;
         try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, ts:Date.now(), players:G.players, deck:G.deck, field:G.field, current:G.current, meanMode:G.meanMode,
-          matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), daily:G.daily, dailyLine:G.dailyLine })); } catch(e){}
+          matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), daily:G.daily, dailyLine:G.dailyLine, review:G.review })); } catch(e){}
         refreshResume();
       }
       function clearSavedGame(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} refreshResume(); }
@@ -2874,14 +3025,44 @@
           if (o.daily && o.daily.date !== dailyInfoFor(new Date()).date) return null;                 // yesterday's deal is gone
           return o; } catch(e){ return null; }
       }
+      /* a room this phone was hosting: the room itself (code, who joined) and
+         the table at the start of the turn being played */
+      const ROOM_KEY = "14points-room-v1";
+      function roomSave(){
+        if (NET.role !== "host") return;
+        const game = NET.started && G.screen === "game" && G.phase !== "over" && G.players.length ? { players:G.players, deck:G.deck, field:G.field, current:G.current, meanMode:G.meanMode,
+          matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), review:G.review } : null;
+        try { localStorage.setItem(ROOM_KEY, JSON.stringify({ v:1, ts:Date.now(), net:{ relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, extras:NET.extras,
+          cpus:NET.cpus, mean:NET.mean, hostName:NET.hostName }, game })); } catch(e){}
+      }
+      function roomLoad(){
+        try { const o = JSON.parse(localStorage.getItem(ROOM_KEY) || "null");
+          if (!o || o.v !== 1 || !o.net || !o.net.code || !o.net.token || !Array.isArray(o.net.guests)) return null;
+          if (Date.now() - (o.ts || 0) > 12 * 3600 * 1000) return null;                               // the relay keeps a room 12 hours
+          if (o.game && (!Array.isArray(o.game.players) || o.game.players.length < 2 || !Array.isArray(o.game.deck) || !Array.isArray(o.game.field))) o.game = null;
+          return o; } catch(e){ return null; }
+      }
+      function roomClear(){ try { localStorage.removeItem(ROOM_KEY); } catch(e){} }
+      /* the newer of the two things that can be picked up again */
+      function resumeChoice(){
+        if (G.screen === "game" || NET.role) return null;
+        const o = loadSavedGame(), r = roomLoad();
+        if (r && (!o || r.ts > (o.ts || 0))) return { room:r };
+        return o ? { solo:o } : null;
+      }
       function refreshResume(){
         const b = $("resumeBtn"); if (!b) return;
-        const o = G.screen === "game" ? null : loadSavedGame();
-        b.classList.toggle("hidden", !o);
-        if (o) $("resumeInfo").textContent = o.players.map(p => p.name + " " + p.score).join(" · ");
+        const c = resumeChoice();
+        b.classList.toggle("hidden", !c);
+        if (c && c.solo) $("resumeInfo").textContent = c.solo.players.map(p => p.name + " " + p.score).join(" · ");
+        if (c && c.room) $("resumeInfo").textContent = c.room.net.code + " · " + [c.room.net.hostName].concat(c.room.net.guests.map(g => g.name)).join(" · ");
       }
-      function resumeGame(){
-        const o = loadSavedGame(); if (!o) { refreshResume(); return; }
+      function resumeAny(){
+        const c = resumeChoice();
+        if (c && c.room) hostResume(c.room); else if (c) resumeGame(); else refreshResume();
+      }
+      function resumeGame(saved){
+        const o = saved && saved.players ? saved : loadSavedGame(); if (!o) { refreshResume(); return; }
         /* one object per card again, so piles, sets and the last set point at the same cards */
         const seen = new Map();
         const fix = (x) => { if (Array.isArray(x)) return x.map(fix); if (x && typeof x === "object"){ if (typeof x.id === "number" && typeof x.suit === "string"){ if (!seen.has(x.id)) seen.set(x.id, x); return seen.get(x.id); } for (const k of Object.keys(x)) x[k] = fix(x[k]); } return x; };
@@ -2891,6 +3072,7 @@
         G.players = o.players; G.deck = o.deck; G.field = o.field; G.current = o.current; G.meanMode = !!o.meanMode;
         G.matchGames = o.matchGames || 1; G.winsNeeded = o.winsNeeded || 1; G.gameNumber = o.gameNumber || 1; G.passes = o.passes || 0;
         G.lastSet = o.lastSet || null; G.log = o.log || []; G.daily = o.daily || null; G.dailyLine = o.dailyLine || ""; G.starterGame = false;
+        G.review = Array.isArray(o.review) ? o.review : [];
         G.phase = "play"; G.pendingOrder = null; G.orderSel = []; G.statsRecorded = false; NET.endInfo = null;
         $("setupScreen").classList.add("hidden"); $("endOverlay").classList.add("hidden"); $("gameScreen").classList.remove("hidden");
         G.screen = "game";
@@ -3025,9 +3207,7 @@
         // hard leaves the hardest-to-steal card exposed on top
         let ordered = cards;
         if (G.meanMode && p.type === "cpu"){
-          if (p.diff === "easy") ordered = shuffle(cards.slice());
-          else if (p.diff === "hard") ordered = cards.slice().sort(sortHardestToStealTop);
-          else ordered = cards.slice().sort(sortCheapestTop);
+          ordered = cpuStackOrder(p, cards, playerIdx);
         } else if (G.meanMode){
           ordered = cards.slice().sort(sortCheapestTop);
         }
@@ -3160,6 +3340,7 @@
         const fCard = selRes ? selRes.card : null;
         if (!fCard || checkSelection(selCards, fCard).state !== "set") return;
         G.selHand.clear(); G.selField = null;
+        recordTurn(G.current, { kind:"set", set:{ hand:selCards, field:fCard, points:setPoints(selCards, fCard), fieldOwner:selRes.owner } });
         executeSet(G.current, { hand:selCards, field:fCard, points:setPoints(selCards, fCard), fieldOwner:selRes.owner });
       }
       /* ---------- mean-mode pile ordering (human) ---------- */
@@ -3189,6 +3370,7 @@
         const p = cur();
         const selCards = p.hand.filter(c => G.selHand.has(c.id));
         if (selCards.length !== 1 || G.selField) return;
+        recordTurn(G.current, { kind:"drop", card:selCards[0] });
         if (G.deck.length === 0){
           // no deck: passing still puts the chosen card onto the field —
           // it just doesn't draw a replacement (sets are a cap, not a duty)
@@ -3209,6 +3391,7 @@
       function endGame(){
         clearSavedGame();
         G.phase = "over"; G.viewing = -1;
+        roomSave();
         const top = Math.max(...G.players.map(p => p.score));
         const winners = G.players.filter(p => p.score === top);
         let winIdx = -1;
@@ -3450,6 +3633,8 @@
           });
           btns.appendChild(setup);
         }
+        addReviewBtn();
+        $("reviewOverlay").classList.add("hidden");
         $("endOverlay").classList.remove("hidden");
         /* a human win gets a small confetti burst */
         if ((winIdx >= 0 && G.players[winIdx].type === "human") || G._endChampHuman) confettiBurst();
@@ -3485,9 +3670,22 @@
         for (const c of G.field) seen.add(c.id);
         for (const p of G.players) for (const s of p.sets) for (const c of s.cards) seen.add(c.id);
         const all = [];
-        for (const p of G.players) for (const c of p.hand) if (!seen.has(c.id)) all.push(c);
-        for (const c of G.deck) all.push(c);
-        return all;
+        if (NET.role === "guest"){
+          /* a guest's phone never holds the hidden cards: work them out as the pack minus what is face up */
+          const key = (c) => c.suit === "joker" ? "joker" + c.jcolor : c.suit + c.value, up = new Set();
+          for (const c of forPlayer.hand) up.add(key(c));
+          for (const c of G.field) up.add(key(c));
+          for (const p of G.players){ for (const c of (p.pile || [])) up.add(key(c)); for (const s of p.sets) for (const c of s.cards) up.add(key(c)); }
+          let n = 0;
+          for (const suit of Object.keys(SUIT_INFO)) for (let v = 1; v <= 13; v++){ n++; if (!up.has(suit + v)) all.push({ id:-9000 - n, suit, value:v, pts:SUIT_INFO[suit].pts, label:rankLabel(v) }); }
+          for (const jc of ["red", "black"]){ n++; if (!up.has("joker" + jc)) all.push({ id:-9000 - n, suit:"joker", value:7, pts:4, label:"JOKER", jcolor:jc }); }
+        } else {
+          for (const p of G.players) for (const c of p.hand) if (!seen.has(c.id)) all.push(c);
+          for (const c of G.deck) all.push(c);
+        }
+        /* one fixed order, so the host and a guest looking at the same table deal the same samples */
+        const ord = (c) => c.suit === "joker" ? (c.jcolor === "red" ? 900 : 901) : Object.keys(SUIT_INFO).indexOf(c.suit) * 20 + c.value;
+        return all.sort((a, b) => ord(a) - ord(b));
       }
       function chooseFieldPlacement(p){
         if (!p.hand.length) return null;
@@ -3495,36 +3693,223 @@
         if (p.diff === "medium"){
           return p.hand.slice().sort((a, b) => a.pts - b.pts || b.value - a.value)[0];
         }
-        // hard: leave the least dangerous card behind
-        const unseen = unseenCards(p);
-        return p.hand.slice().sort((a, b) =>
-          fieldThreat(a, unseen) - fieldThreat(b, unseen) || a.pts - b.pts)[0];
+        // hard: look one turn ahead, or search the endgame
+        return hardGive(G.players.indexOf(p), "place");
       }
       function chooseSwapCard(p){
         if (p.diff === "easy") return randOf(p.hand);
         if (p.diff === "medium"){
           return p.hand.slice().sort((a, b) => a.pts - b.pts || b.value - a.value)[0];
         }
-        // hard: same denial logic as field placement, but also keep cards
-        // that are one field card away from a set. "one field card away"
-        // means a real completion exists: some in-play card (shared field
-        // or, in mean mode, an opponent's pile top) completes a set with
-        // this card — alone (card + field card = 14) or together with
-        // exactly one other hand card (card + other + field card = 14).
-        // the old test (f.value + c.value <= 14) was true for nearly
-        // every card, so it kept everything and did nothing.
-        const unseen = unseenCards(p);
-        const pIdx = G.players.indexOf(p);
-        const fieldCards = (pIdx >= 0 ? fieldSourcesFor(pIdx) : G.field.map(c => ({ card:c }))).map(s => s.card);
-        const useful = (c) => fieldCards.some(f => {
-          if (c.suit === "joker" || f.suit === "joker")
-            return c.suit === "joker" && f.suit === "joker";
-          if (c.value + f.value === 14) return true;
-          return p.hand.some(o => o !== c && o.suit !== "joker" && c.value + o.value + f.value === 14);
-        });
-        return p.hand.slice().sort((a, b) =>
-          (useful(a) ? 1 : 0) - (useful(b) ? 1 : 0) ||
-          fieldThreat(a, unseen) - fieldThreat(b, unseen) || a.pts - b.pts)[0];
+        // hard (and the suggest button): look one turn ahead, or search the endgame
+        return hardGive(G.players.indexOf(p), G.deck.length ? "swap" : "endpass");
+      }
+      /* ---------- the hard computer ----------
+         three things on top of "take the most points":
+         1. for every choice (which set, which card to give the field) it deals
+            the cards it cannot see to the other players a couple of dozen
+            times, plays the next few turns out with everyone taking their best
+            set, and keeps the choice that comes out furthest ahead. so a card
+            it gives the field is judged by what the next player could do with it.
+         2. in mean mode it stacks a set so the card least likely to be stolen
+            by those dealt hands sits on top.
+         3. once the deck is gone (two players: nearly gone) it tries every
+            line to the end, passes included. with two players and no deck the
+            other hand is known exactly, from counting.
+         the same code answers the suggest button. it only ever uses what the
+         player in that seat could see. */
+      const AI = { samples:48, worlds:24, plies:6, near:2, egWorlds:10, depth:3, budget:24000 };
+      const pileTop = (pl) => pl.pile && pl.pile.length ? pl.pile[pl.pile.length - 1] : null;
+      /* the same table always gets the same answer, so suggest and the review agree */
+      function aiRng(idx){
+        let h = 2166136261;
+        const mix = (x) => { h ^= x; h = Math.imul(h, 16777619); };
+        const p = G.players[idx];
+        for (const c of p.hand) mix(c.id);
+        mix(977); for (const c of G.field) mix(c.id);
+        mix(G.deck.length); mix(idx + 31 * p.score); mix(G.phase === "postSet" ? 5 : 3);
+        return mulberry32(h >>> 0);
+      }
+      /* best a hand can do against a list of sources [{card, steal}]: points made,
+         plus the stolen card's points again when it comes off a pile */
+      function aiBest(hand, srcs){
+        let best = 0, bk = -1; const n = hand.length;
+        for (let k = 0; k < srcs.length; k++){
+          const f = srcs[k].card, bonus = srcs[k].steal ? f.pts * 2 : f.pts;
+          if (f.suit === "joker"){ for (const c of hand) if (c.suit === "joker" && 4 + bonus > best){ best = 4 + bonus; bk = k; } continue; }
+          const need = 14 - f.value;
+          for (let m = 1; m < (1 << n); m++){
+            let sum = 0, pts = 0;
+            for (let i = 0; i < n; i++) if (m & (1 << i)){ const c = hand[i]; if (c.suit === "joker"){ sum = 99; break; } sum += c.value; pts += c.pts; }
+            if (sum === need && pts + bonus > best){ best = pts + bonus; bk = k; }
+          }
+        }
+        return { v:best, k:bk };
+      }
+      /* possible hands for the next player */
+      function aiWorlds(idx){
+        const p = G.players[idx], unseen = unseenCards(p), rnd = aiRng(idx);
+        const nxt = G.players[(idx + 1) % G.players.length];
+        const k = Math.min(Math.max(nxt.hand.length, G.deck.length ? 3 : 0), unseen.length), out = [];
+        const exact = G.deck.length === 0 && G.players.length === 2;
+        for (let w = 0; w < (exact ? 1 : AI.samples); w++){
+          const a = unseen.slice();
+          for (let i = 0; i < Math.min(k, a.length); i++){ const j = i + Math.floor(rnd() * (a.length - i)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+          out.push({ opp:a.slice(0, k) });
+        }
+        return out;
+      }
+      function aiStackOrder(idx, cards, worlds){
+        worlds = worlds || aiWorlds(idx);
+        const risk = new Map();
+        for (const c of cards){
+          let r = 0; const src = [{ card:c, steal:true }];
+          for (const w of worlds) if (aiBest(w.opp, src).v > 0) r += 2 * c.pts + 1;
+          risk.set(c, r / Math.max(1, worlds.length));
+        }
+        return cards.slice().sort((a, b) => risk.get(a) - risk.get(b) || expectedLoss(a) - expectedLoss(b) || a.pts - b.pts);
+      }
+      function cpuStackOrder(p, cards, idx){
+        if (p.diff === "easy") return shuffle(cards.slice());
+        if (p.diff === "hard") return aiStackOrder(idx, cards);
+        return cards.slice().sort(sortCheapestTop);
+      }
+      /* ----- playing ahead -----
+         one small copy of the table that can be played forward: used to play
+         the endgame out exactly, and to try each choice against sampled deals
+         of the unseen cards with everyone taking their best set after it. */
+      function aiAhead(idx, phase){
+        const P = G.players, n = P.length, me = P[idx], mean = G.meanMode;
+        const unseen = unseenCards(me), rnd = aiRng(idx);
+        const util = (sc, i) => { let m = -1e9; for (let j = 0; j < n; j++) if (j !== i && sc[j] > m) m = sc[j]; return sc[i] - m; };
+        const copy = (s) => ({ hands:s.hands.map(h => h.slice()), field:s.field.slice(), piles:s.piles.slice(), sc:s.sc.slice(), deck:s.deck.slice(), cur:s.cur, passes:s.passes });
+        const canMake = (hand, need) => { const k = hand.length; for (let m = 1; m < (1 << k); m++){ let sum = 0; for (let i = 0; i < k; i++) if (m & (1 << i)) sum += hand[i].suit === "joker" ? 99 : hand[i].value; if (sum === need) return true; } return false; };
+        const stealable = (s, i, c) => { for (let j = 0; j < n; j++){ if (j === i) continue; if (c.suit === "joker" ? s.hands[j].some(x => x.suit === "joker") : canMake(s.hands[j], 14 - c.value)) return true; } return false; };
+        const stack = (s, i, cards) => mean ? cards.slice().sort((a, b) => (stealable(s, i, a) ? a.pts : 0) - (stealable(s, i, b) ? b.pts : 0)) : cards;
+        const cheapest = (hand) => { let b = hand[0]; for (const c of hand) if (c.pts < b.pts || (c.pts === b.pts && c.value > b.value)) b = c; return b; };
+        /* every set (all = true) or just the best one for player i */
+        function setsOf(s, i, all){
+          const hand = s.hands[i], k = hand.length, out = [];
+          let bv = 0, best = null;
+          const add = (m, f, owner, pts) => {
+            if (all) out.push({ hand:hand.filter((_, x) => m & (1 << x)), field:f, owner, pts });
+            else { const v = pts + (owner >= 0 ? f.pts : 0); if (v > bv){ bv = v; best = { m, field:f, owner, pts }; } }
+          };
+          const tryF = (f, owner) => {
+            if (f.suit === "joker"){ for (let x = 0; x < k; x++) if (hand[x].suit === "joker") add(1 << x, f, owner, 8); return; }
+            const need = 14 - f.value;
+            for (let m = 1; m < (1 << k); m++){
+              let sum = 0, pts = f.pts;
+              for (let x = 0; x < k; x++) if (m & (1 << x)){ const c = hand[x]; if (c.suit === "joker"){ sum = 99; break; } sum += c.value; pts += c.pts; }
+              if (sum === need) add(m, f, owner, pts);
+            }
+          };
+          for (const f of s.field) tryF(f, -1);
+          if (mean) for (let j = 0; j < n; j++) if (j !== i && s.piles[j]) tryF(s.piles[j].c, j);
+          if (all) return out;
+          if (best) best.hand = hand.filter((_, x) => best.m & (1 << x));
+          return best;
+        }
+        /* these change the copy they are given. playSet answers "must a card still go to the field?" */
+        function playSet(s, i, st, order){
+          const tde = s.deck.length === 0;
+          s.hands[i] = s.hands[i].filter(c => !st.hand.includes(c));
+          if (st.owner >= 0){ s.piles[st.owner] = s.piles[st.owner].below; s.sc[st.owner] -= st.field.pts; }
+          else s.field = s.field.filter(c => c !== st.field);
+          s.sc[i] += st.pts;
+          const cards = order || stack(s, i, st.hand.concat([st.field]));
+          for (let k = cards.length - 1; k >= 0; k--) s.piles[i] = { c:cards[k], below:s.piles[i] };
+          while (s.hands[i].length < 4 && s.deck.length) s.hands[i].push(s.deck.pop());
+          return !!(s.hands[i].length && !tde && s.deck.length);
+        }
+        function giveCard(s, i, c, draw){
+          s.hands[i] = s.hands[i].filter(x => x !== c); s.field.push(c);
+          if (draw && s.deck.length) s.hands[i].push(s.deck.pop());
+        }
+        /* true when that was the last turn of the game */
+        function turnOver(s, madeSet, tde){
+          if (s.deck.length === 0 && tde){ if (madeSet) s.passes = 0; else s.passes++; if (s.passes >= n) return true; }
+          s.cur = (s.cur + 1) % n;
+          return s.deck.length === 0 && s.hands.every(h => !h.length);
+        }
+        /* everyone takes their best set, or gives up their cheapest card */
+        function rollout(s, plies){
+          for (let d = 0; d < plies; d++){
+            const i = s.cur, tde = s.deck.length === 0, st = setsOf(s, i, false);
+            if (st){ if (playSet(s, i, st, null)) giveCard(s, i, cheapest(s.hands[i]), false); }
+            else if (s.hands[i].length) giveCard(s, i, cheapest(s.hands[i]), !tde);
+            if (turnOver(s, !!st, tde)) return;
+          }
+        }
+        let nodes = 0, budget = 0, maxDepth = 0;
+        function value(s, depth){
+          if (++nodes > budget || depth >= maxDepth){ const t = copy(s); rollout(t, nodes > budget ? 80 : AI.plies); return t.sc; }
+          const i = s.cur, hand = s.hands[i], tde = s.deck.length === 0;
+          let best = null, bu = -1e9;
+          const take = (t, madeSet) => { const sc = turnOver(t, madeSet, tde) ? t.sc : value(t, depth + 1), u = util(sc, i); if (u > bu){ bu = u; best = sc; } };
+          const sets = setsOf(s, i, true);
+          for (const st of sets){
+            const t = copy(s);
+            if (playSet(t, i, st, null)) for (const c of t.hands[i]){ const u = copy(t); giveCard(u, i, c, false); take(u, true); }
+            else take(t, true);
+          }
+          if (!hand.length) take(copy(s), false);
+          else if (tde || !sets.length) for (const c of hand){ const t = copy(s); giveCard(t, i, c, !tde); take(t, false); }
+          return best;
+        }
+        /* the choices on the real table */
+        const moves = [];
+        if (phase === "play"){
+          for (const st of findSetsFor(idx)) moves.push({ kind:"set", set:st, u:0 });
+          if (me.hand.length && (G.deck.length === 0 || !moves.length)) for (const c of me.hand) moves.push({ kind:"drop", card:c, u:0 });
+        } else for (const c of me.hand) moves.push({ kind:"drop", card:c, u:0 });
+        if (moves.length < 2) return moves[0] || null;
+        const exact = G.deck.length === 0 && n === 2;
+        const search = G.deck.length === 0 || (n === 2 && G.deck.length <= AI.near);
+        const nW = exact ? 1 : search ? AI.egWorlds : AI.worlds;
+        budget = Math.floor(AI.budget / (nW * moves.length)); maxDepth = G.deck.length === 0 ? 40 : AI.depth;
+        if (mean && search === false){ const ws = aiWorlds(idx); for (const mv of moves) if (mv.kind === "set"){ const cards = [...mv.set.hand, mv.set.field]; mv.order = cards.every(c => c.suit === "joker") ? cards : aiStackOrder(idx, cards, ws); } }
+        const link = (pile) => { let top = null; for (const c of pile) top = { c, below:top }; return top; };
+        const tde0 = phase === "play" ? G.deck.length === 0 : !!G.turnDeckEmpty;
+        for (let w = 0; w < nW; w++){
+          const a = unseen.slice();
+          for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+          let at = 0;
+          const hands = P.map((pl, i) => { if (i === idx) return me.hand.slice(); const h = a.slice(at, at + pl.hand.length); at += pl.hand.length; return h; });
+          const root = { hands, field:G.field.slice(), piles:P.map(pl => link(pl.pile)), sc:P.map(pl => pl.score), deck:a.slice(at, at + G.deck.length), cur:idx, passes:G.passes };
+          for (const mv of moves){
+            nodes = 0;
+            const t = copy(root); let made = phase !== "play", sc = null;
+            if (mv.kind === "set"){
+              made = true;
+              const st = { hand:mv.set.hand, field:mv.set.field, owner:mv.set.fieldOwner, pts:mv.set.points };
+              if (playSet(t, idx, st, mv.order || null)){
+                if (search){ let bu = -1e9; for (const c of t.hands[idx]){ const u = copy(t); giveCard(u, idx, c, false); const s2 = turnOver(u, true, tde0) ? u.sc : value(u, 1), uu = util(s2, idx); if (uu > bu){ bu = uu; sc = s2; } } }
+                else giveCard(t, idx, cheapest(t.hands[idx]), false);
+              }
+            } else giveCard(t, idx, mv.card, phase === "play" && !tde0);
+            if (!sc){
+              if (turnOver(t, made, tde0)) sc = t.sc;
+              else if (search) sc = value(t, 1);
+              else { rollout(t, AI.plies); sc = t.sc; }
+            }
+            mv.u += util(sc, idx);
+          }
+        }
+        /* ties go to points now, then to the cheaper card given up */
+        const now = (m) => m.kind === "set" ? setSwing(m.set) + m.set.hand.length : -m.card.pts / 4;
+        return moves.sort((x, y) => y.u - x.u || now(y) - now(x))[0];
+      }
+      /* the hard computer's whole turn: {kind:"set", set} | {kind:"drop", card} | null (nothing to do but pass) */
+      function hardMove(idx){
+        const p = G.players[idx], sets = findSetsFor(idx);
+        if (!sets.length && !p.hand.length) return null;
+        return aiAhead(idx, "play");
+      }
+      function hardGive(idx, mode){
+        const p = G.players[idx]; if (!p || !p.hand.length) return null;
+        const mv = aiAhead(idx, mode === "place" ? "postSet" : "play");
+        return mv && mv.kind === "drop" ? mv.card : p.hand.slice().sort((a, b) => a.pts - b.pts || b.value - a.value)[0];
       }
       function cpuTurn(){
         const p = cur();
@@ -3541,12 +3926,12 @@
             if (Math.random() < 0.9) chosen = Math.random() < 0.3 ? bestSet(sets) : randOf(sets);
           }
           else if (p.diff === "medium") chosen = bestSet(sets);
-          else chosen = sets.slice().sort((a, b) =>
-            // a steal swings double: the points gained plus the points the
-            // victim loses off the top of their pile
-            (b.points + (b.fieldOwner >= 0 ? b.field.pts : 0)) - (a.points + (a.fieldOwner >= 0 ? a.field.pts : 0)) ||
-            fieldThreat(b.field, unseenCards(p)) - fieldThreat(a.field, unseenCards(p)) ||
-            b.hand.length - a.hand.length)[0];
+        }
+        if (p.diff === "hard"){
+          const mv = hardMove(G.current);
+          if (mv && mv.kind === "set"){ stageCpuSet(mv.set); return; }
+          if (mv && mv.kind === "drop"){ if (G.deck.length === 0) executeEndPass(G.current, mv.card); else executeSwap(G.current, mv.card); return; }
+          executePass(G.current); return;
         }
         if (chosen){ stageCpuSet(chosen); return; }
         if (p.hand.length === 0){ executePass(G.current); return; }
@@ -3835,7 +4220,10 @@
       }
       $("tutBtnSetup").addEventListener("click", () => openTutorial(0));
       $("tutBtnMeanSetup").addEventListener("click", () => openTutorial(5));
-      $("tutBtnGame").addEventListener("click", () => openTutorial(0));
+      /* in a game the button opens one screen of rules; the walkthrough is a tap further */
+      $("tutBtnGame").addEventListener("click", () => { $("rulesMean").classList.toggle("hidden", !G.meanMode); $("rulesOverlay").classList.remove("hidden"); });
+      $("rulesClose").addEventListener("click", () => $("rulesOverlay").classList.add("hidden"));
+      $("rulesTut").addEventListener("click", () => { $("rulesOverlay").classList.add("hidden"); openTutorial(0); });
       $("tutClose").addEventListener("click", closeTutorial);
       $("tutBack").addEventListener("click", () => { if (tutStep > 0){ tutStep--; renderTut(); } });
       $("tutNext").addEventListener("click", () => {
@@ -3953,7 +4341,7 @@
         meanChoice=true; $("meanSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mean==="1"));
         renderSeats();
       }
-      $("resumeBtn").addEventListener("click", resumeGame);
+      $("resumeBtn").addEventListener("click", resumeAny);
       refreshResume();
       $("quickPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
       $("learnPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
@@ -4093,7 +4481,9 @@
       function netSaveId(){ try { localStorage.setItem(NKEY, JSON.stringify({ code:NET.code, token:NET.token, pid:NET.pid, role:NET.role, ts:Date.now() })); } catch(e){} }
       function netLink(){ return location.href.split("?")[0].split("#")[0] + "?room=" + NET.code; }
       function netLeave(reload){
-        clearInterval(NET.timer); NET.timer = null; NET.role = null; NET.started = false;
+        if (NET.role === "host") roomClear();
+        clearInterval(NET.timer); NET.timer = null; NET.role = null; NET.started = false; NET.err = ""; NET.hostAway = false; NET.fails = 0;
+        refreshResume();
         try { localStorage.removeItem(NKEY); } catch(e){}
         if (reload) location.href = location.href.split("?")[0].split("#")[0];
       }
@@ -4103,12 +4493,85 @@
         NET.ticking = true;
         try {
           if (NET.role === "host") await hostTick(); else await guestTick();
-          if (NET.err){ NET.err = ""; netLobbyRender(); }
+          NET.fails = 0;
+          if (NET.err){ NET.err = ""; netLobbyRender(); netNoteRender(); }
         } catch(e){
-          const was = NET.err; NET.err = e.code === "auth" || e.code === "noroom" ? "gone" : "offline";
-          if (was !== NET.err) netLobbyRender();
+          NET.fails++;
+          const was = NET.err; NET.err = e.code === "auth" || e.code === "noroom" ? "gone" : NET.fails >= 3 ? "offline" : was;
+          if (was !== NET.err){ netLobbyRender(); netNoteRender(); }
         }
         NET.ticking = false;
+      }
+
+      /* what the table says about the connection, on either side */
+      function netNoteRender(){
+        const el = $("netNote"); if (!el) return;
+        let t = "";
+        if (NET.role && G.screen === "game"){
+          if (NET.err === "offline") t = "your connection dropped — trying to reconnect…";
+          else if (NET.err === "gone") t = "this room has closed.";
+          else if (NET.role === "guest" && NET.hostAway && G.phase !== "over") t = "the host's connection dropped — waiting for them to come back…";
+        }
+        if (el.textContent !== t) el.textContent = t;
+        el.classList.toggle("hidden", !t);
+      }
+      /* the relay tells the host how long ago it last heard from each guest */
+      function peerAway(pid){ const pr = pid > 0 ? NET.peers[pid] : null; return !!(pr && pr.age > 15); }
+      /* a computer (medium) plays the turn a guest is not there for. the seat
+         stays theirs: once they are back, their next turn is their own. */
+      function netTakeOver(seat){
+        const p = G.players[seat];
+        if (NET.role !== "host" || !p || p.type !== "human" || seat === NET.seat || G.current !== seat || G.phase === "over" || NET.autoN === NET.turnN) return;
+        const away = peerAway(p.pid);
+        if (away) p.away = true;
+        NET.autoN = NET.turnN;
+        logMsg("<b>" + esc(p.name) + "</b> " + (away ? "is away — a computer plays this turn." : "is taking a while — a computer plays this turn."));
+        renderAll();
+        netAutoStep(seat, NET.turnN);
+      }
+      function netAutoStep(seat, tn){
+        if (NET.role !== "host" || G.screen !== "game" || G.current !== seat || NET.turnN !== tn || G.phase === "over") return;
+        if (G.busy){ later(() => netAutoStep(seat, tn), 300); return; }
+        const p = G.players[seat], cheap = () => p.hand.slice().sort((a, b) => a.pts - b.pts || b.value - a.value)[0];
+        G.selHand = new Set(); G.selField = null;
+        if (G.phase === "order" && G.pendingOrder){ const po = G.pendingOrder; completeSet(seat, po.set, po.cards.slice().sort(sortCheapestTop)); }
+        else if (G.phase === "postSet"){ if (p.hand.length) executeFieldPlacement(seat, cheap()); return; }
+        else if (G.phase === "play"){
+          const sets = findSetsFor(seat);
+          if (sets.length) executeSet(seat, bestSet(sets));
+          else if (!p.hand.length) return;                         // out of cards: the automatic pass is already on its way
+          else if (G.deck.length === 0){ executeEndPass(seat, cheap()); return; }
+          else { executeSwap(seat, cheap()); return; }
+        }
+        later(() => netAutoStep(seat, tn), 500);
+      }
+      /* the host is back after a refresh: same room, same tokens, the table
+         from the start of the turn it was on. guests just keep polling. */
+      async function hostResume(o){
+        const n = o.net;
+        NET.relay = n.relay || relayUrl(); NET.msg = "";
+        try {
+          const r = await netCall("/join", { code:n.code, token:n.token });
+          if (r.pid !== 0) throw Object.assign(new Error("auth"), { code:"auth" });
+        } catch(e){
+          if (e.code === "noroom" || e.code === "auth"){ roomClear(); NET.msg = "this room has closed."; }
+          else NET.msg = "couldn't reach the room server. check your connection and try again.";
+          refreshResume(); showOnline(); return;
+        }
+        Object.assign(NET, { role:"host", code:n.code, token:n.token, pid:0, seat:0, after:n.after || 0, guests:n.guests || [], extras:n.extras || [], cpus:n.cpus || 0, mean:n.mean !== false,
+          started:false, hostName:n.hostName || "Player 1", dirty:true, endInfo:null, peers:{}, awaySig:"", err:"", fails:0 });
+        if (o.game){
+          NET.started = true;
+          G.daily = null; G.starterGame = false;
+          resumeGame(o.game);
+          logMsg("the host is back. the table is as it was at the start of this turn.");
+        } else {
+          /* back to the lobby. from the title screen the way there is the title's own online button */
+          const sb = document.body.classList.contains("sh-is-title") ? [...document.querySelectorAll(".sh-small")].find(b => /online|联机/.test(b.textContent)) : null;
+          if (sb) sb.click(); else showOnline();
+        }
+        refreshResume();
+        netLoop();
       }
 
       /* ----- host ----- */
@@ -4117,7 +4580,8 @@
         NET.relay = relayUrl(); NET.msg = "";
         try {
           const r = await netCall("/create", { name });
-          Object.assign(NET, { role:"host", code:r.code, token:r.token, pid:0, seat:0, after:0, guests:[], extras:[], started:false, hostName:name, dirty:false, endInfo:null });
+          Object.assign(NET, { role:"host", code:r.code, token:r.token, pid:0, seat:0, after:0, guests:[], extras:[], started:false, hostName:name, dirty:false, endInfo:null, peers:{}, awaySig:"" });
+          roomSave(); refreshResume();
           netLobbyRender(); netLoop();
         } catch(e){ NET.msg = "couldn't reach the room server. check your connection and try again."; netLobbyRender(); }
       }
@@ -4131,13 +4595,30 @@
             else if (!NET.started && NET.guests.length < 3){
               NET.guests.push({ pid:m.from, name:String(b.name || "").trim().slice(0, 20) || ("Player " + (NET.guests.length + 2)) });
               NET.cpus = Math.min(NET.cpus, 3 - NET.guests.length);
+              if (!NET.started) roomSave();
               netLobbyRender();
             } else NET.extras.push(m.from);
             NET.dirty = true;
           } else if (b.t === "rejoin") NET.dirty = true;
           else if (b.t === "act") hostApply(m.from, b);
         }
-        if (NET.started && G.screen !== "game"){ NET.started = false; NET.endInfo = null; NET.dirty = true; showOnline(); }
+        if (r.peers){
+          NET.peers = r.peers;
+          const sig = Object.keys(r.peers).filter(k => peerAway(Number(k))).join(",");
+          if (sig !== NET.awaySig){ NET.awaySig = sig; if (NET.started && G.screen === "game") renderAll(); else netLobbyRender(); }
+        }
+        if (NET.started && G.screen !== "game"){ NET.started = false; NET.endInfo = null; NET.dirty = true; roomSave(); showOnline(); }
+        if (NET.started && G.phase !== "over"){
+          const p = cur();
+          /* the take-over button appears once a guest has sat on a turn for a minute */
+          if (p && p.type === "human" && G.current !== NET.seat && !NET.idleShown && Date.now() - NET.turnAt > 60000){ NET.idleShown = true; renderAll(); }
+          /* a heartbeat, so a guest can tell a quiet table from a host who has gone */
+          if (Date.now() - NET.beatAt > 10000){
+            NET.beatAt = Date.now();
+            const msgs = G.players.filter(pl => pl.pid > 0).map(pl => ({ to:pl.pid, body:{ t:"beat" } }));
+            if (msgs.length) netCall("/send", { code:NET.code, token:NET.token, msgs }).catch(() => {});
+          }
+        }
         if (NET.dirty) await hostPush();
       }
       async function hostPush(){
@@ -4168,7 +4649,8 @@
             totalPoints:p.totalPoints, stats:p.stats, hand:i === seat ? p.hand : blank(p.hand.length, (i + 1) * 100) })),
           deck:blank(G.deck.length, 1000), field:G.field, current:G.current, phase:G.phase, meanMode:G.meanMode,
           pendingOrder:mine ? G.pendingOrder : null, orderSel:[], matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber,
-          passes:G.passes, lastSet:G.lastSet, log:G.log.slice(-60), turnDeckEmpty:G.turnDeckEmpty, stageEye:G.stageEye, busy:!!G.busy } };
+          passes:G.passes, lastSet:G.lastSet, log:G.log.slice(-60), turnDeckEmpty:G.turnDeckEmpty, stageEye:G.stageEye, busy:!!G.busy,
+          review:G.phase === "over" ? G.review.filter(r => r.seat === seat) : [] } };
       }
       function hostApply(pid, b){
         const seat = G.players.findIndex(p => p.pid === pid);
@@ -4199,6 +4681,7 @@
         startMatch();
         if (G.screen !== "game"){ NET.started = false; return; }
         G.players.forEach((p, i) => { p.pid = i === 0 ? 0 : (NET.guests[i - 1] ? NET.guests[i - 1].pid : -1); });
+        roomSave();
         NET.dirty = true; netPushSoon();
       }
 
@@ -4217,8 +4700,10 @@
       }
       async function guestTick(){
         const r = await netCall("/poll", { code:NET.code, token:NET.token, after:NET.after, v:NET.v }, true);
-        for (const m of r.msgs || []) NET.after = Math.max(NET.after, m.seq);
-        if (r.state){ NET.v = r.state.v; guestApply(r.state.body); }
+        for (const m of r.msgs || []){ NET.after = Math.max(NET.after, m.seq); NET.lastHost = Date.now(); }
+        if (r.state){ NET.v = r.state.v; NET.lastHost = Date.now(); guestApply(r.state.body); }
+        const away = G.screen === "game" && G.phase !== "over" && !!NET.lastHost && Date.now() - NET.lastHost > 30000;
+        if (away !== NET.hostAway){ NET.hostAway = away; netNoteRender(); }
       }
       function guestApply(b){
         if (!b || b.g !== "14p"){ NET.msg = "that room is for a different game."; netLeave(); netLobbyRender(); return; }
@@ -4248,9 +4733,9 @@
           const key = G.gameNumber + ":" + b.end.winIdx + ":" + b.end.top;
           if (NET.shownEnd !== key){
             NET.shownEnd = key; showEndOverlay(b.end.winIdx, b.end.top);
-            const eb = $("endBtns"); if (eb) eb.innerHTML = '<p class="tiny">waiting for the host to deal again…</p>';
+            const eb = $("endBtns"); if (eb){ eb.innerHTML = '<p class="tiny" style="flex:1 0 100%">waiting for the host to deal again…</p>'; addReviewBtn(); }
           }
-        } else if (NET.shownEnd){ NET.shownEnd = null; $("endOverlay").classList.add("hidden"); }
+        } else if (NET.shownEnd){ NET.shownEnd = null; $("endOverlay").classList.add("hidden"); $("reviewOverlay").classList.add("hidden"); }
       }
       function netAct(body){
         if (G.busy) return;
@@ -4281,7 +4766,7 @@
           box.innerHTML = code +
             '<div class="row"><button class="btn ghost small" id="netShare" type="button">share link</button><span class="tiny" id="netCopied"></span></div>' +
             '<p class="tiny">friends open the link, or choose play online and type the code. everyone keeps this page open with the screen on. this phone runs the game.</p>' +
-            '<ul class="netseats">' + names.map((n, i) => "<li><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : "joined") + "</span></li>").join("") +
+            '<ul class="netseats">' + names.map((n, i) => "<li><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : peerAway(NET.guests[i - 1].pid) ? "away" : "joined") + "</span></li>").join("") +
               Array.from({ length:NET.cpus }, () => "<li><b>" + esc(CPU_NAMES.medium) + "</b><span>computer</span></li>").join("") + "</ul>" +
             '<div class="seat-sub"><span class="lbl">computers:</span><div class="seg" id="netCpuSeg">' +
               [0, 1, 2, 3].map(n => '<button type="button" data-cpus="' + n + '"' + (n === NET.cpus ? ' class="on"' : "") + (n > maxCpu ? " disabled" : "") + ">" + n + "</button>").join("") + "</div></div>" +
@@ -4294,8 +4779,8 @@
             try { if (navigator.share){ await navigator.share({ title:"14 Points", text:"join my 14 Points room: " + NET.code, url:link }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
             try { await navigator.clipboard.writeText(link); $("netCopied").textContent = "link copied."; } catch(e){ $("netCopied").textContent = link; }
           });
-          box.querySelectorAll("[data-cpus]").forEach(b => b.addEventListener("click", () => { NET.cpus = Number(b.dataset.cpus); NET.dirty = true; netLobbyRender(); }));
-          box.querySelectorAll("#netMeanSeg [data-mean]").forEach(b => b.addEventListener("click", () => { NET.mean = b.dataset.mean === "1"; netLobbyRender(); }));
+          box.querySelectorAll("[data-cpus]").forEach(b => b.addEventListener("click", () => { NET.cpus = Number(b.dataset.cpus); NET.dirty = true; roomSave(); netLobbyRender(); }));
+          box.querySelectorAll("#netMeanSeg [data-mean]").forEach(b => b.addEventListener("click", () => { NET.mean = b.dataset.mean === "1"; roomSave(); netLobbyRender(); }));
           $("netStartBtn").addEventListener("click", netStart);
         } else {
           const lb = NET.lobby;
@@ -4345,6 +4830,29 @@
         "couldn't reach the room server. check your connection and try again.":"连不上房间服务器。请检查网络后再试。", "the code is {#} letters or numbers.":"房间码是 {#} 位字母或数字。",
         "is playing…":"正在出牌……", "online":"联机"
       });
+      Object.assign(ZH_DATA.exact, {
+        "suggest: {#} points, and it leaves the next player less.":"建议：这一组 {#} 分，而且留给下家的更少。",
+        "suggest: pass with this card. it ends better than the set.":"建议：放这张牌过牌，比凑那一组结果更好。",
+        "your connection dropped — trying to reconnect…":"你掉线了——正在重连……",
+        "the host's connection dropped — waiting for them to come back…":"房主掉线了——等他回来……",
+        "is away.":"不在。", "away":"离开", "· away":"· 离开", "let a computer play this turn":"这一轮让电脑代打",
+        "is away — a computer plays this turn.":"不在——这一轮由电脑代打。", "is taking a while — a computer plays this turn.":"太久没动——这一轮由电脑代打。",
+        "the host is back. the table is as it was at the start of this turn.":"房主回来了。牌桌回到这一轮开始时的样子。",
+        "rules":"规则", "full tutorial →":"完整教程 →",
+        "make {#}.":"凑成 {#}。", "hand cards plus exactly one field card. ace is {#}, jack {#}, queen {#}, king {#}.":"手牌加上正好一张场上牌。A 算 {#}，J 算 {#}，Q 算 {#}，K 算 {#}。",
+        "suits score.":"按花色计分。", "every card in the set counts: ♠ {#}, ♥ {#}, ♣ {#}, ♦ {#}.":"一组里每张牌都算分：♠ {#}，♥ {#}，♣ {#}，♦ {#}。",
+        "jokers.":"王牌。", "a joker counts {#}, scores {#}, and only goes with the other joker.":"王算 {#} 点、值 {#} 分，只能和另一张王凑。",
+        "after a set.":"凑成之后。", "draw back to {#}, then put one hand card on the field.":"把手牌补到 {#} 张，再放一张手牌到场上。",
+        "no set.":"凑不成。", "drop + draw: one card to the field, one from the deck.":"弃一摸一：放一张到场上，从牌堆摸一张。",
+        "the end.":"终局。", "with the deck gone nobody draws, and a pass still puts a card on the field. it is over when everyone passes in a row. cards left in hand score nothing.":"牌堆没了就不再摸牌，过牌仍要放一张牌到场上。所有人连续过牌，这一局就结束。留在手里的牌不算分。",
+        "mean mode.":"抢牌模式。", "the top card of each opponent's pile is a field card too. take it and its points move to you. you choose how your set stacks, and only the top can be taken.":"每个对手得分堆的堆顶牌也算场上牌。拿走它，分数就归你。你决定自己这一组怎么叠，只有堆顶那张会被抢。",
+        "review":"复盘", "each turn next to what the suggest button would have picked, from what you could see then.":"每一轮你的打法，和“建议”按钮在当时（只看你能看到的牌）会选的打法。",
+        "{#} of {#} turns matched the suggestion.":"有 {#} 轮和建议一致，一共 {#} 轮。", "no turns to review.":"没有可以复盘的回合。",
+        "turn {#}":"第 {#} 轮", "matched":"一致", "different":"不同", "played":"你打的", "suggested":"建议",
+        "+ field":"+ 场上", "+ pile top":"+ 堆顶", "gave up":"放出", "red joker":"大王", "black joker":"小王"
+      });
+      /* the page was already read once before these lines were added: read it again */
+      zhCache.clear(); if (look.lang === "zh") zhNode(document.body);
 
       /* ---------- init ---------- */
 
@@ -4421,16 +4929,20 @@ window.SHELL_CFG = {
   resume:"#resumeBtn",
   guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
   soundOn:() => soundOn,
-  moment:(line) => / drew \d+ cards?\.$/.test(line) ? null : line,
+  /* the log on screen may be in 中文; the game keeps the English it wrote, in the same order */
+  enLine:(line) => { const lis = document.querySelectorAll("#log li"); for (let i = 0; i < lis.length; i++) if (lis[i].textContent.trim() === line){ const d = document.createElement("div"); d.innerHTML = G.log[i] || ""; return d.textContent.trim() || line; } return line; },
+  moment:(line) => / drew \d+ cards?\.$/.test(window.SHELL_CFG.enLine(line)) ? null : line,
   cards:"#gameScreen .card[data-cid]", cardKey:(e) => e.closest("#lastSet") ? null : e.dataset.cid,
-  origin:(e) => e.closest("#hand") ? document.getElementById("deckPile").getBoundingClientRect() : (document.querySelector("#scores .chip:not(.turn)") || document.querySelector("#scores .chip")).getBoundingClientRect(),
+  /* where a new card flies in from. a point, not a box: the shell scales by box widths, and a card caught mid-flip measures a pixel wide, which blew it up to fill the screen */
+  origin:(e) => { const r = e.closest("#hand") ? document.getElementById("deckPile").getBoundingClientRect() : (document.querySelector("#scores .chip:not(.turn)") || document.querySelector("#scores .chip")).getBoundingClientRect(); return { x:r.left + r.width / 2 - e.offsetWidth / 2, y:r.top, w:0, h:0 }; },
   /* the computers are accountants: they react to sets and steals, about half the time */
   react:(line, lang) => {
+    line = window.SHELL_CFG.enLine(line);
     const m = /^(.+?) (stole|made) /.exec(line); if (!m) return null;
     const cpus = G.players.filter((p) => p.type === "cpu").map((p) => p.name), me = cpus.includes(m[1]);
     const say = (en, zh) => Math.random() < .5 ? (lang === "zh" ? zh : en)[Math.floor(Math.random() * en.length)] : "";
     if (m[2] === "stole"){
-      const off = /off (.+?)'s pile|off (.+?)[.,—]/.exec(line), victim = off ? (off[1] || off[2]) : null;
+      const off = /off (.+?)'s point pile/.exec(line), victim = off ? off[1] : null;
       const out = [{ name:m[1], mood:"happy", say:me ? say(["reclassified.", "that one is mine now."], ["重分类了。", "这张归我了。"]) : "" }];
       if (victim && cpus.includes(victim)) out.push({ name:victim, mood:"sad", say:me ? "" : say(["that's a restatement.", "noted for the audit."], ["这得重述了。", "记进审计底稿。"]) });
       return out;
