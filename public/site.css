@@ -141,6 +141,12 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .year .where{font-weight:500;font-size:.92rem}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;align-items:start}
 .pair.wide{grid-template-columns:minmax(0,1fr)}
+/* "Read the back": the card's message as text, closed until asked for, under the pair so it has the pair's width */
+.cardset{min-width:0}
+.back{max-width:640px;margin-top:6px}
+.back summary{width:fit-content;padding:6px 4px 6px 0;font-size:.92rem;font-weight:500;color:var(--olive);cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.back summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.backtext{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px;padding-left:14px;border-left:3px solid var(--olive);font-size:.95rem}
 .prose{display:flex;flex-direction:column;gap:16px}
 .prose h2{margin-top:14px}
 .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
@@ -195,6 +201,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
   .foot .links a,.lately a,.prose p a{padding:11px 0}
   .theme button{min-height:44px;padding:4px 8px}
+  .back summary{padding:11px 4px 11px 0}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}

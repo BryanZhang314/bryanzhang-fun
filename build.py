@@ -195,6 +195,12 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .year .where{font-weight:500;font-size:.92rem}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;align-items:start}
 .pair.wide{grid-template-columns:minmax(0,1fr)}
+/* "Read the back": the card's message as text, closed until asked for, under the pair so it has the pair's width */
+.cardset{min-width:0}
+.back{max-width:640px;margin-top:6px}
+.back summary{width:fit-content;padding:6px 4px 6px 0;font-size:.92rem;font-weight:500;color:var(--olive);cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.back summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.backtext{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px;padding-left:14px;border-left:3px solid var(--olive);font-size:.95rem}
 .prose{display:flex;flex-direction:column;gap:16px}
 .prose h2{margin-top:14px}
 .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
@@ -249,6 +255,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
   .foot .links a,.lately a,.prose p a{padding:11px 0}
   .theme button{min-height:44px;padding:4px 8px}
+  .back summary{padding:11px 4px 11px 0}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
@@ -661,6 +668,52 @@ CARD_YEARS = [
 # rather than paper). The page shows only that box, so a front and its back come out the same
 # shape and no white paper shows in the dark theme. The files are never cropped. For a new scan,
 # measure the box in any image editor; (0, 0, width - 1, height - 1) shows the whole file.
+# What the back of a card says, as text, for anyone who can't read it off the scan (a screen
+# reader, a small phone, the dark theme). Keyed by year; shown under that year's pair as a closed
+# "Read the back". The card's own wording and spelling, kept as printed. A list inside the list is
+# lines that stay together (a recipe). The phone number and email on the cards are left out on
+# purpose: they stay in the scan only.
+CARD_BACKS = {
+    "2025": [
+        "This picture was taken at the Alhambra in Grenada, Spain, a stunning example of Islamic and Renaissance architecture.",
+        "Hello- you are the recipient of our fifth annual holiday card!",
+        "News: Dr. Xingjia Wang is now a Ph.D. in Statistics!",
+        "As we continue drinking around the world, we share another cocktail we've loved this year:",
+        ["Dreamy Dorini Smoking Martini:",
+         "Materials: (a) 60 ml Vodka; (b) 15 ml Islay Whiskey; (c) A dash of Pernod; (d) Lemon peel; (e) Martini glass",
+         "Preparation: (i) Stir (a) - (c) in a glass with ice; (ii) Strain and pour into glass; (iii) Express a lemon twist and garnish. (iv) enjoy!"],
+        "Please continue to keep in touch with us about your lives as well.",
+        "-- Bryan & Xingjia",
+    ],
+    "2024": [
+        "This picture was taken in the Harley-Davidson Museum in Milwaukee, Wisconsin. Did you know that Harley-Davidson invented the first motorcycles?",
+        "Hello- you are the recipient of my fourth annual holiday card!",
+        'In addition to my regular travels, I have been enjoying beer, wine, spirits, and cocktails around the world! See below for a recipe from an "off the beaten path" cocktail I really enjoyed in Beijing and Tokyo.',
+        "Please continue to keep in touch with me about your lives as well.",
+        ["Kildalton Cross:",
+         "Materials: (i) Your favorite Islay Whisky; (ii) Your favorite chocolate liqueur (i.e. Mozart or Godiva); (iii) Whipping Cream; (iv) Sherry/Grappa glass",
+         "Preparation: (i) Stir 25ml of Whisky with 25 ml of chocolate liqueur in a glass with ice; (ii) strain and pour into your glass; (iii) float with 10ml of heavy cream using a bar spoon. (iv) enjoy! - Bryan"],
+    ],
+    "2023": [   # the card is set in capitals; here it is in sentence case
+        "Howdy",
+        "You are the recipient of my third annual holiday card!",
+        "As my mailing list increases, I've decided to start doing a QR code sign up for the following year's card instead of hunting down recipients that move around every year. Please sign up so that we can stay in contact!",
+        "This is a picture I had taken during my trip to Japan in May in front of a giant Unicorn Gundam statue. For those of you unfamiliar, Gundam assembly is like the Japanese equivalent of model train enthusiasts; I thought it would be a cute joke for my pun this year (I promise it's better than the one I was going to do about shitake mushrooms).",
+        "Tell me about your adventures this past year!",
+        "Wishing you a (Gun)dam good holidays,",
+    ],
+}
+
+
+def card_back(year):
+    """The closed "Read the back" under a year's pair, or nothing for a year with no text."""
+    text = CARD_BACKS.get(year)
+    if not text:
+        return ""
+    paras = "".join(f'<p>{"<br>".join(e(line) for line in (p if isinstance(p, list) else [p]))}</p>' for p in text)
+    return f'<details class="back"><summary>Read the back</summary><div class="backtext">{paras}</div></details>'
+
+
 CARD_SHAPE = (18, 25)   # the printed cards are all this shape (the six paired scans measure 0.718 to 0.721)
 CARD_TRIM = 3           # pixels shaved inside the box, so no sliver of paper is left at an edge
 
@@ -686,11 +739,12 @@ def cards(c):
     for year, where, imgs in CARD_YEARS:
         if imgs:
             if len(imgs) == 2:   # a front and a back, in that order
-                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h, scan=scan_box(w, h, box, True), rounded=True)
+                back_alt = f"{where} holiday card, {year}, back" + (". The text is below." if year in CARD_BACKS else "")
+                figs = "".join(c.slot("card", CARDS + n, back_alt if side == "Back" else f"{where} holiday card, {year}, front", side, w, h, scan=scan_box(w, h, box, True), rounded=True)
                                for (n, w, h, box), side in zip(imgs, ("Front", "Back")))
             else:
                 figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h, scan=scan_box(w, h, box, False)) for n, w, h, box in imgs)
-            body = f'<div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>'
+            body = f'<div class="cardset"><div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>{card_back(year)}</div>'
         else:
             body = "<p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p>"
         rows.append(f'<div class="year"><div><h3 class="when">{year}</h3><div class="where">{e(where)}</div></div>{body}</div>')

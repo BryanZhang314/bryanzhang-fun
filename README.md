@@ -14,7 +14,10 @@ committing any change to `build.py` or `static/`.
 ## Images
 Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.webp`)
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
-the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
+the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`, with its size and
+its card box (where the card sits inside the scan; the page shows only that, so fronts and backs
+line up and no white paper shows). What a back says goes in `CARD_BACKS` beside it, as text, and
+appears under the pair as a closed "Read the back". Leave phone numbers and email out of it.
 The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
 Set `LIST_OPEN = False` beside it once the cards are out and the home page says the list is
 closed until next year.
