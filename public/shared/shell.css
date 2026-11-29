@@ -4,6 +4,7 @@
   --sh-bg:#f3c6cf; --sh-soft:#f9dde3; --sh-paper:#fcf4f4; --sh-ink:#3c432e; --sh-ink2:#575c47; --sh-edge:#23281a;
   --sh-line:#d9a7b2; --sh-gold:#b07d2b; --sh-gold2:#76541d; --sh-good:#4a7a3a; --sh-red:#b23a30;
   --sh-font:"Poppins",system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --sh-qr-bg:#fcf4f4; --sh-qr-fg:#3c432e;
   --sh-top:max(10px,env(safe-area-inset-top)); --sh-bot:max(18px,env(safe-area-inset-bottom));
 }
 html{-webkit-tap-highlight-color:transparent;}
@@ -233,3 +234,61 @@ body.sh-paused:not(.sh-held) .sh-table{opacity:.45;}
 .sh-p14 .card .corner .r,.sh-sj .card .cr{font-family:Georgia,"Times New Roman",serif!important;font-style:italic;}
 .sh-sj .card .cr .cs{font-style:normal;}
 .sh-p14 .card .ptspip,.sh-sj .card .pts{background:#d9b76a!important;color:#3a2c18!important;}
+
+/* ---------- a colour per game (Bryan's pick, Nov 29) ----------
+   14 Points gilt, Sheng Ji trump red, Mahjong tile-back jade. On the title the
+   main button, the "next" ladder mark and the "new today" pill take it. */
+body.sh-p14{--sh-acc:#76541d;--sh-acc-edge:#3a2c18;}
+body.sh-sj{--sh-acc:#a3322a;--sh-acc-edge:#5e1c17;}
+body.sh-mj{--sh-acc:#2c5c3b;--sh-acc-edge:#17331f;}
+.sh-play{background:var(--sh-acc,var(--sh-ink));color:var(--sh-paper);box-shadow:0 5px 0 var(--sh-acc-edge,var(--sh-edge));}
+.sh-play:active{box-shadow:0 1px 0 var(--sh-acc-edge,var(--sh-edge));}
+.sh-rung.next i{background:var(--sh-acc,var(--sh-ink));color:var(--sh-paper);}
+.sh-pill:not(.done){background:var(--sh-acc,var(--sh-gold2));}
+
+/* ---------- olive night: the dark theme (Bryan's pick, Nov 29) ----------
+   ground #23281a, panels #343b27, text #f9dde3, secondary #d9c3c8, lines #4a5238,
+   main button pink #f3c6cf with #23281a text and a #b98894 edge, gold #d9b76a.
+   The effective theme is on the root element (data-theme), set by the inline
+   script in each page's head or by shell.js. Baize, card faces and tiles stay
+   as they are. */
+html[data-theme="dark"]{
+  --sh-bg:#23281a; --sh-paper:#343b27; --sh-ink:#f9dde3; --sh-ink2:#d9c3c8; --sh-line:#4a5238;
+  --sh-soft:#23281a; --sh-edge:#b98894; --sh-gold:#d9b76a; --sh-gold2:#d9b76a;
+  --sh-btn:#f3c6cf; --sh-btn-ink:#23281a; --sh-btn-edge:#b98894;
+}
+/* buttons */
+html[data-theme="dark"] body.sh .btn{background:var(--sh-btn);color:var(--sh-btn-ink);box-shadow:0 3px 0 var(--sh-btn-edge);}
+html[data-theme="dark"] body.sh .btn:active:not(:disabled){box-shadow:0 0 0 var(--sh-btn-edge);}
+html[data-theme="dark"] body.sh .btn.ghost{background:var(--sh-paper);color:var(--sh-ink);box-shadow:inset 0 0 0 1.5px var(--sh-line),0 3px 0 var(--sh-line);}
+html[data-theme="dark"] body.sh .btn.ghost:active:not(:disabled){box-shadow:inset 0 0 0 1.5px var(--sh-line),0 0 0 var(--sh-line);}
+html[data-theme="dark"] body.sh .btn.good{background:var(--sh-good);color:#fff;box-shadow:0 3px 0 #2f5324;}
+html[data-theme="dark"] body.sh .btn.danger-ghost{background:var(--sh-paper);color:#dba8a2;box-shadow:inset 0 0 0 1.5px var(--sh-line),0 3px 0 var(--sh-line);}
+/* title */
+html[data-theme="dark"] .sh-title{background:radial-gradient(120% 60% at 50% 0%,#343b27 0%,rgba(52,59,39,0) 70%),var(--sh-bg);}
+html[data-theme="dark"] .sh-play,html[data-theme="dark"] .sh-resume,html[data-theme="dark"] .sh-statsclose{background:var(--sh-btn);color:var(--sh-btn-ink);}
+html[data-theme="dark"] .sh-play{box-shadow:0 5px 0 var(--sh-btn-edge);}
+html[data-theme="dark"] .sh-play:active{box-shadow:0 1px 0 var(--sh-btn-edge);}
+html[data-theme="dark"] .sh-play small{opacity:.85;}
+html[data-theme="dark"] .sh-rung.next i{color:#f9dde3;box-shadow:0 0 0 1.5px var(--sh-line);}
+html[data-theme="dark"] .sh-pill:not(.done){background:var(--sh-gold);color:#23281a;}
+html[data-theme="dark"] .sh-pill.done{color:var(--sh-gold);box-shadow:inset 0 0 0 1.5px var(--sh-gold);}
+/* the menu sheet */
+html[data-theme="dark"] body.sh-is-game.sh-paused .sh-sheet{background:rgba(35,40,26,.97);}
+html[data-theme="dark"] .sh-sheet .settings{background:var(--sh-paper);color:var(--sh-ink);border-color:var(--sh-line);}
+html[data-theme="dark"] .sh-sheet .sh-log{color:var(--sh-ink);}
+/* moments and what a seat says */
+html[data-theme="dark"] .sh-moment{background:var(--sh-paper);color:var(--sh-ink);box-shadow:0 0 0 1.5px var(--sh-line),0 6px 18px rgba(0,0,0,.4);}
+html[data-theme="dark"] .sh-say{background:var(--sh-paper);color:var(--sh-ink);box-shadow:0 0 0 1.5px var(--sh-line),0 4px 14px rgba(0,0,0,.4);}
+html[data-theme="dark"] .sh-say::before{border-bottom-color:var(--sh-line);}
+/* faces are drawn with an olive outline: a thin light rim keeps them off the dark panels */
+html[data-theme="dark"] .sh-av svg{filter:drop-shadow(0 0 .6px #d9c3c8) drop-shadow(0 0 .6px #d9c3c8);}
+/* stats sheet */
+html[data-theme="dark"] .sh-stats{background:rgba(0,0,0,.55);}
+html[data-theme="dark"] .sh-statsladder li{border-bottom-color:var(--sh-line);}
+html[data-theme="dark"] .sh-statsladder .beaten em{color:var(--sh-gold);}
+/* the end of a game */
+html[data-theme="dark"] .sh-end .box .btn.good:not(.ghost):not(.small){box-shadow:0 5px 0 #2f5324;}
+html[data-theme="dark"] .sh-end .box .btn.good:not(.ghost):not(.small):active{box-shadow:0 1px 0 #2f5324;}
+/* a QR code stays dark on light so phones can read it */
+html[data-theme="dark"] .sh-qr{border-radius:6px;}

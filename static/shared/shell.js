@@ -12,6 +12,46 @@
 const SHELL = window.SHELL = window.SHELL || {};
 SHELL.options = () => false;                       // replaced below once the title exists
 
+/* ---------- theme: light or dark ("olive night") ----------
+   The setting lives under "sh-theme" ("auto" when missing, "light" or "dark"),
+   shared by the three games and the site. The effective theme goes on the root
+   element as data-theme, and every dark style is scoped under
+   html[data-theme="dark"]. Each page sets it before first paint with an inline
+   script in its head; this is the same rule for a page that lacks the script,
+   plus the two meta tags and the live changes (the setting, another tab, the
+   device on "auto"). SHELL.theme() reads the setting; SHELL.setTheme(v) changes it. */
+const THEME_KEY = "sh-theme";
+const darkMQ = (() => { try { return window.matchMedia("(prefers-color-scheme: dark)"); } catch(e){ return null; } })();
+function themeSetting(){ try { const t = localStorage.getItem(THEME_KEY); return t === "dark" || t === "light" ? t : "auto"; } catch(e){ return "auto"; } }
+function themeMeta(name, value){
+  let m = document.querySelector('meta[name="' + name + '"]');
+  if (!m){ m = document.createElement("meta"); m.name = name; document.head.appendChild(m); }
+  if ((m.getAttribute("content") || "").toLowerCase() !== value.toLowerCase()) m.setAttribute("content", value);
+}
+function applyTheme(onlyIfUnset){
+  const root = document.documentElement;
+  let v = root.dataset.theme;
+  if (!(onlyIfUnset === true && (v === "dark" || v === "light"))){
+    const t = themeSetting();
+    v = t === "dark" || (t !== "light" && !!darkMQ && darkMQ.matches) ? "dark" : "light";
+    if (root.dataset.theme !== v) root.dataset.theme = v;
+  }
+  themeMeta("theme-color", v === "dark" ? "#23281A" : "#F3C6CF"); themeMeta("color-scheme", v);
+}
+applyTheme(true);
+window.addEventListener("sh-theme", () => applyTheme());
+window.addEventListener("storage", (e) => { if (e.key === THEME_KEY || e.key === null) applyTheme(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted) applyTheme(); });   // back from the hub, where the setting may have changed
+if (darkMQ){ const onDevice = () => { if (themeSetting() === "auto") applyTheme(); }; if (darkMQ.addEventListener) darkMQ.addEventListener("change", onDevice); else if (darkMQ.addListener) darkMQ.addListener(onDevice); }
+SHELL.theme = themeSetting;
+SHELL.setTheme = (v) => {
+  v = v === "dark" || v === "light" ? v : "auto";
+  try { localStorage.setItem(THEME_KEY, v); } catch(e){}
+  applyTheme();
+  window.dispatchEvent(new Event("sh-theme"));
+  return v;
+};
+
 /* A QR encoder: byte mode, error correction M, versions 1 to 10 (213 bytes),
    all eight masks scored by the standard's four penalty rules. */
 const QR = (() => {
@@ -143,8 +183,8 @@ SHELL.qr = (text, sizePx) => {
   svg.setAttribute("role", "img"); const cfg = window.SHELL_CFG; let zh = /^zh/i.test(document.documentElement.lang || ""); try { if (cfg && typeof cfg.lang === "function") zh = cfg.lang() === "zh"; } catch(e){}
   svg.setAttribute("aria-label", (zh ? "二维码：" : "QR code: ") + text);
   svg.setAttribute("shape-rendering", "crispEdges");
-  const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", n); bg.setAttribute("height", n); bg.setAttribute("style", "fill:var(--sh-paper,#fcf4f4)"); svg.appendChild(bg);
-  const fg = document.createElementNS(NS, "path"); fg.setAttribute("d", d); fg.setAttribute("style", "fill:var(--sh-ink,#3c432e)"); svg.appendChild(fg);
+  const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", n); bg.setAttribute("height", n); bg.setAttribute("style", "fill:var(--sh-qr-bg,#fcf4f4)"); svg.appendChild(bg);
+  const fg = document.createElementNS(NS, "path"); fg.setAttribute("d", d); fg.setAttribute("style", "fill:var(--sh-qr-fg,#3c432e)"); svg.appendChild(fg);
   return svg;
 };
 

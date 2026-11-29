@@ -2,6 +2,8 @@
 """Builds bryanzhang.fun as plain static files, plus a one-file preview.
 
   python3 build.py            -> ./public (the real site) and ./preview.html
+  python3 build.py art        -> the icon PNGs and the games-hub pictures in ./static/img
+                                 (needs Playwright with Chromium; see "Art" in README.md)
 
 Pages are defined once below. The real site gets one folder per page with
 live embeds; the preview swaps embeds and photos for labelled slots, because
@@ -128,9 +130,13 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .gamehead p{font-size:.98rem}
 
 /* games hub */
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
-.game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.game .art{width:100%;height:auto;aspect-ratio:3/2;background:#1d4a33;color:#f9dde3;font-size:.85rem}
+.game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .btn{align-self:flex-start;margin-top:auto}
+.game h2 [lang="zh"]{white-space:nowrap}
+@media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 
 /* cards */
@@ -148,6 +154,22 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .foot{border-top:1.5px solid var(--rule);padding:26px 0 40px;font-size:.92rem}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 20px}
+.theme{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
+.theme button{font:inherit;color:var(--olive);background:none;border:0;border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.theme button[aria-pressed="true"]{color:var(--ink);font-weight:600;text-decoration:none}
+
+/* olive night: the dark theme (Bryan's pick, Nov 29). The effective theme is on the root element
+   as data-theme, set before first paint by the script at the top of every page's head; the
+   setting ("sh-theme": auto, light or dark) is shared with the games. Photos, card scans, the
+   hub pictures and the framed pages keep their own colours. */
+html[data-theme="dark"]{--blush:#23281A;--petal:#343B27;--paper:#343B27;--olive:#F3C6CF;--ink:#F9DDE3;--rule:#4A5238;color-scheme:dark}
+html[data-theme="dark"] .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
+html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
+html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
+html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
+html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
+html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
@@ -163,6 +185,46 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 FAVICON = ("data:image/svg+xml," +
            "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23EBC3CA'/%3E%3Cpath fill='%234C5327' d='M6 39.1H11.2Q11.4 40.3 12.4 41Q13.4 41.8 15 41.8Q16.4 41.8 17.3 41.2Q18.1 40.6 18.1 39.7Q18.1 38.7 17.1 38.2Q16.1 37.7 13.8 37.1Q11.5 36.5 10.1 36Q8.6 35.4 7.5 34.1Q6.5 32.9 6.5 30.8Q6.5 29.1 7.5 27.7Q8.5 26.3 10.3 25.5Q12.1 24.7 14.6 24.7Q18.3 24.7 20.5 26.5Q22.7 28.3 22.9 31.5H17.9Q17.8 30.2 16.9 29.5Q16 28.8 14.5 28.8Q13.1 28.8 12.3 29.3Q11.5 29.8 11.5 30.8Q11.5 31.8 12.6 32.3Q13.6 32.9 15.8 33.4Q18 34 19.5 34.6Q20.9 35.2 22 36.4Q23 37.7 23.1 39.7Q23.1 41.5 22.1 42.9Q21.1 44.3 19.3 45.1Q17.4 45.9 15 45.9Q12.5 45.9 10.5 45Q8.5 44.1 7.3 42.5Q6.1 41 6 39.1ZM39.4 24.7Q42 24.7 44.1 26Q46.3 27.3 47.5 29.7Q48.8 32.1 48.8 35.2Q48.8 38.4 47.5 40.8Q46.3 43.2 44.1 44.6Q42 45.9 39.4 45.9Q37.1 45.9 35.3 45Q33.6 44.1 32.6 42.6V45.6H27.4V18.1H32.6V28Q33.6 26.5 35.3 25.6Q37.1 24.7 39.4 24.7ZM38 29.2Q36.6 29.2 35.3 30Q34.1 30.7 33.3 32.1Q32.6 33.4 32.6 35.3Q32.6 37.1 33.3 38.5Q34.1 39.9 35.3 40.6Q36.6 41.3 38 41.3Q39.4 41.3 40.7 40.6Q41.9 39.9 42.7 38.5Q43.4 37.1 43.4 35.2Q43.4 33.4 42.7 32Q41.9 30.6 40.7 29.9Q39.4 29.2 38 29.2ZM51.6 42.8Q51.6 41.5 52.5 40.6Q53.4 39.7 54.8 39.7Q56.2 39.7 57.1 40.6Q58 41.5 58 42.8Q58 44.1 57.1 45Q56.2 45.8 54.8 45.8Q53.4 45.8 52.5 45Q51.6 44.1 51.6 42.8Z'/%3E%3C/svg%3E")
+
+# Light or dark. THEME_HEAD is the shared contract's script, character for character: the games
+# carry the same one. It goes first in <head> after the charset so the right theme is on the root
+# element before anything paints. THEME_META follows the two meta tags and brings them into line;
+# THEME_JS (end of body) runs the footer control and follows the setting, other tabs and, on
+# "auto", the device.
+THEME_HEAD = ('<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);'
+              'document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>')
+THEME_META = ('<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#F3C6CF">\n'
+              '<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;'
+              'document.querySelector(\'meta[name="color-scheme"]\').content="dark";document.querySelector(\'meta[name="theme-color"]\').content="#23281A";})();</script>')
+THEME_CONTROL = ('<div class="theme" role="group" aria-label="Theme"><span>theme:</span>'
+                 '<button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span>'
+                 '<button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span>'
+                 '<button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div>')
+THEME_JS = """<script>
+(function(){
+  var K="sh-theme",root=document.documentElement,mq=null,mem=null;
+  try{mq=matchMedia("(prefers-color-scheme: dark)");}catch(e){}
+  function get(){var t=mem;try{t=localStorage.getItem(K);}catch(e){}return t==="dark"||t==="light"?t:"auto";}
+  function meta(n,v){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m);}if(m.getAttribute("content")!==v)m.setAttribute("content",v);}
+  function apply(){
+    var t=get(),d=t==="dark"||(t!=="light"&&!!mq&&mq.matches),v=d?"dark":"light";
+    if(root.dataset.theme!==v)root.dataset.theme=v;
+    meta("theme-color",d?"#23281A":"#F3C6CF");meta("color-scheme",v);
+    var bs=document.querySelectorAll("[data-set-theme]");
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-set-theme")===t?"true":"false");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-set-theme]");if(!b)return;
+    mem=b.getAttribute("data-set-theme");try{localStorage.setItem(K,mem);}catch(x){}
+    apply();window.dispatchEvent(new Event("sh-theme"));
+  });
+  window.addEventListener("sh-theme",apply);
+  window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply();});
+  window.addEventListener("pageshow",apply);
+  if(mq){var dev=function(){if(get()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",dev);else if(mq.addListener)mq.addListener(dev);}
+  apply();
+})();
+</script>"""
 
 NAV = [("cards", "Holiday Card"), ("games", "Games"), ("drink-diary", "Drink Diary"), ("about", "About")]
 
@@ -362,6 +424,22 @@ def home(c):
 """
 
 
+# The pictures on the games hub: each is a 1200x800 crop of the game's own cards or tiles on club
+# baize, made by `python3 build.py art` from the live game pages (never redrawn by hand).
+HUB_ART = {
+    "14-points": "A 9 of spades and a 5 of hearts on green baize, making 14.",
+    "sheng-ji": "A Sheng Ji trick on green baize: a king of clubs, a 10 of diamonds and a 5 of spades, taken by the big joker.",
+    "mahjong": "Mahjong tiles on green baize: east, south, red dragon and green dragon, with one tile face down.",
+}
+
+
+def hub_art(c, key):
+    if c.preview:
+        return ""   # the preview host blocks images
+    return (f'<img class="art" src="/img/hub/{key}.webp" width="1200" height="800" alt="{e(HUB_ART[key])}" '
+            f'loading="lazy" decoding="async">')
+
+
 def games(c):
     return f"""
 <div class="stack">
@@ -370,22 +448,31 @@ def games(c):
 </div>
 <div class="games">
   <div class="game">
+    {hub_art(c, '14-points')}
+    <div class="body">
     <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
     <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
+    </div>
   </div>
   <div class="game">
+    {hub_art(c, 'sheng-ji')}
+    <div class="body">
     <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
+    </div>
   </div>
   <div class="game">
+    {hub_art(c, 'mahjong')}
+    <div class="body">
     <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
     <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
+    </div>
   </div>
 </div>
 {"" if c.preview else DAILY_STATE}
@@ -507,7 +594,8 @@ def footer(c):
     return (f'<footer class="foot"><div class="wrap"><div class="links">'
             f'<span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span>'
             f'<a href="{c.link("privacy")}">Privacy policy (it\'s short)</a></div>'
-            f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>')
+            f'{THEME_CONTROL}'
+            f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>{THEME_JS}')
 
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -524,7 +612,9 @@ def real_page(key):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+{THEME_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_META}
 <title>{e(full)}</title>
 <meta name="description" content="{e(p['desc'])}">
 <link rel="canonical" href="{ORIGIN}{path}">
@@ -614,7 +704,9 @@ addEventListener('hashchange',show); show();
 <html lang="en">
 <head>
 <meta charset="utf-8">
+{THEME_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_META}
 <title>bryanzhang.fun rebuild preview</title>
 <link rel="icon" href="{FAVICON}">
 {FONTS}
@@ -634,7 +726,127 @@ section[hidden]{{display:none}}
         f.write(doc)
 
 
+# ---------------------------------------------------------------------------
+# Art: `python3 build.py art` renders the icon PNGs and the games-hub pictures
+# into ./static/img with headless Chromium (pip install playwright; playwright
+# install chromium). It is not part of the normal build. Run a normal build
+# first, because it drives the pages in ./public.
+#   icons: static/shared/icon-<game>.svg -> static/img/icon-<game>-{180,192,512}.png
+#          and icon-<game>-maskable-512.png (the same drawing at 86% so it sits
+#          inside the round mask's safe zone). The machine needs a CJK font for
+#          the two Chinese characters (fc-list | grep -i cjk).
+#   hub:   opens each game, builds the scene out of the game's own elements
+#          (14 Points cardEl on its felt; a Sheng Ji trick drawn by renderFelt;
+#          Mahjong tileEl on the club baize) and saves a 375x250 crop at 3.2x,
+#          i.e. 1200x800, as static/img/hub/<game>.webp. Needs Pillow for WebP.
+#          It reaches into the games by name (cardEl, CARDS, R, G, renderFelt,
+#          tileEl): if a game renames one, change it here.
+ART_GAMES = ["14-points", "sheng-ji", "mahjong"]
+ART_BAIZE = "background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;border-radius:22px;box-shadow:inset 0 0 0 2px #d9b76a;"
+ART_STAGE = """(parent, cls, css)=>{
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+  document.querySelectorAll('.sh-menubtn,.sh-mark,.sh-moments,.sh-say,.sh-title').forEach(e=>e.style.display='none');
+  const wood=document.createElement('div');
+  wood.style.cssText='position:fixed;left:0;top:0;width:375px;height:250px;background:#6b4426;z-index:99998';
+  document.body.appendChild(wood);
+  const st=document.createElement('div'); st.id='hubStage'; if(cls) st.className=cls;
+  st.style.cssText='position:fixed;left:0;top:0;width:375px;height:250px;box-sizing:border-box;margin:0;padding:0;z-index:99999;overflow:hidden;min-height:0;flex:none;'+(css||'');
+  st.style.setProperty('box-shadow','inset 0 0 0 2px #d9b76a','important');
+  (parent?document.querySelector(parent):document.body).appendChild(st);
+  return st;
+}"""
+ART_SCENES = {
+    # a 9 of spades and a 5 of hearts, the game's own cards with their point badges, on its felt
+    "14-points": ("""()=>{
+  const st=(%s)('#gameScreen .table-grid','felt','');
+  const put=(c,l,t,r)=>{const e=cardEl(c);e.style.cssText+=';--w:74px;position:absolute;left:'+l+'px;top:'+t+'px;transform:rotate('+r+'deg);margin:0';st.appendChild(e);};
+  put({id:-1,suit:'spades',value:9,pts:4,label:'9'},96,54,-14); put({id:-2,suit:'hearts',value:5,pts:3,label:'5'},176,44,9);
+  const eq=document.createElement('div'); eq.textContent='= 14';
+  eq.style.cssText='position:absolute;right:30px;bottom:22px;font:italic 700 34px Georgia,"Times New Roman",serif;color:#d9b76a;line-height:1';
+  st.appendChild(eq);
+}""" % ART_STAGE, 900, True),
+    # the engine's current trick, drawn by the game's renderFelt: 5 of spades led, the big joker takes it
+    "sheng-ji": ("""()=>{
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
+  document.querySelectorAll('.sh-menubtn,.sh-mark,.sh-moments,.sh-say').forEach(e=>e.style.display='none');
+  window.SH_PAUSED=true;
+  const r=R(), me=G.viewer, find=(s,k)=>CARDS.find(c=>c.s===s&&c.r===k); G.dealing=false; G.feltMsg='';
+  r.trick=[{seat:(me+1)%4,cards:[find('S',5)]},{seat:(me+2)%4,cards:[find('C',13)]},{seat:(me+3)%4,cards:[find('D',10)]},{seat:me,cards:[find('J',16)]}];
+  document.documentElement.style.setProperty('--tw','52px');
+  renderFelt();
+  window.renderFelt=()=>{};   // the deal still running behind must not draw over the scene
+  const felt=document.getElementById('felt');
+  if(!felt.querySelector('.slot.p0.win')||felt.querySelectorAll('.slot .card').length!==4) throw new Error('the trick did not draw as expected');
+  for(const e of felt.children) if(!e.classList.contains('slot')) e.style.display='none';
+  const wood=document.createElement('div'); wood.id='hubStage';
+  wood.style.cssText='position:fixed;left:0;top:0;width:375px;height:250px;background:#6b4426;z-index:99998'; document.body.appendChild(wood);
+  felt.style.cssText+=';position:fixed;left:0;top:0;width:375px;box-sizing:border-box;margin:0;z-index:99999;transform:none;min-height:0;max-height:none';
+  felt.style.setProperty('height','250px','important'); felt.style.setProperty('box-shadow','inset 0 0 0 2px #d9b76a','important');
+  for(const s of felt.querySelectorAll('.slot')){ if(s.classList.contains('p2')) s.style.top='12px'; if(s.classList.contains('p0')) s.style.bottom='12px'; if(s.classList.contains('p1')) s.style.right='58px'; if(s.classList.contains('p3')) s.style.left='58px'; }
+}""", 375, True),
+    # winds and dragons and one tile face down, the game's own tiles
+    "mahjong": ("""()=>{
+  const st=(%s)(null,'',%r+'display:flex;align-items:center;justify-content:center;gap:5px');
+  [27,28,33,32,null].forEach((k)=>{const e=tileEl(k);e.style.setProperty('--tw','52px');if(k==null){e.style.marginLeft='12px';e.style.transform='translateY(-10px)';}st.appendChild(e);});
+}""" % (ART_STAGE, ART_BAIZE), 900, False),
+}
+
+
+def build_art():
+    import asyncio, functools, http.server, io, threading
+    from playwright.async_api import async_playwright
+    from PIL import Image
+    here = os.path.dirname(os.path.abspath(__file__))
+    img = os.path.join(here, "static", "img")
+    os.makedirs(os.path.join(img, "hub"), exist_ok=True)
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=OUT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    async def run():
+        async with async_playwright() as pw:
+            b = await pw.chromium.launch()
+            for g in ART_GAMES:
+                with open(os.path.join(here, "static", "shared", f"icon-{g}.svg")) as f:
+                    svg = f.read()
+                for size, scale, name in [(180, 1, f"icon-{g}-180.png"), (192, 1, f"icon-{g}-192.png"), (512, 1, f"icon-{g}-512.png"), (512, .86, f"icon-{g}-maskable-512.png")]:
+                    p = await b.new_page(viewport={"width": size, "height": size})
+                    await p.set_content(f'<!doctype html><html lang="zh-Hans"><body style="margin:0;background:#f3c6cf;width:{size}px;height:{size}px;overflow:hidden">'
+                                        f'<div style="width:{size}px;height:{size}px;transform:scale({scale})">{svg.replace("<svg ", f"<svg width={size} height={size} style=display:block ", 1)}</div></body></html>')
+                    await p.evaluate("document.fonts.ready.then(()=>1)")
+                    await p.screenshot(path=os.path.join(img, name), clip={"x": 0, "y": 0, "width": size, "height": size})
+                    await p.close()
+                js, width, play = ART_SCENES[g]
+                ctx = await b.new_context(viewport={"width": width, "height": 800}, device_scale_factor=3.2, color_scheme="light", reduced_motion="reduce")
+                await ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+                await ctx.add_init_script('try{localStorage.setItem("sh-theme","light");localStorage.setItem("sh-sj-v1",\'{"played":true}\')}catch(e){}')
+                p = await ctx.new_page()
+                await p.goto(f"{base}/{g}/")
+                await p.wait_for_timeout(900)
+                if play:
+                    await p.click("[data-act=play]")
+                    await p.wait_for_timeout(1500)
+                await p.evaluate(js)
+                await p.wait_for_timeout(300)
+                shot = Image.open(io.BytesIO(await p.screenshot(clip={"x": 0, "y": 0, "width": 375, "height": 250}))).convert("RGB")
+                assert shot.size == (1200, 800), shot.size
+                shot.save(os.path.join(img, "hub", f"{g}.webp"), "WEBP", quality=86, method=6)
+                await ctx.close()
+                print("art:", g)
+            await b.close()
+    asyncio.run(run())
+    srv.shutdown()
+    print("icons and hub pictures written to static/img; run `python3 build.py` to copy them into public/")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["art"]:
+        build_art()
+        sys.exit(0)
     build_site()
     build_preview()
     n = sum(len(fs) for _, _, fs in os.walk(OUT))

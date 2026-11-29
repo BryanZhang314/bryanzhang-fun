@@ -5,12 +5,14 @@
    Only a short list is ever kept: the three game pages, the games hub, their
    shared files and the web font. Each is stored once under its path, whatever
    its query string (?room=AB2C, ?daily=1, ?v=6), so the cache cannot grow with
-   use. Everything else (the relay, the drink diary, the home page, images,
-   audio) is not touched by this file at all. */
+   use. The hub's three pictures (/img/hub/<game>.webp, about 20KB each) are
+   kept too, so the hub is whole with no signal. Everything else (the relay,
+   the drink diary, the home page, every other image, audio) is not touched by
+   this file at all. */
 const CACHE = "bzf-v2";
 const PAGES = ["/14-points/", "/sheng-ji/", "/mahjong/", "/games/"];
 const FIRST = PAGES.concat(["/shared/shell.js", "/shared/shell.css", "/site.css"]);
-const KEEP = /^\/(?:(?:14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+)$/;
+const KEEP = /^\/(?:(?:14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+|img\/hub\/(?:14-points|sheng-ji|mahjong)\.webp)$/;
 const FONT = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 const FONT_MAX = 16;                                   // font files and their stylesheets, newest kept
 

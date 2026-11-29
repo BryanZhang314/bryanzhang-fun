@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3C6CF">
+<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;document.querySelector('meta[name="color-scheme"]').content="dark";document.querySelector('meta[name="theme-color"]').content="#23281A";})();</script>
 <title>Privacy · Bryan&#x27;s Cyber-Physiognomy</title>
 <meta name="description" content="What this site collects and why. It&#x27;s short.">
 <link rel="canonical" href="https://www.bryanzhang.fun/privacy/">
@@ -31,6 +35,30 @@
   <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a> and we'll take care of it.</p>
 </div>
 </div></main>
-<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer>
+<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><div class="theme" role="group" aria-label="Theme"><span>theme:</span><button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span><button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer><script>
+(function(){
+  var K="sh-theme",root=document.documentElement,mq=null,mem=null;
+  try{mq=matchMedia("(prefers-color-scheme: dark)");}catch(e){}
+  function get(){var t=mem;try{t=localStorage.getItem(K);}catch(e){}return t==="dark"||t==="light"?t:"auto";}
+  function meta(n,v){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m);}if(m.getAttribute("content")!==v)m.setAttribute("content",v);}
+  function apply(){
+    var t=get(),d=t==="dark"||(t!=="light"&&!!mq&&mq.matches),v=d?"dark":"light";
+    if(root.dataset.theme!==v)root.dataset.theme=v;
+    meta("theme-color",d?"#23281A":"#F3C6CF");meta("color-scheme",v);
+    var bs=document.querySelectorAll("[data-set-theme]");
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-set-theme")===t?"true":"false");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-set-theme]");if(!b)return;
+    mem=b.getAttribute("data-set-theme");try{localStorage.setItem(K,mem);}catch(x){}
+    apply();window.dispatchEvent(new Event("sh-theme"));
+  });
+  window.addEventListener("sh-theme",apply);
+  window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply();});
+  window.addEventListener("pageshow",apply);
+  if(mq){var dev=function(){if(get()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",dev);else if(mq.addListener)mq.addListener(dev);}
+  apply();
+})();
+</script>
 </body>
 </html>

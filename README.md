@@ -69,11 +69,61 @@ call: `window.SHELL && SHELL.qr(...)`):
 - `SHELL.options()` leaves the title for the game's setup screen, as the
   title's "options" button does. Returns `false` during a game.
 
+### Light and dark ("olive night")
+One setting for the three games and the site pages.
+
+- **The setting** is the `localStorage` key `sh-theme`: `"auto"` (also when
+  missing), `"light"` or `"dark"`. On auto the device decides.
+- **The theme in force** is on the root element:
+  `document.documentElement.dataset.theme` is `"dark"` or `"light"`. Every dark
+  style, in every file, is scoped under `html[data-theme="dark"]`. No stylesheet
+  uses a `prefers-color-scheme` media query.
+- **Before first paint** each page runs the same one-line inline script, first in
+  `<head>` after the charset. For the site pages it is `THEME_HEAD` in
+  `build.py`; each game file carries its own copy. Keep them identical. A page
+  without it still gets the theme from `shell.js`, a moment later.
+- **Changing it:** write `sh-theme`, set the dataset by the same rule, set
+  `<meta name="theme-color">` (`#23281A` dark, `#F3C6CF` light) and
+  `<meta name="color-scheme">`, then `window.dispatchEvent(new Event("sh-theme"))`.
+  `SHELL.setTheme("auto" | "light" | "dark")` does all of that in a game;
+  `SHELL.theme()` returns the setting. The site's control is in the footer
+  (`THEME_CONTROL` and `THEME_JS` in `build.py`).
+- **Who listens:** `shell.js` and the footer script both follow the `sh-theme`
+  event, a change made in another tab, and the device while the setting is auto.
+- **Colours:** ground `#23281A`, panels `#343B27`, text `#F9DDE3`, secondary
+  text `#D9C3C8`, lines `#4A5238`, main button `#F3C6CF` with `#23281A` text and
+  a `#B98894` edge, gold `#D9B76A`. The shell's are at the end of `shell.css`,
+  the site's at the end of `CSS` in `build.py`. Baize, card faces, tiles,
+  photos and QR codes keep their light-theme colours; the two framed pages
+  (card sign-up, Drink Diary) are other sites and stay light.
+- **A colour per game** on the title screen (main button, the "next" ladder
+  mark, the "new today" pill): 14 Points gilt `#76541D`, Sheng Ji red `#A3322A`,
+  Mahjong jade `#2C5C3B`, set as `--sh-acc` on `body.sh-p14` / `.sh-sj` /
+  `.sh-mj` in `shell.css`. In the dark theme the main button is pink for all
+  three and only the ladder mark keeps the colour.
+
+### Art: icons and the hub pictures
+`python3 build.py art` makes these again (it needs Playwright with Chromium,
+Pillow, and a CJK font on the machine; run a normal build first, and one after).
+
+- **Icons.** The drawings are `static/shared/icon-<game>.svg` (512 box, pink
+  ground, text set in fonts the device has). The command renders each to
+  `static/img/icon-<game>-180.png`, `-192.png`, `-512.png`, and
+  `icon-<game>-maskable-512.png`, which is the same drawing at 86% so nothing is
+  cut by a round mask. The webmanifests list the SVG, the 192, the 512 and the
+  maskable one; each game's `apple-touch-icon` is its 180.
+- **Hub pictures.** `static/img/hub/<game>.webp`, 1200x800. The command opens
+  each game page and builds the scene from the game's own elements, so the
+  pictures change when the cards or tiles do: 14 Points `cardEl` cards on its
+  felt, a Sheng Ji trick drawn by the game's `renderFelt`, Mahjong `tileEl`
+  tiles on the club baize. It screenshots a 375x250 box at 3.2x. The scenes are
+  `ART_SCENES` in `build.py`; the alt text is `HUB_ART`.
+
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
-keeps only the three game pages, `/games/`, `site.css`, the files in `/shared/`
-and up to 16 web-font files. Each page is kept once under its path, whatever
+keeps only the three game pages, `/games/`, `site.css`, the files in `/shared/`,
+the hub's three pictures and up to 16 web-font files. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.
