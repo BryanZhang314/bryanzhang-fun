@@ -426,12 +426,12 @@ class Ctx:
             return ""   # the stand-in carries its own link
         return f'<a class="quiet own" href="{e(EMBEDS[key])}">Open it on its own page</a>'
 
-    def slot(self, kind, src, alt, caption="", w=None, h=None):
+    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False):
         cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ""
         if self.preview:
             return f'<figure class="slot {kind} empty"><div class="missing">Image goes here</div>{cap}</figure>'
         dims = f' width="{w}" height="{h}"' if w and h else ""
-        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims} loading="lazy">{cap}</figure>'
+        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>{cap}</figure>'
 
 # The welcome clip from the old site's header. It starts on its own once per browser
 # session. Browsers block sound until the visitor has touched the page, so when the
@@ -533,11 +533,11 @@ HUB_ART = {
 }
 
 
-def hub_art(c, key):
+def hub_art(c, key, eager=False):
     if c.preview:
         return ""   # the preview host blocks images
     return (f'<img class="art" src="/img/hub/{key}.webp" width="1200" height="800" alt="{e(HUB_ART[key])}" '
-            f'loading="lazy" decoding="async">')
+            f'{"" if eager else 'loading="lazy" '}decoding="async">')
 
 
 def games(c):
@@ -548,7 +548,7 @@ def games(c):
 </div>
 <div class="games">
   <div class="game">
-    {hub_art(c, '14-points')}
+    {hub_art(c, '14-points', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
     <h2>14 Points</h2>
@@ -558,7 +558,7 @@ def games(c):
     </div>
   </div>
   <div class="game">
-    {hub_art(c, 'sheng-ji')}
+    {hub_art(c, 'sheng-ji', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
     <h2>Sheng Ji <span lang="zh-Hans">升级</span></h2>
@@ -568,7 +568,7 @@ def games(c):
     </div>
   </div>
   <div class="game">
-    {hub_art(c, 'mahjong')}
+    {hub_art(c, 'mahjong', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
     <h2>Mahjong <span lang="zh-Hans">麻将</span></h2>
@@ -612,7 +612,7 @@ CARD_YEARS = [
     ("2025", "Alhambra", [("2025-front.webp", 620, 838), ("2025-back.webp", 624, 855)]),
     ("2024", "HD Museum", [("2024-front.webp", 593, 804), ("2024-back.webp", 614, 806)]),
     ("2023", "Tokyo", [("2023-front.webp", 606, 798), ("2023-back.webp", 594, 791)]),
-    ("2022", "New Jersey", [("2022.webp", 1309, 837)]),
+    ("2022", "New Jersey", [("2022.webp", 1300, 831)]),
     ("2021", "Harlem", [("2021.webp", 695, 884)]),
 ]
 # The card list's year and whether it is taking names. These two are the only place to change
@@ -621,7 +621,7 @@ CARD_YEARS = [
 LIST_YEAR = CARD_YEARS[0][0]
 LIST_OPEN = True
 FIRST_CARD_YEAR = CARD_YEARS[-1][0]
-HOME_PHOTO = "/img/home-photo.jpg"
+HOME_PHOTO = "/img/home-photo.webp"
 
 
 def cards(c):
@@ -661,7 +661,7 @@ def about(c):
     <p>Every year I send holiday cards to friends and family, and Xingjia has since joined in. This site started as the card sign-up. Then I added games, and then a drink diary. Nothing here is for sale.</p>
     <div class="row"><a class="btn" href="{c.link('cards')}">Get on the card list</a></div>
   </div>
-  {c.slot('photo', HOME_PHOTO, 'A person in a pink hat and sunglasses standing in a field of pink flowers', '', 800, 1000)}
+  {c.slot('photo', HOME_PHOTO, 'A person in a pink hat and sunglasses standing in a field of pink flowers', '', 800, 1000, eager=True)}
 </div>
 """
 

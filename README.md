@@ -12,7 +12,7 @@ Edit copy and pages in `build.py`; never edit `public/` by hand.
 committing any change to `build.py` or `static/`.
 
 ## Images
-Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.jpg`)
+Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.webp`)
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
 the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
 The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
