@@ -207,6 +207,12 @@ body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;fo
 .pzpond .nm{flex:none;width:5.2rem;font-size:.8rem;font-weight:700;line-height:1.3;} .pzpond .w{color:var(--red);} .pzpond .lz{background:var(--red);color:#fff;border-radius:4px;padding:0 .3rem;font-size:.7rem;}
 .pzpond .tl{display:flex;flex-wrap:wrap;gap:1px;--tw:17px;align-items:flex-end;} .pzpond .tl .gap{width:5px;} .pzpond .tile.lz{outline:2px solid var(--red);outline-offset:-1px;} .pzpond .tile.called{opacity:.45;}
 .pzhand{flex-wrap:nowrap;--tw:min(34px, calc((100vw - 84px) / 14.6));margin:.2rem 0 .3rem;padding-top:8px;} .pzhand .tile.tap{cursor:pointer;} .pzhand .tile.drawn{margin-left:6px;}
+.pzboard{list-style:none;margin:.4rem 0 .3rem;padding:0;display:flex;flex-direction:column;gap:.15rem;max-height:13rem;overflow:auto;}
+.pzboard li{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto auto;gap:.5rem;align-items:baseline;padding:.2rem .4rem;border:1.5px solid transparent;border-radius:6px;font-weight:700;font-size:.95rem;}
+.pzboard li.me{background:#fff;border-color:var(--ink);font-weight:900;} .pzboard .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#pzbAsk input{flex:1 1 9rem;min-width:0;}
+.pzpast{display:flex;flex-direction:column;gap:.3rem;margin:.4rem 0;}
+.pzday{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;font-family:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:.45rem .6rem;text-align:left;cursor:pointer;}
 .pzverdict{font-weight:900;font-size:1.1rem;margin:.5rem 0 .2rem;} .pzverdict.ok{color:var(--good);} .pzverdict.no{color:var(--red);}
 
 /* tall phones: the hand on two rows, at a size you can read */
@@ -2467,6 +2473,13 @@ const STR = {
   tk_wow:["Nice hand.|Wow.|Well played.", "好牌。|厉害。|打得好。"], tk_draw:["So close.|Nobody? Fine.|Next one.", "差一点。|都没和？行吧。|下一局。"],
   tk_q:["Nice hand!|Ouch.|Good game.|Your turn 😄|Thinking…|Lucky!|Unlucky.|Thanks!", "好牌！|哎哟。|打得不错。|该你了😄|想一下……|运气真好！|真倒霉。|谢谢！"],
   pzTitle:["daily puzzle", "每日一题"], pzSub:["three hands, the same for everyone today", "三道题，今天所有人都一样"], pzSubDone:["done today: {k} of {n}", "今天已完成：{n}题对{k}题"], pzStreak:["{n}-day streak", "连续{n}天"],
+  pbTitle:["today's board", "今日榜单"], pbName:["your name", "你的名字"], pbPost:["post my result", "上榜"], pbNeedName:["Type a name first.", "先输入名字。"],
+  pbEmpty:["Nobody has posted yet.", "还没有人上榜。"], pbEmptyFirst:["Nobody has posted yet. Be the first.", "还没有人上榜，来做第一个。"], pbPosted:["Posted.", "已上榜。"],
+  pbKept:["That name already has a result today ({k} of {n}). It stands.", "这个名字今天已经上榜（{n}题对{k}题），以那次为准。"], pbFull:["Today's board is full.", "今天的榜单满了。"],
+  pbSlow:["Too many posts from here. Try again in a few minutes.", "这里提交太频繁，过几分钟再试。"], pbNoPost:["Couldn't reach the board. Your result isn't posted.", "连不上榜单，成绩还没提交。"], pbNoReach:["Couldn't reach the board.", "连不上榜单。"],
+  pbRetry:["try again", "再试一次"], pbScore:["{k} of {n}", "{n}题对{k}"], pbAfter:["Finish today's three hands to post your result.", "做完今天三道题就能上榜。"], pbRule:["Ranked by hands right, then streak, then who posted first.", "按答对题数、连续天数、提交先后排名。"],
+  ppTitle:["past puzzles", "往日题目"], ppNote:["The last 30 days. A replay is practice: your streak, saved results and the board stay as they are.", "最近30天。重做只是练习，不影响连续天数、已存成绩和榜单。"], ppNot:["not played", "没做"],
+  ppTag:["practice · {d}", "练习 · {d}"], ppDone:["{k} of {n} in practice", "练习：{n}题对{k}题"], ppDoneNote:["Practice only. Nothing was saved.", "只是练习，没有保存。"], ppBack:["back to the list", "回到列表"], ppToday:["back to today", "回到今天"], ppDealing:["Dealing that day's hands…", "正在发那天的牌……"],
   pzDealing:["Dealing today's hands…", "正在发今天的牌……"], pzNone:["Couldn't deal today's puzzles. Try again in a moment.", "今天的题没发出来，稍后再试。"],
   pzNo:["{n} of {m}", "{n} / {m}"], pzType_speed:["speed", "牌效"], pzType_lizhi:["lizhi or quiet", "立直判断"], pzType_fold:["push or fold", "攻守判断"],
   pzQ_speed:["Nobody is threatening. What do you discard?", "没有人威胁你。打哪张？"], pzQ_lizhi:["Discarding the {t} makes you tingpai. Lizhi, or stay quiet?", "打{t}就听牌。立直还是默听？"], pzQ_fold:["{n} has called lizhi. What do you discard?", "{n}立直了。打哪张？"],
@@ -4107,13 +4120,23 @@ function renderChat(){
    and a position is kept only when the adviser's answer is clear-cut (a real gap between
    the best discard and the rest). answers are graded against the same adviser as suggest. */
 const PZ_KEY = "riichi-daily-v1";
-const PZ = { M:null, date:null, list:null, i:0, busy:false, store:null };
+const PZ = { M:null, date:null, list:null, i:0, busy:false, store:null, view:null, prac:null, want:null, cache:{}, bseq:0 };
 function pzRng(str){ let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } let a = h >>> 0;
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
 const pzToday = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const pzLive = (ds) => ds && (ds.last === pzToday() || ds.last === pzYesterday(pzToday())) ? (ds.streak || 0) : 0;   // a streak only counts while it is still alive
 const pzYesterday = (ds) => { const [y, m, d] = ds.split("-").map(Number), x = new Date(y, m - 1, d - 1); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
-function pzLoad(){ try { PZ.store = JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}; } catch(e){ PZ.store = {}; } return PZ.store; }
+function pzLoad(){ try { PZ.store = JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}; } catch(e){ PZ.store = {}; } pzKeep(PZ.store); return PZ.store; }
+/* each finished day is kept as a short string, "110" = right, right, wrong, for the past-puzzles list.
+   a store from before this was added only holds its latest day; that one is carried over here */
+function pzKeep(s){
+  if (!s.hist || typeof s.hist !== "object" || Array.isArray(s.hist)) s.hist = {};
+  if (s.date && Array.isArray(s.ans) && s.ans.length && s.ans.every(Boolean) && !s.hist[s.date]) s.hist[s.date] = s.ans.map(a => a.ok ? "1" : "0").join("");
+  const ks = Object.keys(s.hist).sort(); while (ks.length > 60) delete s.hist[ks.shift()];
+}
+/* the board's day number: days since 2025-01-01 by the phone's own calendar, the same rule as 14 points */
+const pzDayNum = (ds) => { const [y, m, d] = ds.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2025, 0, 1)) / 86400000); };
+const pzAns = () => PZ.prac ? PZ.prac.ans : PZ.store.ans;
 function pzSave(){ try { localStorage.setItem(PZ_KEY, JSON.stringify(PZ.store)); } catch(e){} }
 /* is this turn a good puzzle of some kind? returns [type, puzzle] or null */
 function pzConsider(st, o){
@@ -4170,7 +4193,114 @@ async function pzGenerate(date){
   for (const k of ["lizhi", "fold"]) if (!found[k] && alt[k]) found[k] = alt[k];
   return ["speed", "lizhi", "fold"].map(k => found[k]).filter(Boolean);
 }
+/* ---------- today's board ----------
+   results live on the room relay's board (always the /sj one, whichever relay a room uses): hands right
+   out of three, plus the current streak. a name is typed once and kept on this device under the same
+   key as 14 points, so one name serves both. one post a day. the board never shows anyone's answers. */
+const BOARD_KEY = "14points-board-v1";
+function boardSavedName(){ try { return String((JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""); } catch(e){ return ""; } }
+async function boardCall(path, obj, get){
+  const url = relayUrl() + path;
+  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
+    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+  return j;
+}
+/* res: { score, streak } once today's hands are all answered; null when just looking */
+function pzBoard(host, res){
+  const seq = ++PZ.bseq, s = PZ.store, date = PZ.date, day = pzDayNum(date);
+  host.innerHTML = ""; host.id = "pzBoard";
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; host.appendChild(e); return e; };
+  mk("div", "lbl2", t("pbTitle"));
+  const ask = mk("div", "row hidden"); ask.id = "pzbAsk";
+  const inp = document.createElement("input"); inp.id = "pzbName"; inp.maxLength = 20; inp.autocomplete = "nickname"; inp.placeholder = t("pbName"); inp.setAttribute("aria-label", t("pbName"));
+  const pb = document.createElement("button"); pb.className = "btn small"; pb.id = "pzbPost"; pb.type = "button"; pb.textContent = t("pbPost"); ask.append(inp, pb);
+  const msg = mk("div", "tiny"); msg.id = "pzbMsg"; msg.setAttribute("aria-live", "polite");
+  const list = mk("ol", "pzboard"); list.id = "pzbList";
+  mk("div", "tiny", t("pbRule"));
+  const live = () => seq === PZ.bseq && host.isConnected;
+  const say = (key, vars, retry) => { msg.textContent = key ? t(key, vars) : ""; if (retry){ const b = document.createElement("button"); b.className = "btn ghost small"; b.id = "pzbRetry"; b.type = "button"; b.textContent = t("pbRetry"); b.addEventListener("click", retry); msg.append(" ", b); } };
+  const draw = (rows, mine) => {
+    list.innerHTML = ""; const key = String(mine || "").trim().toLowerCase();
+    rows.forEach((r, i) => { const li = document.createElement("li"), me = key && String(r.name).trim().toLowerCase() === key; if (me) li.className = "me";
+      li.innerHTML = '<span class="tiny">' + (i + 1) + '.</span><span class="bn">' + esc(r.name) + (me ? ' <span class="tiny">' + esc(t("onYouTag")) + "</span>" : "") + '</span><span class="tiny">' + (r.streak > 0 ? esc(t("pzStreak", { n:r.streak })) : "") + "</span><span>" + esc(t("pbScore", { k:r.score, n:3 })) + "</span>"; list.appendChild(li); });
+  };
+  const posted = s.posted && s.posted.date === date ? s.posted : null;
+  const post = async (name) => {
+    pb.disabled = true; say("");
+    try {
+      const j = await boardCall("/board/post", { g:"mj", day, name, score:res.score, streak:res.streak });
+      if (PZ.store === s){ s.posted = { date, name:j.name }; pzSave(); }
+      try { localStorage.setItem(BOARD_KEY, JSON.stringify({ name:j.name })); } catch(e){}
+      if (!live()) return;
+      ask.classList.add("hidden"); say(j.new ? "pbPosted" : "pbKept", { k:j.score, n:3 }); draw(j.rows || [], j.name);
+    } catch(e){ if (!live()) return; if (e.code === "full") say("pbFull"); else say(e.code === "slow" ? "pbSlow" : "pbNoPost", null, () => post(name)); }
+    finally { pb.disabled = false; }
+  };
+  pb.addEventListener("click", () => { const n = inp.value.trim(); if (!n){ say("pbNeedName"); inp.focus(); return; } post(n); });
+  inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter"){ ev.preventDefault(); pb.click(); } });
+  const load = async () => {
+    say("");
+    try {
+      const j = await boardCall("/board/top", { g:"mj", day }, true); if (!live()) return;
+      const saved = posted ? posted.name : boardSavedName(), rows = j.rows || [];
+      draw(rows, saved);
+      if (res && !posted){ if (saved) post(saved); else { ask.classList.remove("hidden"); inp.value = (S.name || "").slice(0, 20); if (!rows.length) say("pbEmptyFirst"); } }
+      else if (!rows.length) say("pbEmpty"); else if (!res && !posted) say("pbAfter");
+    } catch(e){ if (live()) say(res && !posted ? "pbNoPost" : "pbNoReach", null, load); }
+  };
+  load();
+}
+function pzHead(box, title, sub, backLabel, back){
+  const head = document.createElement("div"); head.className = "lhead";
+  head.innerHTML = "<div><b>" + esc(title) + '</b> <span class="tiny">' + esc(sub || "") + "</span></div>";
+  const x = document.createElement("button"); x.className = "btn ghost small"; x.id = "pzBackBtn"; x.textContent = backLabel; x.addEventListener("click", back); head.appendChild(x); box.appendChild(head);
+  const body = document.createElement("div"); body.className = "lbody"; box.appendChild(body); return body;
+}
+/* back to today's own puzzles, from the board, the list, or a practice day */
+function pzHome(){ const s = PZ.store; PZ.view = null; PZ.prac = null; PZ.want = null; PZ.date = s.date; PZ.list = s.list || []; PZ.i = Math.max(0, (s.ans || []).findIndex(a => !a)); if ((s.ans || []).every(Boolean)) PZ.i = PZ.list.length; renderDaily(); }
+function renderPzBoard(){
+  const box = $("learnBox"); box.innerHTML = "";
+  const body = pzHead(box, t("pzTitle"), PZ.date, t("back"), pzHome), host = document.createElement("div"); body.appendChild(host);
+  pzBoard(host, null); box.scrollTop = 0;
+}
+/* ---------- past puzzles ----------
+   the hands are made from the date alone, so any day can be dealt again. a replay is practice:
+   its answers live in PZ.prac and nowhere else, so the streak, the saved results and the board don't move. */
+function renderPzPast(){
+  const box = $("learnBox"), s = PZ.store; box.innerHTML = "";
+  const body = pzHead(box, t("ppTitle"), "", t("ppToday"), pzHome);
+  const note = document.createElement("p"); note.className = "tiny"; note.textContent = t("ppNote"); body.appendChild(note);
+  const ul = document.createElement("div"); ul.className = "pzpast"; ul.id = "pzPast";
+  let d = pzToday();
+  for (let k = 0; k < 30; k++){
+    d = pzYesterday(d); const date = d, h = s.hist && s.hist[date], b = document.createElement("button"); b.type = "button"; b.className = "pzday"; b.dataset.d = date;
+    b.innerHTML = "<b>" + esc(date) + '</b><span class="tiny">' + esc(h ? h.split("").map(c => c === "1" ? "✓" : "✗").join(" ") + " · " + t("pbScore", { k:h.split("1").length - 1, n:h.length }) : t("ppNot")) + "</span>";
+    b.addEventListener("click", () => pzPractice(date)); ul.appendChild(b);
+  }
+  body.appendChild(ul); box.scrollTop = 0;
+}
+function pzPractice(date){
+  const go = (list) => { PZ.view = null; PZ.want = null; PZ.prac = { date, ans:list.map(() => null) }; PZ.date = date; PZ.list = list; PZ.i = 0; renderDaily(); };
+  if (PZ.cache[date]) return go(PZ.cache[date]);
+  const box = $("learnBox"); box.innerHTML = ""; const body = pzHead(box, t("ppTitle"), date, t("back"), () => { PZ.want = null; PZ.view = "past"; renderDaily(); });
+  const p = document.createElement("p"); p.textContent = t("ppDealing"); body.appendChild(p);
+  PZ.want = date;
+  const wait = () => {
+    if (PZ.want !== date) return;
+    if (PZ.busy){ setTimeout(wait, 150); return; }
+    PZ.busy = true;
+    setTimeout(async () => {
+      let list = []; try { list = await pzGenerate(date); } catch(e){ list = []; }
+      PZ.busy = false; if (list.length) PZ.cache[date] = list;
+      if (PZ.want === date && !$("learnOv").classList.contains("hidden")) go(list);
+    }, 40);
+  };
+  wait();
+}
 function openDaily(){
+  PZ.view = null; PZ.prac = null; PZ.want = null;
   const date = pzToday(), s = pzLoad();
   PZ.M = { players:[{ name:t("you") }].concat(t("cpuNames").split(",").map(n => ({ name:n }))) };
   $("learnOv").classList.remove("hidden");
@@ -4179,30 +4309,47 @@ function openDaily(){
   if (PZ.busy) return; PZ.busy = true;
   setTimeout(async () => {
     let list = []; try { list = await pzGenerate(date); } catch(e){ list = []; }
-    PZ.busy = false; PZ.date = date; PZ.list = list; PZ.i = 0;
+    PZ.busy = false;
     s.date = date; s.list = list; s.ans = list.map(() => null); pzSave();
+    if (PZ.prac || PZ.want) return;                                  // a practice day was opened meanwhile: today's is saved for later
+    PZ.date = date; PZ.list = list; PZ.i = 0;
     if (!$("learnOv").classList.contains("hidden")) renderDaily();
   }, 40);
 }
 function pzAnswer(i, pick){
-  const p = PZ.list[i], s = PZ.store; if (s.ans[i]) return;
+  const p = PZ.list[i], s = PZ.store;
   const ok = p.type === "lizhi" ? pick === p.lizhi : p.answers.includes(pick);
+  if (PZ.prac){ if (!PZ.prac.ans[i]){ PZ.prac.ans[i] = { pick, ok }; renderDaily(); } return; }      // practice: nothing is stored
+  if (s.ans[i]) return;
   s.ans[i] = { pick, ok };
   if (s.ans.every(Boolean) && s.last !== PZ.date){ s.streak = s.last === pzYesterday(PZ.date) ? (s.streak || 0) + 1 : 1; s.last = PZ.date; }
-  pzSave(); renderDaily();
+  pzKeep(s); pzSave(); renderDaily();
 }
-const pzMarks = () => PZ.store.ans.map(a => !a ? "○" : a.ok ? "✓" : "✗").join(" ");
+const pzMarks = () => pzAns().map(a => !a ? "○" : a.ok ? "✓" : "✗").join(" ");
 function renderDaily(){
-  const box = $("learnBox"), s = PZ.store; box.innerHTML = "";
+  if (PZ.view === "board") return renderPzBoard();
+  if (PZ.view === "past") return renderPzPast();
+  const box = $("learnBox"), s = PZ.store, prac = !!PZ.prac, A = pzAns(); box.innerHTML = "";
   const head = document.createElement("div"); head.className = "lhead";
-  head.innerHTML = '<div><b>' + esc(t("pzTitle")) + '</b> <span class="tiny">' + esc(PZ.date) + '</span></div>';
+  head.innerHTML = '<div><b>' + esc(t(prac ? "ppTitle" : "pzTitle")) + '</b> <span class="tiny">' + esc(prac ? t("ppTag", { d:PZ.date }) : PZ.date) + '</span></div>';
   const x = document.createElement("button"); x.className = "btn ghost small"; x.id = "learnClose"; x.textContent = t("lnClose"); x.addEventListener("click", closeLearn); head.appendChild(x); box.appendChild(head);
   const body = document.createElement("div"); body.className = "lbody"; box.appendChild(body);
   const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; body.appendChild(e); return e; };
-  if (!PZ.list.length){ el("p", t("pzNone")); return; }
-  { const m = el("div", pzMarks(), "pzmarks"); m.id = "pzMarks"; if (s.streak){ const sp = document.createElement("span"); sp.className = "tiny"; sp.textContent = t("pzStreak", { n:s.streak }); m.appendChild(sp); } }
+  const nav = (withBoard) => { const row = document.createElement("div"); row.className = "row"; row.id = "pzNav";
+    const mkb = (id, key, fn) => { const b = document.createElement("button"); b.className = "btn ghost small"; b.id = id; b.type = "button"; b.textContent = t(key); b.addEventListener("click", fn); row.appendChild(b); };
+    if (prac) mkb("pzToList", "ppBack", () => { PZ.prac = null; PZ.view = "past"; const st0 = PZ.store; PZ.date = st0.date; PZ.list = st0.list || []; renderDaily(); });
+    else { if (withBoard) mkb("pzBoardBtn", "pbTitle", () => { PZ.view = "board"; renderDaily(); }); mkb("pzPastBtn", "ppTitle", () => { PZ.view = "past"; renderDaily(); }); }
+    body.appendChild(row); };
+  if (!PZ.list.length){ el("p", t("pzNone")); nav(false); return; }
+  { const m = el("div", pzMarks(), "pzmarks"); m.id = "pzMarks"; if (s.streak && !prac){ const sp = document.createElement("span"); sp.className = "tiny"; sp.textContent = t("pzStreak", { n:s.streak }); m.appendChild(sp); } }
   if (PZ.i >= PZ.list.length){
-    const n = s.ans.filter(a => a.ok).length;
+    const n = A.filter(a => a.ok).length;
+    if (prac){
+      el("h2", t("ppDone", { k:n, n:PZ.list.length })); el("p", t("ppDoneNote"));
+      const row = document.createElement("div"); row.className = "row end";
+      const again = document.createElement("button"); again.className = "btn ghost"; again.textContent = t("pzLook"); again.addEventListener("click", () => { PZ.i = 0; renderDaily(); });
+      row.appendChild(again); body.appendChild(row); nav(false); return;
+    }
     el("h2", t("pzDone", { k:n, n:PZ.list.length })); el("p", t("pzBack"));
     const row = document.createElement("div"); row.className = "row end";
     const again = document.createElement("button"); again.className = "btn ghost"; again.textContent = t("pzLook"); again.addEventListener("click", () => { PZ.i = 0; renderDaily(); });
@@ -4210,9 +4357,12 @@ function renderDaily(){
     cp.addEventListener("click", () => { const url = location.origin + location.pathname + "?daily=1", body = t("title") + " · " + t("pzTitle") + " " + PZ.date + "\n" + s.ans.map(a => a.ok ? "✅" : "❌").join("") + (s.streak ? "  " + t("pzStreak", { n:s.streak }) : ""), txt = body + "\n" + url;
       if (navigator.share){ navigator.share({ text:body, url }).catch(() => {}); return; }
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { cp.textContent = t("rvCopied"); }).catch(() => { prompt("", txt); }); });
-    row.append(again, cp); body.appendChild(row); return;
+    row.append(again, cp); body.appendChild(row);
+    { const host = document.createElement("div"); body.appendChild(host); pzBoard(host, { score:n, streak:pzLive(s) }); }
+    nav(false); return;
   }
-  const i = PZ.i, p = PZ.list[i], st = p.st, ans = s.ans[i], ks = kindOf(p.sa.id), fakeM = { handNo:st.handNo, firstDealer:st.firstDealer };
+  const i = PZ.i, p = PZ.list[i], st = p.st, ans = A[i], ks = kindOf(p.sa.id), fakeM = { handNo:st.handNo, firstDealer:st.firstDealer };
+  nav(true);
   el("div", t("pzNo", { n:i + 1, m:PZ.list.length }) + " · " + t("pzType_" + p.type), "tiny");
   el("h2", p.type === "lizhi" ? t("pzQ_lizhi", { t:tileName(ks) }) : p.type === "fold" ? t("pzQ_fold", { n:p.vs.map(nameOf).join(", ") }) : t("pzQ_speed"));
   // the table, as much as you would see
