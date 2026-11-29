@@ -79,13 +79,64 @@ def body():
     raw = request.get_data(cache=False, as_text=True) or "{}"
     if len(raw) > MAX_BODY:
         raise ValueError("too big")
-    return json.loads(raw)
+    out = json.loads(raw)
+    if not isinstance(out, dict):
+        raise ValueError("not an object")
+    return out
+
+
+@relay.errorhandler(ValueError)
+@relay.errorhandler(TypeError)
+@relay.errorhandler(AttributeError)
+def bad_input(_e):
+    # a malformed body or a non-numeric field is the caller's mistake, not a server error
+    return reply({"error": "bad"}, 400)
+
+
+def caller():
+    """The address a request came from. PythonAnywhere's proxy sets X-Real-IP itself and
+    appends to X-Forwarded-For, so the first X-Forwarded-For entry can be typed by the
+    caller and is never used."""
+    xff = request.headers.get("X-Forwarded-For", "")
+    return (request.headers.get("X-Real-IP", "").strip() or xff.split(",")[-1].strip()
+            or request.remote_addr or "?")
+
+
+# Opening and joining rooms: generous for a household on one address, tight
+# enough that guessing four-letter codes or filling seats is slow. In memory
+# only; no address is stored.
+_room_recent = {}
+ROOM_LIMITS = {"create": (12, 600), "join": (40, 600)}
+
+
+def room_too_fast(kind):
+    limit, window = ROOM_LIMITS[kind]
+    key, now = (kind, caller()), time.time()
+    hits = [t for t in _room_recent.get(key, []) if now - t < window]
+    if len(hits) >= limit:
+        _room_recent[key] = hits
+        return True
+    hits.append(now)
+    _room_recent[key] = hits
+    if len(_room_recent) > 5000:
+        for k in [k for k, ts in _room_recent.items() if not ts or now - ts[-1] > 600]:
+            del _room_recent[k]
+    return False
+
+
+def clean_name(raw):
+    """A typed name with control characters and extra spaces removed, 20 long at most."""
+    name = "".join(ch for ch in str(raw or "") if unicodedata.category(ch)[0] != "C")
+    return " ".join(name.split())[:20]
 
 
 def who(con, code, token):
     row = con.execute("SELECT pid FROM players WHERE code=? AND token=?", (code, token)).fetchone()
     if row:
-        con.execute("UPDATE players SET last_seen=? WHERE code=? AND pid=?", (time.time(), code, row[0]))
+        now = time.time()
+        con.execute("UPDATE players SET last_seen=? WHERE code=? AND pid=?", (now, code, row[0]))
+        if row[0] == 0:   # a room lives 12 hours from the host's last visit, not from when it opened
+            con.execute("UPDATE rooms SET created=? WHERE code=? AND created<?", (now, code, now - 300))
     return row[0] if row else None
 
 
@@ -105,6 +156,8 @@ def options(_any):
 
 @relay.route("/create", methods=["POST"])
 def create():
+    if room_too_fast("create"):
+        return reply({"error": "slow"}, 429)
     b = body()
     con = db()
     with con:
@@ -115,12 +168,14 @@ def create():
                 break
         token = secrets.token_hex(12)
         con.execute("INSERT INTO rooms VALUES (?, ?)", (code, time.time()))
-        con.execute("INSERT INTO players VALUES (?, 0, ?, ?, ?)", (code, token, str(b.get("name", ""))[:20], time.time()))
+        con.execute("INSERT INTO players VALUES (?, 0, ?, ?, ?)", (code, token, clean_name(b.get("name")), time.time()))
     return reply({"code": code, "token": token, "pid": 0})
 
 
 @relay.route("/join", methods=["POST"])
 def join():
+    if room_too_fast("join"):
+        return reply({"error": "slow"}, 429)
     b = body()
     code = str(b.get("code", "")).upper().strip()
     con = db()
@@ -138,7 +193,7 @@ def join():
         free = [p for p in range(1, MAX_GUESTS + 1) if p not in taken]
         if not free:
             return reply({"error": "full"}, 409)
-        pid, token, name = free[0], secrets.token_hex(12), str(b.get("name", ""))[:20]
+        pid, token, name = free[0], secrets.token_hex(12), clean_name(b.get("name"))
         con.execute("INSERT INTO players VALUES (?, ?, ?, ?, ?)", (code, pid, token, name, time.time()))
         con.execute("INSERT INTO msgs (code, to_pid, from_pid, body, ts) VALUES (?, 0, ?, ?, ?)",
                     (code, pid, json.dumps({"t": "join", "name": name}), time.time()))
@@ -196,8 +251,7 @@ def poll():
 # ---------------------------------------------------------------------------
 def board_name(raw):
     """A typed name, trimmed to something safe to show: no control characters, 20 long at most."""
-    name = "".join(ch for ch in str(raw or "") if unicodedata.category(ch)[0] != "C")
-    return " ".join(name.split())[:20]
+    return clean_name(raw)
 
 
 def board_rows(con, game, day):
@@ -235,7 +289,7 @@ _board_recent = {}
 
 
 def board_too_fast():
-    addr = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "?")
+    addr = caller()
     now = time.time()
     hits = [t for t in _board_recent.get(addr, []) if now - t < BOARD_WINDOW_SECONDS]
     if len(hits) >= BOARD_POSTS_PER_WINDOW:

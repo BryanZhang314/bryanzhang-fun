@@ -21,7 +21,7 @@
     <title>14 Points</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <style>
       :root{
         --bg:#f3c6cf;
@@ -833,7 +833,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=3">
+<link rel="stylesheet" href="/shared/shell.css?v=4">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -873,6 +873,10 @@
             <button class="btn ghost" data-tips type="button">💡 tips</button>
           </div>
           <div class="branch-grid" role="group" aria-label="Choose how to start">
+            <button class="branch-card hidden" id="resumeBtn" type="button">
+              <span class="branch-title">resume game</span>
+              <span class="branch-desc" id="resumeInfo"></span>
+            </button>
             <button class="branch-card daily" id="dailyQuickBtn" type="button">
               <span class="branch-title">daily deal</span>
               <span class="branch-desc" id="dailyQuickInfo">today's deal, the same shuffle for everyone.</span>
@@ -1107,6 +1111,7 @@
           <div class="actionbar">
               <div class="statusrow">
                 <div class="status" id="status">…</div>
+                <div class="tiny hidden" id="suggestNote" role="status" style="text-align:center;font-weight:600;margin-top:.2rem"></div>
                 <div class="helpwrap hidden" id="helpWrap">
                   <button class="helpbtn" id="helpBtn" type="button" aria-label="what do I do here?">?</button>
                   <div class="tooltip hidden" id="helpTip" role="tooltip"></div>
@@ -1335,6 +1340,7 @@
         musicTimer = setInterval(playMusicBar, 2000);
         updateMusicBtn();
       }
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stopMusic(); else if (G.screen === "game" && G.phase !== "over") startMusic(); });
       function stopMusic(){
         musicPlaying = false;
         if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
@@ -1869,6 +1875,7 @@
         $("gameScreen").classList.add("hidden");
         $("setupScreen").classList.remove("hidden");
         G.screen = "setup";
+        refreshResume();
       });
 
       function validateSetup(){
@@ -2455,11 +2462,16 @@
             b.hand.length - a.hand.length)[0];
           pick.hand.forEach(c => G.selHand.add(c.id));
           G.selField = pick.field.id;
+          const total = pick.points + (pick.fieldOwner >= 0 ? pick.field.pts : 0);
+          G.suggestNote = pick.fieldOwner >= 0 ? "suggest: this set is worth " + total + " to you and takes the top card off a pile."
+            : sets.length > 1 ? "suggest: your highest-scoring set, " + pick.points + " points." : "suggest: your only set, " + pick.points + " points.";
         } else if (p.hand.length){
           const c = chooseSwapCard(p);
           if (c) G.selHand.add(c.id);
+          G.suggestNote = "suggest: no set this turn. this card gives the others the least.";
         }
         sndPick(); renderAll();
+        const sn = $("suggestNote"); if (sn && G.suggestNote){ sn.textContent = G.suggestNote; sn.classList.remove("hidden"); if (look.lang === "zh") zhNode(sn); }
       }
       function describeSelection(selCards, fCard){
         return selCards.map(cardName).join(" + ") + " + " + cardName(fCard) + " = " +
@@ -2771,9 +2783,10 @@
         G.busy = false; // a fresh turn is the one place the table unlocks
         G.skipAnim = false; G.cpuReveal = null; G.stageEye = null;
         G.selHand.clear(); G.selField = null;
-        G.revealNote = null;
+        G.revealNote = null; G.suggestNote = null; { const sn = $("suggestNote"); if (sn) sn.classList.add("hidden"); }
         G.turnDeckEmpty = G.deck.length === 0;
         if (G.deck.length === 0 && G.players.every(p => p.hand.length === 0)){ endGame(); return; }
+        saveGame();
         const p = cur();
         if (p.type === "human" && NET.role === "host"){
           /* online: each phone shows its own hand, so there is no hand-off screen */
@@ -2841,6 +2854,48 @@
           G.busy = true;
           later(() => finishTurn(false), 700);
         }
+      }
+      /* ---------- the game in progress survives a refresh ----------
+         Saved at the start of every turn (solo and pass-and-play; a room is
+         the host's to keep). Resuming puts the table back at the start of
+         the turn that was being played. */
+      const SAVE_KEY = "14points-game-v1";
+      function saveGame(){
+        if (NET.role || G.starterGame || !G.players.length) return;
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, ts:Date.now(), players:G.players, deck:G.deck, field:G.field, current:G.current, meanMode:G.meanMode,
+          matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), daily:G.daily, dailyLine:G.dailyLine })); } catch(e){}
+        refreshResume();
+      }
+      function clearSavedGame(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} refreshResume(); }
+      function loadSavedGame(){
+        try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+          if (!o || o.v !== 1 || !Array.isArray(o.players) || o.players.length < 2 || !Array.isArray(o.deck) || !Array.isArray(o.field)) return null;
+          if (Date.now() - (o.ts || 0) > 14 * 864e5) return null;                                   // two weeks is long enough
+          if (o.daily && o.daily.date !== dailyInfoFor(new Date()).date) return null;                 // yesterday's deal is gone
+          return o; } catch(e){ return null; }
+      }
+      function refreshResume(){
+        const b = $("resumeBtn"); if (!b) return;
+        const o = G.screen === "game" ? null : loadSavedGame();
+        b.classList.toggle("hidden", !o);
+        if (o) $("resumeInfo").textContent = o.players.map(p => p.name + " " + p.score).join(" · ");
+      }
+      function resumeGame(){
+        const o = loadSavedGame(); if (!o) { refreshResume(); return; }
+        /* one object per card again, so piles, sets and the last set point at the same cards */
+        const seen = new Map();
+        const fix = (x) => { if (Array.isArray(x)) return x.map(fix); if (x && typeof x === "object"){ if (typeof x.id === "number" && typeof x.suit === "string"){ if (!seen.has(x.id)) seen.set(x.id, x); return seen.get(x.id); } for (const k of Object.keys(x)) x[k] = fix(x[k]); } return x; };
+        fix(o);
+        cardSeq = Math.max(cardSeq, ...[...seen.keys()], 0);
+        G.gameId++;
+        G.players = o.players; G.deck = o.deck; G.field = o.field; G.current = o.current; G.meanMode = !!o.meanMode;
+        G.matchGames = o.matchGames || 1; G.winsNeeded = o.winsNeeded || 1; G.gameNumber = o.gameNumber || 1; G.passes = o.passes || 0;
+        G.lastSet = o.lastSet || null; G.log = o.log || []; G.daily = o.daily || null; G.dailyLine = o.dailyLine || ""; G.starterGame = false;
+        G.phase = "play"; G.pendingOrder = null; G.orderSel = []; G.statsRecorded = false; NET.endInfo = null;
+        $("setupScreen").classList.add("hidden"); $("endOverlay").classList.add("hidden"); $("gameScreen").classList.remove("hidden");
+        G.screen = "game";
+        renderBackSwitch(); startMusic();
+        beginTurn();
       }
       function endTurn(){
         G.current = (G.current + 1) % G.players.length;
@@ -3097,6 +3152,7 @@
 
       /* ---------- human actions ---------- */
       function doMakeSet(){
+        { const sn = $("suggestNote"); if (sn) sn.classList.add("hidden"); }
         if (NET.role === "guest"){ if (G.selField != null) netAct({ k:"set", ids:[...G.selHand], field:G.selField }); return; }
         const p = cur();
         const selCards = p.hand.filter(c => G.selHand.has(c.id));
@@ -3128,6 +3184,7 @@
         completeSet(G.current, po.set, ordered);
       }
       function doSwapOrPass(){
+        { const sn = $("suggestNote"); if (sn) sn.classList.add("hidden"); }
         if (NET.role === "guest"){ if (G.selHand.size === 1 && G.selField == null) netAct({ k:"swap", ids:[...G.selHand] }); return; }
         const p = cur();
         const selCards = p.hand.filter(c => G.selHand.has(c.id));
@@ -3150,6 +3207,7 @@
 
       /* ---------- game / series end ---------- */
       function endGame(){
+        clearSavedGame();
         G.phase = "over"; G.viewing = -1;
         const top = Math.max(...G.players.map(p => p.score));
         const winners = G.players.filter(p => p.score === top);
@@ -3895,6 +3953,8 @@
         meanChoice=true; $("meanSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mean==="1"));
         renderSeats();
       }
+      $("resumeBtn").addEventListener("click", resumeGame);
+      refreshResume();
       $("quickPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
       $("learnPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
       $("dailyQuickBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=dailyInfoFor(new Date()); G.daily.board=true; saveSettings(); startMatch(); });
@@ -4258,6 +4318,20 @@
           if (saved && saved.role === "guest" && saved.code === room && Date.now() - saved.ts < 12 * 3600 * 1000) netJoin(room, saved.token);
         } catch(e){}
       })();
+      for (const [k, v] of Object.entries({
+        "resume game":"继续上一局",
+        "suggest: this set is worth {#} to you and takes the top card off a pile.":"建议：这一组能拿 {#} 分，还能抢走一张牌堆顶牌。",
+        "suggest: your highest-scoring set, {#} points.":"建议：你分数最高的一组，{#} 分。", "suggest: your only set, {#} points.":"建议：你唯一能凑的一组，{#} 分。",
+        "suggest: no set this turn. this card gives the others the least.":"建议：这一轮凑不成。打这张，对手最难利用。",
+        "you need at least {#} players — a game of {#} points against yourself is just counting.":"至少要 {#} 位玩家——自己跟自己玩 {#} 点，那只是数数。",
+        "at least one human has to play. the computers unionized.":"至少要有一位真人。电脑们成立工会了。",
+        "every human needs a name — even a silly one.":"每位真人都要有名字——随便起一个也行。",
+        "every computer needs a name too — even a robotic one.":"每台电脑也要有名字——机器味的也行。",
+        "a tie — nobody budges.":"平手——谁也不动。",
+        "no set for you — pass puts one of your cards on the field.":"你凑不成——过牌会把你的一张牌放到场上。",
+        "today's board is full.":"今日榜单已满。", "too many posts from here. try again in a few minutes.":"这里发布得太频繁了，过几分钟再试。", "couldn't reach the board. your score isn't posted.":"连不上榜单，成绩没有发布。",
+        "the series ends tied":"系列赛打平", "dead even. rematch?":"完全打平。再来一场？"
+      })) if (!(k in ZH_DATA.exact)) ZH_DATA.exact[k] = v;
       Object.assign(ZH_DATA.exact, {
         "play online":"联机对战", "{#}–{#} phones, each with its own hand":"{#}–{#} 台手机，各看各的牌", "your name":"你的名字", "host a room":"开房间", "join a room":"加入房间",
         "you deal; friends join with a {#}-letter code. empty seats can be computers.":"由你发牌；朋友用 {#} 位房间码加入。空位可以让电脑补上。",
@@ -4343,7 +4417,9 @@ window.SHELL_CFG = {
     start:(d) => { prepQuickDefaults(); seatState[1].diff = d; seatState[1].name = CPU_NAMES[d]; renderSeats(); G.starterGame = false; G.daily = null; saveSettings(); startMatch(); },
     result:() => { if (G.phase !== "over" || G.players.length !== 2) return null; const me = G.players.find((p) => p.type === "human"), cpu = G.players.find((p) => p.type === "cpu"); return me && cpu ? (me.score > cpu.score ? "win" : "loss") : null; }
   },
-  stats:() => { const s = loadStats(), d = loadDaily(); return [[{ en:"all games", zh:"全部对局" }, s.games], [{ en:"best score", zh:"最高分" }, s.bestScore], [{ en:"steals", zh:"抢牌" }, s.steals], [{ en:"daily streak", zh:"每日连续" }, d.streak]]; },
+  stats:() => { const s = loadStats(), d = loadDaily(); return [[{ en:"all games", zh:"全部对局" }, s.games], [{ en:"best score", zh:"最高分" }, s.bestScore], [{ en:"steals", zh:"抢牌" }, s.steals], [{ en:"daily streak", zh:"每日连续" }, d.last >= dailyInfoFor(new Date()).num - 1 ? d.streak : 0], [{ en:"best streak", zh:"最长连续" }, d.best]]; },
+  resume:"#resumeBtn",
+  guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
   soundOn:() => soundOn,
   moment:(line) => / drew \d+ cards?\.$/.test(line) ? null : line,
   cards:"#gameScreen .card[data-cid]", cardKey:(e) => e.closest("#lastSet") ? null : e.dataset.cid,
@@ -4369,6 +4445,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:center}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=3"></script>
+<script src="/shared/shell.js?v=4"></script>
 </body>
 </html>
