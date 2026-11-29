@@ -143,7 +143,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .game .art{width:100%;height:auto;aspect-ratio:3/2;background:#1d4a33;color:#f9dde3;font-size:.85rem}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
-.game .btn{align-self:flex-start;margin-top:auto}
+.game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.game .quiet{font-size:.92rem;font-weight:500}
 .game h2 [lang="zh"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -358,6 +359,10 @@ class Ctx:
         path, name = ROUTES[key]
         return "#" + name if self.preview else path
 
+    def daily(self, key):
+        """A game's address with ?daily=1, which opens straight on today's deal or puzzle."""
+        return self.link(key) if self.preview else ROUTES[key][0] + "?daily=1"
+
     def embed(self, key, title, tall=False):
         url = EMBEDS[key]
         cls = "stage tall" if tall else "stage"
@@ -441,8 +446,8 @@ def home(c):
     <h2>Today</h2>
     <div class="lately">
     <ul>
-      <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
-      <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
+      <li><span class="k">Daily deal</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily puzzles</span><span><a href="{c.daily('sheng-ji')}">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.daily('mahjong')}">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
       <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
       <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
       <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
@@ -499,7 +504,7 @@ def games(c):
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
     <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
-    <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
+    <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
   </div>
   <div class="game">
@@ -509,7 +514,7 @@ def games(c):
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
-    <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
+    <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
     </div>
   </div>
   <div class="game">
@@ -519,7 +524,7 @@ def games(c):
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
     <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
-    <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
+    <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
     </div>
   </div>
 </div>
