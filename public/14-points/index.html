@@ -5,17 +5,18 @@
     <script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="14 Points — a pass-and-play card game. Make sets of cards that add up to exactly 14, score suit points, and (in mean mode) steal the top card off your opponents' point piles. 2–4 players, humans and computers mixed." />
+    <meta name="description" content="Make sets that add up to 14. Play the daily deal, play the computers, or open a room and send friends the link." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="14 Points — the card game" />
-    <meta property="og:description" content="Make sets that add up to 14. Suits are points: spades 4, hearts 3, clubs 2, diamonds 1. Mean mode lets you steal pile tops. Pass-and-play for 2–4 players." />
+    <meta property="og:site_name" content="Bryan's Cyber-Physiognomy" />
+    <meta property="og:title" content="14 Points" />
+    <meta property="og:description" content="Make sets that add up to 14. Play the daily deal, play the computers, or open a room and send friends the link." />
     <meta property="og:url" content="https://www.bryanzhang.fun/14-points/" />
     <link rel="canonical" href="https://www.bryanzhang.fun/14-points/" />
     <meta property="og:image" content="https://www.bryanzhang.fun/img/og/14-points.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="14 Points — make sets that add up to 14" />
+    <meta property="og:image:alt" content="14 Points. Play today's deal. Same shuffle for everyone." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://www.bryanzhang.fun/img/og/14-points.png" />
     <link rel="icon" href="/shared/icon-14-points.svg" type="image/svg+xml">
@@ -5132,6 +5133,20 @@
         renderBackPicker($("backPicker"), refreshSetupPicker);
         if(wizCurrent===3) $("wizSummary").innerHTML = wizSummaryText();
       }
+      /* ---------- a link straight to today's deal: /14-points/?daily=1 ----------
+         Opens the daily the way its button does, as the daily links of the other
+         two games do. A room link wins. A game waiting to be resumed is never
+         dealt over: today's deal half played is picked up where it stopped, and
+         anything else leaves the choice (resume, or the daily) on the screen. */
+      (function dailyBoot(){
+        let want = false; try { want = new URLSearchParams(location.search).has("daily"); } catch(e){}
+        if (!want || roomFromUrl() || NET.role || G.screen === "game") return;
+        const c = resumeChoice();
+        if (c && c.solo && c.solo.daily){ resumeGame(c.solo); return; }
+        if (c) return;
+        $("tutPrompt").classList.add("hidden");
+        $("dailyQuickBtn").click();
+      })();
     </script>
   <script>
 /* what the shared shell (static/shared/shell.js) needs to know about this game */

@@ -1,18 +1,20 @@
-/* bryanzhang.fun: offline copy of the games.
+/* bryanzhang.fun: offline copy of the games and the plain site pages.
    Network first, so a deploy is never hidden behind a stale cache. What loads
    successfully is kept; with no signal the kept copy is served.
 
-   Only a short list is ever kept: the three game pages, the games hub, their
-   shared files and the web font. Each is stored once under its path, whatever
-   its query string (?room=AB2C, ?daily=1, ?v=6), so the cache cannot grow with
-   use. The hub's three pictures (/img/hub/<game>.webp, about 20KB each) are
-   kept too, so the hub is whole with no signal. Everything else (the relay,
-   the drink diary, the home page, every other image, audio) is not touched by
+   Only a short list is ever kept: the three game pages, the games hub, the
+   plain pages (home, about, privacy), their shared files and the web font.
+   Each is stored once under its path, whatever its query string (?room=AB2C,
+   ?daily=1, ?v=6), so the cache cannot grow with use. The hub's three pictures
+   (/img/hub/<game>.webp, about 20KB each) are kept too, so the hub is whole
+   with no signal. Everything else (the relay, the two framed pages: the drink
+   diary and the holiday card, every other image, audio) is not touched by
    this file at all. */
-const CACHE = "bzf-v2";
-const PAGES = ["/14-points/", "/sheng-ji/", "/mahjong/", "/games/"];
+const CACHE = "bzf-v3";
+const PAGES = ["/", "/about/", "/privacy/", "/14-points/", "/sheng-ji/", "/mahjong/", "/games/"];
 const FIRST = PAGES.concat(["/shared/shell.js", "/shared/shell.css", "/site.css"]);
-const KEEP = /^\/(?:(?:14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+|img\/hub\/(?:14-points|sheng-ji|mahjong)\.webp)$/;
+const KEEP = /^\/(?:|(?:about|privacy|14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+|img\/hub\/(?:14-points|sheng-ji|mahjong)\.webp)$/;
+/* KEEP's first alternative is empty: it is "/" alone, the home page, and no other path */
 const FONT = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 const FONT_MAX = 16;                                   // font files and their stylesheets, newest kept
 
