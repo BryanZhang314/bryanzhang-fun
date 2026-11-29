@@ -27,7 +27,18 @@ Rooms, round 3 (Nov 28). All optional, so the pages already out keep working:
   - /sj/create takes "g" (which game the room is for); /sj/join returns it and
     refuses with "game" when the joiner sends a different "g"
   - old rooms are swept now and then from /sj/poll as well as from /sj/create
+
+Boards, round 5 (Nov 29). Also optional:
+  - three boards: "14p", "sj" (the daily puzzle, 1 right or 0) and "mj" (hands
+    right out of three). Order: score, then daily streak, then who posted first.
+  - a posted streak is cut to the number of days the games have existed
+  - a new row's answer carries "edit", a token only that phone gets. Sending it
+    back with a later post for the same game, day and name replaces the row's
+    score and streak. Only a hash of it is stored. Without it the first post
+    for a name still stands, as before.
 """
+import hashlib
+import hmac
 import re
 import json
 import os
@@ -51,7 +62,7 @@ BOARD_GAMES = {"14p": 999, "sj": 1, "mj": 3}   # game -> highest score accepted
 # 14p: the game's points. sj: the daily puzzle, 1 right or 0. mj: hands right out of three.
 # The puzzle boards are mostly ties, so a row also carries the player's daily streak:
 # the order is score, then streak, then who posted first.
-BOARD_MAX_STREAK = 3650
+BOARD_MAX_STREAK = 3650      # and never more than the days since BOARD_DAY_ZERO (see board_streak)
 BOARD_DAY_ZERO = 1735689600  # 2025-01-01 UTC, the day the games count from
 BOARD_MAX_ROWS = 300         # per game per day
 
@@ -73,13 +84,14 @@ def migrate(con):
         except sqlite3.OperationalError as e:      # another worker added it first
             if "duplicate column" not in str(e).lower():
                 raise
-    if "streak" not in [r[1] for r in con.execute("PRAGMA table_info(board)")]:
-        try:
-            con.execute("ALTER TABLE board ADD COLUMN streak INTEGER DEFAULT 0")
-            con.commit()
-        except sqlite3.OperationalError as e:
-            if "duplicate column" not in str(e).lower():
-                raise
+    for col, kind in (("streak", "INTEGER DEFAULT 0"), ("edit", "TEXT")):
+        if col not in [r[1] for r in con.execute("PRAGMA table_info(board)")]:
+            try:
+                con.execute("ALTER TABLE board ADD COLUMN %s %s" % (col, kind))
+                con.commit()
+            except sqlite3.OperationalError as e:
+                if "duplicate column" not in str(e).lower():
+                    raise
     _migrated.add(DB)
 
 
@@ -131,6 +143,7 @@ def body():
 @relay.errorhandler(ValueError)
 @relay.errorhandler(TypeError)
 @relay.errorhandler(AttributeError)
+@relay.errorhandler(OverflowError)
 def bad_input(_e):
     # a malformed body or a non-numeric field is the caller's mistake, not a server error
     return reply({"error": "bad"}, 400)
@@ -398,11 +411,24 @@ def board_day_ok(day):
     return abs(day - today) <= 1
 
 
+def board_streak(raw, day):
+    """A daily streak as the phone reports it, cut to what is possible: one day played
+    for every day the games have counted (day 0 is 2025-01-01), so at most day + 1."""
+    return max(0, min(BOARD_MAX_STREAK, max(0, day) + 1, int(raw or 0)))
+
+
+def edit_hash(token):
+    """What is stored for a row's edit token: a hash, so the database never holds the token itself."""
+    return hashlib.sha256(("sj-board-edit:" + str(token)).encode("utf-8")).hexdigest()
+
+
 @relay.route("/board/top", methods=["GET"])
 def board_top():
     game = request.args.get("g", "")
     try:
         day = int(request.args.get("day", ""))
+        if abs(day) > 10 ** 9:   # more than SQLite's integer holds is not a day
+            raise ValueError
     except ValueError:
         return reply({"error": "day"}, 400)
     if game not in BOARD_GAMES:
@@ -443,8 +469,8 @@ def board_post():
         b = body()
         game, day, score = str(b.get("g", "")), int(b.get("day")), int(b.get("score"))
         steals = max(0, min(99, int(b.get("steals", 0) or 0)))
-        streak = max(0, min(BOARD_MAX_STREAK, int(b.get("streak", 0) or 0)))
-    except (TypeError, ValueError):
+        streak = board_streak(b.get("streak", 0), day)
+    except (TypeError, ValueError, OverflowError):
         return reply({"error": "bad"}, 400)
     name = board_name(b.get("name"))
     if game not in BOARD_GAMES or not name:
@@ -454,17 +480,30 @@ def board_post():
     if not 0 <= score <= BOARD_GAMES[game]:
         return reply({"error": "score"}, 400)
     key = unicodedata.normalize("NFKC", name).casefold()
+    won = 1 if b.get("won") else 0
+    sent = b.get("edit")
+    sent = sent if isinstance(sent, str) and 0 < len(sent) <= 80 else None
     con = db()
     with con:
-        kept = con.execute("SELECT score FROM board WHERE game=? AND day=? AND key=?", (game, day, key)).fetchone()
+        kept = con.execute("SELECT score, edit FROM board WHERE game=? AND day=? AND key=?", (game, day, key)).fetchone()
+        out = {"game": game, "day": day, "name": name, "new": kept is None}
         if kept is None:
             count = con.execute("SELECT COUNT(*) FROM board WHERE game=? AND day=?", (game, day)).fetchone()[0]
             if count >= BOARD_MAX_ROWS:
                 return reply({"error": "full"}, 409)
-            con.execute("INSERT INTO board (game, day, key, name, score, won, steals, ts, streak) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                        (game, day, key, name, score, 1 if b.get("won") else 0, steals, time.time(), streak))
-        return reply({"game": game, "day": day, "name": name, "new": kept is None,
-                      "score": score if kept is None else kept[0], "rows": board_rows(con, game, day)})
+            token = secrets.token_urlsafe(18)
+            con.execute("INSERT INTO board (game, day, key, name, score, won, steals, ts, streak, edit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (game, day, key, name, score, won, steals, time.time(), streak, edit_hash(token)))
+            out.update(score=score, edit=token)
+        elif sent and kept[1] and hmac.compare_digest(kept[1], edit_hash(sent)):
+            # the phone that made the row corrects it. The time of the first post stays, so a tie is not won by editing.
+            con.execute("UPDATE board SET score=?, streak=?, won=?, steals=? WHERE game=? AND day=? AND key=?",
+                        (score, streak, won, steals, game, day, key))
+            out.update(score=score, updated=True)
+        else:
+            out.update(score=kept[0])
+        out["rows"] = board_rows(con, game, day)
+        return reply(out)
 
 
 if __name__ == "__main__":   # local test: python shengji_relay.py

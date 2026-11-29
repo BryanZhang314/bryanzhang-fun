@@ -180,6 +180,11 @@ body.sh:has(.sh-moment) .sh-mark{opacity:0;}
 .sh-statsladder span{flex:1;}
 .sh-statsladder em{font-style:normal;font-size:.74rem;color:var(--sh-ink2);}
 .sh-statsladder .beaten em{color:var(--sh-good);font-weight:700;}
+.sh-statsgroups li{padding:7px 0;}
+.sh-statsgroups b{display:inline-flex;gap:5px;font-weight:inherit;}
+.sh-statsgroups .here span{font-weight:700;}
+.sh-statsgroups em{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums;}
+.sh-qr{display:block;max-width:100%;height:auto;}
 .sh-statsrows{margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .sh-statsrows div{background:var(--sh-soft);border-radius:14px;padding:10px 12px;}
 .sh-statsrows dt{font-size:.72rem;color:var(--sh-ink2);}
