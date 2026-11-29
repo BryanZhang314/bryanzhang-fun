@@ -20,7 +20,15 @@ Daily board (added Nov 22): the same file also keeps the 14 Points daily
 board at /sj/board/post and /sj/board/top. A score is a name someone typed
 plus their points for that day's deal; the first score a name posts for a
 day is the one that stands. No accounts, so treat it as a board for friends.
+
+Rooms, round 3 (Nov 28). All optional, so the pages already out keep working:
+  - POST /sj/leave  {code, token}       a guest gives their seat back
+  - POST /sj/kick   {code, token, pid}  the host removes a guest
+  - /sj/create takes "g" (which game the room is for); /sj/join returns it and
+    refuses with "game" when the joiner sends a different "g"
+  - old rooms are swept now and then from /sj/poll as well as from /sj/create
 """
+import re
 import json
 import os
 import random
@@ -38,9 +46,30 @@ CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"   # no 0/O, 1/I/L
 ROOM_TTL = 12 * 3600
 MAX_GUESTS = 7          # 3 players + up to 4 watchers (Nov 21)
 MAX_BODY = 96 * 1024
+SWEEP_ONE_IN = 500      # how often a poll also sweeps old rooms
 BOARD_GAMES = {"14p": 999}   # game -> highest score accepted
 BOARD_DAY_ZERO = 1735689600  # 2025-01-01 UTC, the day the games count from
 BOARD_MAX_ROWS = 300         # per game per day
+
+
+_migrated = set()
+
+
+def migrate(con):
+    """Bring a database made by an older copy of this file up to date. Once per
+    process per file; safe to run against a table that already has the column,
+    and when two workers start at the same moment."""
+    if DB in _migrated:
+        return
+    cols = [r[1] for r in con.execute("PRAGMA table_info(rooms)")]
+    if "game" not in cols:
+        try:
+            con.execute("ALTER TABLE rooms ADD COLUMN game TEXT")
+            con.commit()
+        except sqlite3.OperationalError as e:      # another worker added it first
+            if "duplicate column" not in str(e).lower():
+                raise
+    _migrated.add(DB)
 
 
 def db():
@@ -56,8 +85,11 @@ def db():
         CREATE INDEX IF NOT EXISTS msgs_to ON msgs (code, to_pid, id);
         CREATE TABLE IF NOT EXISTS board (game TEXT, day INTEGER, key TEXT, name TEXT, score INTEGER,
                                           won INTEGER, steals INTEGER, ts REAL, PRIMARY KEY (game, day, key));
+        CREATE TABLE IF NOT EXISTS gone (code TEXT, token TEXT, pid INTEGER, seq INTEGER, told INTEGER, ts REAL,
+                                         PRIMARY KEY (code, token));
         """
     )
+    migrate(con)
     return con
 
 
@@ -144,9 +176,40 @@ def cleanup(con):
     old = time.time() - ROOM_TTL
     codes = [r[0] for r in con.execute("SELECT code FROM rooms WHERE created < ?", (old,))]
     for c in codes:
-        for t in ("rooms", "players", "msgs", "states"):
+        for t in ("rooms", "players", "msgs", "states", "gone"):
             con.execute("DELETE FROM %s WHERE code=?" % t, (c,))
     con.execute("DELETE FROM msgs WHERE ts < ?", (time.time() - 3600,))
+    con.execute("DELETE FROM gone WHERE ts < ?", (old,))
+
+
+def clean_game(raw):
+    """Which game a room is for: a short lower-case tag such as "sj", or "" when the page didn't say."""
+    return re.sub(r"[^a-z0-9-]", "", str(raw or "").lower())[:12]
+
+
+def kicked(con, code, token):
+    """The seat number a removed guest had, if this token was removed by the host."""
+    if not token:
+        return None
+    row = con.execute("SELECT pid FROM gone WHERE code=? AND token=?", (code, str(token))).fetchone()
+    return row[0] if row else None
+
+
+def denied(con, code, token):
+    """The answer for a token that isn't in the room. Still "auth", which the pages
+    already out understand; "kicked" is added when the host removed them."""
+    out = {"error": "auth"}
+    if kicked(con, code, token) is not None:
+        out["kicked"] = True
+    return reply(out, 403)
+
+
+def free_seat(con, code, pid):
+    """Take a guest out of the room and clear what was waiting for them, so the
+    next person in that seat never receives the last one's cards."""
+    con.execute("DELETE FROM players WHERE code=? AND pid=?", (code, pid))
+    con.execute("DELETE FROM states WHERE code=? AND pid=?", (code, pid))
+    con.execute("DELETE FROM msgs WHERE code=? AND to_pid=?", (code, pid))
 
 
 @relay.route("/<path:_any>", methods=["OPTIONS"])
@@ -166,10 +229,10 @@ def create():
             code = "".join(random.choice(CODE_CHARS) for _ in range(4))
             if not con.execute("SELECT 1 FROM rooms WHERE code=?", (code,)).fetchone():
                 break
-        token = secrets.token_hex(12)
-        con.execute("INSERT INTO rooms VALUES (?, ?)", (code, time.time()))
+        token, game = secrets.token_hex(12), clean_game(b.get("g"))
+        con.execute("INSERT INTO rooms (code, created, game) VALUES (?, ?, ?)", (code, time.time(), game))
         con.execute("INSERT INTO players VALUES (?, 0, ?, ?, ?)", (code, token, clean_name(b.get("name")), time.time()))
-    return reply({"code": code, "token": token, "pid": 0})
+    return reply({"code": code, "token": token, "pid": 0, "g": game})
 
 
 @relay.route("/join", methods=["POST"])
@@ -180,24 +243,75 @@ def join():
     code = str(b.get("code", "")).upper().strip()
     con = db()
     with con:
-        if not con.execute("SELECT 1 FROM rooms WHERE code=?", (code,)).fetchone():
+        room = con.execute("SELECT game FROM rooms WHERE code=?", (code,)).fetchone()
+        if not room:
             return reply({"error": "noroom"}, 404)
+        game, want = room[0] or "", clean_game(b.get("g"))
         tok = b.get("token")
         if tok:   # rejoin after a reload
             pid = who(con, code, tok)
             if pid is not None:
                 con.execute("INSERT INTO msgs (code, to_pid, from_pid, body, ts) VALUES (?, 0, ?, ?, ?)",
                             (code, pid, json.dumps({"t": "rejoin"}), time.time()))
-                return reply({"code": code, "token": tok, "pid": pid})
+                return reply({"code": code, "token": tok, "pid": pid, "g": game})
+            if kicked(con, code, tok) is not None:   # the host removed them: the old seat is not theirs to walk back into
+                return denied(con, code, tok)
+        if game and want and game != want:   # a room for another game: say so before taking a seat
+            return reply({"error": "game", "g": game}, 409)
         taken = [r[0] for r in con.execute("SELECT pid FROM players WHERE code=?", (code,))]
         free = [p for p in range(1, MAX_GUESTS + 1) if p not in taken]
         if not free:
             return reply({"error": "full"}, 409)
         pid, token, name = free[0], secrets.token_hex(12), clean_name(b.get("name"))
+        free_seat(con, code, pid)   # nothing left over from whoever sat here before
         con.execute("INSERT INTO players VALUES (?, ?, ?, ?, ?)", (code, pid, token, name, time.time()))
         con.execute("INSERT INTO msgs (code, to_pid, from_pid, body, ts) VALUES (?, 0, ?, ?, ?)",
                     (code, pid, json.dumps({"t": "join", "name": name}), time.time()))
-    return reply({"code": code, "token": token, "pid": pid})
+    return reply({"code": code, "token": token, "pid": pid, "g": game})
+
+
+@relay.route("/leave", methods=["POST"])
+def leave():
+    """A guest closes the room on their phone: the seat is free again and the host is told {"t": "left"}."""
+    b = body()
+    code = str(b.get("code", "")).upper().strip()
+    con = db()
+    with con:
+        pid = who(con, code, b.get("token"))
+        if pid is None:
+            return denied(con, code, b.get("token"))
+        if pid == 0:   # the host's seat is the room; it ends 12 hours after their last visit
+            return reply({"error": "host"}, 400)
+        free_seat(con, code, pid)
+        con.execute("INSERT INTO msgs (code, to_pid, from_pid, body, ts) VALUES (?, 0, ?, ?, ?)",
+                    (code, pid, json.dumps({"t": "left"}), time.time()))
+    return reply({"ok": True})
+
+
+@relay.route("/kick", methods=["POST"])
+def kick():
+    """The host removes a guest. The guest's next poll carries {"t": "kicked"} once; after
+    that their token is refused (403 "auth" with "kicked": true)."""
+    b = body()
+    code = str(b.get("code", "")).upper().strip()
+    con = db()
+    with con:
+        pid = who(con, code, b.get("token"))
+        if pid is None:
+            return denied(con, code, b.get("token"))
+        if pid != 0:
+            return reply({"error": "host"}, 403)
+        target = int(b.get("pid"))
+        row = con.execute("SELECT token FROM players WHERE code=? AND pid=? AND pid>0", (code, target)).fetchone()
+        if not row:
+            return reply({"error": "noplayer"}, 404)
+        free_seat(con, code, target)
+        # the message gets a real place in the room's sequence, but is kept apart so
+        # whoever takes the seat next can never read it
+        seq = con.execute("INSERT INTO msgs (code, to_pid, from_pid, body, ts) VALUES (?, -1, 0, ?, ?)",
+                          (code, json.dumps({"t": "kicked"}), time.time())).lastrowid
+        con.execute("INSERT OR REPLACE INTO gone VALUES (?, ?, ?, ?, 0, ?)", (code, row[0], target, seq, time.time()))
+    return reply({"ok": True, "pid": target})
 
 
 @relay.route("/send", methods=["POST"])
@@ -209,7 +323,7 @@ def send():
     with con:
         pid = who(con, code, b.get("token"))
         if pid is None:
-            return reply({"error": "auth"}, 403)
+            return denied(con, code, b.get("token"))
         now = time.time()
         for m in b.get("msgs", [])[:50]:
             to = 0 if pid != 0 else int(m.get("to", 0))   # guests can only write to the host
@@ -228,9 +342,16 @@ def poll():
     code = request.args.get("code", "").upper()
     con = db()
     with con:
-        pid = who(con, code, request.args.get("token"))
+        if random.randrange(SWEEP_ONE_IN) == 0:   # rooms are swept even on a day nobody opens a new one
+            cleanup(con)
+        token = request.args.get("token")
+        pid = who(con, code, token)
         if pid is None:
-            return reply({"error": "auth"}, 403)
+            note = con.execute("SELECT seq FROM gone WHERE code=? AND token=? AND told=0", (code, token or "")).fetchone()
+            if note:   # removed by the host: told once, in the same shape as any other message
+                con.execute("UPDATE gone SET told=1 WHERE code=? AND token=?", (code, token))
+                return reply({"msgs": [{"seq": note[0], "from": 0, "body": {"t": "kicked"}}], "kicked": True})
+            return denied(con, code, token)
         after = int(request.args.get("after", 0) or 0)
         rows = con.execute("SELECT id, from_pid, body FROM msgs WHERE code=? AND to_pid=? AND id>? ORDER BY id LIMIT 200",
                            (code, pid, after)).fetchall()

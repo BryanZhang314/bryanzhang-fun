@@ -27,24 +27,46 @@
 </div>
 <div class="games">
   <div class="game">
-    <span class="eyebrow">2 to 4 players, or solo</span>
+    <span class="eyebrow">2 to 4 players, or solo<span class="dstate" data-daily="14-points" data-pre=" &middot; daily: " hidden></span></span>
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
     <a class="btn" href="/14-points/">Play 14 Points</a>
   </div>
   <div class="game">
-    <span class="eyebrow">2 to 4 players, or solo</span>
+    <span class="eyebrow">2 to 4 players, or solo<span class="dstate" data-daily="sheng-ji" data-pre=" &middot; daily: " hidden></span></span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <a class="btn" href="/sheng-ji/">Play Sheng Ji</a>
   </div>
   <div class="game">
-    <span class="eyebrow">Solo, or online with friends</span>
+    <span class="eyebrow">Solo, or online with friends<span class="dstate" data-daily="mahjong" data-pre=" &middot; daily: " hidden></span></span>
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
     <a class="btn" href="/mahjong/">Play Mahjong</a>
   </div>
 </div>
+<script>
+(function(){
+  var d=new Date(), p=function(n){return (n<10?"0":"")+n;}, day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  var num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{};}catch(e){return null;}}
+  var done={
+    "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
+    "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;}
+  };
+  function mark(){
+    var els=document.querySelectorAll("[data-daily]");
+    for(var i=0;i<els.length;i++){
+      var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
+      if(v==null){el.hidden=true;continue;}
+      el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
+    }
+  }
+  mark();
+  window.addEventListener("pageshow",mark);
+})();
+</script>
 </div></main>
 <footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer>
 </body>
