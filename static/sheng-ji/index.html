@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>升级 · 80 points</title>
@@ -378,6 +379,76 @@ body.four .card.su-C{color:#23803a;}
 body.bigtext #setup .wrap, body.bigtext .statusline, body.bigtext .logpanel, body.bigtext .overlay .box, body.bigtext .talkmenu, body.bigtext .toast{zoom:1.15;}
 body.bigtext .felt .seatlbl{font-size:.86rem;}
 
+.tutcell{background:#fff;}
+
+/* ---------- olive night: the dark theme ----------
+   the effective theme is on <html data-theme>, set by the inline script in <head>
+   and by applyTheme(). everything dark lives under html[data-theme="dark"].
+   the baize, the cards and what sits on the felt keep the light palette. */
+html[data-theme="dark"]{
+  --bg:#23281A; --bg-soft:#2B3120; --panel:#343B27; --panel-deep:#3E4630;
+  --ink:#F9DDE3; --ink-soft:#D9C3C8; --ink-faint:#D9C3C8; --line:#4A5238;
+  --btn:#F3C6CF; --btn-text:#23281A; --edge:#B98894; --red:#F29C91; --gold:#D9B76A; --good:#A9CF94;
+  --shadow:0 2px 6px rgba(0,0,0,.4); --shadow-lg:0 10px 28px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+html[data-theme="dark"] .felt, html[data-theme="dark"] .card, html[data-theme="dark"] .talkbub, html[data-theme="dark"] .ptsfly{
+  --bg:#f3c6cf; --bg-soft:#f9dde3; --panel:#fbe9ed; --panel-deep:#f6d3db;
+  --ink:#3c432e; --ink-soft:#646a52; --ink-faint:#8a8f76; --line:#d9a7b2;
+  --btn:#3c432e; --btn-text:#f9dde3; --edge:#3c432e; --red:#b23a30; --gold:#b07d2b; --good:#4a7a3a;
+  --shadow:0 2px 6px rgba(60,40,40,.2); --shadow-lg:0 10px 28px rgba(60,40,40,.3);
+}
+html[data-theme="dark"] .nojs{background:#343B27;border-color:#B98894;color:#F9DDE3;}
+/* buttons: pink with a dark label; quiet ones are panel-coloured */
+html[data-theme="dark"] .btn{border-color:var(--edge);}
+html[data-theme="dark"] .btn.good{background:#4a7a3a;border-color:#4a7a3a;color:#fff;}
+html[data-theme="dark"] .btn.danger{border-color:var(--red);}
+html[data-theme="dark"] body.sh .btn{background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--edge);}
+html[data-theme="dark"] body.sh .btn:active:not(:disabled){box-shadow:0 0 0 var(--edge);}
+html[data-theme="dark"] body.sh .btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--line);}
+html[data-theme="dark"] body.sh .btn.ghost:active:not(:disabled){box-shadow:0 0 0 var(--line);}
+html[data-theme="dark"] body.sh .btn.good{background:#4a7a3a;color:#fff;box-shadow:0 3px 0 #2f5324;}
+html[data-theme="dark"] body.sh .btn.danger{background:var(--panel);color:var(--red);box-shadow:0 3px 0 var(--line);}
+html[data-theme="dark"] body.sh .btn:focus-visible, html[data-theme="dark"] body.sh .choice:focus-visible{outline-color:var(--ink);}
+html[data-theme="dark"] .felt .btn, html[data-theme="dark"] body.sh .felt .btn{border-color:var(--edge);}
+/* setup */
+html[data-theme="dark"] .choice{background:var(--panel);border-color:var(--edge);}
+html[data-theme="dark"] body.sh .choice{box-shadow:0 3px 0 var(--line);}
+html[data-theme="dark"] body.sh .choice:active{box-shadow:0 0 0 var(--line);}
+html[data-theme="dark"] .choice.resume, html[data-theme="dark"] .choice.daily{border-color:var(--gold);}
+html[data-theme="dark"] .choice.daily{background:var(--panel);}
+html[data-theme="dark"] body.sh .choice.resume, html[data-theme="dark"] body.sh .choice.daily{box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--gold);}
+html[data-theme="dark"] .seg{border-color:var(--edge);}
+html[data-theme="dark"] .seg button + button{border-left-color:var(--edge);}
+html[data-theme="dark"] .seg button.on{background:var(--btn);color:var(--btn-text);}
+html[data-theme="dark"] .teambox, html[data-theme="dark"] .teambox.opp{background:var(--bg);}
+html[data-theme="dark"] .seatrow input, html[data-theme="dark"] .boardask input, html[data-theme="dark"] #setup input{background:var(--bg);color:var(--ink);border-color:var(--edge);}
+html[data-theme="dark"] input::placeholder{color:var(--ink-soft);opacity:.7;}
+html[data-theme="dark"] .backpick.on{background:var(--ink);}
+html[data-theme="dark"] .tutprompt{background:var(--panel);}
+html[data-theme="dark"] .onlinebox > div, html[data-theme="dark"] .roomcode{background:var(--bg-soft);}
+html[data-theme="dark"] .roomqr{background:#fff;border-radius:6px;}
+/* table */
+html[data-theme="dark"] .settings, html[data-theme="dark"] .peek .box, html[data-theme="dark"] .talkmenu{border-color:var(--edge);}
+html[data-theme="dark"] .teamchip.decl{background:var(--panel-deep);border-color:var(--edge);}
+html[data-theme="dark"] .teamchip.decl .tag{background:var(--panel);}
+html[data-theme="dark"] .trumpchip, html[data-theme="dark"] .trumpbox, html[data-theme="dark"] .toast{background:var(--panel);}
+html[data-theme="dark"] .racebar{background:var(--panel);border-color:var(--edge);}
+html[data-theme="dark"] .racefill{background:#b23a30;}
+html[data-theme="dark"] .card.sel{border-color:#F9DDE3;outline-color:#F9DDE3;}
+html[data-theme="dark"] .card.hl, html[data-theme="dark"] .card.new, html[data-theme="dark"] .rvhand .card.rvplayed{outline-color:#D9B76A;}
+html[data-theme="dark"] .rvhand .card.rvbetter, html[data-theme="dark"] .pzhand .card.rvbetter{outline-color:#A9CF94;}
+html[data-theme="dark"] .pzhand .card.sel{box-shadow:0 0 0 3px #D9B76A;}
+html[data-theme="dark"] .kittray .kslot{border-color:rgba(255,255,255,.25);}
+html[data-theme="dark"] .talkmenu{background:var(--panel);}
+html[data-theme="dark"] .talkmenu .tkp button{background:var(--bg-soft);}
+/* overlays, review, daily */
+html[data-theme="dark"] .tutcell{background:var(--bg-soft);}
+html[data-theme="dark"] table.hist tr.flip td{background:rgba(217,183,106,.16);}
+html[data-theme="dark"] .rvaward, html[data-theme="dark"] .rvline.open, html[data-theme="dark"] .rvrecap, html[data-theme="dark"] .pzres{background:var(--bg-soft);}
+html[data-theme="dark"] .rvhandbox{background:rgba(0,0,0,.18);}
+html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
+
 </style>
 <link rel="icon" href="/shared/icon-sheng-ji.svg" type="image/svg+xml">
 <link rel="canonical" href="https://www.bryanzhang.fun/sheng-ji/">
@@ -394,7 +465,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
-<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="apple-touch-icon" href="/img/icon-sheng-ji-180.png">
 <link rel="stylesheet" href="/shared/shell.css?v=6">
 </head>
 <body>
@@ -2439,6 +2510,7 @@ const STR = {
   pastNone:["not played", "没做"], pzPracticeTitle:["practice · {d}", "练习 · {d}"], pzPracticeNote:["practice: your streak, saved result and the board stay as they are.", "练习：不影响连续天数、已存成绩和榜单。"],
   dailyShareText:["升级 daily puzzle · {d}\n{s} · 🔥 {n}-day streak", "升级每日一题 · {d}\n{s} · 🔥 连续{n}天"],
   deckColors:["suit colors", "花色颜色"], twoColor:["classic", "经典"], fourColor:["four colors", "四色"], textSize:["text size", "字号"], large:["large", "大"],
+  theme:["theme", "外观"], themeAuto:["auto", "自动"], themeLight:["light", "浅色"], themeDark:["dark", "深色"],
   reinforceBtn:["reinforce: show {c}{c}", "加固：亮{c}{c}"], reinforceHint:["you have the second card — reinforce your call so only a joker pair can overtrump it.", "你摸到了第二张——加固，这样只有一对王能反。"],
   reinforceAsk:["reinforce your call with the pair? then only a joker pair can overtrump.", "用对子加固你的主？之后只有一对王能反。"],
   toastReinforce:["{n} ({r}) reinforced", "{n}（{r}）加固了主"], lgReinforce:["{n} reinforces trump with {c}.", "{n}用{c}加固了主。"],
@@ -3535,6 +3607,33 @@ function segHtml(id, opts, cur){ return '<div class="seg" id="' + id + '">' + op
 function backsHtml(){ return '<div class="backs">' + BACKS.map(b => '<button class="backpick' + (b.id === S.back ? " on" : "") + '" data-back="' + b.id + '" title="' + esc(b.label) + '"><img alt="' + esc(b.label) + '" src="' + b.src + '"></button>').join("") + "</div>"; }
 const volRows = () => '<div class="row"><span class="lbl">' + esc(t("sound")) + "</span>" + segHtml("setSound", [0, 1, 2].map(v => [v, volLabel(v)]), S.soundVol) + "</div>" +
   '<div class="row"><span class="lbl">' + esc(t("music")) + "</span>" + segHtml("setMusic", [0, 1, 2].map(v => [v, volLabel(v)]), S.musicVol) + "</div>";
+/* theme: auto / light / dark. the choice is shared with the other games and the site
+   (localStorage "sh-theme"; missing means auto), so it is not part of S. */
+const THEME_MQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+let themeMem = null;   // the choice for this visit when storage is unavailable
+function themePref(){
+  let v = themeMem;
+  try { const x = localStorage.getItem("sh-theme"); if (x !== null) v = x; } catch(e){}
+  return v === "light" || v === "dark" ? v : "auto";
+}
+function applyTheme(announce){
+  const p = themePref(), dark = p === "dark" || (p !== "light" && !!THEME_MQ && THEME_MQ.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const m = (name) => document.querySelector('meta[name="' + name + '"]');
+  const tc = m("theme-color"); if (tc) tc.setAttribute("content", dark ? "#23281A" : "#F3C6CF");
+  const cs = m("color-scheme"); if (cs) cs.setAttribute("content", dark ? "dark" : "light");
+  if (announce) window.dispatchEvent(new Event("sh-theme"));
+}
+function setTheme(v){
+  themeMem = v;
+  try { localStorage.setItem("sh-theme", v); } catch(e){}
+  applyTheme(true);
+}
+const themeRow = () => '<div class="row"><span class="lbl">' + esc(t("theme")) + "</span>" + segHtml("setTheme", [["auto", t("themeAuto")], ["light", t("themeLight")], ["dark", t("themeDark")]], themePref()) + "</div>";
+function themeChanged(){ applyTheme(false); if (!$("setup").classList.contains("hidden")) renderSetup(); renderSettingsPanel(); }
+if (THEME_MQ){ const f = () => { if (themePref() === "auto"){ applyTheme(true); } }; if (THEME_MQ.addEventListener) THEME_MQ.addEventListener("change", f); else if (THEME_MQ.addListener) THEME_MQ.addListener(f); }
+window.addEventListener("sh-theme", () => applyTheme(false));   // someone else on the page changed it: keep the metas in step
+window.addEventListener("storage", (e) => { if (e.key === "sh-theme" || e.key === null) themeChanged(); });   // changed in another tab or on the site
 function renderSettingsPanel(){
   const p = $("settingsPanel"); if (p.classList.contains("hidden")) return;
   p.innerHTML =
@@ -3542,7 +3641,7 @@ function renderSettingsPanel(){
     '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" +
+    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow() +
     '<div class="row"><span class="lbl">' + esc(t("speed")) + "</span>" + segHtml("setSpeed", [["normal", t("normal")], ["fast", t("fast")]], S.speed) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], dealSpeedNow()) + "</div>" +
     volRows() +
@@ -3557,6 +3656,7 @@ function wireSettings(root){
   seg("setFit", v => { S.fit = v === "1"; applySizing(); });
   seg("setFour", v => { S.fourColor = v === "1"; applySizing(); });
   seg("setBig", v => { S.bigText = v === "1"; applySizing(); });
+  seg("setTheme", v => { setTheme(v); });
   seg("setSpeed", v => { S.speed = v; });
   seg("setDealSpeed", v => { if (G.online) S.netDealSpeed = v; else S.dealSpeed = v; });
   seg("setNetDeal", v => { S.netDealSpeed = v; });
@@ -3589,7 +3689,7 @@ function renderSetup(){
     '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("cardBack")) + "</span>" + backsHtml() + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>";
+    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow();
   const hrRow = (k) => { const key = "hr" + k[0].toUpperCase() + k.slice(1); return '<div class="row"><span class="lbl">' + esc(t(key)) + "</span>" + segHtml("set" + key[0].toUpperCase() + key.slice(1), [["0", t("off")], ["1", t("on")]], S[key] ? "1" : "0") + '</div><p class="tiny" style="margin:-.2rem 0 .35rem">' + esc(t(key + "Sub")) + "</p>"; };
   const house = (solo) => '<div class="housebox" id="houseRules"><div class="row"><span class="lbl"><b>' + esc(t("houseRules")) + "</b></span></div>" + RULE_KEYS.map(hrRow).join("") +
     '<p class="tiny" id="houseNote" style="margin:.1rem 0 0">' + esc(rulesFromSettings() ? (solo ? t("hrLadder") : t("hrLobby", { x:rulesText(rulesFromSettings()) })) : t("hrNote")) + "</p></div>";
@@ -3609,7 +3709,7 @@ function renderSetup(){
     html += '<button class="choice" id="chSolo">' + esc(t("playSolo")) + "<span>" + esc(t("playSoloSub")) + '</span></button><button class="choice" id="chGuided">' + esc(t("guidedBtn")) + "<span>" + esc(t("guidedSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("playOnline")) + "<span>" + esc(t("playOnlineSub")) + '</span></button></div>';
     html += '<div class="panel" style="margin-top:.9rem">' + '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" + '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + volRows() + "</div>";
+    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow() + volRows() + "</div>";
     box.innerHTML = html;
     if (save) $("chResume").addEventListener("click", () => resumeMatch(save));
     if (hs0) $("chHostResume").addEventListener("click", (e) => { e.currentTarget.disabled = true; hostResume(hs0).catch((err) => { if (err.code === "noroom" || err.code === "auth") forgetHostSave(); NET.notice = t(err.code === "noroom" || err.code === "auth" ? "roomGone" : "netError"); setupStep = "online"; renderSetup(); }); });
@@ -4230,7 +4330,7 @@ function wireStatic(){
   if (window.ResizeObserver){ let lastW = 0; new ResizeObserver((ent) => { const w = Math.round(ent[0].contentRect.width); if (w !== lastW){ lastW = w; if (G.M){ applySizing(); renderAll(); } } }).observe($("game")); }
 }
 function boot(){
-  loadSettings();
+  loadSettings(); applyTheme(false);
   try { const sh = localStorage.getItem("sh-lang"), had = /"lang"/.test(localStorage.getItem(SKEY) || "");   // one language choice for all three games; a Chinese browser starts in 中文
     if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
   setLang(S.lang);
@@ -4429,7 +4529,7 @@ function tut7(b){
   P(b, L("After each round, only the <b>attackers' points</b> matter:", "每局结束只看<b>闲家得分</b>："));
   const tb = document.createElement("table"); tb.style.cssText = "border-collapse:collapse;margin:.4rem 0;font-weight:700;font-size:.9rem";
   const rows = [["0", L("host team +3", "庄家升3级")], ["5–35", L("host team +2", "庄家升2级")], ["40–75", L("host team +1", "庄家升1级")], ["80–115", L("no level change — attackers host next", "不升级，闲家下局坐庄")], ["120–155", L("attackers +1, and they host", "闲家升1级并坐庄")], ["160–195", L("attackers +2", "闲家升2级")], ["200–235", L("attackers +3", "闲家升3级")], ["240+", L("one more level per 40 points", "每多40分再升1级")]];
-  tb.innerHTML = rows.map(([a, c]) => "<tr><td style='border:1px solid var(--line);padding:.2rem .6rem;background:#fff'>" + a + "</td><td style='border:1px solid var(--line);padding:.2rem .6rem;background:#fff'>" + esc(c) + "</td></tr>").join("");
+  tb.innerHTML = rows.map(([a, c]) => "<tr><td class='tutcell' style='border:1px solid var(--line);padding:.2rem .6rem'>" + a + "</td><td class='tutcell' style='border:1px solid var(--line);padding:.2rem .6rem'>" + esc(c) + "</td></tr>").join("");
   b.appendChild(tb);
   P(b, L("Levels go 2, 3 … 10, J, Q, K, A. Jumps stop at A. <b>To win the match, your team has to host at A and win that round.</b> A short match starts both teams at 10.", "级别从2、3……10、J、Q、K到A，升级最多升到A为止。<b>要赢得比赛，必须坐庄打A并且赢下那一局。</b>短局从10打起。"));
   P(b, L("<b>The attackers finish a round with 125 points.</b> What happens?", "<b>闲家这局得了125分。</b>结果是？"));
