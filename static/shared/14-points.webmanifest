@@ -1,0 +1,14 @@
+{
+  "name": "14 Points",
+  "short_name": "14 Points",
+  "start_url": "/14-points/",
+  "scope": "/14-points/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3c6cf",
+  "theme_color": "#f3c6cf",
+  "icons": [
+    { "src": "/shared/icon-14-points.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/img/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

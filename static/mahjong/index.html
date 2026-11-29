@@ -205,6 +205,14 @@ p.coach{display:block;margin:.5rem 0;}
 .meld.fl{margin-left:6px;opacity:.95;}
 
 </style>
+<!-- shared game shell (static/shared): title screen, menu, icons, home-screen app -->
+<meta name="theme-color" content="#f3c6cf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="麻将">
+<link rel="manifest" href="/shared/mahjong.webmanifest">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/shared/shell.css?v=2">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -4756,5 +4764,45 @@ function resumeOnline(saved){
 boot();
 
 </script>
+<script>
+/* what the shared shell (static/shared/shell.js) needs to know about this game */
+window.SHELL_CFG = {
+  id:"mj", setup:"#setup", game:"#game", mark:"麻将",
+  word:() => "麻将",
+  tag:{ en:"five games, one table.", zh:"五种玩法，一张桌。" },
+  lang:() => LANG,
+  play:() => document.getElementById("goBtn").click(),
+  playSub:() => { const on = document.querySelector("#setupBody .seg .on"); return on ? on.textContent.trim() : ""; },
+  daily:"#chDaily", resume:"#chResume", learn:"#chGuided", onlineAt:"#hostBtn",
+  dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
+  hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
+  topbar:".topbar", closeOn:"#helpBtn,#quitBtn",
+  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#musicBtn":{ en:" music", zh:" 音乐" }, "#soundBtn":{ en:" sound", zh:" 音效" } },
+  moment:(line) => / discards |^.{1,12}打/.test(line) ? null : line,
+  log:"details.logbox:not(#chatBox)", logList:"#logList",
+  names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
+  endWon:() => { const M = G.M; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return !!M.over && M.scores[me] === Math.max(...M.scores); },
+  ladder:{
+    plain:true,
+    rungs:[{ d:"easy", name:{ en:"easy table", zh:"初级桌" } }, { d:"medium", name:{ en:"medium table", zh:"中级桌" } }, { d:"hard", name:{ en:"hard table", zh:"高级桌" } }],
+    start:(d) => { S.diff = d; saveSettings(); renderSetup(); document.getElementById("goBtn").click(); },
+    result:() => { const M = G.M; if (G.online || !M || !M.over) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
+  },
+  stats:() => [[{ en:"daily streak", zh:"每日连续" }, (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).streak || 0]],
+  soundOn:() => S.sound, clack:true,
+  cards:"#hand .tile[data-id], #table .last",
+  cardKey:(e) => e.dataset.id ? "t" + e.dataset.id : "last:" + ((e.closest(".seat") || {}).id || "") + ":" + document.querySelectorAll("#table .tile").length,
+  origin:(e, gone) => {
+    if (e.dataset.id) return document.getElementById("center").getBoundingClientRect();           // a drawn tile comes off the wall
+    const seat = e.closest(".seat");
+    if (seat && seat.id === "seat0" && gone.length) return gone[gone.length - 1];                    // your discard leaves your hand
+    const plate = seat && seat.querySelector(".plate"); return plate ? plate.getBoundingClientRect() : null;
+  },
+  swipe:{ cards:"#hand .tile", play:(c) => { const id = c.dataset.id; c.click(); setTimeout(() => { const again = document.querySelector('#hand .tile[data-id="' + id + '"]'); if (again) again.click(); }, 0); } },
+  first:{ wrap:"#chGuided", btn:"#chGuided" },
+  css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px)}"
+};
+</script>
+<script src="/shared/shell.js?v=2"></script>
 </body>
 </html>
