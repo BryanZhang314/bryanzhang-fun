@@ -73,6 +73,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .lately li[hidden]{display:none}
 .lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pill{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;border:1.5px solid var(--rule);border-radius:999px;padding:1px 9px}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
 
@@ -107,7 +109,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .game .quiet{font-size:.92rem;font-weight:500}
-.game h2 [lang="zh-Hans"]{white-space:nowrap}
+[lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}

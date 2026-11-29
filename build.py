@@ -120,6 +120,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .lately li[hidden]{display:none}
 .lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pill{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;border:1.5px solid var(--rule);border-radius:999px;padding:1px 9px}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
 
@@ -154,7 +156,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .game .quiet{font-size:.92rem;font-weight:500}
-.game h2 [lang="zh-Hans"]{white-space:nowrap}
+[lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
@@ -239,7 +241,7 @@ THEME_HEAD = ('<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=
 THEME_META = ('<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#F3C6CF">\n'
               '<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;'
               'document.querySelector(\'meta[name="color-scheme"]\').content="dark";document.querySelector(\'meta[name="theme-color"]\').content="#23281A";})();</script>')
-THEME_CONTROL = ('<div class="theme" role="group" aria-label="Theme"><span>theme:</span>'
+THEME_CONTROL = ('<div class="theme" role="group" aria-label="Theme"><span>Theme:</span>'
                  '<button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span>'
                  '<button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span>'
                  '<button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div>')
@@ -363,9 +365,9 @@ DAILY_STATE = """<script>
 </script>"""
 
 
-def dstate(game, pre):
+def dstate(game, pre, cls=""):
     """An empty marker the DAILY_STATE script fills in."""
-    return f'<span class="dstate" data-daily="{game}" data-pre="{pre}" hidden></span>'
+    return f'<span class="dstate{" " + cls if cls else ""}" data-daily="{game}" data-pre="{pre}" hidden></span>'
 
 
 
@@ -443,6 +445,10 @@ WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcom
     </script>"""
 
 
+# One sentence for Mahjong, used on the home page and the games hub.
+MAHJONG_BLURB = ('Five kinds of mahjong: riichi, race, Hong Kong, Chinese Official and Sichuan. In English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.')
+
+
 def home(c):
     past = "#past-cards" if c.preview else ROUTES["cards"][0] + "#past-cards"
     welcome = "" if c.preview else WELCOME
@@ -475,8 +481,8 @@ def home(c):
     <h2>Today</h2>
     <div class="lately">
     <ul>
-      <li><span class="k">Daily deal</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
-      <li><span class="k">Daily puzzles</span><span><a href="{c.daily('sheng-ji')}">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.daily('mahjong')}">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
+      <li><span class="k">Daily deal</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &middot; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily puzzles</span><span><a href="{c.daily('sheng-ji')}">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &middot; ')}. <a href="{c.daily('mahjong')}">Mahjong</a>, three hands{dstate('mahjong', ' &middot; ')}. Same for everyone, new at midnight.</span></li>
       <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
       <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
       <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
@@ -488,8 +494,8 @@ def home(c):
     <h2>Games</h2>
     <div class="doors">
       <div class="door"><h3><a href="{c.link('14-points')}">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your own phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="{c.link('mahjong')}">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('mahjong')}">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>{MAHJONG_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
@@ -529,9 +535,9 @@ def games(c):
   <div class="game">
     {hub_art(c, '14-points')}
     <div class="body">
-    <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
+    <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
     <h2>14 Points</h2>
-    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
+    <p>Make sets that add up to 14: one field card plus cards from your hand. Play the daily deal, the same shuffle for everyone, or open a room and send friends the link. The tutorial takes two minutes. The card backs are our old holiday cards. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
     <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
     <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
@@ -539,8 +545,8 @@ def games(c):
   <div class="game">
     {hub_art(c, 'sheng-ji')}
     <div class="body">
-    <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
-    <h2>Sheng Ji <span lang="zh-Hans">升级</span> · 80 points</h2>
+    <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
+    <h2>Sheng Ji <span lang="zh-Hans">升级</span></h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
     <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
@@ -549,9 +555,9 @@ def games(c):
   <div class="game">
     {hub_art(c, 'mahjong')}
     <div class="body">
-    <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
+    <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
     <h2>Mahjong <span lang="zh-Hans">麻将</span></h2>
-    <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or <span lang="zh-Hans">中文</span>. Play the computers solo, or open a room and send friends the link.</p>
+    <p>{MAHJONG_BLURB}</p>
     <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
     <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
     </div>
@@ -614,11 +620,11 @@ def cards(c):
 <div class="stack">
   <h1>Bryan &amp; Xingjia's Holiday Card</h1>
   <p class="lede">Once a year we mail out a card. Tell us where to send yours, or check we still have your address right.</p>
-  <div class="row"><a class="btn ghost" href="#past-cards">See our past cards</a>{c.own_page('cards')}</div>
+  <div class="row"><a class="btn ghost" href="#past-cards">See past cards</a>{c.own_page('cards')}</div>
 </div>
-<div class="framed">{c.embed('cards', 'The card sign-up', tall=True)}</div>
+<div class="framed">{c.embed('cards', 'Holiday card sign-up form', tall=True)}</div>
 <div class="stack" style="margin-top:48px" id="past-cards">
-  <h2>Previous holiday cards</h2>
+  <h2>Past cards</h2>
   <p>Thank you Shannon for the digital holiday cards suggestion. I'm still finding the backs of the older cards, so some years only show the front.</p>
 </div>
 <div class="years">{''.join(rows)}</div>
@@ -630,8 +636,8 @@ def about(c):
 <div class="split">
   <div class="prose">
     <h1>About</h1>
-    <p class="lede">Hi, I'm Bryan.</p>
-    <p>Every year I send holiday cards to friends and family, and Xingjia has since joined in. This site started as the card sign-up. Then I kept adding games. Nothing here is for sale.</p>
+    <p class="lede">Hi, I'm Bryan Zhang.</p>
+    <p>Every year I send holiday cards to friends and family, and Xingjia has since joined in. This site started as the card sign-up. Then I added games, and then a drink diary. Nothing here is for sale.</p>
     <div class="row"><a class="btn" href="{c.link('cards')}">Get on the card list</a></div>
   </div>
   {c.slot('photo', HOME_PHOTO, 'A person in a pink hat and sunglasses standing in a field of pink flowers', '', 800, 1000)}
@@ -650,20 +656,20 @@ def privacy(c):
   <p><strong>What stays on your device:</strong> the games keep your settings, card back, saved games, stats and daily results in your own browser. Once you've opened a game, your browser also keeps a copy so it works with no signal.</p>
   <p><strong>What the games send:</strong> nothing, unless you post a daily score or play in an online room. A score is the name you typed plus your result. Anyone can see the board, and I keep the scores. A room passes names and moves through a small relay I run at bryanzhang.pythonanywhere.com, and it is deleted after 12 hours. The relay does not save your IP address.</p>
   <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) and Google Fonts see your IP address, as with any website.</p>
-  <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a> and we'll take care of it.</p>
+  <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a> and we'll take care of it.</p>
 </div>
 """
 
 
 PAGES = {
     "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, three games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong — games you can play in the browser.", body=games),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong, playable in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
-    "mahjong": dict(title="Mahjong 麻将", desc="Five mahjong games in one — riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan — in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
+    "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
-    "about": dict(title="About", desc="About Bryan and this site.", body=about),
+    "about": dict(title="About", desc="Bryan Zhang's personal site: who runs it and why.", body=about),
     "privacy": dict(title="Privacy", desc="What this site collects and why. It's short.", body=privacy),
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
@@ -684,7 +690,7 @@ def header(c, current):
 
 def footer(c):
     return (f'<footer class="foot"><div class="wrap"><div class="links">'
-            f'<span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span>'
+            f'<span>Say hello: <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a></span>'
             f'<a href="{c.link("privacy")}">Privacy policy (it\'s short)</a></div>'
             f'{THEME_CONTROL}'
             f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>{THEME_JS}')
