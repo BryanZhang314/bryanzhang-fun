@@ -1052,8 +1052,12 @@
               <h3>card back</h3>
               <div class="backswitch" id="backSwitch" title="change the card back"></div>
               <div class="setrow">
-                <button class="btn ghost small" id="soundBtn" type="button">sound: on</button>
-                <button class="btn ghost small" id="musicBtn" type="button" aria-pressed="true">music: on</button>
+                <span class="lbl">sound:</span>
+                <div class="seg" id="soundSeg"><button data-vol="0" type="button">off</button><button data-vol="1" type="button">low</button><button data-vol="2" class="on" type="button">full</button></div>
+              </div>
+              <div class="setrow">
+                <span class="lbl">music:</span>
+                <div class="seg" id="musicSeg"><button data-vol="0" type="button">off</button><button data-vol="1" type="button">low</button><button data-vol="2" class="on" type="button">full</button></div>
               </div>
               <div class="setrow">
                 <span class="lbl">display:</span>
@@ -1313,16 +1317,34 @@
 
       /* ---------- tiny sounds (webaudio, no files) ---------- */
       let audioCtx = null, soundOn = true;
+      /* two volumes, three steps each: 0 off, 1 low, 2 full. every effect goes
+         through one gain node and every music note through another, so a step
+         changes what is already ringing too. off makes no notes at all. */
+      const VOL_GAIN = [0, 0.35, 1];
+      let sndVol = 2, musVol = 2, sndBus = null, musBus = null;
+      function applyVol(){
+        if (sndBus) sndBus.gain.value = VOL_GAIN[sndVol];
+        if (musBus) musBus.gain.value = VOL_GAIN[musVol];
+      }
+      function audioBus(music){
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (!sndBus){
+          sndBus = audioCtx.createGain(); sndBus.connect(audioCtx.destination);
+          musBus = audioCtx.createGain(); musBus.connect(audioCtx.destination);
+          applyVol();
+        }
+        return music ? musBus : sndBus;
+      }
       function beep(freq, dur, delay, type){
         if (!soundOn) return;
         try{
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
+          const bus = audioBus(false);
           const t = audioCtx.currentTime + (delay || 0);
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = type || "sine"; o.frequency.value = freq;
           g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.12));
-          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + (dur || 0.12));
+          o.connect(g); g.connect(bus); o.start(t); o.stop(t + (dur || 0.12));
         }catch(e){ /* silent is fine */ }
       }
       const sndPick = () => beep(520, .07);
@@ -1332,8 +1354,7 @@
       function sndYoink(){
         if (!soundOn) return;
         try{
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
+          const bus = audioBus(false);
           const t = audioCtx.currentTime;
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = "square";
@@ -1341,7 +1362,7 @@
           o.frequency.exponentialRampToValueAtTime(160, t + 0.18);
           g.gain.setValueAtTime(0.07, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.22);
+          o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.22);
         }catch(e){ /* silent is fine */ }
       }
 
@@ -1362,15 +1383,14 @@
       function musicNote(freq, dur, delay, vol, type){
         if (!musicOn) return;
         try{
-          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
+          const bus = audioBus(true);
           const t = audioCtx.currentTime + (delay || 0);
           const o = audioCtx.createOscillator(), g = audioCtx.createGain();
           o.type = type || "sine"; o.frequency.value = freq;
           g.gain.setValueAtTime(0.0001, t);
           g.gain.exponentialRampToValueAtTime(vol || 0.04, t + 0.06);
           g.gain.exponentialRampToValueAtTime(0.001, t + (dur || 0.4));
-          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + (dur || 0.4) + 0.05);
+          o.connect(g); g.connect(bus); o.start(t); o.stop(t + (dur || 0.4) + 0.05);
         }catch(e){ /* silent is fine */ }
       }
       function playMusicBar(){
@@ -1383,8 +1403,10 @@
         musicBar++;
       }
       function updateMusicBtn(){
-        const b = document.getElementById("musicBtn");
-        if (b){ b.textContent = "music: " + (musicOn ? "on" : "off"); b.setAttribute("aria-pressed", String(musicOn)); }
+        [["soundSeg", sndVol], ["musicSeg", musVol]].forEach(([id, v]) => {
+          const seg = document.getElementById(id);
+          if (seg) seg.querySelectorAll("button").forEach(b => { const on = Number(b.dataset.vol) === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+        });
       }
       function startMusic(){
         if (!musicOn || musicPlaying){ updateMusicBtn(); return; }
@@ -1683,7 +1705,7 @@
       function saveSettings(){
         try {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-            musicOn: musicOn, soundOn: soundOn,
+            musicOn: musicOn, soundOn: soundOn, musicVol: musVol, soundVol: sndVol,
             speed: G.speed, showHints: G.showHints, fitScreen: fitScreen,
             cardBack: G.cardBack,
             mean: meanChoice, match: matchChoice,
@@ -1847,20 +1869,19 @@
         $("hintsBtn").textContent = "show me sets: " + (G.showHints ? "on" : "off");
         saveSettings(); sndPick(); renderAll();
       });
-      $("soundBtn").addEventListener("click", () => {
-        soundOn = !soundOn;
-        $("soundBtn").textContent = "sound: " + (soundOn ? "on" : "off");
-        saveSettings();
-        if (soundOn) sndPick();
-      });
-      $("musicBtn").addEventListener("click", () => {
-        musicOn = !musicOn;
-        if (!musicOn) stopMusic();
-        else if (G.screen === "game" && G.phase !== "over") startMusic();
-        updateMusicBtn();
-        saveSettings();
-        if (musicOn) sndPick();
-      });
+      function setVol(kind, v){
+        if (![0, 1, 2].includes(v)) return;
+        if (kind === "sound"){ sndVol = v; soundOn = v > 0; }
+        else {
+          musVol = v; musicOn = v > 0;
+          if (!musicOn) stopMusic();
+          else if (G.screen === "game" && G.phase !== "over") startMusic();
+        }
+        applyVol(); updateMusicBtn(); saveSettings();
+        sndPick();
+      }
+      $("soundSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-vol]"); if (b) setVol("sound", Number(b.dataset.vol)); });
+      $("musicSeg").addEventListener("click", (e) => { const b = e.target.closest("button[data-vol]"); if (b) setVol("music", Number(b.dataset.vol)); });
       /* ---------- fit-to-screen display size ----------
          fitScreen compacts the whole page (lobby and table) via the
          body.fit CSS above; full size is the roomier layout. on by
@@ -2162,7 +2183,7 @@
         G.players.forEach((p, i) => {
           const chip = document.createElement("div");
           chip.className = "chip" + (i === G.current && G.phase !== "over" ? " turn" : "") + (i === pulseIdx ? " pulse" : "");
-          const tag = p.type === "human" ? (NET.role === "host" && peerAway(p.pid) ? "away" : "human") : "cpu · " + p.diff;
+          const tag = p.type === "human" ? (p.left ? "left" : NET.role === "host" && peerAway(p.pid) ? "away" : "human") : "cpu · " + p.diff;
           const top = p.pile && p.pile.length ? p.pile[p.pile.length - 1] : null;
           /* in mean mode an opponent's pile top is a live card, and the
              chip says so outright — a bare "K♠ on top" reads like a
@@ -2370,11 +2391,11 @@
           return;
         }
         if (NET.role && G.current !== NET.seat){
-          const away = NET.role === "host" && peerAway(p.pid);
-          st.innerHTML = "<b>" + esc(p.name) + "</b> " + (away ? "is away." : "is playing…"); help.classList.add("hidden");
-          /* a guest who has dropped off, or sat on a turn for a minute, can have a computer play it */
-          if (NET.role === "host" && NET.autoN !== NET.turnN && (away || Date.now() - NET.turnAt > 60000)){
-            const b = document.createElement("button"); b.className = "btn ghost"; b.type = "button"; b.id = "netTakeBtn"; b.textContent = "let a computer play this turn";
+          const away = NET.role === "host" && peerAway(p.pid), left = !!p.left;
+          st.innerHTML = "<b>" + esc(p.name) + "</b> " + (left ? "left the room." : away ? "is away." : "is playing…"); help.classList.add("hidden");
+          /* a guest who has left, dropped off, or sat on a turn for a minute, can have a computer play it */
+          if (NET.role === "host" && NET.autoN !== NET.turnN && (left || away || Date.now() - NET.turnAt > 60000)){
+            const b = document.createElement("button"); b.className = "btn ghost"; b.type = "button"; b.id = "netTakeBtn"; b.textContent = left ? "let a computer play for them" : "let a computer play this turn";
             b.addEventListener("click", () => netTakeOver(G.current));
             act.appendChild(b);
           }
@@ -2935,7 +2956,10 @@
           NET.turnAt = Date.now(); NET.turnN++; NET.idleShown = false;
           renderAll();
           maybeAutoPass();
-          if (p.away && G.current !== NET.seat){
+          if (p.left && G.current !== NET.seat){
+            if (p.auto){ const seat = G.current, tn = NET.turnN; NET.autoN = tn; renderAll(); later(() => netAutoStep(seat, tn), 900); }
+          }
+          else if (p.away && G.current !== NET.seat){
             if (peerAway(p.pid)){
               const seat = G.current, tn = NET.turnN; NET.autoN = tn;
               logMsg("<b>" + esc(p.name) + "</b> is away — a computer plays this turn.");
@@ -3466,6 +3490,7 @@
         G.dailyLine = "14 Points #" + G.daily.num + " · " + me.score + " pts · " + me.stats.steals +
           (me.stats.steals === 1 ? " steal" : " steals") + " · " + outcome;
         const run = recordDaily(G.daily.num);
+        refreshDailyInfo();
         if (run.streak >= 2) G.dailyLine += " · \u{1F525} " + run.streak + "-day streak";
         $("dailyLine").textContent = G.dailyLine;
         $("dailyCopied").textContent = "";
@@ -3484,7 +3509,7 @@
         const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
           : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+        if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
         return j;
       }
       function boardRender(rows, mine){
@@ -4358,7 +4383,8 @@
         el.textContent=""; sndPick(); showWiz(2);
       });
       $("wiz2Next").addEventListener("click",()=>{ sndPick(); showWiz(3); });
-      try{ const di=$("dailyQuickInfo"); if(di) { const dn=dailyInfoFor(new Date()).num; di.textContent="#"+dn+" · the same shuffle for everyone today."+dailyStreakNote(dn).toLowerCase(); } }catch(e){}
+      function refreshDailyInfo(){ try{ const di=$("dailyQuickInfo"); if(di) { const dn=dailyInfoFor(new Date()).num; di.textContent="#"+dn+" · the same shuffle for everyone today."+dailyStreakNote(dn).toLowerCase(); } }catch(e){} }
+      refreshDailyInfo();
 
 
       /* ---------- 中文: a second language laid over the English text ----------
@@ -4475,13 +4501,18 @@
           // text/plain keeps it a "simple" request: no CORS preflight
           : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+        if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
         return j;
       }
       function netSaveId(){ try { localStorage.setItem(NKEY, JSON.stringify({ code:NET.code, token:NET.token, pid:NET.pid, role:NET.role, ts:Date.now() })); } catch(e){} }
       function netLink(){ return location.href.split("?")[0].split("#")[0] + "?room=" + NET.code; }
-      function netLeave(reload){
+      /* told: the relay already knows this guest is out (the host removed them) */
+      function netLeave(reload, told){
         if (NET.role === "host") roomClear();
+        /* a guest gives the seat back. never waited for; keepalive lets it outlive the page */
+        if (NET.role === "guest" && NET.code && NET.token && !told){
+          try { fetch(NET.relay + "/leave", { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify({ code:NET.code, token:NET.token }), keepalive:true }).catch(() => {}); } catch(e){}
+        }
         clearInterval(NET.timer); NET.timer = null; NET.role = null; NET.started = false; NET.err = ""; NET.hostAway = false; NET.fails = 0;
         refreshResume();
         try { localStorage.removeItem(NKEY); } catch(e){}
@@ -4496,6 +4527,7 @@
           NET.fails = 0;
           if (NET.err){ NET.err = ""; netLobbyRender(); netNoteRender(); }
         } catch(e){
+          if (e.kicked && NET.role === "guest"){ netKicked(); NET.ticking = false; return; }
           NET.fails++;
           const was = NET.err; NET.err = e.code === "auth" || e.code === "noroom" ? "gone" : NET.fails >= 3 ? "offline" : was;
           if (was !== NET.err){ netLobbyRender(); netNoteRender(); }
@@ -4503,6 +4535,58 @@
         NET.ticking = false;
       }
 
+      /* the host removed this guest: say so, and back to the join form */
+      function netKicked(){
+        netLeave(false, true);
+        NET.msg = "the host removed you from the room.";
+        if (G.screen === "game"){
+          G.gameId++; stopMusic(); G.phase = "over"; G.busy = false;
+          ["endOverlay", "reviewOverlay", "settingsPanel", "gameScreen"].forEach(id => $(id).classList.add("hidden"));
+          $("setupScreen").classList.remove("hidden"); G.screen = "setup";
+          /* leaving the table, the shell puts its title screen up: step past it so the message is read */
+          [300, 1000].forEach(ms => setTimeout(() => { if (!NET.role && document.body.classList.contains("sh-is-title")) netShowOnline(); }, ms));
+        }
+        showOnline();
+      }
+      /* a guest closed the room on their phone. the relay has freed the seat,
+         and its number may go to the next person who joins, so nothing here
+         keeps pointing at it. */
+      function hostGuestLeft(pid){
+        const xi = NET.extras.indexOf(pid);
+        if (xi >= 0){ NET.extras.splice(xi, 1); return; }
+        const gi = NET.guests.findIndex(g => g.pid === pid);
+        if (gi < 0) return;
+        NET.guests.splice(gi, 1);
+        if (NET.kickAsk === pid) NET.kickAsk = 0;
+        if (NET.started && G.screen === "game"){
+          const p = G.players.find(x => x.pid === pid);
+          if (p){ p.pid = -1; p.left = true; p.away = false; if (G.phase !== "over") logMsg("<b>" + esc(p.name) + "</b> left the room."); }
+          /* the saved room is the table at the start of this turn: only who is in it changes */
+          try { const o = JSON.parse(localStorage.getItem(ROOM_KEY) || "null");
+            if (o && o.net){ o.net.guests = NET.guests; o.net.extras = NET.extras; o.net.after = NET.after;
+              if (o.game && Array.isArray(o.game.players)) o.game.players.forEach(x => { if (x.pid === pid){ x.pid = -1; x.left = true; x.away = false; } });
+              localStorage.setItem(ROOM_KEY, JSON.stringify(o)); } } catch(e){}
+          renderAll();
+        } else { roomSave(); netLobbyRender(); }
+        NET.dirty = true;
+      }
+      /* the host removes a guest from the lobby (second tap of two) */
+      async function netKick(pid){
+        NET.kickAsk = 0; clearTimeout(NET.kickT);
+        try { await netCall("/kick", { code:NET.code, token:NET.token, pid }); }
+        catch(e){ if (e.code !== "noplayer"){ NET.msg = "couldn't reach the room server. check your connection and try again."; netLobbyRender(); return; } }
+        NET.guests = NET.guests.filter(g => g.pid !== pid);
+        NET.msg = ""; NET.dirty = true; roomSave(); netLobbyRender();
+      }
+      /* from the title screen the way to the online panel is the shell's */
+      function netShowOnline(){
+        if (document.body.classList.contains("sh-is-title")){
+          try { if (window.SHELL && typeof SHELL.options === "function") SHELL.options(); } catch(e){}
+          const sb = document.body.classList.contains("sh-is-title") ? [...document.querySelectorAll(".sh-small")].find(b => /online|联机/.test(b.textContent)) : null;
+          if (sb){ sb.click(); return; }
+        }
+        showOnline();
+      }
       /* what the table says about the connection, on either side */
       function netNoteRender(){
         const el = $("netNote"); if (!el) return;
@@ -4522,6 +4606,12 @@
       function netTakeOver(seat){
         const p = G.players[seat];
         if (NET.role !== "host" || !p || p.type !== "human" || seat === NET.seat || G.current !== seat || G.phase === "over" || NET.autoN === NET.turnN) return;
+        if (p.left){
+          /* nobody is coming back to this seat: the computer keeps it from here on */
+          p.auto = true; NET.autoN = NET.turnN;
+          logMsg("<b>" + esc(p.name) + "</b> left — a computer plays for them.");
+          renderAll(); netAutoStep(seat, NET.turnN); return;
+        }
         const away = peerAway(p.pid);
         if (away) p.away = true;
         NET.autoN = NET.turnN;
@@ -4556,7 +4646,7 @@
         } catch(e){
           if (e.code === "noroom" || e.code === "auth"){ roomClear(); NET.msg = "this room has closed."; }
           else NET.msg = "couldn't reach the room server. check your connection and try again.";
-          refreshResume(); showOnline(); return;
+          refreshResume(); netShowOnline(); netLobbyRender(); return;
         }
         Object.assign(NET, { role:"host", code:n.code, token:n.token, pid:0, seat:0, after:n.after || 0, guests:n.guests || [], extras:n.extras || [], cpus:n.cpus || 0, mean:n.mean !== false,
           started:false, hostName:n.hostName || "Player 1", dirty:true, endInfo:null, peers:{}, awaySig:"", err:"", fails:0 });
@@ -4567,8 +4657,7 @@
           logMsg("the host is back. the table is as it was at the start of this turn.");
         } else {
           /* back to the lobby. from the title screen the way there is the title's own online button */
-          const sb = document.body.classList.contains("sh-is-title") ? [...document.querySelectorAll(".sh-small")].find(b => /online|联机/.test(b.textContent)) : null;
-          if (sb) sb.click(); else showOnline();
+          netShowOnline();
         }
         refreshResume();
         netLoop();
@@ -4600,6 +4689,7 @@
             } else NET.extras.push(m.from);
             NET.dirty = true;
           } else if (b.t === "rejoin") NET.dirty = true;
+          else if (b.t === "left") hostGuestLeft(m.from);
           else if (b.t === "act") hostApply(m.from, b);
         }
         if (r.peers){
@@ -4645,7 +4735,7 @@
         const blank = (n, base) => Array.from({ length:n }, (_, i) => ({ id:-(base + i + 1), hidden:true }));
         const mine = G.current === seat;
         return { g:"14p", k:"game", seat, end:G.phase === "over" ? NET.endInfo : null, G:{
-          players:G.players.map((p, i) => ({ name:p.name, type:p.type, diff:p.diff, score:p.score, sets:p.sets, pile:p.pile, wins:p.wins,
+          players:G.players.map((p, i) => ({ name:p.name, type:p.type, diff:p.diff, left:!!p.left, score:p.score, sets:p.sets, pile:p.pile, wins:p.wins,
             totalPoints:p.totalPoints, stats:p.stats, hand:i === seat ? p.hand : blank(p.hand.length, (i + 1) * 100) })),
           deck:blank(G.deck.length, 1000), field:G.field, current:G.current, phase:G.phase, meanMode:G.meanMode,
           pendingOrder:mine ? G.pendingOrder : null, orderSel:[], matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber,
@@ -4694,12 +4784,14 @@
           Object.assign(NET, { role:"guest", code:r.code, token:r.token, pid:r.pid, seat:-1, after:0, v:0, lobby:null, shownEnd:null });
           netSaveId(); netLobbyRender(); netLoop();
         } catch(e){
-          NET.msg = e.code === "noroom" ? "no room with that code. check it with the host." : e.code === "game" ? "that room is for a different game." : e.code === "full" ? "that room is full." : "couldn't reach the room server. check your connection and try again.";
+          if (e.kicked){ try { localStorage.removeItem(NKEY); } catch(x){} }
+          NET.msg = e.kicked ? "the host removed you from the room." : e.code === "noroom" ? "no room with that code. check it with the host." : e.code === "game" ? "that room is for a different game." : e.code === "full" ? "that room is full." : "couldn't reach the room server. check your connection and try again.";
           netLobbyRender();
         }
       }
       async function guestTick(){
         const r = await netCall("/poll", { code:NET.code, token:NET.token, after:NET.after, v:NET.v }, true);
+        if (r.kicked || (r.msgs || []).some(m => m.body && m.body.t === "kicked")){ netKicked(); return; }
         for (const m of r.msgs || []){ NET.after = Math.max(NET.after, m.seq); NET.lastHost = Date.now(); }
         if (r.state){ NET.v = r.state.v; NET.lastHost = Date.now(); guestApply(r.state.body); }
         const away = G.screen === "game" && G.phase !== "over" && !!NET.lastHost && Date.now() - NET.lastHost > 30000;
@@ -4764,9 +4856,10 @@
           const names = [NET.hostName].concat(NET.guests.map(g => g.name));
           const total = names.length + NET.cpus, maxCpu = 3 - NET.guests.length;
           box.innerHTML = code +
-            '<div class="row"><button class="btn ghost small" id="netShare" type="button">share link</button><span class="tiny" id="netCopied"></span></div>' +
+            '<div class="row"><div id="netQr" class="hidden" style="line-height:0"></div><div style="flex:1 1 8rem;min-width:0"><button class="btn ghost small" id="netShare" type="button">share link</button><div class="tiny" id="netCopied" style="overflow-wrap:anywhere"></div></div></div>' +
             '<p class="tiny">friends open the link, or choose play online and type the code. everyone keeps this page open with the screen on. this phone runs the game.</p>' +
-            '<ul class="netseats">' + names.map((n, i) => "<li><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : peerAway(NET.guests[i - 1].pid) ? "away" : "joined") + "</span></li>").join("") +
+            '<ul class="netseats">' + names.map((n, i) => "<li" + (i === 0 ? "" : ' style="align-items:center"') + "><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : (peerAway(NET.guests[i - 1].pid) ? "away" : "joined") +
+                ' <button class="btn ghost small' + (NET.kickAsk === NET.guests[i - 1].pid ? " danger-ghost" : "") + '" type="button" style="margin-left:.4rem" data-kick="' + NET.guests[i - 1].pid + '">' + (NET.kickAsk === NET.guests[i - 1].pid ? "tap again to remove" : "remove") + "</button>") + "</span></li>").join("") +
               Array.from({ length:NET.cpus }, () => "<li><b>" + esc(CPU_NAMES.medium) + "</b><span>computer</span></li>").join("") + "</ul>" +
             '<div class="seat-sub"><span class="lbl">computers:</span><div class="seg" id="netCpuSeg">' +
               [0, 1, 2, 3].map(n => '<button type="button" data-cpus="' + n + '"' + (n === NET.cpus ? ' class="on"' : "") + (n > maxCpu ? " disabled" : "") + ">" + n + "</button>").join("") + "</div></div>" +
@@ -4779,6 +4872,22 @@
             try { if (navigator.share){ await navigator.share({ title:"14 Points", text:"join my 14 Points room: " + NET.code, url:link }); return; } } catch(e){ if (e && e.name === "AbortError") return; }
             try { await navigator.clipboard.writeText(link); $("netCopied").textContent = "link copied."; } catch(e){ $("netCopied").textContent = link; }
           });
+          /* a QR code of the same link, when the shell can draw one */
+          try {
+            const link = netLink();
+            if (!NET.qr || NET.qr.link !== link){
+              const q = window.SHELL && typeof SHELL.qr === "function" ? SHELL.qr(link, 160) : null;
+              NET.qr = { link, el:q && q.nodeType === 1 ? q : null };
+            }
+            if (NET.qr.el){ $("netQr").appendChild(NET.qr.el); $("netQr").classList.remove("hidden"); }
+          } catch(e){}
+          box.querySelectorAll("[data-kick]").forEach(b => b.addEventListener("click", () => {
+            const pid = Number(b.dataset.kick);
+            if (NET.kickAsk === pid){ netKick(pid); return; }
+            NET.kickAsk = pid; clearTimeout(NET.kickT);
+            NET.kickT = setTimeout(() => { if (NET.kickAsk === pid){ NET.kickAsk = 0; netLobbyRender(); } }, 3500);
+            netLobbyRender();
+          }));
           box.querySelectorAll("[data-cpus]").forEach(b => b.addEventListener("click", () => { NET.cpus = Number(b.dataset.cpus); NET.dirty = true; roomSave(); netLobbyRender(); }));
           box.querySelectorAll("#netMeanSeg [data-mean]").forEach(b => b.addEventListener("click", () => { NET.mean = b.dataset.mean === "1"; roomSave(); netLobbyRender(); }));
           $("netStartBtn").addEventListener("click", netStart);
@@ -4794,7 +4903,7 @@
       $("netHostBtn").addEventListener("click", netHost);
       $("netJoinBtn").addEventListener("click", () => { const c = $("netCode").value.trim().toUpperCase(); if (c.length === 4) netJoin(c); else { NET.msg = "the code is 4 letters or numbers."; netLobbyRender(); } });
       $("netBack").addEventListener("click", () => { sndPick(); if (NET.role) netLeave(); NET.msg = ""; $("wizOnline").classList.add("hidden"); showWiz(0); });
-      $("quitBtn").addEventListener("click", (e) => { if (NET.role === "guest"){ e.stopImmediatePropagation(); netLeave(true); } }, true);
+      $("quitBtn").addEventListener("click", (e) => { if (NET.role === "guest" && quitArmed){ e.stopImmediatePropagation(); netLeave(true); } }, true);
       (function netBoot(){
         const room = roomFromUrl(); if (!room) return;
         $("netCode").value = room; showOnline();
@@ -4851,6 +4960,13 @@
         "turn {#}":"第 {#} 轮", "matched":"一致", "different":"不同", "played":"你打的", "suggested":"建议",
         "+ field":"+ 场上", "+ pile top":"+ 堆顶", "gave up":"放出", "red joker":"大王", "black joker":"小王"
       });
+      Object.assign(ZH_DATA.exact, {
+        "left":"已离开", "left the room.":"离开了房间。", "let a computer play for them":"让电脑替他打", "left — a computer plays for them.":"离开了——之后由电脑代打。",
+        "remove":"移除", "tap again to remove":"再点一次就移除", "the host removed you from the room.":"房主把你移出了房间。",
+        "sound:":"音效：", "music:":"音乐：", "low":"小", "full":"大",
+        "#{#} · the same shuffle for everyone today. you've played today. \u{1F525} {#}-day streak.":"#{#} · 今天所有人都是同一副牌。你今天已经玩过了。\u{1F525} 连续 {#} 天。",
+        "#{#} · the same shuffle for everyone today. play to make it {#} days in a row.":"#{#} · 今天所有人都是同一副牌。今天玩一局，就连续 {#} 天了。"
+      });
       /* the page was already read once before these lines were added: read it again */
       zhCache.clear(); if (look.lang === "zh") zhNode(document.body);
 
@@ -4859,11 +4975,10 @@
       (function applySavedSettings(){
         try {
           const s = savedSettings;
-          if (typeof s.musicOn === "boolean") musicOn = s.musicOn;
-          if (typeof s.soundOn === "boolean"){
-            soundOn = s.soundOn;
-            $("soundBtn").textContent = "sound: " + (soundOn ? "on" : "off");
-          }
+          /* saves from before the three steps only know on and off: on is full */
+          if ([0, 1, 2].includes(s.musicVol)) musVol = s.musicVol; else if (typeof s.musicOn === "boolean") musVol = s.musicOn ? 2 : 0;
+          if ([0, 1, 2].includes(s.soundVol)) sndVol = s.soundVol; else if (typeof s.soundOn === "boolean") sndVol = s.soundOn ? 2 : 0;
+          musicOn = musVol > 0; soundOn = sndVol > 0; applyVol();
           if (s.cardBack && BACKS.some(b => b.id === s.cardBack)) G.cardBack = s.cardBack;
           if (s.speed === "normal" || s.speed === "fast"){
             G.speed = s.speed;
@@ -4929,7 +5044,7 @@ window.SHELL_CFG = {
   resume:"#resumeBtn",
   pause:(on) => { if (NET.role) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
   guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
-  soundOn:() => soundOn,
+  soundOn:() => soundOn, soundLevel:() => VOL_GAIN[sndVol],
   /* the log on screen may be in 中文; the game keeps the English it wrote, in the same order */
   enLine:(line) => { const lis = document.querySelectorAll("#log li"); for (let i = 0; i < lis.length; i++) if (lis[i].textContent.trim() === line){ const d = document.createElement("div"); d.innerHTML = G.log[i] || ""; return d.textContent.trim() || line; } return line; },
   moment:(line) => / drew \d+ cards?\.$/.test(window.SHELL_CFG.enLine(line)) ? null : line,
