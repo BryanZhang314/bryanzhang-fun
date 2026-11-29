@@ -33,11 +33,14 @@ strong{font-weight:600}
 
 main{padding:44px 0 64px}
 .lede{font-size:1.15rem}
-.btn{display:inline-block;font-weight:600;text-decoration:none;padding:11px 20px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
-.btn.ghost{background:transparent;color:var(--ink)}
-button.btn{font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{transform:translateY(-1px)}
-@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+/* buttons have the games' character (body.sh .btn in shared/shell.css): the same ink and edge, a 12px corner,
+   a hard 3px bottom edge, and a press that sinks onto it. The ghost is the same shape in outline. */
+.btn{--btn:#3C432E;--btn-edge:#23281A;--btn-text:#F9DDE3;display:inline-block;font-weight:600;letter-spacing:.005em;text-decoration:none;padding:11px 20px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--btn-edge);transition:transform .07s,box-shadow .07s}
+.btn.ghost{background:transparent;color:var(--btn);box-shadow:0 3px 0 var(--btn)}
+button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
+.btn:focus-visible{border-radius:12px;outline-offset:5px}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--btn-edge)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
@@ -50,7 +53,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .today h2,.today .eyebrow{color:var(--paper)}
 .today h2{font-size:1.9rem}
-.today .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);align-self:flex-start}
+.today .btn{--btn:var(--paper);--btn-edge:var(--blush);--btn-text:var(--ink);align-self:flex-start}
 .today .quiet{color:var(--paper);font-weight:500}
 .today a:focus-visible{outline-color:var(--paper)}
 .cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
@@ -124,7 +127,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
-.game .btn{background:var(--acc);border-color:var(--acc);color:var(--paper)}
+.game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 
@@ -152,11 +155,10 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
    setting ("sh-theme": auto, light or dark) is shared with the games. Photos, card scans, the
    hub pictures and the framed pages keep their own colours. */
 html[data-theme="dark"]{--blush:#23281A;--petal:#343B27;--paper:#343B27;--olive:#F3C6CF;--ink:#F9DDE3;--rule:#4A5238;color-scheme:dark}
-html[data-theme="dark"] .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
-html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .today .btn,html[data-theme="dark"] .game .btn{--btn:#F3C6CF;--btn-edge:#B98894;--btn-text:#23281A}
+html[data-theme="dark"] .btn.ghost{--btn:var(--ink)}
 html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
 html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
-html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
 html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
@@ -167,7 +169,6 @@ html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
-html[data-theme="dark"] .game .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
    arriving is not a flash from dark to light. Only the live frame (.stage.live), not the preview stand-in. */
 html[data-theme="dark"] .stage.live{background:#FCF4F4;border:2px solid #F3C6CF;color-scheme:light}
