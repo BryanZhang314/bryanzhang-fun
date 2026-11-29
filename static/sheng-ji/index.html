@@ -344,6 +344,17 @@ table.hist .red{color:var(--red);}
 .pzres{margin:.7rem 0;padding:.7rem .8rem;border-radius:14px;background:#fff;border:2px solid var(--gold);}
 .pzres.s3{border-color:var(--good);}
 .pzstars{font-size:1.6rem;letter-spacing:.1em;margin-bottom:.2rem;}
+.pzboard{margin-top:.7rem;padding-top:.6rem;border-top:1px dashed var(--line);text-align:left;}
+.pzboard:empty{display:none;}
+.boardhead{font-weight:900;}
+.boardask{display:flex;gap:.5rem;flex-wrap:wrap;margin:.45rem 0 .2rem;}
+.boardask input{flex:1 1 9rem;min-width:0;font-family:inherit;font-size:.98rem;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:5px;padding:.38rem .5rem;}
+.boardlist{list-style:none;margin:.4rem 0 0;padding:0;display:flex;flex-direction:column;gap:.15rem;max-height:11.5rem;overflow:auto;}
+.boardlist li{display:grid;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.4rem;align-items:baseline;padding:.2rem .35rem;border-radius:6px;}
+.boardlist li.me{background:var(--bg-soft);font-weight:900;box-shadow:inset 3px 0 0 var(--gold);}
+.boardlist .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pastrow{display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;border:1px solid var(--line);background:var(--bg-soft);border-radius:8px;padding:.5rem .6rem;margin:.3rem 0;font-family:inherit;font-size:.95rem;font-weight:800;color:var(--ink);text-align:left;}
+.pastrow .tiny{font-weight:700;}
 
 /* four-color deck: diamonds blue, clubs green */
 body.four .card.su-D{color:#1c5fb8;}
@@ -2385,6 +2396,14 @@ const STR = {
   pzBadLead:["that isn't a legal lead (all one suit, or trump).", "不能这样出（必须同一花色或都是主）。"],
   pzBest:["that's the best play.", "这就是最好的出法。"], pzClose:["close — the best play was about {p} points better.", "差一点——最好的出法大约多{p}分。"], pzMiss:["the best play was about {p} points better.", "最好的出法大约多{p}分。"],
   pzStreak:["🔥 {n}-day streak", "🔥 连续{n}天"], pzTomorrow:["a new puzzle tomorrow", "明天有新题"], dailyShare:["share", "分享"],
+  bdToday:["today's board", "今日榜"], bdName:["your name", "你的名字"], bdPost:["post my result", "上榜"], bdNeedName:["type a name first.", "请先输入名字。"],
+  bdLoading:["loading the board…", "正在读取榜单……"], bdEmpty:["nobody has posted yet.", "还没有人上榜。"], bdFirst:["nobody has posted yet. be the first.", "还没有人上榜，来当第一个。"],
+  bdFail:["couldn't reach the board.", "连不上榜单。"], bdPostFail:["couldn't reach the board. your result isn't posted.", "连不上榜单，你的成绩还没上榜。"], bdRetry:["try again", "重试"],
+  bdPosted:["posted.", "已上榜。"], bdKept:["that name already posted today. the first result stands.", "这个名字今天已经上过榜，以第一次为准。"],
+  bdFull:["today's board is full.", "今日榜已满。"], bdSlow:["too many posts from here. wait a few minutes.", "这里上榜太频繁，请等几分钟。"],
+  bdDay1:["1 day", "1天"], bdDays:["{n} days", "{n}天"], bdRight:["right", "答对"], bdWrong:["not the best play", "没答对"],
+  pastBtn:["past puzzles", "往期题目"], pastTitle:["past puzzles", "往期题目"], pastSub:["the last 30 days. replays are practice: no streak, no board.", "最近30天。重做只算练习，不计连续天数，也不上榜。"],
+  pastNone:["not played", "没做"], pzPracticeTitle:["practice · {d}", "练习 · {d}"], pzPracticeNote:["practice: your streak, saved result and the board stay as they are.", "练习：不影响连续天数、已存成绩和榜单。"],
   dailyShareText:["升级 daily puzzle · {d}\n{s} · 🔥 {n}-day streak", "升级每日一题 · {d}\n{s} · 🔥 连续{n}天"],
   deckColors:["suit colors", "花色颜色"], twoColor:["classic", "经典"], fourColor:["four colors", "四色"], textSize:["text size", "字号"], large:["large", "大"],
   reinforceBtn:["reinforce: show {c}{c}", "加固：亮{c}{c}"], reinforceHint:["you have the second card — reinforce your call so only a joker pair can overtrump it.", "你摸到了第二张——加固，这样只有一对王能反。"],
@@ -3517,6 +3536,8 @@ function renderSetup(){
     if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch(() => { netForget(); NET.notice = t("noRoom"); setupStep = "online"; renderSetup(); }); });
   } else if (setupStep === "daily"){
     renderDaily(box); return;
+  } else if (setupStep === "past"){
+    renderPast(box); return;
   } else if (setupStep === "online" || setupStep === "hostLobby" || setupStep === "guestLobby"){
     renderOnlineSetup(box, common); return;
   } else if (setupStep === "solo"){
@@ -4981,7 +5002,7 @@ function talkMenuOpen(){ const m = $("talkMenu"); return !!m && !m.classList.con
    day, graded 1–3 stars against the best play, a streak, and a share card.
    no server: the date picks the puzzle, so everyone gets the same one. */
 const DKEY = "shengji-daily-v1";
-const DP = { P:null, sel:new Set(), res:null, date:null, busy:false, showPlayed:false };
+const DP = { P:null, sel:new Set(), res:null, date:null, busy:false, showPlayed:false, practice:false };
 function todayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function dailyLoad(){ try { return JSON.parse(localStorage.getItem(DKEY) || "null") || { results:{} }; } catch(e){ return { results:{} }; } }
 function dailySave(o){ try { localStorage.setItem(DKEY, JSON.stringify(o)); } catch(e){} }
@@ -4999,18 +5020,110 @@ function dailyHomeSub(){
   return r ? t("dailyDone", { s:starStr(r.stars), n:st }) : st ? t("dailySubStreak", { n:st }) : t("dailySub");
 }
 
-async function openDaily(){
+/* ---------- daily board ----------
+   the day's results live on the room relay (the same board endpoints 14 Points
+   uses, g="sj"): 1 for the best play, 0 for anything else, plus the streak.
+   a name is typed once and kept on this device under 14 Points' key, so a name
+   typed there is the name here. one post a day; practice replays never post. */
+const BOARD_KEY = "14points-board-v1";
+const BD = { seq:0, st:"", rows:[], msg:"", ask:false, mine:"", busy:false, open:false, retry:null, draft:"" };
+function boardSavedName(){ try { return String((JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""); } catch(e){ return ""; } }
+/* days since 2025-01-01 by this phone's own calendar date: the relay's rule, and the date todayStr() gives */
+function boardDay(s){ const [y, m, d] = s.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2025, 0, 1)) / 86400000); }
+async function boardCall(path, obj, get){
+  const url = relayUrl() + path;
+  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
+    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+  return j;
+}
+function boardReset(){ BD.seq++; BD.st = ""; BD.rows = []; BD.msg = ""; BD.ask = false; BD.mine = ""; BD.busy = false; BD.open = false; BD.retry = null; BD.draft = ""; }
+function boardRedraw(){ const b = $("pzBoard"); if (b && setupStep === "daily") boardRender(b); }
+function boardRender(box){
+  if (DP.practice || !BD.st){ box.innerHTML = ""; return; }
+  const answered = !!DP.res;
+  let html = '<div class="boardhead">' + esc(t("bdToday")) + "</div>";
+  if (BD.st === "ok" && BD.ask && answered) html += '<div class="boardask"><input id="boardName" type="text" maxlength="20" autocomplete="nickname" placeholder="' + esc(t("bdName")) + '" aria-label="' + esc(t("bdName")) + '" value="' + esc(BD.draft) + '"><button class="btn small" id="boardPost" type="button"' + (BD.busy ? " disabled" : "") + ">" + esc(t("bdPost")) + "</button></div>";
+  const msg = BD.st === "load" ? t("bdLoading") : BD.st === "fail" ? t("bdFail") : BD.msg || (BD.rows.length ? "" : t(BD.ask && answered ? "bdFirst" : "bdEmpty"));
+  const again = BD.st === "fail" || BD.retry;
+  if (msg || again) html += '<div class="tiny" id="boardMsg">' + esc(msg) + (again ? ' <button class="linkbtn" id="boardRetry" type="button"' + (BD.busy ? " disabled" : "") + ">" + esc(t("bdRetry")) + "</button>" : "") + "</div>";
+  if (BD.st === "ok" && BD.rows.length){
+    const key = (BD.mine || "").trim().toLowerCase();
+    html += '<ol class="boardlist" id="boardList">' + BD.rows.map((r, i) => {
+      const n = +r.streak || 0;
+      return "<li" + (key && String(r.name).trim().toLowerCase() === key ? ' class="me"' : "") + '><span class="tiny">' + (i + 1) + '.</span><span class="bn">' + esc(r.name) + '</span><span><span title="' + esc(t(r.score ? "bdRight" : "bdWrong")) + '">' + (r.score ? "✓" : "✗") + "</span> · " + esc(n === 1 ? t("bdDay1") : t("bdDays", { n })) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+  box.innerHTML = html;
+  const inp = $("boardName"), post = $("boardPost"), rt = $("boardRetry");
+  if (inp){
+    inp.addEventListener("input", () => { BD.draft = inp.value; });
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter"){ ev.preventDefault(); post.click(); } });
+    post.addEventListener("click", () => { const n = inp.value.trim(); if (!n){ BD.msg = t("bdNeedName"); boardRedraw(); const i2 = $("boardName"); if (i2) i2.focus(); return; } boardSubmit(n); });
+  }
+  if (rt) rt.addEventListener("click", () => { if (BD.st === "fail") boardOpen(); else if (BD.retry) boardSubmit(BD.retry); });
+}
+/* read today's rows; once the puzzle is answered, post (straight away when a name is already saved) */
+async function boardOpen(){
+  if (DP.practice || !DP.date) return;
+  const date = DP.date, seq = ++BD.seq;
+  BD.st = "load"; BD.msg = ""; BD.rows = []; BD.retry = null; BD.busy = false; boardRedraw();
+  try { const j = await boardCall("/board/top", { g:"sj", day:boardDay(date) }, true); if (seq !== BD.seq) return; BD.rows = j.rows || []; BD.st = "ok"; }
+  catch(e){ if (seq !== BD.seq) return; BD.st = "fail"; boardRedraw(); return; }
+  const r = dailyLoad().results[date], saved = boardSavedName();
+  const due = !!(DP.res && r && !r.board);          // answered, not posted yet
+  BD.mine = (r && r.board) || saved; BD.ask = due && !saved;
+  boardRedraw();
+  if (due && saved) boardSubmit(saved);
+}
+async function boardSubmit(name){
+  const date = DP.date, r0 = dailyLoad().results[date];
+  if (DP.practice || !r0 || r0.board || BD.busy) return;
+  const seq = BD.seq;
+  BD.busy = true; BD.msg = ""; BD.retry = null; BD.draft = name; boardRedraw();
+  try {
+    const j = await boardCall("/board/post", { g:"sj", day:boardDay(date), name, score:r0.stars === 3 ? 1 : 0, streak:dailyStreak() });
+    try { localStorage.setItem(BOARD_KEY, JSON.stringify({ name:j.name })); } catch(e){}
+    const o = dailyLoad(); if (o.results[date]){ o.results[date].board = j.name; dailySave(o); }
+    if (seq === BD.seq){ BD.rows = j.rows || []; BD.st = "ok"; BD.ask = false; BD.mine = j.name; BD.msg = t(j.new ? "bdPosted" : "bdKept"); }
+  } catch(e){
+    if (seq === BD.seq){ BD.msg = t(e.code === "full" ? "bdFull" : e.code === "slow" ? "bdSlow" : "bdPostFail"); BD.retry = e.code === "full" ? null : name; }
+  } finally { if (seq === BD.seq){ BD.busy = false; boardRedraw(); } }
+}
+
+/* today's puzzle, or (with a past date) a practice replay of that day's: the puzzle
+   is made from the date alone. practice never saves, so the streak, the stored
+   result for that day and the board are untouched. */
+async function openDaily(when){
   setupStep = "daily"; DP.sel = new Set(); DP.res = null; DP.showPlayed = false;
-  const date = todayStr();
+  const date = typeof when === "string" && /^\d{4}-\d\d-\d\d$/.test(when) ? when : todayStr();
+  DP.practice = date !== todayStr(); boardReset();
   if (!DP.P || DP.date !== date){
     DP.P = null; DP.date = date; DP.busy = true; renderSetup();
     await new Promise(r => setTimeout(r, 30));   // let "dealing…" paint first
     try { DP.P = await REVIEW.makePuzzle(date); } catch(e){ console.error(e); DP.P = null; }
     DP.busy = false;
   }
-  const prev = dailyLoad().results[date];
+  if (setupStep !== "daily" || DP.date !== date) return;   // they went elsewhere while it was dealing
+  const prev = DP.practice ? null : dailyLoad().results[date];
   if (DP.P && prev){ DP.sel = new Set(prev.ids); DP.res = REVIEW.gradePuzzle(DP.P, prev.ids.map(id => CARDS[id])); }
-  if (setupStep === "daily") renderSetup();
+  renderSetup();
+  if (DP.P && DP.res && !DP.practice) boardOpen();
+}
+/* past puzzles: the last 30 days and what you did on each */
+function renderPast(box){
+  const res = dailyLoad().results;
+  let html = '<div class="panel daily"><h2>🧩 ' + esc(t("pastTitle")) + '</h2><p class="tiny">' + esc(t("pastSub")) + '</p><div id="pastList">';
+  let d = todayStr();
+  for (let i = 0; i < 30; i++){
+    d = dayBefore(d); const r = res[d];
+    html += '<button class="pastrow" type="button" data-date="' + d + '"><span>' + esc(prettyDate(d)) + "</span>" + (r && r.stars ? "<span>" + starStr(Math.max(1, Math.min(3, r.stars | 0))) + "</span>" : '<span class="tiny">' + esc(t("pastNone")) + "</span>") + "</button>";
+  }
+  html += '</div><div class="row"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
+  box.innerHTML = html;
+  box.querySelectorAll(".pastrow").forEach(b => b.addEventListener("click", () => openDaily(b.dataset.date)));
+  $("backBtn").addEventListener("click", () => openDaily());
 }
 function pzLabel(seat){ return t(["pzYou", "pzRight", "pzPartner", "pzLeft"][(seat - DP.P.d.seat + 4) % 4]); }
 function pzCard(c, ctx, o){
@@ -5018,10 +5131,11 @@ function pzCard(c, ctx, o){
   return cardEl(c, Object.assign({ ctx, plain:true, cls:((isTrump(c, ctx) ? "trump " : "") + (o.cls || "")).trim() }, o.w ? { w:o.w } : {}, o.onClick ? { onClick:o.onClick } : {}));
 }
 function renderDaily(box){
-  let html = '<div class="panel daily"><h2>🧩 ' + esc(t("dailyTitle", { d:prettyDate(DP.date || todayStr()) })) + "</h2>";
+  const leave = () => { if (DP.practice){ setupStep = "past"; renderSetup(); } else { setupStep = "home"; renderSetup(); } };
+  let html = '<div class="panel daily"><h2>🧩 ' + esc(t(DP.practice ? "pzPracticeTitle" : "dailyTitle", { d:prettyDate(DP.date || todayStr()) })) + "</h2>";
   if (DP.busy || !DP.P){
     html += "<p>" + esc(DP.busy ? t("dailyDealing") : t("dailyFail")) + '</p><div class="row"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
-    box.innerHTML = html; $("backBtn").addEventListener("click", () => { setupStep = "home"; renderSetup(); }); return;
+    box.innerHTML = html; $("backBtn").addEventListener("click", leave); return;
   }
   const P = DP.P, D = P.d, ctx = D.ctx, R = P.R;
   const myTeam = D.seat % 2, hosting = myTeam === R.declTeam;
@@ -5031,7 +5145,9 @@ function renderDaily(box){
   html += '<p class="tiny" id="pzAfter"></p>';
   html += '<div class="row"><button class="linkbtn" id="pzPlayedBtn"></button></div><div id="pzPlayed" class="pzplayed"></div>';
   html += '<h3 class="pzh">' + esc(t("pzYourHand", { n:D.hand.length })) + '</h3><div id="pzHand" class="pzhand"></div>';
-  html += '<p class="err" id="pzErr"></p><div id="pzRes"></div><div class="row" id="pzBtns"></div></div>';
+  html += '<p class="err" id="pzErr"></p><div id="pzRes"></div><div class="row" id="pzBtns"></div>';
+  if (!DP.practice) html += '<div class="row" id="pzLinks"></div><div class="pzboard" id="pzBoard"></div>';
+  html += "</div>";
   box.innerHTML = html;
   // the trick so far
   const tr = $("pzTrick");
@@ -5083,9 +5199,16 @@ function renderDaily(box){
     add(t("clear"), "ghost", () => { DP.sel = new Set(); renderSetup(); }, !picked.length);
   } else {
     renderDailyResult($("pzRes"));
-    add(t("dailyShare"), "", dailyShare);
+    if (!DP.practice) add(t("dailyShare"), "", dailyShare);
   }
-  add(t("back"), "ghost", () => { setupStep = "home"; renderSetup(); });
+  add(t("back"), "ghost", leave);
+  if (!DP.practice){
+    // the board is open to look at before answering (names, a tick or a cross, streaks: nothing about the answer)
+    const links = $("pzLinks"), link = (label, fn) => { const b = document.createElement("button"); b.className = "linkbtn"; b.type = "button"; b.textContent = label; b.addEventListener("click", fn); links.appendChild(b); return b; };
+    if (!DP.res) link((BD.open ? "▾ " : "▸ ") + t("bdToday"), () => { BD.open = !BD.open; if (BD.open) boardOpen(); else { boardReset(); } renderSetup(); }).id = "pzBoardBtn";
+    link(t("pastBtn"), () => { setupStep = "past"; renderSetup(); }).id = "pzPastBtn";
+    boardRender($("pzBoard"));
+  }
 }
 function dailySubmit(picked){
   const P = DP.P, D = P.d, ctx = D.ctx, err = $("pzErr");
@@ -5094,9 +5217,10 @@ function dailySubmit(picked){
     if (why){ const lead = classifyLead(D.trick[0].cards, ctx); err.textContent = t({ count:"pCount", mustSuitAll:"pMustSuitAll", mustSuit:"pMustSuit", mustPairs:"pMustPairs", mustTractor:"pMustTractor" }[why] || "pCount", { n:lead.n, s:suitName(lead.eff) }); sndBad(); return; }
   } else if (!classifyLead(picked, ctx)){ err.textContent = t("pzBadLead"); sndBad(); return; }
   DP.res = REVIEW.gradePuzzle(P, picked);
-  const o = dailyLoad(); o.results[DP.date] = { stars:DP.res.stars, ids:picked.map(c => c.id) }; dailySave(o);
+  if (!DP.practice){ const o = dailyLoad(); o.results[DP.date] = { stars:DP.res.stars, ids:picked.map(c => c.id) }; dailySave(o); }
   if (DP.res.stars === 3) jingleUp(); else if (DP.res.stars === 2) jingleFlat(); else jingleDown();
   renderSetup();
+  if (!DP.practice) boardOpen();
 }
 /* why the best play is best, in the game's own suggest words */
 function pzExplain(cards){
@@ -5115,7 +5239,7 @@ function renderDailyResult(box){
   } else {
     const w = pzExplain(r.mine.o); if (w) html += "<p>" + esc(w) + "</p>";
   }
-  html += '<p class="tiny">' + esc(t("pzStreak", { n:dailyStreak() })) + " · " + esc(t("pzTomorrow")) + "</p></div>";
+  html += '<p class="tiny">' + esc(DP.practice ? t("pzPracticeNote") : t("pzStreak", { n:dailyStreak() }) + " · " + t("pzTomorrow")) + "</p></div>";
   box.innerHTML = html;
   if (r.stars < 3){
     const cmp = $("pzCmp");
