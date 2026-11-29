@@ -164,6 +164,9 @@ body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;fo
 .seatlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;}
 .seatlist li{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:.4rem .65rem;display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;}
 .seatlist li.cpu{border-style:dashed;opacity:.75;}
+.seatlist li .rm{margin-left:auto;flex:none;}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:.25rem;margin:.5rem 0;}
+.qrbox svg{background:#fff;padding:6px;border-radius:8px;max-width:100%;height:auto;}
 .tmr{display:inline-block;min-width:1.6em;text-align:center;font-weight:900;color:var(--red);}
 .deltas tr.hd td{font-size:.75rem;font-weight:800;color:var(--ink-soft);}
 
@@ -2416,6 +2419,8 @@ const STR = {
   onStart:["start the game", "开始对局"], onClose:["close room", "关闭房间"], onLeave:["leave", "离开"], onWaiting:["You're in. Waiting for the host to start.", "已加入，等房主开始。"],
   onYouWatch:["The table is full, so you're watching this one.", "牌桌已满，这局你观战。"], onWatching:["You're watching", "观战中"],
   onRejoin:["rejoin room {c}", "回到房间 {c}"], onRejoinSub:["pick up where you left off", "接着刚才的对局"], onResume:["resume your online game", "继续联机对局"],
+  onKicked:["The host removed you from the room.", "房主把你移出了房间。"], onRemove:["remove", "移除"], onRemoveSure:["tap again", "再点一次"],
+  onLeftLog:["{n} left. A computer takes the seat.", "{n}离开了，由电脑接手。"], onScan:["or scan to join", "或扫码加入"],
   onHostLeft:["The host closed the room.", "房主关闭了房间。"], onHostAway:["The host is away. The game picks up when they're back.", "房主暂时离开，回来后继续。"],
   onNoRoom:["No room with that code.", "没有这个房间号。"], onWrongGame:["That room is for a different game.", "那个房间是别的游戏的。"], onFull:["That room is full.", "房间已满。"], onNetErr:["Couldn't reach the game server. Check your connection and try again.", "连不上游戏服务器，检查网络后再试。"],
   onOk:["ok", "好"], onHostNext:["The host starts the next hand.", "由房主开始下一局。"], onHostAgain:["The host can start another game.", "房主可以再开一场。"], onQuitSure:["tap again to quit", "再点一次退出"],
@@ -3003,14 +3008,15 @@ const MUSIC = (() => {
 
 /* ================= ONLINE ROOMS =================
    one phone hosts and runs the whole game; up to 3 others join with a room code,
-   and anyone after that watches. a tiny relay (mahjong_relay.py, served at /mj on
-   bryanzhang.pythonanywhere.com) only passes messages: guests send joins and
+   and anyone after that watches. a tiny relay (server/shengji_relay.py, served at /sj on
+   bryanzhang.pythonanywhere.com; rooms moved there from the older /mj relay in round 5, and
+   a room saved under /mj keeps using it) only passes messages: guests send joins and
    answers to the host; the host sends each guest their own view of the table
    (their hand, never anyone else's). empty seats are computers.
    mahjong differs from a card game in one way that matters here: after a discard,
    several people may be able to act at once, so the host keeps one open question
    per seat and gives everyone a few seconds to answer. solo never touches the network. */
-const RELAY_DEFAULT = "https://bryanzhang.pythonanywhere.com/mj";
+const RELAY_DEFAULT = "https://bryanzhang.pythonanywhere.com/sj";
 const NKEY = "riichi-online-v1";
 const CALL_SECS = 10, TURN_SECS = 40;      // online only: a call left unanswered is a pass; a turn left unanswered discards the drawn tile
 const NET = { relay:null, role:null, code:null, token:null, pid:null, after:0, v:0, timer:null, alive:false, hbT:null, lastHost:0,
@@ -3022,13 +3028,21 @@ async function netCall(path, obj, get){
   const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
     : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });   // text/plain: no CORS preflight
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
   return j;
 }
 function netSaveId(){ try { localStorage.setItem(NKEY, JSON.stringify({ relay:NET.relay, code:NET.code, token:NET.token, pid:NET.pid, role:NET.role, ts:Date.now() })); } catch(e){} }
 function netSavedId(){ try { const o = JSON.parse(localStorage.getItem(NKEY) || "null"); return o && o.role === "guest" && Date.now() - o.ts < 6 * 3600e3 ? o : null; } catch(e){ return null; } }
 function netForget(){ try { localStorage.removeItem(NKEY); } catch(e){} }
 function netSend(msgs, states){ return netCall("/send", { code:NET.code, token:NET.token, msgs:msgs || [], states:states || null }).catch(() => {}); }
+/* the relay refuses a body over 96KB (MAX_BODY). one view is a few KB, but seven guests at the end of a
+   hand add up, so views go out in batches kept well under the limit */
+function netSendStates(states){
+  const out = []; let batch = {}, size = 0;
+  for (const pid of Object.keys(states)){ const n = JSON.stringify(states[pid]).length; if (size && size + n > 60000){ out.push(batch); batch = {}; size = 0; } batch[pid] = states[pid]; size += n; }
+  if (size) out.push(batch);
+  return out.reduce((p, b) => p.then(() => netSend([], b)), Promise.resolve());
+}
 function netStart(){
   NET.alive = true; clearTimeout(NET.timer);
   const tick = async () => {
@@ -3036,13 +3050,14 @@ function netStart(){
     try {
       const j = await netCall("/poll", { code:NET.code, token:NET.token, after:NET.after, v:NET.v }, true);
       NET.err = "";
+      if (NET.role === "guest" && (j.kicked || (j.msgs || []).some(m => m.body && m.body.t === "kicked"))){ hostGone("onKicked"); return; }
       if (j.peers) NET.peers = j.peers;
       for (const m of j.msgs || []){ NET.after = Math.max(NET.after, m.seq); if (NET.role === "guest") NET.lastHost = Date.now(); onNetMsg(m.from, m.body); }
       if (j.state){ NET.v = j.state.v; NET.lastHost = Date.now(); onNetState(j.state.body); }
       if (NET.role === "guest"){ const away = !!(G.M && !G.M.over && NET.lastHost && Date.now() - NET.lastHost > 25000); if (away !== !!G.hostAway){ G.hostAway = away; if (G.M) renderDock(); } }
     } catch(e){
       NET.err = e.code === "auth" ? "gone" : "net";
-      if (e.code === "auth" && NET.role === "guest"){ hostGone(); return; }
+      if (e.code === "auth" && NET.role === "guest"){ hostGone(e.kicked ? "onKicked" : null); return; }
       if (NET.role === "host" && !G.M && G.setupStep === "hostLobby") renderSetup();
     }
     NET.timer = setTimeout(tick, document.hidden ? 1500 : G.M ? 400 : 700);
@@ -3078,7 +3093,7 @@ function lobbyView(pid){
   return { kind:"lobby", code:NET.code, seats:NET.seats.map((s, i) => ({ kind:s.type, name:s.type === "me" ? (S.name || t("you")) : s.type === "guest" ? (NET.guests[s.pid] || {}).name || "…" : cn[i - 1], you:s.type === "guest" && s.pid === pid })),
     watching:Object.keys(NET.watchers).map(k => (NET.guests[k] || {}).name || "…"), youWatch:!!NET.watchers[pid], length:S.length, diff:S.diff, game:S.game };
 }
-function pushLobby(){ if (NET.role !== "host" || G.M) return; const states = {}; for (const pid of Object.keys(NET.guests)) states[pid] = lobbyView(+pid); if (Object.keys(states).length) netSend([], states); }
+function pushLobby(){ if (NET.role !== "host" || G.M) return; const states = {}; for (const pid of Object.keys(NET.guests)) states[pid] = lobbyView(+pid); if (Object.keys(states).length) netSendStates(states); }
 function onlinePlayers(){
   const cn = t("cpuNames").split(","), used = new Set();
   const uniq = (n) => { let x = n, k = 2; while (used.has(x.toLowerCase())) x = n + " " + k++; used.add(x.toLowerCase()); return x; };
@@ -3118,6 +3133,7 @@ function onNetMsg(from, b){
     if (G.M) netDirty(); else { renderSetup(); pushLobby(); }
     return;
   }
+  if (b.t === "left"){ guestLeft(from, true); return; }
   if (b.t === "say"){ if (G.M) hostHeard(seatOfPid(from), b.i); return; }
   if (b.t === "ans"){
     const seat = seatOfPid(from), p = NET.pending[seat];
@@ -3125,6 +3141,32 @@ function onNetMsg(from, b){
     const a = b.a && typeof b.a === "object" ? { type:String(b.a.type || ""), id:b.a.id, kind:b.a.kind, riichi:!!b.a.riichi, pair:Array.isArray(b.a.pair) ? b.a.pair.slice(0, 2).map(Number) : undefined, ids:Array.isArray(b.a.ids) ? b.a.ids.slice(0, 3).map(Number) : undefined, suit:b.a.suit } : null;
     p.resolve(legalAnswer(p.kind, p.data, a) ? a : defaultAnswer(p.kind, p.data));   // never trust a move from the wire
   }
+}
+/* a guest left (or the host removed them). in the lobby the seat is free again; in a game a computer
+   takes it at once, and answers whatever the table was waiting on from that seat */
+function guestLeft(pid, say){
+  if (NET.role !== "host") return;
+  const known = !!NET.guests[pid];
+  delete NET.guests[pid]; delete NET.watchers[pid]; delete NET.lastSent[pid]; delete NET.peers[pid];
+  const i = NET.seats ? NET.seats.findIndex(s => s.type === "guest" && s.pid === pid) : -1;
+  if (i >= 0) NET.seats[i] = { type:"cpu" };
+  if (G.M){
+    const seat = seatOfPid(pid);
+    if (seat >= 0){
+      const p = G.M.players[seat], q = NET.pending[seat];
+      delete p.remote; p.type = "cpu"; p.diff = ENGINE[S.diff] + STYLES[(seat + 2) % 3];
+      if (say) logAdd(t("onLeftLog", { n:p.name }));
+      if (q){ let a = null; try { a = q.kind === "call" ? AI.call(p.diff, q.data.st, q.data.options, q.data.tile, q.data.from) : q.kind === "turn" ? AI.turn(p.diff, q.data.st, q.data.options) : null; } catch(e){ a = defaultAnswer(q.kind, q.data); } q.resolve(a); }
+      saveMatch(); renderAll();
+    } else if (known) netDirty();
+    return;
+  }
+  if (i >= 0){ const w = Object.keys(NET.watchers)[0]; if (w != null){ delete NET.watchers[w]; placeGuest(+w); } }   // someone watching takes the free seat
+  if (G.setupStep === "hostLobby"){ renderSetup(); pushLobby(); }
+}
+function kickGuest(pid){
+  netCall("/kick", { code:NET.code, token:NET.token, pid }).catch(() => {});
+  guestLeft(pid, false);
 }
 /* everything one seat may see */
 function viewFor(pid){
@@ -3147,7 +3189,7 @@ function netDirty(){
       const body = viewFor(+pid), key = JSON.stringify(body, (k, val) => k === "secs" ? undefined : val);
       if (NET.lastSent[pid] !== key){ NET.lastSent[pid] = key; states[pid] = body; }
     }
-    if (Object.keys(states).length) netSend([], states);
+    if (Object.keys(states).length) netSendStates(states);
   }, 90);
 }
 
@@ -3192,9 +3234,11 @@ function onNetState(v){
   if (v.over && v.result && NET.shownEnd !== "final" && !v.end){ NET.shownEnd = "final"; MUSIC.stop(); showFinal(); }
   renderAll();
 }
-function hostGone(){ netStop(); netForget(); G.run++; G.M = null; G.online = false; G.guest = false; G.spectator = false; G.asking = null; MUSIC.stop(); NET.role = null; NET.lobby = null; G.setupStep = null; G.setupMsg = t("onHostLeft"); renderSetup(); }
+function hostGone(why){ netStop(); netForget(); G.run++; G.M = null; G.online = false; G.guest = false; G.spectator = false; G.asking = null; MUSIC.stop(); NET.role = null; NET.lobby = null; G.setupStep = null; G.setupMsg = t(why || "onHostLeft"); $("endOv").classList.add("hidden"); renderSetup(); }
 function leaveOnline(){
   if (NET.role === "host"){ const states = {}; for (const pid of Object.keys(NET.guests)) states[pid] = { kind:"closed" }; if (Object.keys(states).length) netSend([], states); }
+  if (NET.role === "guest" && NET.code && NET.token){                // give the seat back: fire and forget
+    try { fetch(NET.relay + "/leave", { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify({ code:NET.code, token:NET.token }), keepalive:true }).catch(() => {}); } catch(e){} }
   netStop(); if (NET.role === "guest") netForget(); NET.role = null; NET.lobby = null; NET.seats = null; G.online = false; G.guest = false; G.spectator = false; G.endSum = null; }
 
 /* ================= HAND REVIEW =================
@@ -4495,7 +4539,7 @@ function renderSetup(){
   if (sid){
     const r = document.createElement("button"); r.className = "choice resume"; r.id = "chRejoin";
     r.innerHTML = esc(t("onRejoin", { c:sid.code })) + "<span>" + esc(t("onRejoinSub")) + "</span>";
-    r.addEventListener("click", () => joinRoom(sid.code, sid).catch(() => { netForget(); G.setupMsg = t("onNoRoom"); renderSetup(); })); ch.appendChild(r);
+    r.addEventListener("click", () => joinRoom(sid.code, sid).catch((e) => { netForget(); G.setupMsg = t(e && e.kicked ? "onKicked" : "onNoRoom"); renderSetup(); })); ch.appendChild(r);
   }
   { const r = document.createElement("button"); r.className = "choice"; r.id = "chGuided"; r.innerHTML = esc(t("coCard") + " · " + t("g_" + S.game)) + "<span>" + esc(t("coCardSub")) + "</span>"; r.addEventListener("click", startGuided); ch.appendChild(r); }
   if (S.game === "riichi"){ const ds = pzLoad(), today = ds.date === pzToday() && ds.ans ? ds.ans : null, r = document.createElement("button"); r.className = "choice"; r.id = "chDaily";
@@ -4532,11 +4576,23 @@ function renderSetup(){
   $("langBtn2").addEventListener("click", toggleLang);
   $("learnBtn").addEventListener("click", () => openLearn());
 }
-function seatList(seats, watching){
+function seatList(seats, watching, host){
   const ul = document.createElement("ul"); ul.className = "seatlist";
-  for (const s of seats){ const li = document.createElement("li"); li.innerHTML = "<b>" + esc(s.name) + "</b>" + '<span class="tiny">' + esc(s.kind === "cpu" ? t("onCpu") : s.kind === "me" ? t("onHostTag") : "") + (s.you ? esc(t("onYouTag")) : "") + "</span>"; if (s.kind === "cpu") li.className = "cpu"; ul.appendChild(li); }
+  /* host only: remove a guest. two taps, so a stray one does nothing */
+  const rm = (pid) => { const b = document.createElement("button"), armed = NET.kickArm && NET.kickArm.pid === pid && Date.now() - NET.kickArm.ts < 4000;
+    b.className = "btn ghost small rm"; b.type = "button"; b.dataset.pid = pid; b.textContent = t(armed ? "onRemoveSure" : "onRemove");
+    b.addEventListener("click", () => { if (NET.kickArm && NET.kickArm.pid === pid && Date.now() - NET.kickArm.ts < 4000){ NET.kickArm = null; kickGuest(pid); return; }
+      NET.kickArm = { pid, ts:Date.now() }; b.textContent = t("onRemoveSure"); setTimeout(() => { if (NET.kickArm && NET.kickArm.pid === pid && Date.now() - NET.kickArm.ts >= 3900){ NET.kickArm = null; if (b.isConnected) b.textContent = t("onRemove"); } }, 4000); });
+    return b; };
+  seats.forEach((s, i) => { const li = document.createElement("li"); li.innerHTML = "<b>" + esc(s.name) + "</b>" + '<span class="tiny">' + esc(s.kind === "cpu" ? t("onCpu") : s.kind === "me" ? t("onHostTag") : "") + (s.you ? esc(t("onYouTag")) : "") + "</span>"; if (s.kind === "cpu") li.className = "cpu";
+    if (host && s.kind === "guest" && NET.seats[i] && NET.seats[i].pid != null) li.appendChild(rm(NET.seats[i].pid)); ul.appendChild(li); });
   const wrap = document.createElement("div"); wrap.appendChild(ul);
-  if (watching && watching.length){ const w = document.createElement("p"); w.className = "tiny"; w.textContent = t("onWatchers", { l:watching.join(", ") }); wrap.appendChild(w); }
+  if (host && watching && watching.length){
+    const w = document.createElement("p"); w.className = "tiny"; w.textContent = t("onWatchers", { l:"" }); wrap.appendChild(w);
+    const u2 = document.createElement("ul"); u2.className = "seatlist"; u2.id = "watchList";
+    for (const k of Object.keys(NET.watchers)){ const li = document.createElement("li"); li.innerHTML = "<b>" + esc((NET.guests[k] || {}).name || "…") + "</b>"; li.appendChild(rm(+k)); u2.appendChild(li); }
+    wrap.appendChild(u2);
+  } else if (watching && watching.length){ const w = document.createElement("p"); w.className = "tiny"; w.textContent = t("onWatchers", { l:watching.join(", ") }); wrap.appendChild(w); }
   return wrap;
 }
 function renderHostLobby(b){
@@ -4551,7 +4607,10 @@ function renderHostLobby(b){
     '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
     (NET.err ? '<p class="note">' + esc(t("onNetErr")) + "</p>" : "") +
     '<div class="row"><button class="btn" id="goBtn">' + esc(t("onStart")) + '</button><button class="btn ghost" id="closeBtn">' + esc(t("onClose")) + "</button></div>";
-  b.appendChild(p); $("seatsBox").appendChild(seatList(lv.seats, lv.watching));
+  b.appendChild(p); $("seatsBox").appendChild(seatList(lv.seats, lv.watching, true));
+  /* 3. a QR code for the invite link, when the shell can draw one */
+  if (web){ let qr = null; try { qr = window.SHELL && typeof SHELL.qr === "function" ? SHELL.qr(location.origin + location.pathname + "?room=" + NET.code, 160) : null; } catch(e){ qr = null; }
+    if (qr && qr.nodeType === 1){ const box = document.createElement("div"); box.className = "qrbox"; box.id = "qrBox"; box.appendChild(qr); const cap = document.createElement("div"); cap.className = "tiny"; cap.textContent = t("onScan"); box.appendChild(cap); $("copyBtn").parentNode.after(box); } }
   p.querySelectorAll(".seg button").forEach(btn => btn.addEventListener("click", () => { S[btn.parentNode.dataset.key] = btn.dataset.v; saveSettings(); renderSetup(); pushLobby(); }));
   if (web) $("copyBtn").addEventListener("click", () => { const u = location.origin + location.pathname + "?room=" + NET.code;
     if (navigator.share){ navigator.share({ title:"麻将 · Mahjong", text:t("onShareText"), url:u }).catch(() => {}); return; }
