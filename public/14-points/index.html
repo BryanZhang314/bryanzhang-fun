@@ -3568,10 +3568,13 @@
       let boardResult = null;
       function boardSavedName(){ try { return (JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""; } catch(e){ return ""; } }
       async function boardCall(path, obj, get){
-        const url = relayUrl() + path;
-        const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
-          : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
-        const j = await r.json().catch(() => ({}));
+        const url = relayUrl() + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a board that hangs is treated like one that can't be reached
+        let r, j;
+        try {
+          r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
+            : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+          j = await r.json().catch(() => ({}));
+        } finally { clearTimeout(tm); }
         if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
         return j;
       }

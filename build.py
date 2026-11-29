@@ -237,7 +237,12 @@ BOARD = "https://bryanzhang.pythonanywhere.com/sj/board"
 JOURNAL = "https://beverage-journal.onrender.com"
 # Yesterday's top row of each daily board, as one short line a game. Shared by the home page and
 # the games hub; each supplies `num` (today's day number) and `show(id, text)`.
-YESTERDAY = """  function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
+YESTERDAY = """  /* 15 seconds, then give up: a line that can't be fetched stays hidden */
+  function get(url){
+    var ctl=new AbortController(), tm=setTimeout(function(){ctl.abort();},15000), done=function(){clearTimeout(tm);};
+    var p=fetch(url,{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();});
+    p.then(done,done); return p;
+  }
   function board(g,id,line){
     get("%s/top?g="+g+"&day="+(num-1)).then(function(j){
       var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
