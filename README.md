@@ -16,6 +16,11 @@ Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.jpg
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
 the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
 
+The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
+from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are
+`static/img/og/<page>.png`, 1200x630. `public/404.html` is the page for an address that
+isn't there; it is built like the others but is not in the nav.
+
 ## Games
 14 Points, Sheng Ji and Mahjong are single files: `static/14-points/index.html`,
 `static/sheng-ji/index.html` and `static/mahjong/index.html`. These are now the copies to edit. The older

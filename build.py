@@ -228,8 +228,17 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 }
 """
 
-FAVICON = ("data:image/svg+xml," +
-           "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23EBC3CA'/%3E%3Cpath fill='%234C5327' d='M6 39.1H11.2Q11.4 40.3 12.4 41Q13.4 41.8 15 41.8Q16.4 41.8 17.3 41.2Q18.1 40.6 18.1 39.7Q18.1 38.7 17.1 38.2Q16.1 37.7 13.8 37.1Q11.5 36.5 10.1 36Q8.6 35.4 7.5 34.1Q6.5 32.9 6.5 30.8Q6.5 29.1 7.5 27.7Q8.5 26.3 10.3 25.5Q12.1 24.7 14.6 24.7Q18.3 24.7 20.5 26.5Q22.7 28.3 22.9 31.5H17.9Q17.8 30.2 16.9 29.5Q16 28.8 14.5 28.8Q13.1 28.8 12.3 29.3Q11.5 29.8 11.5 30.8Q11.5 31.8 12.6 32.3Q13.6 32.9 15.8 33.4Q18 34 19.5 34.6Q20.9 35.2 22 36.4Q23 37.7 23.1 39.7Q23.1 41.5 22.1 42.9Q21.1 44.3 19.3 45.1Q17.4 45.9 15 45.9Q12.5 45.9 10.5 45Q8.5 44.1 7.3 42.5Q6.1 41 6 39.1ZM39.4 24.7Q42 24.7 44.1 26Q46.3 27.3 47.5 29.7Q48.8 32.1 48.8 35.2Q48.8 38.4 47.5 40.8Q46.3 43.2 44.1 44.6Q42 45.9 39.4 45.9Q37.1 45.9 35.3 45Q33.6 44.1 32.6 42.6V45.6H27.4V18.1H32.6V28Q33.6 26.5 35.3 25.6Q37.1 24.7 39.4 24.7ZM38 29.2Q36.6 29.2 35.3 30Q34.1 30.7 33.3 32.1Q32.6 33.4 32.6 35.3Q32.6 37.1 33.3 38.5Q34.1 39.9 35.3 40.6Q36.6 41.3 38 41.3Q39.4 41.3 40.7 40.6Q41.9 39.9 42.7 38.5Q43.4 37.1 43.4 35.2Q43.4 33.4 42.7 32Q41.9 30.6 40.7 29.9Q39.4 29.2 38 29.2ZM51.6 42.8Q51.6 41.5 52.5 40.6Q53.4 39.7 54.8 39.7Q56.2 39.7 57.1 40.6Q58 41.5 58 42.8Q58 44.1 57.1 45Q56.2 45.8 54.8 45.8Q53.4 45.8 52.5 45Q51.6 44.1 51.6 42.8Z'/%3E%3C/svg%3E")
+# The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
+# whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
+# The one-file preview can't load files, so it carries the SVG as a data address.
+FAVICON_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+                 '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
+
+
+def favicon_data():
+    import urllib.parse
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "favicon.svg")) as f:
+        return "data:image/svg+xml," + urllib.parse.quote(f.read().strip(), safe="/ =:")
 
 # Light or dark. THEME_HEAD is the shared contract's script, character for character: the games
 # carry the same one. It goes first in <head> after the charset so the right theme is on the root
@@ -665,7 +674,7 @@ PAGES = {
     "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, three games and a drink diary.", body=home),
     "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong, playable in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
-    "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
+    "sheng-ji": dict(title="Sheng Ji 升级", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
     "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
@@ -726,14 +735,19 @@ def real_page(key):
     else:
         path = ROUTES[key][0]
         og_img = f"{ORIGIN}/img/og/{key}.png"
+        og_alt = SITE if key == "home" else f'{p["title"]}, on {SITE}'
         share = f"""<link rel="canonical" href="{ORIGIN}{path}">
 <meta property="og:site_name" content="{e(SITE)}">
-<meta property="og:title" content="{e(p['title'])}">
+<meta property="og:title" content="{e(full)}">
 <meta property="og:description" content="{e(p['desc'])}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{ORIGIN}{path}">
 <meta property="og:image" content="{og_img}">
-<meta name="twitter:card" content="summary_large_image">"""
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(og_alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{og_img}">"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -744,7 +758,7 @@ def real_page(key):
 <title>{e(full)}</title>
 <meta name="description" content="{e(p['desc'])}">
 {share}
-<link rel="icon" href="{FAVICON}">
+{FAVICON_LINKS}
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 {FONTS}
 <link rel="stylesheet" href="/site.css">
@@ -760,7 +774,7 @@ def real_page(key):
 
 
 def redirect_page(to):
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moved</title>'
             f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{ORIGIN}{to}"></head>'
             f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
 
@@ -770,7 +784,7 @@ def redirect_page_qs(to):
     # string, and invite links carry the room code in it (?room=XXXX). The
     # script runs first and carries the query (and hash) over; the refresh
     # is only the no-JavaScript fallback.
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moved</title>'
             f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{ORIGIN}{to}">'
             f'<script>location.replace("{to}" + location.search + location.hash);</script></head>'
             f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
@@ -830,7 +844,7 @@ addEventListener('hashchange',show); show();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {THEME_META}
 <title>bryanzhang.fun rebuild preview</title>
-<link rel="icon" href="{FAVICON}">
+<link rel="icon" href="{favicon_data()}">
 {FONTS}
 <style>{CSS}
 section[hidden]{{display:none}}
