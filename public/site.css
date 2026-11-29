@@ -1,8 +1,8 @@
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
   --blush:#EBC3CA; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
-  --display:"Poppins","Helvetica Neue",Arial,sans-serif;
-  --body:"Poppins","Helvetica Neue",Arial,sans-serif;
+  --display:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --body:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -10,6 +10,9 @@ html,body{margin:0}
 body{background:var(--blush);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-text-size-adjust:100%}
 a{color:var(--olive);text-underline-offset:.18em}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-80px;z-index:10;padding:10px 16px;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none}
+.skip:focus{top:10px}
+main:focus{outline:none}
 img{max-width:100%;display:block}
 h1,h2,h3{font-family:var(--display);font-weight:500;color:var(--olive);line-height:1.14;text-wrap:balance;margin:0}
 h1{font-size:clamp(2rem,5.6vw,3.2rem);letter-spacing:-.015em}
@@ -49,11 +52,17 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .today h2{font-size:1.9rem}
 .today .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);align-self:flex-start}
 .today .quiet{color:var(--paper);font-weight:500}
+.today a:focus-visible{outline-color:var(--paper)}
 .cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
 .cat{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:0 28px;border-top:1.5px solid var(--rule)}
 .cat>h2{padding-top:25px;font-size:1rem;letter-spacing:.09em;text-transform:uppercase}
 .doors{display:flex;flex-direction:column}
-.door{display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0;text-decoration:none;color:inherit}
+/* a row is one link: the title is the link (so that is its whole name), stretched over the row; "Play" and the arrow are decoration */
+.door{position:relative;display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0}
+.door h3 a{color:inherit;text-decoration:none}
+.door h3 a::after{content:"";position:absolute;inset:0}
+.door h3 a:focus-visible{outline:none}
+.door h3 a:focus-visible::after{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 .door+.door{border-top:1.5px solid var(--rule)}
 .door h3{font-size:1.3rem}
 .door .go{font-weight:600;color:var(--olive);white-space:nowrap}
@@ -98,7 +107,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .game .quiet{font-size:.92rem;font-weight:500}
-.game h2 [lang="zh"]{white-space:nowrap}
+.game h2 [lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
@@ -116,7 +125,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 /* footer */
 .foot{border-top:1.5px solid var(--rule);padding:26px 0 40px;font-size:.92rem}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .theme{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
 .theme button{font:inherit;color:var(--olive);background:none;border:0;border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
@@ -132,6 +141,8 @@ html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink
 html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
 html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
 html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
+html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
+html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 
@@ -141,10 +152,28 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
   .hero{grid-template-rows:none;row-gap:24px}
   .hero .today{grid-column:1;grid-row:auto}
   .lately{padding:10px 0 18px}
+  /* tap targets: 44px tall at least. Links that sit in a line of text get the height as padding, which
+     doesn't move the line. */
+  .top .wrap{padding-top:4px;padding-bottom:4px;row-gap:0}
+  .brand{display:inline-flex;align-items:center;min-height:44px}
+  .nav{row-gap:0}
+  .nav a{padding:10px 0}
+  .foot .wrap{row-gap:0}
+  .foot .links{row-gap:0}
+  .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
+  .foot .links a,.lately a,.prose p a{padding:11px 0}
+  .theme button{min-height:44px;padding:4px 8px}
+  .quiet{display:inline-flex;align-items:center;min-height:44px}
+  .door h3 a:focus-visible::after{outline-offset:0}
+  .game .acts{gap:2px}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}
   .cat .door:first-child{padding-top:10px}
   .year{grid-template-columns:minmax(0,1fr)}
   .stage iframe{height:max(640px,calc(100dvh - 120px))}
+}
+@media (max-width:380px){
+  .nav{column-gap:8px}
+  .nav a{font-size:.84rem}
 }

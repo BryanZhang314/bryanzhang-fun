@@ -23,8 +23,9 @@
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">Bryan&#x27;s Cyber-Physiognomy</a><nav class="nav" aria-label="Site"><a href="/bryan-xingjia-holiday-card/" data-nav="cards">Holiday Card</a><a href="/games/" data-nav="games">Games</a><a href="/drink-diary/" data-nav="drink-diary">Drink Diary</a><a href="/about/" data-nav="about">About</a></nav></div></header>
-<main><div class="wrap">
+<main id="main" tabindex="-1"><div class="wrap">
 <div class="hero">
   <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
@@ -40,11 +41,11 @@
     </div>
   </div>
   <div class="stack extras">
-    <div class="row"><button class="btn ghost" type="button" id="welcomeBtn" aria-pressed="false">&#9654; Play welcome</button>
+    <div class="row"><button class="btn ghost" type="button" id="welcomeBtn">&#9654; Play welcome</button>
     <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio></div>
     <script>
     (function(){var b=document.getElementById("welcomeBtn"),a=document.getElementById("welcomeAudio"),KEY="welcome-played";
-    function show(on){b.textContent=on?"\u275A\u275A Pause welcome":"\u25B6 Play welcome";b.setAttribute("aria-pressed",on?"true":"false");}
+    function show(on){b.textContent=on?"\u275A\u275A Pause welcome":"\u25B6 Play welcome";}
     function seen(){try{return sessionStorage.getItem(KEY)==="1";}catch(e){return false;}}
     function mark(){try{sessionStorage.setItem(KEY,"1");}catch(e){}}
     var EV=["pointerdown","keydown"];
@@ -57,8 +58,8 @@
     })();
     </script>
     <div class="thanks">
-      <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
-      <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
+      <p>Thank you <span lang="zh-Hans">小冰块</span> for teaching us how to play 14 Points.</p>
+      <p>Thank you <span lang="zh-Hans">亚琦</span> for the inspiration behind the Drink Diary.</p>
     </div>
   </div>
 </div>
@@ -80,15 +81,15 @@
   <section class="cat">
     <h2>Games</h2>
     <div class="doors">
-      <a class="door" href="/14-points/"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="/sheng-ji/"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send friends a link and play from your own phones.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="/mahjong/"><h3>Mahjong <span lang="zh">麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
+      <div class="door"><h3><a href="/14-points/">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="/sheng-ji/">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your own phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="/mahjong/">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
     <h2>Drinks</h2>
     <div class="doors">
-      <a class="door" href="/drink-diary/"><h3>Drink Diary</h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go">Read &rarr;</span></a>
+      <div class="door"><h3><a href="/drink-diary/">Drink Diary</a></h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go" aria-hidden="true">Read &rarr;</span></div>
     </div>
   </section>
 </div>

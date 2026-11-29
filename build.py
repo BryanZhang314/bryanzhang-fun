@@ -48,8 +48,8 @@ CSS = r"""
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
   --blush:#EBC3CA; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
-  --display:"Poppins","Helvetica Neue",Arial,sans-serif;
-  --body:"Poppins","Helvetica Neue",Arial,sans-serif;
+  --display:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --body:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -57,6 +57,9 @@ html,body{margin:0}
 body{background:var(--blush);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-text-size-adjust:100%}
 a{color:var(--olive);text-underline-offset:.18em}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-80px;z-index:10;padding:10px 16px;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none}
+.skip:focus{top:10px}
+main:focus{outline:none}
 img{max-width:100%;display:block}
 h1,h2,h3{font-family:var(--display);font-weight:500;color:var(--olive);line-height:1.14;text-wrap:balance;margin:0}
 h1{font-size:clamp(2rem,5.6vw,3.2rem);letter-spacing:-.015em}
@@ -96,11 +99,17 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .today h2{font-size:1.9rem}
 .today .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);align-self:flex-start}
 .today .quiet{color:var(--paper);font-weight:500}
+.today a:focus-visible{outline-color:var(--paper)}
 .cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
 .cat{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:0 28px;border-top:1.5px solid var(--rule)}
 .cat>h2{padding-top:25px;font-size:1rem;letter-spacing:.09em;text-transform:uppercase}
 .doors{display:flex;flex-direction:column}
-.door{display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0;text-decoration:none;color:inherit}
+/* a row is one link: the title is the link (so that is its whole name), stretched over the row; "Play" and the arrow are decoration */
+.door{position:relative;display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0}
+.door h3 a{color:inherit;text-decoration:none}
+.door h3 a::after{content:"";position:absolute;inset:0}
+.door h3 a:focus-visible{outline:none}
+.door h3 a:focus-visible::after{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 .door+.door{border-top:1.5px solid var(--rule)}
 .door h3{font-size:1.3rem}
 .door .go{font-weight:600;color:var(--olive);white-space:nowrap}
@@ -145,7 +154,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .game .quiet{font-size:.92rem;font-weight:500}
-.game h2 [lang="zh"]{white-space:nowrap}
+.game h2 [lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
@@ -163,7 +172,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 /* footer */
 .foot{border-top:1.5px solid var(--rule);padding:26px 0 40px;font-size:.92rem}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .theme{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
 .theme button{font:inherit;color:var(--olive);background:none;border:0;border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
@@ -179,6 +188,8 @@ html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink
 html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
 html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
 html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
+html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
+html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 
@@ -188,12 +199,30 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
   .hero{grid-template-rows:none;row-gap:24px}
   .hero .today{grid-column:1;grid-row:auto}
   .lately{padding:10px 0 18px}
+  /* tap targets: 44px tall at least. Links that sit in a line of text get the height as padding, which
+     doesn't move the line. */
+  .top .wrap{padding-top:4px;padding-bottom:4px;row-gap:0}
+  .brand{display:inline-flex;align-items:center;min-height:44px}
+  .nav{row-gap:0}
+  .nav a{padding:10px 0}
+  .foot .wrap{row-gap:0}
+  .foot .links{row-gap:0}
+  .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
+  .foot .links a,.lately a,.prose p a{padding:11px 0}
+  .theme button{min-height:44px;padding:4px 8px}
+  .quiet{display:inline-flex;align-items:center;min-height:44px}
+  .door h3 a:focus-visible::after{outline-offset:0}
+  .game .acts{gap:2px}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}
   .cat .door:first-child{padding-top:10px}
   .year{grid-template-columns:minmax(0,1fr)}
   .stage iframe{height:max(640px,calc(100dvh - 120px))}
+}
+@media (max-width:380px){
+  .nav{column-gap:8px}
+  .nav a{font-size:.84rem}
 }
 """
 
@@ -396,11 +425,11 @@ class Ctx:
 # The welcome clip from the old site's header. It starts on its own once per browser
 # session. Browsers block sound until the visitor has touched the page, so when the
 # first try is refused it starts on their first tap, click or key press instead.
-WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcomeBtn" aria-pressed="false">&#9654; Play welcome</button>
+WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcomeBtn">&#9654; Play welcome</button>
     <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio></div>
     <script>
     (function(){var b=document.getElementById("welcomeBtn"),a=document.getElementById("welcomeAudio"),KEY="welcome-played";
-    function show(on){b.textContent=on?"\\u275A\\u275A Pause welcome":"\\u25B6 Play welcome";b.setAttribute("aria-pressed",on?"true":"false");}
+    function show(on){b.textContent=on?"\\u275A\\u275A Pause welcome":"\\u25B6 Play welcome";}
     function seen(){try{return sessionStorage.getItem(KEY)==="1";}catch(e){return false;}}
     function mark(){try{sessionStorage.setItem(KEY,"1");}catch(e){}}
     var EV=["pointerdown","keydown"];
@@ -435,8 +464,8 @@ def home(c):
   <div class="stack extras">
     {welcome}
     <div class="thanks">
-      <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
-      <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
+      <p>Thank you <span lang="zh-Hans">小冰块</span> for teaching us how to play 14 Points.</p>
+      <p>Thank you <span lang="zh-Hans">亚琦</span> for the inspiration behind the Drink Diary.</p>
     </div>
   </div>
 </div>
@@ -458,15 +487,15 @@ def home(c):
   <section class="cat">
     <h2>Games</h2>
     <div class="doors">
-      <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send friends a link and play from your own phones.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('mahjong')}"><h3>Mahjong <span lang="zh">麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
+      <div class="door"><h3><a href="{c.link('14-points')}">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your own phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('mahjong')}">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or <span lang="zh-Hans">中文</span>. Play solo, or send friends a link and play from your phones.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
     <h2>Drinks</h2>
     <div class="doors">
-      <a class="door" href="{c.link('drink-diary')}"><h3>Drink Diary</h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go">Read &rarr;</span></a>
+      <div class="door"><h3><a href="{c.link('drink-diary')}">Drink Diary</a></h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go" aria-hidden="true">Read &rarr;</span></div>
     </div>
   </section>
 </div>
@@ -502,7 +531,7 @@ def games(c):
     <div class="body">
     <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
     <h2>14 Points</h2>
-    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
+    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
     <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
     <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
@@ -511,7 +540,7 @@ def games(c):
     {hub_art(c, 'sheng-ji')}
     <div class="body">
     <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
-    <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
+    <h2>Sheng Ji <span lang="zh-Hans">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
     <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
@@ -521,8 +550,8 @@ def games(c):
     {hub_art(c, 'mahjong')}
     <div class="body">
     <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
-    <h2>Mahjong <span lang="zh">麻将</span></h2>
-    <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <h2>Mahjong <span lang="zh-Hans">麻将</span></h2>
+    <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or <span lang="zh-Hans">中文</span>. Play the computers solo, or open a room and send friends the link.</p>
     <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
     <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
     </div>
@@ -572,11 +601,15 @@ def cards(c):
     rows = []
     for year, where, imgs in CARD_YEARS:
         if imgs:
-            figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
+            if len(imgs) == 2:   # a front and a back, in that order
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h)
+                               for (n, w, h), side in zip(imgs, ("Front", "Back")))
+            else:
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
             body = f'<div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>'
         else:
             body = "<p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p>"
-        rows.append(f'<div class="year"><div><div class="when">{year}</div><div class="where">{e(where)}</div></div>{body}</div>')
+        rows.append(f'<div class="year"><div><h3 class="when">{year}</h3><div class="where">{e(where)}</div></div>{body}</div>')
     return f"""
 <div class="stack">
   <h1>Bryan &amp; Xingjia's Holiday Card</h1>
@@ -634,8 +667,11 @@ PAGES = {
     "privacy": dict(title="Privacy", desc="What this site collects and why. It's short.", body=privacy),
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
-PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh">升级</span>', "80 points. Two to four players, or solo against the computers.")
-PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
+PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh-Hans">升级</span>', "80 points. Two to four players, or solo against the computers.")
+PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh-Hans">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
+
+
+SKIP = '<a class="skip" href="#main">Skip to content</a>'
 
 
 def header(c, current):
@@ -708,8 +744,9 @@ def real_page(key):
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+{SKIP}
 {header(c, key)}
-<main><div class="wrap">{p['body'](c)}</div></main>
+<main id="main" tabindex="-1"><div class="wrap">{p['body'](c)}</div></main>
 {footer(c)}
 </body>
 </html>
@@ -794,8 +831,9 @@ section[hidden]{{display:none}}
 </style>
 </head>
 <body>
+{SKIP}
 {header(c, 'home')}
-<main>{sections}</main>
+<main id="main" tabindex="-1">{sections}</main>
 {footer(c)}
 <script>{js}</script>
 </body>
