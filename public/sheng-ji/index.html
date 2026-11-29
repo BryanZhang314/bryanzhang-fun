@@ -274,6 +274,8 @@ table.hist .red{color:var(--red);}
 @media (max-width:480px){ .onlinebox{grid-template-columns:1fr;} }
 .roomcode{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:#fff;border:2.5px solid var(--gold);border-radius:12px;padding:.4rem .7rem;margin:.3rem 0 .5rem;}
 .roomcode .code{font-size:2rem;font-weight:900;letter-spacing:.25em;}
+.roomqr{line-height:0;margin-left:auto;}
+.roomqr > *{display:block;width:160px;height:160px;max-width:100%;}
 
 /* ---- round review (Nov 21) ---- */
 .rvtabs{margin:.1rem 0 .6rem;}
@@ -2545,7 +2547,10 @@ const STR = {
   dealAntiHint:["{n} declared. overtrump now with a stronger pair, or wait for more cards.", "{n}亮了主。可以现在用更大的对子反主，也可以等等。"],
   phaseLastCall:["last call: anyone can still declare…", "最后亮主机会……"], phaseOvertrump:["overtrump round: anyone with a stronger pair can overtrump…", "反主：有更大对子的可以反……"],
   sentWait:["sent — waiting for the table…", "已出牌，等待中……"], rejected:["the table didn't accept that — try again.", "这步没有被接受，请再试一次。"],
-  hostLeft:["the host ended the game.", "房主结束了游戏。"], takeover:["let a computer play for {n}", "让电脑替{n}打"],
+  hostLeft:["the host ended the game.", "房主结束了游戏。"],
+  kickedMsg:["the host removed you from the room.", "房主把你移出了房间。"], removeGuest:["remove", "移出"], removeSure:["remove {n}? tap again", "移出{n}？再点一次"],
+  lgLeft:["{n} left the room.", "{n}离开了房间。"], lgLeftCpu:["a computer plays for {n} now.", "现在由电脑替{n}打。"], leftWait:["{n} left the room.", "{n}离开了房间。"],
+  takeoverLeft:["{n} left — let a computer play for them", "{n}走了，让电脑替他打"], leftTag:["left", "已离开"], watcherTag:["watching", "观战"], takeover:["let a computer play for {n}", "让电脑替{n}打"],
   lgDropped:["{n} went quiet — a computer plays for them now.", "{n}掉线了，现在由电脑代打。"],
   rejoin:["rejoin room {c}", "重新加入房间{c}"], rejoinSub:["you left a game in progress", "你有一局还没打完"],
   // tutorial
@@ -2993,7 +2998,7 @@ function renderFelt(){
     const pos = relPos(seat);
     const lbl = document.createElement("div"); lbl.className = "seatlbl" + (seat === curSeat ? " turn" : "");
     const n = r.counts ? (G.guest && NET.dealPhase ? Math.min(r.counts[seat], G.dealShown + 1) : r.counts[seat]) : r.hands[seat].length;
-    const tags = (r.declarer === seat ? '<span class="dtag">' + esc(t("declarerIs")) + "</span>" : "") + (r.caller === seat ? '<span class="dtag ctag">' + esc(t("calledTag")) + "</span>" : "");
+    const tags = (r.declarer === seat ? '<span class="dtag">' + esc(t("declarerIs")) + "</span>" : "") + (r.caller === seat ? '<span class="dtag ctag">' + esc(t("calledTag")) + "</span>" : "") + (G.M.players[seat].left ? '<span class="dtag ctag">' + esc(t("leftTag")) + "</span>" : "");
     if (pos === 0){ lbl.classList.add("me"); lbl.innerHTML = '<span class="nm">' + esc(nameOf(seat)) + '</span> <span class="ct">' + n + "</span> " + tags; }
     else lbl.innerHTML = '<span class="nm">' + esc(nameOf(seat)) + '</span><span class="ct">' + n + "</span>" + (tags ? "<br>" + tags : "");
     if (pos !== 0 && n){ const mins = document.createElement("div"); mins.className = "minis"; for (let k = 0; k < Math.min(n, 6); k++){ const m = document.createElement("div"); m.className = "mini"; mins.appendChild(m); } lbl.appendChild(mins); }
@@ -3213,10 +3218,12 @@ function renderDock(){
   }
   // host: waiting on a guest's decision; a guest who's gone quiet can be replaced
   if (!a && NET.pending && NET.role === "host"){
-    const p = NET.pending, peer = NET.peers[G.M.players[p.seat].remote];
-    text = G.phase ? "" : t("waitFor", { n:nameOf(p.seat) });
-    if ((peer && peer.age > 15) || Date.now() - (p.since || Date.now()) > 60000) addBtn(t("takeover", { n:nameOf(p.seat) }), "ghost", takeOver);
+    const p = NET.pending, pl = G.M.players[p.seat], peer = NET.peers[pl.remote];
+    text = G.phase ? "" : t(pl.left ? "leftWait" : "waitFor", { n:nameOf(p.seat) });
+    if (!pl.left && ((peer && peer.age > 15) || Date.now() - (p.since || Date.now()) > 60000)) addBtn(t("takeover", { n:nameOf(p.seat) }), "ghost", takeOver);
   }
+  // a guest who left: the computer takeover is offered straight away, whoever's turn it is
+  if (NET.role === "host" && G.M && G.online) G.M.players.forEach((pl, s) => { if (pl.left) addBtn(t("takeoverLeft", { n:nameOf(s) }), "ghost", () => takeOver(s)); });
   if (!a && G.phase && r) text = t(G.phase === "lastCall" ? "phaseLastCall" : "phaseOvertrump");
   if (G.spectator && !a) text = t("watching") + (text && text !== "…" ? " · " + text : "");
   if (G.guest && G.hostAway) text = t("hostAway");
@@ -3533,7 +3540,7 @@ function renderSetup(){
     $("chDaily").addEventListener("click", () => openDaily());
     $("chGuided").addEventListener("click", startGuided);
     $("chOnline").addEventListener("click", () => { setupStep = "online"; NET.notice = ""; renderSetup(); });
-    if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch(() => { netForget(); NET.notice = t("noRoom"); setupStep = "online"; renderSetup(); }); });
+    if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch((err) => { netForget(); NET.notice = t(err && err.kicked ? "kickedMsg" : "noRoom"); setupStep = "online"; renderSetup(); }); });
   } else if (setupStep === "daily"){
     renderDaily(box); return;
   } else if (setupStep === "past"){
@@ -3584,6 +3591,7 @@ function renderOnlineSetup(box, common){
     $("backBtn").addEventListener("click", () => { setupStep = "home"; renderSetup(); });
   } else if (setupStep === "hostLobby"){
     const link = location.href.split("?")[0].split("#")[0] + "?room=" + NET.code;
+    const kickBtn = (pid) => { const arm = NET.kickArm === pid; return ' <button class="btn small ghost' + (arm ? " danger" : "") + '" data-kick="' + pid + '">' + esc(arm ? t("removeSure", { n:(NET.guests[pid] || {}).name || "…" }) : t("removeGuest")) + "</button>"; };
     html += '<div class="roomcode"><span class="tiny">' + esc(t("roomIs")) + '</span><span class="code">' + esc(NET.code) + '</span><button class="btn small ghost" id="copyLink">' + esc(t("shareLink")) + "</button></div>";
     html += '<p class="tiny">' + esc(t("hostWait")) + "</p>";
     for (const [team, seats] of [[0, [0, 2]], [1, [1, 3]]]){
@@ -3594,14 +3602,13 @@ function renderOnlineSetup(box, common){
         if (st.type === "me") html += "<b>" + esc(S.soloName.trim() || t("defaultYou")) + "</b>";
         else if (st.type === "guest"){
           const pr = NET.peers[st.pid];
-          html += "<b>" + esc((NET.guests[st.pid] || {}).name || "…") + "</b>" + (pr && pr.age > 15 ? ' <span class="warn tiny">' + esc(t("offline")) + "</span>" : "") + ' <button class="btn small ghost" data-move="' + st.pid + '">⇄ ' + esc(t("moveSeat")) + "</button>";
+          html += "<b>" + esc((NET.guests[st.pid] || {}).name || "…") + "</b>" + (pr && pr.age > 15 ? ' <span class="warn tiny">' + esc(t("offline")) + "</span>" : "") + ' <button class="btn small ghost" data-move="' + st.pid + '">⇄ ' + esc(t("moveSeat")) + "</button>" + kickBtn(st.pid);
         } else html += '<span class="tiny">' + esc(t("computer")) + "</span>" + segHtml("onDiff" + i, [["easy", t("easy")], ["medium", t("medium")], ["hard", t("hard")], ["veryhard", t("veryhard")]], st.diff);
         html += "</div>";
       }
       html += "</div>";
     }
-    const wn = Object.keys(NET.watchers || {}).map(k => (NET.guests[k] || {}).name || "…");
-    if (wn.length) html += '<p class="tiny">' + esc(t("watchersAre", { n:wn.join(", ") })) + "</p>";
+    for (const k of Object.keys(NET.watchers || {})) html += '<div class="seatrow"><span class="sn">' + esc(t("watcherTag")) + "</span><b>" + esc((NET.guests[k] || {}).name || "…") + "</b>" + kickBtn(+k) + "</div>";
     html += '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setNetDeal", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], S.netDealSpeed) + "</div>";
     html += common.replace(/<div class="row"><span class="lbl">[^<]*<\/span><div class="seg" id="setDealSpeed">[\s\S]*?<\/div><\/div>/, "") + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
@@ -3610,6 +3617,9 @@ function renderOnlineSetup(box, common){
       catch(e){ try { await navigator.clipboard.writeText(link); $("copyLink").textContent = t("copied"); } catch(e2){} }
     });
     box.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => moveGuest(+b.dataset.move)));
+    box.querySelectorAll("[data-kick]").forEach(b => b.addEventListener("click", () => kickGuest(+b.dataset.kick)));
+    // a QR for the room link, when the shell can draw one
+    try { const q = window.SHELL && typeof SHELL.qr === "function" ? SHELL.qr(link, 160) : null; if (q && q.nodeType === 1){ const w = document.createElement("div"); w.className = "roomqr"; w.appendChild(q); box.querySelector(".roomcode").appendChild(w); } } catch(e){}
     for (const i of [1, 2, 3]){ const el = box.querySelector("#onDiff" + i); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { NET.seats[i].diff = b.dataset.v; S.cpuDiff[i] = b.dataset.v; saveSettings(); renderSetup(); pushLobby(); })); }
     $("goBtn").addEventListener("click", startOnline);
     $("backBtn").addEventListener("click", () => { netClose(); setupStep = "home"; renderSetup(); });
@@ -4480,9 +4490,16 @@ async function netCall(path, obj, get){
     // text/plain keeps it a "simple" request: no CORS preflight
     : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
+  if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
   return j;
 }
+/* a guest gives the seat back when they close the room: fire and forget */
+function netLeave(){
+  if (NET.role !== "guest" || !NET.code || !NET.token) return;
+  try { fetch(NET.relay + "/leave", { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify({ code:NET.code, token:NET.token }), keepalive:true }).catch(() => {}); } catch(e){}
+}
+/* the host removed this guest: back to setup with a plain line */
+function netKicked(){ netStop(); netForget(); NET.role = null; NET.code = null; NET.token = null; guestEnded(t("kickedMsg")); }
 function netSaveId(){ try { localStorage.setItem(NKEY, JSON.stringify({ relay:NET.relay, code:NET.code, token:NET.token, pid:NET.pid, role:NET.role, ts:Date.now() })); } catch(e){} }
 function netSavedId(){ try { const o = JSON.parse(localStorage.getItem(NKEY) || "null"); return o && o.role === "guest" && Date.now() - o.ts < 6 * 3600e3 ? o : null; } catch(e){ return null; } }
 function netForget(){ try { localStorage.removeItem(NKEY); } catch(e){} }
@@ -4498,7 +4515,7 @@ function netStart(){
       if (NET.err){ NET.err = ""; if (G.M) renderDock(); }
       NET.fails = 0;
       if (j.peers) NET.peers = j.peers;
-      for (const m of j.msgs || []){ NET.after = Math.max(NET.after, m.seq); if (NET.role === "guest") NET.lastHost = Date.now(); onNetMsg(m.from, m.body); }
+      for (const m of j.msgs || []){ NET.after = Math.max(NET.after, m.seq); if (NET.role === "guest") NET.lastHost = Date.now(); onNetMsg(m.from, m.body); if (!NET.alive) return; }
       if (j.state){ NET.v = j.state.v; NET.lastHost = Date.now(); onNetState(j.state.body); }
       // a guest who hasn't heard from the host in a while: say so instead of just freezing
       if (NET.role === "guest"){ const away = !!(G.M && G.M.winner == null && NET.lastHost && Date.now() - NET.lastHost > 25000); if (away !== !!G.hostAway){ G.hostAway = away; if (G.M) renderDock(); } }
@@ -4507,7 +4524,7 @@ function netStart(){
       NET.fails = (NET.fails || 0) + 1;
       const was = NET.err; NET.err = e.code === "auth" ? "gone" : NET.fails >= 3 ? "net" : was;   // three missed polls in a row, not one blip
       if (NET.err !== was && G.M) renderDock();
-      if (e.code === "auth" && NET.role === "guest"){ netStop(); netForget(); guestEnded(t("hostLeft")); return; }
+      if (e.code === "auth" && NET.role === "guest"){ if (e.kicked){ netKicked(); return; } netStop(); netForget(); NET.role = null; guestEnded(t("hostLeft")); return; }
     }
     NET.timer = setTimeout(tick, document.hidden ? 1500 : NET.role === "guest" && G.dealing ? 500 : 650);
   };
@@ -4550,6 +4567,36 @@ function placeGuest(pid){
   const s = SEAT_FILL.find(x => NET.seats[x].type === "cpu");
   if (s != null) NET.seats[s] = { type:"guest", pid };
   else NET.watchers[pid] = { name:(NET.guests[pid] || {}).name || "" };   // table's full: they watch
+}
+/* a guest left (the relay's {t:"left"}) or the host removed them. in the lobby the seat
+   goes back to a computer (and a watcher, if any, sits down). mid-game the seat is
+   marked as left: it stays a person's seat until the host hands it to a computer, and
+   the old seat number is cut loose so whoever the relay gives that number to next
+   can never see this hand. */
+function guestGone(pid){
+  delete NET.guests[pid]; delete NET.watchers[pid]; delete NET.peers[pid]; NET.lastSent[pid] = null;
+  if (NET.kickArm === pid) NET.kickArm = null;
+  if (!G.M){
+    const i = NET.seats.findIndex(s => s.type === "guest" && s.pid === pid);
+    if (i >= 0){
+      NET.seats[i] = { type:"cpu", diff:S.cpuDiff[i] };
+      const w = Object.keys(NET.watchers)[0]; if (w != null){ delete NET.watchers[w]; placeGuest(+w); }
+    }
+    if (!$("setup").classList.contains("hidden")) renderSetup();
+    pushLobby(); return;
+  }
+  const seat = G.M.players.findIndex(p => p.remote === pid);
+  if (seat >= 0){ const pl = G.M.players[seat]; pl.left = true; pl.remote = -1; logMsg("lgLeft", { n:tokName(seat) }); }
+  renderAll();
+}
+/* host lobby: remove a guest (the second tap does it) */
+let kickT = null;
+async function kickGuest(pid){
+  if (NET.kickArm !== pid){ NET.kickArm = pid; clearTimeout(kickT); kickT = setTimeout(() => { NET.kickArm = null; if (setupStep === "hostLobby" && !G.M) renderSetup(); }, 3500); renderSetup(); return; }
+  clearTimeout(kickT); NET.kickArm = null;
+  try { await netCall("/kick", { code:NET.code, token:NET.token, pid }); }
+  catch(e){ if (e.code !== "noplayer"){ renderSetup(); const el = $("setupErr"); if (el) el.textContent = t("netError"); return; } }   // already gone is as good as removed
+  guestGone(pid);
 }
 function moveGuest(pid){
   const from = NET.seats.findIndex(s => s.type === "guest" && s.pid === pid);
@@ -4599,10 +4646,12 @@ function onNetMsg(from, b){
   if (NET.role === "guest"){
     if (b.t === "say"){ showTalk(b.seat, b.k); return; }
     if (b.t === "hb") return;
+    if (b.t === "kicked"){ netKicked(); return; }
     if (b.t === "rejected" && G.asking){ G.asking.sent = false; G.msg = t("rejected"); G.msgWarn = true; renderDock(); }
     return;
   }
   if (from === 0) return;   // the relay's note about the host's own rejoin
+  if (b.t === "left"){ guestGone(from); return; }
   if (b.t === "join" || b.t === "rejoin"){
     if (b.t === "join") NET.guests[from] = { name:String(b.name || "").slice(0, 20) };
     if (!G.M){ placeGuest(from); if (!$("setup").classList.contains("hidden")) renderSetup(); pushLobby(); }
@@ -4648,11 +4697,14 @@ function checkAnswer(p, v){
   return undefined;
 }
 /* a guest who has gone quiet can be replaced by a computer (medium) */
-function takeOver(){
-  const p = NET.pending; if (!p) return;
-  const pl = G.M.players[p.seat];
-  logMsg("lgDropped", { n:tokName(p.seat) });
-  pl.type = "cpu"; pl.diff = "medium"; delete pl.remote;
+function takeOver(seat){
+  let p = NET.pending;
+  if (typeof seat !== "number") seat = p ? p.seat : -1;
+  if (!G.M || seat < 0 || !G.M.players[seat] || G.M.players[seat].remote == null) return;
+  const pl = G.M.players[seat];
+  logMsg(pl.left ? "lgLeftCpu" : "lgDropped", { n:tokName(seat) });
+  pl.type = "cpu"; pl.diff = "medium"; delete pl.remote; delete pl.left;
+  if (!p || p.seat !== seat){ renderAll(); return; }   // not their turn: the computer simply plays the seat from here on
   const r = R(), hand = r.hands[p.seat], ctx = ctxNow(), st = aiState(r, p.seat);
   let v;
   switch (p.kind){
@@ -4670,7 +4722,7 @@ function viewFor(seat){
   const M = G.M, r = M.R, ids = (a) => a.map(c => c.id);
   const watch = seat == null;
   if (watch) seat = 0;   // a watcher sees the table from the host's chair, with no hand
-  const v = { kind:"game", seat, spectator:watch, players:M.players.map(p => ({ name:p.name, type:p.type, remote:p.remote })), levels:M.levels, declTeam:M.declTeam,
+  const v = { kind:"game", seat, spectator:watch, players:M.players.map(p => ({ name:p.name, type:p.type, remote:p.remote, left:!!p.left })), levels:M.levels, declTeam:M.declTeam,
     round:M.round, startLevel:M.startLevel, winner:M.winner, history:M.history, dealing:G.dealing, phase:G.phase || null, dealMs:(DEAL_MS[dealSpeedNow()] || 140) / 4, roundOver:G.roundOver, feltMsg:G.feltMsg, log:G.log.slice(0, 40) };
   if (r) v.R = { round:r.round, level:r.level, trump:r.trump, declarer:r.declarer, declTeam:r.declTeam, caller:r.caller, reveal:r.reveal, forced:r.forced,
     trumpCards:r.trumpCards || [], antis:r.antis, reinforced:!!r.reinforced, oppPts:r.oppPts, leader:r.leader, dealStart:r.dealStart,
@@ -4689,7 +4741,7 @@ function viewFor(seat){
 /* every phone the host talks to: seated guests and watchers */
 function netRemotePids(){
   const out = new Set();
-  if (G.M) for (const p of G.M.players) if (p.remote != null) out.add(p.remote);
+  if (G.M) for (const p of G.M.players) if (p.remote != null && p.remote > 0) out.add(p.remote);
   for (const pid of Object.keys(NET.watchers || {})) out.add(+pid);
   return [...out];
 }
@@ -4702,7 +4754,7 @@ function netFlush(){
   if (!G.M || !G.online) return;
   const states = {};
   G.M.players.forEach((p, seat) => {
-    if (p.remote == null) return;
+    if (p.remote == null || p.remote < 0) return;   // a seat whose guest left has nobody to send to
     const v = JSON.stringify(viewFor(seat));
     if (NET.lastSent[p.remote] !== v){ NET.lastSent[p.remote] = v; states[p.remote] = JSON.parse(v); }
   });
@@ -4719,7 +4771,7 @@ function netClose(){
     netSend([], states);
     forgetHostSave();   // leaving on purpose: nothing to come back to
   }
-  if (NET.role === "guest") netForget();
+  if (NET.role === "guest"){ netLeave(); netForget(); }
   netStop(); NET.role = null; NET.code = null; NET.pending = null; G.online = false; G.guest = false;
 }
 
