@@ -4776,6 +4776,10 @@
             NET.dirty = true;
           } else if (b.t === "rejoin") NET.dirty = true;
           else if (b.t === "left") hostGuestLeft(m.from);
+          else if (b.t === "name"){      // a guest changed their name in the lobby
+            const g = NET.guests.find(x => x.pid === m.from), nm = String(b.name || "").trim().slice(0, 20);
+            if (g && nm && !NET.started && g.name !== nm){ g.name = nm; roomSave(); NET.dirty = true; netLobbyRender(); }
+          }
           else if (b.t === "act") hostApply(m.from, b);
         }
         if (r.peers){
@@ -4867,7 +4871,7 @@
         NET.relay = relayUrl(); NET.msg = "";
         try {
           const r = await netCall("/join", token ? { code, token, g:"14p" } : { code, name, g:"14p" });
-          Object.assign(NET, { role:"guest", code:r.code, token:r.token, pid:r.pid, seat:-1, after:0, v:0, lobby:null, shownEnd:null });
+          Object.assign(NET, { role:"guest", code:r.code, token:r.token, pid:r.pid, seat:-1, after:0, v:0, lobby:null, shownEnd:null, myName:token ? (NET.myName || "") : name });
           netSaveId(); netLobbyRender(); netLoop();
         } catch(e){
           if (e.kicked){ try { localStorage.removeItem(NKEY); } catch(x){} }
@@ -4937,6 +4941,22 @@
         $("netMsg").textContent = NET.msg || "";
         if (!NET.role){ form.classList.remove("hidden"); box.innerHTML = ""; return; }
         form.classList.add("hidden");
+        const typing = document.activeElement && document.activeElement.id === "netMyName" ? { v:document.activeElement.value, a:document.activeElement.selectionStart, b:document.activeElement.selectionEnd } : null;
+        const myName = NET.role === "host" ? NET.hostName : (NET.myName || $("netName").value.trim() || "Player");
+        const nameRow = '<div class="seat-sub"><span class="lbl">your name</span> <input type="text" id="netMyName" maxlength="20" placeholder="your name" autocomplete="off" value="' + esc(myName) + '"></div>';
+        const wireName = () => {
+          const inp = $("netMyName"); if (!inp) return;
+          if (typing){ inp.value = typing.v; inp.focus(); try { inp.setSelectionRange(typing.a, typing.b); } catch(e){} }
+          const commit = () => {
+            const nm = inp.value.trim().slice(0, 20); if (!nm){ inp.value = myName; return; }
+            if (nm === myName) return;
+            $("netName").value = nm; saveSettings();
+            if (NET.role === "host"){ NET.hostName = nm; roomSave(); NET.dirty = true; setTimeout(netLobbyRender, 0); }
+            else { NET.myName = nm; netCall("/send", { code:NET.code, token:NET.token, msgs:[{ to:0, body:{ t:"name", name:nm } }] }).catch(() => {}); }
+          };
+          inp.addEventListener("change", commit);
+          inp.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); inp.blur(); } });
+        };
         const code = '<div class="roomcode"><span class="lbl">room</span><b>' + esc(NET.code) + "</b></div>";
         if (NET.role === "host"){
           const names = [NET.hostName].concat(NET.guests.map(g => g.name));
@@ -4944,6 +4964,7 @@
           box.innerHTML = code +
             '<div class="row"><div id="netQr" class="hidden" style="line-height:0"></div><div style="flex:1 1 8rem;min-width:0"><button class="btn ghost small" id="netShare" type="button">share link</button><div class="tiny" id="netCopied" style="overflow-wrap:anywhere"></div></div></div>' +
             '<p class="tiny">friends open the link, or choose play online and type the code. everyone keeps this page open with the screen on. this phone runs the game.</p>' +
+            nameRow +
             '<ul class="netseats">' + names.map((n, i) => "<li" + (i === 0 ? "" : ' style="align-items:center"') + "><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : (peerAway(NET.guests[i - 1].pid) ? "away" : "joined") +
                 ' <button class="btn ghost small' + (NET.kickAsk === NET.guests[i - 1].pid ? " danger-ghost" : "") + '" type="button" style="margin-left:.4rem" data-kick="' + NET.guests[i - 1].pid + '">' + (NET.kickAsk === NET.guests[i - 1].pid ? "tap again to remove" : "remove") + "</button>") + "</span></li>").join("") +
               Array.from({ length:NET.cpus }, () => "<li><b>" + esc(CPU_NAMES.medium) + "</b><span>computer</span></li>").join("") + "</ul>" +
@@ -4977,12 +4998,14 @@
           box.querySelectorAll("[data-cpus]").forEach(b => b.addEventListener("click", () => { NET.cpus = Number(b.dataset.cpus); NET.dirty = true; roomSave(); netLobbyRender(); }));
           box.querySelectorAll("#netMeanSeg [data-mean]").forEach(b => b.addEventListener("click", () => { NET.mean = b.dataset.mean === "1"; roomSave(); netLobbyRender(); }));
           $("netStartBtn").addEventListener("click", netStart);
+          wireName();
         } else {
           const lb = NET.lobby;
           box.innerHTML = code + (lb
             ? '<ul class="netseats">' + lb.players.map((n, i) => "<li><b>" + esc(n) + "</b><span>" + (i === 0 ? "host" : "joined") + "</span></li>").join("") + "</ul>" +
-              '<p class="tiny">waiting for the host to deal the cards. keep this page open.</p>'
+              nameRow + '<p class="tiny">waiting for the host to deal the cards. keep this page open.</p>'
             : '<p class="tiny">joining…</p>') + warn;
+          wireName();
         }
       }
       $("onlineBtn").addEventListener("click", () => { sndPick(); showOnline(); });
