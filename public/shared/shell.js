@@ -41,6 +41,7 @@ function applyTheme(onlyIfUnset){
 applyTheme(true);
 window.addEventListener("sh-theme", () => applyTheme());
 window.addEventListener("storage", (e) => { if (e.key === THEME_KEY || e.key === null) applyTheme(); });
+window.addEventListener("pageshow", (e) => { if (e.persisted) applyTheme(); });   // back from the hub, where the setting may have changed
 if (darkMQ){ const onDevice = () => { if (themeSetting() === "auto") applyTheme(); }; if (darkMQ.addEventListener) darkMQ.addEventListener("change", onDevice); else if (darkMQ.addListener) darkMQ.addListener(onDevice); }
 SHELL.theme = themeSetting;
 SHELL.setTheme = (v) => {

@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3C6CF">
+<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;document.querySelector('meta[name="color-scheme"]').content="dark";document.querySelector('meta[name="theme-color"]').content="#23281A";})();</script>
 <title>Holiday Card · Bryan&#x27;s Cyber-Physiognomy</title>
 <meta name="description" content="Get on Bryan and Xingjia&#x27;s holiday card list, and see every card since 2021.">
 <link rel="canonical" href="https://www.bryanzhang.fun/bryan-xingjia-holiday-card/">
@@ -33,6 +37,30 @@
 </div>
 <div class="years"><div class="year"><div><div class="when">2026</div><div class="where">On its way</div></div><p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p></div><div class="year"><div><div class="when">2025</div><div class="where">Alhambra</div></div><div class="pair"><figure class="slot card"><img src="/img/cards/2025-front.webp" alt="Alhambra holiday card, 2025" width="620" height="838" loading="lazy"><figcaption>Alhambra, 2025</figcaption></figure><figure class="slot card"><img src="/img/cards/2025-back.webp" alt="Alhambra holiday card, 2025" width="624" height="855" loading="lazy"><figcaption>Alhambra, 2025</figcaption></figure></div></div><div class="year"><div><div class="when">2024</div><div class="where">HD Museum</div></div><div class="pair"><figure class="slot card"><img src="/img/cards/2024-front.webp" alt="HD Museum holiday card, 2024" width="593" height="804" loading="lazy"><figcaption>HD Museum, 2024</figcaption></figure><figure class="slot card"><img src="/img/cards/2024-back.webp" alt="HD Museum holiday card, 2024" width="614" height="806" loading="lazy"><figcaption>HD Museum, 2024</figcaption></figure></div></div><div class="year"><div><div class="when">2023</div><div class="where">Tokyo</div></div><div class="pair"><figure class="slot card"><img src="/img/cards/2023-front.webp" alt="Tokyo holiday card, 2023" width="606" height="798" loading="lazy"><figcaption>Tokyo, 2023</figcaption></figure><figure class="slot card"><img src="/img/cards/2023-back.webp" alt="Tokyo holiday card, 2023" width="594" height="791" loading="lazy"><figcaption>Tokyo, 2023</figcaption></figure></div></div><div class="year"><div><div class="when">2022</div><div class="where">New Jersey</div></div><div class="pair wide"><figure class="slot card"><img src="/img/cards/2022.webp" alt="New Jersey holiday card, 2022" width="1309" height="837" loading="lazy"><figcaption>New Jersey, 2022</figcaption></figure></div></div><div class="year"><div><div class="when">2021</div><div class="where">Harlem</div></div><div class="pair"><figure class="slot card"><img src="/img/cards/2021.webp" alt="Harlem holiday card, 2021" width="695" height="884" loading="lazy"><figcaption>Harlem, 2021</figcaption></figure></div></div></div>
 </div></main>
-<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer>
+<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><div class="theme" role="group" aria-label="Theme"><span>theme:</span><button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span><button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer><script>
+(function(){
+  var K="sh-theme",root=document.documentElement,mq=null,mem=null;
+  try{mq=matchMedia("(prefers-color-scheme: dark)");}catch(e){}
+  function get(){var t=mem;try{t=localStorage.getItem(K);}catch(e){}return t==="dark"||t==="light"?t:"auto";}
+  function meta(n,v){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m);}if(m.getAttribute("content")!==v)m.setAttribute("content",v);}
+  function apply(){
+    var t=get(),d=t==="dark"||(t!=="light"&&!!mq&&mq.matches),v=d?"dark":"light";
+    if(root.dataset.theme!==v)root.dataset.theme=v;
+    meta("theme-color",d?"#23281A":"#F3C6CF");meta("color-scheme",v);
+    var bs=document.querySelectorAll("[data-set-theme]");
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-set-theme")===t?"true":"false");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-set-theme]");if(!b)return;
+    mem=b.getAttribute("data-set-theme");try{localStorage.setItem(K,mem);}catch(x){}
+    apply();window.dispatchEvent(new Event("sh-theme"));
+  });
+  window.addEventListener("sh-theme",apply);
+  window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply();});
+  window.addEventListener("pageshow",apply);
+  if(mq){var dev=function(){if(get()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",dev);else if(mq.addListener)mq.addListener(dev);}
+  apply();
+})();
+</script>
 </body>
 </html>
