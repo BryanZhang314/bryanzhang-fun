@@ -123,6 +123,14 @@ body.cue .hand .tile.sel::after{content:"";position:absolute;left:0;right:0;bott
 body.cue .btn.hinted::before{content:"▸";}
 /* larger text (an option): everything sized in rem grows; the tiles keep their size */
 html.bigtext{font-size:118%;}
+/* keyboard play: the focused tile gets an ink ring (dashed when it is also the suggested one); buttons get a gold ring.
+   the letter that presses an action button shows on it once a key has been used. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.hand .tile:focus{outline:none;}
+.hand .tile:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+.hand .tile.hint:focus-visible{outline:3px dashed var(--ink);outline-offset:2px;}
+.btn:focus-visible,.seg button:focus-visible,.choice:focus-visible,.whichrow:focus-visible,.which summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;font-weight:800;text-transform:uppercase;opacity:.75;border:1px solid currentColor;border-radius:4px;padding:0 .28em;line-height:1.35;margin-left:.15rem;}
 /* which game? */
 .which{margin:.1rem 0 .6rem;font-size:.85rem;color:var(--ink-soft);}
 .which summary{cursor:pointer;font-weight:800;}
@@ -264,11 +272,12 @@ p.coach{display:block;margin:.5rem 0;}
       <div class="bub b0" id="bub0"></div><div class="bub b1" id="bub1"></div><div class="bub b2" id="bub2"></div><div class="bub b3" id="bub3"></div>
     </div>
     <div class="dock">
+      <div class="sr" id="live" aria-live="polite"></div>
       <div class="statusline" id="status"></div>
       <div class="paths" id="paths"></div>
       <div class="actions" id="actions"></div>
       <div class="mymelds" id="mymelds"></div>
-      <div class="hand" id="hand"></div>
+      <div class="hand" id="hand" role="group"></div>
       <details class="logbox hidden" id="chatBox"><summary id="chatSum"></summary><div class="chips" id="chatChips"></div></details>
       <details class="logbox"><summary id="logSum"></summary><ul id="logList"></ul></details>
     </div>
@@ -2441,6 +2450,7 @@ const STR = {
   whWin_hk:["a complete hand worth 3 faan or more", "和牌型至少要三番"],
   whWin_mcr:["a complete hand worth 8 points, from 81 patterns", "和牌型至少要8番，共81个番种"],
   whWin_riichi:["a complete hand with at least one scoring pattern; lizhi is the simplest", "和牌型加至少一个役，立直最简单"],
+  kbSel:["selected", "已选"], kbHint:["suggested", "建议"], kbDrawn:["just drawn", "刚摸到"], kbDrew:["you drew {t}", "你摸到{t}"], kbCleared:["selection cleared", "已取消选择"], kbHand:["your hand", "你的手牌"], kbOff:["can't be discarded now", "现在不能打"],
   txLabel:["text", "字号"], txNormal:["normal", "标准"], txLarge:["larger", "大号"], cuLabel:["marks", "标记"], cuPlain:["outline", "描边"], cuShape:["outline + shape", "描边加形状"],
   ldTable:["{n}'s table", "{n}的桌"],
   offWhy:["That tile can't be discarded this turn.", "这张牌这一轮不能打。"], offLizhi:["To call lizhi, discard a tile that leaves you one away.", "要立直，得打出一张打完就听牌的牌。"], offAfterLizhi:["After lizhi you can only discard the tile you just drew.", "立直后只能打刚摸到的牌。"],
@@ -2984,6 +2994,9 @@ const MUSIC = (() => {
     else if (kind === "lizhi"){ for (let i = 0; i < 9; i++) P(i + 3, i * 0.035, 0.4 + i * 0.05); knock(t + 0.33, 1, 900, sfxBus); }
     else if (kind === "win"){ for (let i = 0; i < 11; i++) P(i + 2, i * 0.03, 0.45 + i * 0.04); P(10, 0.42, 0.9); P(12, 0.44, 0.9); P(14, 0.46, 0.9); P(5, 0.42, 0.8); }
     else if (kind === "liuju"){ P(4, 0, 0.6); P(2, 0.16, 0.6); P(0, 0.34, 0.7); }
+    else if (kind === "lose"){ P(0, 0, 0.65); P(-2, 0.14, 0.65); P(-5, 0.3, 0.8); knock(t + 0.3, 0.45, 300, sfxBus); }      // someone else won: three notes down into the low octave
+    else if (kind === "blocked"){ knock(t, 0.3, 240, sfxBus); knock(t + 0.07, 0.2, 200, sfxBus); }                             // a tile that can't go: a soft double thud
+    else if (kind === "deal"){ for (let i = 0; i < 5; i++) knock(t + i * 0.045, 0.3 + i * 0.05, 1500 - i * 70, sfxBus); }       // tiles set down in a row
   }
   return { start, stop, sfx, isPlaying:() => playing };
 })();
@@ -3174,7 +3187,7 @@ function onNetState(v){
       swapInit:(G.swapSel = []), resolve:(a) => { NET.answered = v.ask.id; netSend([{ to:0, body:{ t:"ans", id:v.ask.id, a } }]); } }; G.sel = null; G.lizhiMode = false; G.hint = null; }
   } else if (!v.ask) G.asking = null;
   // the end of a hand, then the end of the match
-  if (v.end && v.end.key !== NET.shownEnd){ NET.shownEnd = v.end.key; snd(v.end.sum.type === "draw" ? "liuju" : "win"); showHandEnd(v.end.sum); }
+  if (v.end && v.end.key !== NET.shownEnd){ NET.shownEnd = v.end.key; snd(endSnd(v.end.sum)); showHandEnd(v.end.sum); }
   else if (!v.end && !v.over && !$("endOv").classList.contains("hidden")) $("endOv").classList.add("hidden");
   if (v.over && v.result && NET.shownEnd !== "final" && !v.end){ NET.shownEnd = "final"; MUSIC.stop(); showFinal(); }
   renderAll();
@@ -4344,11 +4357,12 @@ async function startGuided(){
   $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); syncMusic();
   const io = {
     ev(name, d){ if (run !== G.run) return;
-      if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); logAdd(t("logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }
+      if (name === "discard"){ G.lastDiscard = d.id; if (!(M.R.out && M.R.out[0])) snd("tile"); logAdd(t("logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }      // the quick play-out after your sichuan win is silent
       if (name === "call"){ G.lastDiscard = null; snd(d.type === "pon" ? "peng" : d.type === "chi" ? "chi" : "gang"); logAdd(t("logCall", { n:nameOf(d.seat), c:t(d.type === "pon" ? "aPeng" : d.type === "chi" ? "aChi" : "aGang"), t:tileName(kindOf(d.id)) })); }
       if (name === "kan") snd("gang");
       if (name === "win"){ G.lastDiscard = null; logAdd(d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })); }
-      if (name === "riichi") snd("lizhi"); if (name === "deal") G.lastDiscard = null; renderAll(); },
+      if (name === "draw" && d.seat === 0) snd("draw");
+      if (name === "riichi") snd("lizhi"); if (name === "deal"){ G.lastDiscard = null; snd("deal"); } renderAll(); },
     // once you have won a sichuan hand the other three play the wall out quickly
     delay(kind){ if (run !== G.run) return new Promise(() => {}); const out = M.R && M.R.out && M.R.out[0] && kind !== "win"; return new Promise(r => setTimeout(r, out ? 35 : { deal:500, draw:200, discard:520, call:600, win:900 }[kind] || 200)); },
     humanSeat(s){ return s === 0; },
@@ -4373,7 +4387,7 @@ async function startGuided(){
   renderAll();
   const sum = await playHand(M, io, L ? { wall:lessonWall(L), rnd:L.rnd } : { wall:guidedWall() });
   if (run !== G.run) return;
-  snd(sum.type === "draw" ? "liuju" : "win");
+  snd(endSnd(sum));
   await showHandEnd(sum);
   if (run !== G.run) return;
   G.run++; G.M = null; G.guided = false; MUSIC.stop();
@@ -4393,7 +4407,11 @@ function loadSettings(){ let had = false; try { const o = JSON.parse(localStorag
   try { const sh = localStorage.getItem("sh-lang"); if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
   if (!PACE[S.speed]) S.speed = "normal"; LANG = S.lang === "zh" ? "zh" : "en"; S.lang = LANG; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; document.body.classList.toggle("nonum", !S.nums); if (S.diff === "veryhard") S.diff = "hard"; if (!GAMES.includes(S.game)) S.game = "riichi"; applyLook(); }   // very hard was dropped (Bryan, Nov 28): it never beat hard
 function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(S)); } catch(e){} }
-function saveMatch(){ const M = G.M; if (G.guest) return; try { if (!M || M.over) localStorage.removeItem(SAVE_M); else localStorage.setItem(SAVE_M, JSON.stringify({ players:M.players, scores:M.scores, length:M.length, firstDealer:M.firstDealer, handNo:M.handNo, honba:M.honba, sticks:M.sticks, session:G.session, stats:M.stats, id:M.id, rule:M.rule, dealerSeat:M.dealerSeat,
+/* a match is saved when each hand is dealt, as it stood before the deal, with the seed the wall was shuffled from.
+   the hand loop keeps its place in local variables, so a hand can't be picked up in the middle; a refresh (or quit
+   and resume) instead deals the same hand again from the same wall, with the points as they were when it began.
+   so a bad deal can't be re-rolled, and points paid during a hand (a lizhi stick, a sichuan win) aren't lost or kept. */
+function saveMatch(){ const M = G.M; if (G.guest) return; const sn = (M && M.snap) || M; try { if (!M || M.over) localStorage.removeItem(SAVE_M); else localStorage.setItem(SAVE_M, JSON.stringify({ players:M.players, scores:sn.scores, length:M.length, firstDealer:M.firstDealer, handNo:sn.handNo, honba:sn.honba, sticks:sn.sticks, session:G.session, stats:sn.stats, id:M.id, rule:M.rule, dealerSeat:sn.dealerSeat, seed:M.seed == null ? undefined : M.seed,
     net:G.online && NET.role === "host" ? { relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, watchers:NET.watchers, ts:Date.now() } : undefined })); } catch(e){} }
 function loadMatch(){ try { return JSON.parse(localStorage.getItem(SAVE_M) || "null"); } catch(e){ return null; } }
 const nameOf = (s) => (G.M || PZ.M).players[s].name;
@@ -4403,6 +4421,8 @@ for (const extra of [typeof SICHUAN_STR !== "undefined" && SICHUAN_STR, typeof H
 
 /* sounds and music live in music.js; these respect the two switches */
 function snd(kind){ if (S.sound) MUSIC.sfx(kind); }
+/* the end of a hand: the fanfare is for your own win; someone else's gets the low sting */
+function endSnd(sum){ const ws = sum.wins || []; if (sum.type === "draw" || !ws.length) return "liuju"; return G.spectator || ws.some(w => w.seat === G.me) ? "win" : "lose"; }
 function syncMusic(){ if (S.music && G.M && !G.M.over) MUSIC.start(); else MUSIC.stop(); }
 /* ---------- which game? five rows under the picker, easiest first ----------
    how you win, how hard it is for a newcomer, and roughly how long a match takes at the chosen length
@@ -4553,7 +4573,7 @@ async function startMatch(saved, keep){
   if (!keep) G.session = saved && saved.session || null;      // "play again" keeps the running total; a fresh start clears it
   let M;
   const online = NET.role === "host";
-  if (saved){ M = newMatch(saved.players, { length:saved.length, firstDealer:saved.firstDealer, rule:saved.rule }); if (saved.dealerSeat != null) M.dealerSeat = saved.dealerSeat; M.scores = saved.scores; M.handNo = saved.handNo; M.honba = saved.honba; M.sticks = saved.sticks; }
+  if (saved){ M = newMatch(saved.players, { length:saved.length, firstDealer:saved.firstDealer, rule:saved.rule }); if (saved.dealerSeat != null) M.dealerSeat = saved.dealerSeat; M.scores = saved.scores; M.handNo = saved.handNo; M.honba = saved.honba; M.sticks = saved.sticks; if (typeof saved.seed === "number") M.seed = saved.seed; }
   else if (online) M = newMatch(onlinePlayers(), { length:S.length, rule:S.game });
   else {
     const cn = t("cpuNames").split(",");
@@ -4569,17 +4589,17 @@ async function startMatch(saved, keep){
     ev(name, d){
       if (run !== G.run) return;
       talkEvent(M, name, d);
-      if (name === "deal"){ clearBubbles(); G.lastDiscard = null; G.waiting = null; logAdd("— " + roundLabel(M.handNo) + (M.honba ? " · " + t("honba", { n:M.honba }) : "") + " —"); }
+      if (name === "deal"){ snd("deal"); clearBubbles(); G.lastDiscard = null; G.waiting = null; logAdd("— " + roundLabel(M.handNo) + (M.honba ? " · " + t("honba", { n:M.honba }) : "") + " —"); }
       if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); logAdd(t(d.riichi ? "logLizhiD" : "logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }
       if (name === "call") logAdd(t("logCall", { n:nameOf(d.seat), c:t(d.type === "pon" ? "aPeng" : d.type === "chi" ? "aChi" : "aGang"), t:tileName(kindOf(d.id)) }));
       if (name === "kan") logAdd(t("logCall", { n:nameOf(d.seat), c:t("aGang"), t:tileName(d.kind) }));
-      if (name === "win"){ snd("win"); G.lastDiscard = null; logAdd((d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })) + " · " + t("pts", { n:d.gain })); }
+      if (name === "win"){ snd(d.seat === G.me ? "win" : "lose"); G.lastDiscard = null; logAdd((d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })) + " · " + t("pts", { n:d.gain })); }
       if (name === "swap") logAdd(t("scSwapLog" + d.dir));
       if (name === "void") logAdd(t("scVoidLog", { l:[0, 1, 2, 3].map(s => nameOf(s) + " " + t("scSuit" + d.R.voidSuit[s])).join(", ") }));
       if (name === "gangpay") logAdd(t("scGangLog", { n:nameOf(d.seat), p:d.pay[d.seat] }));
       if (name === "handEnd" && d.summary.type === "sichuan") logAdd(t("scHandOver"));
       else if (name === "handEnd"){ const sm = d.summary; logAdd(sm.type === "draw" ? t("endDraw") + ": " + t("d_" + sm.why, { n:sm.seat != null ? nameOf(sm.seat) : "" }) : sm.wins.map(w => (sm.type === "tsumo" ? t("endZimo", { n:nameOf(w.seat) }) : t("endHu", { n:nameOf(w.seat), f:nameOf(sm.from) })) + " · " + t("pts", { n:w.gain })).join("; ")); }
-      if (name === "draw"){ G.waiting = d.seat; }
+      if (name === "draw"){ G.waiting = d.seat; if (d.seat === G.me) snd("draw"); }
       if (name === "call"){ snd(d.type === "pon" ? "peng" : d.type === "chi" ? "chi" : "gang"); G.lastDiscard = null; }
       if (name === "kan"){ snd("gang"); G.lastDiscard = null; }
       if (name === "riichi"){ snd("lizhi"); M.stats[d.seat].lizhi++; }
@@ -4606,10 +4626,14 @@ async function startMatch(saved, keep){
     } };
   renderAll();
   while (!M.over && run === G.run){
-    const sum = await playHand(M, io);
-    if (run !== G.run) return;
+    if (M.seed == null) M.seed = Math.floor(Math.random() * 2097152);
+    M.snap = JSON.parse(JSON.stringify({ scores:M.scores, handNo:M.handNo, honba:M.honba, sticks:M.sticks, dealerSeat:M.dealerSeat, stats:M.stats }));
     saveMatch();
-    snd(sum.type === "draw" ? "liuju" : "win");
+    const sum = await playHand(M, io, { rnd:tileRng(M.seed) });
+    if (run !== G.run) return;
+    M.seed = null; M.snap = null;
+    saveMatch();
+    snd(endSnd(sum));
     G.endSum = sum; netDirty();
     await showHandEnd(sum);
     G.endSum = null; netDirty();
@@ -4617,7 +4641,7 @@ async function startMatch(saved, keep){
   if (run === G.run){ MUSIC.stop(); showFinal(); }
 }
 function answer(a){ const q = G.asking; if (!q) return; recAdd(q, a); G.asking = null; G.sel = null; G.lizhiMode = false; G.hint = null; q.resolve(a); renderAll(); }
-function logAdd(line){ G.log.push(line); if (G.log.length > 80) G.log.shift(); }
+function logAdd(line){ announce(line.replace(/^— | —$/g, "")); G.log.push(line); if (G.log.length > 80) G.log.shift(); }
 /* ---------- suggest: what the strongest computer would do here, and why ---------- */
 function whyText(w, a){
   if (!w) return a ? "" : t(ruleOf(G.M).riichi ? "whyPass" : "whyPassPlain");
@@ -4646,7 +4670,7 @@ function suggest(){
   const a = r.action;
   G.hint = { action:a, text:whyText(r.why, a), goal:r.goal || null };
   if (q.kind === "turn" && a && a.type === "discard"){ G.sel = a.id; G.lizhiMode = !!a.riichi; }
-  renderDock();
+  renderDock(); announce(G.hint.text);
 }
 
 /* ---------- drawing ---------- */
@@ -4669,7 +4693,7 @@ function meldEl(m){
 }
 function renderAll(){
   const M = G.M, R = M && M.R; if (!M) return;
-  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = S.sound ? "🔊" : "🔇"; $("musicBtn").textContent = S.music ? "🎵" : "🎵✕"; $("textBtn").textContent = S.bigText ? "A+" : "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = S.cue ? "◣+" : "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false");
+  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = S.sound ? "🔊" : "🔇"; $("musicBtn").textContent = S.music ? "🎵" : "🎵✕"; $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false");
   if (!R) return;
   const prevRects = fxHandRects();
   const dealer = dealerOf(M);
@@ -4714,9 +4738,18 @@ function renderDock(){
     el.dataset.id = id;
     if (sw){ el.classList.remove("off"); if (G.swapSel.includes(id)) el.classList.add("sel"); el.addEventListener("click", () => { const i = G.swapSel.indexOf(id); if (i >= 0) G.swapSel.splice(i, 1); else if (G.swapSel.length < 3) G.swapSel.push(id); renderDock(); }); }
     else if (can) el.addEventListener("click", () => { if (G.sel === id) answer({ type:"discard", id, riichi:G.lizhiMode }); else { G.sel = id; renderDock(); } });
-    else if (o) el.addEventListener("click", () => { const st = $("status"); if (st) st.innerHTML = '<span class="warn">' + esc(t(G.lizhiMode ? "offLizhi" : (R.riichi || [])[me] ? "offAfterLizhi" : "offWhy")) + "</span>"; });
+    else if (o) el.addEventListener("click", () => { const st = $("status"), why = t(G.lizhiMode ? "offLizhi" : (R.riichi || [])[me] ? "offAfterLizhi" : "offWhy"); if (st) st.innerHTML = '<span class="warn">' + esc(why) + "</span>"; announce(why); snd("blocked"); });
+    // each tile is a button to a keyboard or a screen reader: its name, then what state it is in
+    const picked = sw ? G.swapSel.includes(id) : G.sel === id;
+    el.setAttribute("role", "button"); el.tabIndex = -1;
+    el.setAttribute("aria-label", tileName(k) + (id === drawn ? ", " + t("kbDrawn") : "") + (G.hint && G.hint.action && G.hint.action.id === id ? ", " + t("kbHint") : "") + (picked ? ", " + t("kbSel") : "") + (o && !can && !sw ? ", " + t("kbOff") : ""));
+    if (q && (q.kind === "turn" || sw)) el.setAttribute("aria-pressed", picked ? "true" : "false");
     hand.appendChild(el);
   }
+  hand.setAttribute("aria-label", t("kbHand"));
+  // one tile is the tab stop (the picked one, else where the arrows last were, else the newest); arrows move it
+  { const tl = [...hand.querySelectorAll(".tile[data-id]")], at = tl.find(e => e.classList.contains("sel") && !sw) || tl.find(e => +e.dataset.id === G.kfocus) || tl[tl.length - 1];
+    if (at){ at.tabIndex = 0; G.kfocus = +at.dataset.id; if (G.kb && q && !G.spectator && (!document.activeElement || document.activeElement === document.body) && !document.querySelector(".overlay:not(.hidden)")) at.focus({ preventScroll:true }); } }
   // status
   const st = $("status"); let msg = "";
   if (G.spectator) msg = esc(t("onWatching")) + (R.turn != null ? " · " + esc(t("stWait", { n:nameOf(R.turn) })) : "");
@@ -4742,6 +4775,9 @@ function renderDock(){
   if (G.guided && q) msg = '<span class="coach">' + esc(coachLine(q)) + "</span>";
   else if (G.guided && R.out && R.out[me]) msg = '<span class="coach">' + esc(t("coScOut")) + "</span>";
   st.innerHTML = G.hint && !G.hint.coach ? "" : msg;
+  // said once per question, and once each time the turn passes to someone else
+  { const key = q ? q : "w" + R.turn + (R.phase || "");
+    if (G.saidKey !== key && st.textContent){ G.saidKey = key; announce(st.textContent + (q && q.kind === "turn" && drawn != null ? " · " + t("kbDrew", { t:tileName(kindOf(drawn)) }) : "")); } }
   const pth = $("paths"); if (pth) pth.innerHTML = G.spectator || !R.hands[me].length ? "" : ruleOf(M).riichi ? (R.riichi[me] ? "" : pathsHtml(R, M, me)) : ruleOf(M).targets ? aimsHtml(R, M, me) : "";
   // the hint floats up over the bottom of the table, so the hand stays where it is
   let hw = null;
@@ -4787,6 +4823,60 @@ function renderDock(){
     btn(t("aPass"), "ghost" + (G.hint && !ha ? " hinted" : ""), () => answer(null)).id = "actPass";
     if (!G.guided) btn("💡 " + t("aSuggest"), "ghost", suggest).id = "actSuggest";
   }
+  // keys: a letter for each kind of button (the first of its kind), and 1-9 for the buttons in order
+  { const KEYS = { actZimo:"z", actHu:"h", actLizhi:"l", actPass:"x", actSuggest:"s", actSwap:"p" }, word = { [t("aPeng")]:"p", [t("aChi")]:"c", [t("aGang")]:"g" }, seen = new Set();
+    for (const b of ac.querySelectorAll(".btn")){ const key = KEYS[b.id] || word[(b.firstChild && b.firstChild.nodeValue) || ""]; if (key && !seen.has(key)){ seen.add(key); b.dataset.key = key; b.setAttribute("aria-keyshortcuts", key); } } }
+}
+/* ---------- keyboard and screen reader ----------
+   arrows move along the hand (up and down between its two rows), Enter or Space picks the focused tile and a second
+   press discards it, the same as tapping twice. Z zimo · H hu · L lizhi · P peng · C chi · G gang · X pass · S suggest,
+   1-9 press the action buttons in order, Escape clears a pick. #live says in words what the table shows. */
+function announce(text){
+  const box = $("live"); if (!box || !text) return;
+  const d = document.createElement("div"); d.textContent = text; box.appendChild(d);
+  while (box.children.length > 4) box.removeChild(box.firstChild);
+}
+function kbMode(on){ if (!!G.kb === on) return; G.kb = on; document.body.classList.toggle("kb", on); }
+function onKey(e){
+  const tg = e.target && e.target.nodeType === 1 ? e.target : document.body, tag = tg.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+  const key = e.key;
+  if (key === "Escape"){
+    if (!$("learnOv").classList.contains("hidden")){ closeLearn(); return; }
+    const q = G.asking; if (!q || $("game").classList.contains("hidden")) return;
+    if (G.sel != null || G.lizhiMode || (G.hint && !G.hint.coach) || (q.kind === "swap" && G.swapSel.length)){
+      G.sel = null; G.lizhiMode = false; if (G.hint && !G.hint.coach) G.hint = null; if (q.kind === "swap") G.swapSel = [];
+      renderDock(); announce(t("kbCleared")); }
+    return;
+  }
+  if ($("game").classList.contains("hidden") || !G.M || !G.M.R || document.body.classList.contains("sh-paused")) return;
+  if (document.querySelector(".overlay:not(.hidden)")){        // the score screen: Enter goes on
+    if (key === "Enter" && tag !== "BUTTON" && tag !== "SUMMARY" && !$("endOv").classList.contains("hidden")){ const nb = $("endNext") || $("finAgain"); if (nb){ e.preventDefault(); nb.click(); } }
+    return;
+  }
+  const tiles = [...document.querySelectorAll("#hand .tile[data-id]")], onTile = tg.closest("#hand .tile[data-id]"), free = tg === document.body || !!tg.closest(".dock");
+  if (/^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(key) && tiles.length && free && tag !== "SUMMARY"){
+    e.preventDefault(); kbMode(true);
+    let i = tiles.indexOf(onTile), j;
+    if (i < 0) j = Math.max(0, tiles.findIndex(x => x.tabIndex === 0));                // the first arrow lands on the tab stop
+    else if (key === "ArrowLeft") j = (i + tiles.length - 1) % tiles.length;
+    else if (key === "ArrowRight") j = (i + 1) % tiles.length;
+    else if (key === "Home") j = 0;
+    else if (key === "End") j = tiles.length - 1;
+    else { const r = tiles.map(x => x.getBoundingClientRect()), up = key === "ArrowUp", cx = r[i].left + r[i].width / 2; j = i; let best = Infinity;
+      tiles.forEach((x, n) => { const dy = r[n].top - r[i].top; if (up ? dy > -8 : dy < 8) return; const d = Math.abs(r[n].left + r[n].width / 2 - cx) + Math.abs(dy) * 10; if (d < best){ best = d; j = n; } }); }
+    tiles.forEach((x, n) => { x.tabIndex = n === j ? 0 : -1; }); G.kfocus = +tiles[j].dataset.id; tiles[j].focus({ preventScroll:true });
+    return;
+  }
+  if (key === "Enter" || key === " "){
+    const tile = onTile || (tg === document.body && G.sel != null ? document.querySelector('#hand .tile[data-id="' + G.sel + '"]') : null);
+    if (tile){ e.preventDefault(); kbMode(true); G.kfocus = +tile.dataset.id; tile.click(); }
+    return;
+  }
+  if (!free || key.length !== 1 || !G.asking) return;
+  const btns = [...document.querySelectorAll("#actions .btn:not(:disabled)")];
+  const b = key >= "1" && key <= "9" ? btns[+key - 1] : btns.find(x => x.dataset.key === key.toLowerCase());
+  if (b){ e.preventDefault(); kbMode(true); b.click(); }
 }
 
 /* ---------- the end of a hand ---------- */
@@ -4855,6 +4945,7 @@ async function showHandEnd(sum){
       rb.addEventListener("click", () => { const old = box.querySelector(".review"); if (old){ old.remove(); return; } const el = reviewHandEl(sumKey(sum)); box.insertBefore(el, row); el.scrollIntoView({ block:"nearest" }); }); row.appendChild(rb); }
     if (G.guest) nb.textContent = t("onOk");
     nb.addEventListener("click", () => { $("endOv").classList.add("hidden"); resolve(); });
+    if (G.kb) setTimeout(() => { if (nb.isConnected) nb.focus(); }, 0);
     row.appendChild(nb); box.appendChild(row);
     if (G.guest && !sum.over) h("div", t("onHostNext"), "tiny");
     $("endOv").classList.remove("hidden");
@@ -4903,7 +4994,8 @@ function boot(){
   $("soundBtn").addEventListener("click", () => { S.sound = !S.sound; saveSettings(); renderAll(); });
   $("textBtn").addEventListener("click", () => { S.bigText = !S.bigText; saveSettings(); applyLook(); renderAll(); });
   $("cueBtn").addEventListener("click", () => { S.cue = !S.cue; saveSettings(); applyLook(); renderAll(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "s" && G.asking && !e.metaKey && !e.ctrlKey && document.activeElement.tagName !== "INPUT") suggest(); });
+  document.addEventListener("keydown", onKey);
+  document.addEventListener("pointerdown", () => kbMode(false));
   renderSetup();
   if (/[?&]daily\b/.test(location.search)) try { openDaily(); } catch(e){}
 }
@@ -4937,7 +5029,7 @@ window.SHELL_CFG = {
   dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
   hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
   topbar:".topbar", closeOn:"#helpBtn,#quitBtn",
-  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#musicBtn":{ en:" music", zh:" 音乐" }, "#soundBtn":{ en:" sound", zh:" 音效" }, "#textBtn":{ en:" larger text", zh:" 大号字" }, "#cueBtn":{ en:" shape marks", zh:" 形状标记" } },
+  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#musicBtn":{ en:" music", zh:" 音乐" }, "#soundBtn":{ en:" sound", zh:" 音效" }, "#textBtn":() => ({ en:" larger text: " + (S.bigText ? "on" : "off"), zh:" 大号字：" + (S.bigText ? "开" : "关") }), "#cueBtn":() => ({ en:" shape marks: " + (S.cue ? "on" : "off"), zh:" 形状标记：" + (S.cue ? "开" : "关") }) },
   moment:(line) => / discards |^.{1,12}打/.test(line) ? null : line,
   log:"details.logbox:not(#chatBox)", logList:"#logList",
   names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
