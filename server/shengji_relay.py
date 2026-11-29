@@ -47,7 +47,11 @@ ROOM_TTL = 12 * 3600
 MAX_GUESTS = 7          # 3 players + up to 4 watchers (Nov 21)
 MAX_BODY = 96 * 1024
 SWEEP_ONE_IN = 500      # how often a poll also sweeps old rooms
-BOARD_GAMES = {"14p": 999}   # game -> highest score accepted
+BOARD_GAMES = {"14p": 999, "sj": 1, "mj": 3}   # game -> highest score accepted
+# 14p: the game's points. sj: the daily puzzle, 1 right or 0. mj: hands right out of three.
+# The puzzle boards are mostly ties, so a row also carries the player's daily streak:
+# the order is score, then streak, then who posted first.
+BOARD_MAX_STREAK = 3650
 BOARD_DAY_ZERO = 1735689600  # 2025-01-01 UTC, the day the games count from
 BOARD_MAX_ROWS = 300         # per game per day
 
@@ -67,6 +71,13 @@ def migrate(con):
             con.execute("ALTER TABLE rooms ADD COLUMN game TEXT")
             con.commit()
         except sqlite3.OperationalError as e:      # another worker added it first
+            if "duplicate column" not in str(e).lower():
+                raise
+    if "streak" not in [r[1] for r in con.execute("PRAGMA table_info(board)")]:
+        try:
+            con.execute("ALTER TABLE board ADD COLUMN streak INTEGER DEFAULT 0")
+            con.commit()
+        except sqlite3.OperationalError as e:
             if "duplicate column" not in str(e).lower():
                 raise
     _migrated.add(DB)
@@ -376,9 +387,9 @@ def board_name(raw):
 
 
 def board_rows(con, game, day):
-    rows = con.execute("SELECT name, score, won, steals FROM board WHERE game=? AND day=? "
-                       "ORDER BY score DESC, ts ASC LIMIT 50", (game, day)).fetchall()
-    return [{"name": r[0], "score": r[1], "won": bool(r[2]), "steals": r[3]} for r in rows]
+    rows = con.execute("SELECT name, score, won, steals, COALESCE(streak, 0) FROM board WHERE game=? AND day=? "
+                       "ORDER BY score DESC, COALESCE(streak, 0) DESC, ts ASC LIMIT 50", (game, day)).fetchall()
+    return [{"name": r[0], "score": r[1], "won": bool(r[2]), "steals": r[3], "streak": r[4]} for r in rows]
 
 
 def board_day_ok(day):
@@ -432,6 +443,7 @@ def board_post():
         b = body()
         game, day, score = str(b.get("g", "")), int(b.get("day")), int(b.get("score"))
         steals = max(0, min(99, int(b.get("steals", 0) or 0)))
+        streak = max(0, min(BOARD_MAX_STREAK, int(b.get("streak", 0) or 0)))
     except (TypeError, ValueError):
         return reply({"error": "bad"}, 400)
     name = board_name(b.get("name"))
@@ -449,8 +461,8 @@ def board_post():
             count = con.execute("SELECT COUNT(*) FROM board WHERE game=? AND day=?", (game, day)).fetchone()[0]
             if count >= BOARD_MAX_ROWS:
                 return reply({"error": "full"}, 409)
-            con.execute("INSERT INTO board VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                        (game, day, key, name, score, 1 if b.get("won") else 0, steals, time.time()))
+            con.execute("INSERT INTO board (game, day, key, name, score, won, steals, ts, streak) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (game, day, key, name, score, 1 if b.get("won") else 0, steals, time.time(), streak))
         return reply({"game": game, "day": day, "name": name, "new": kept is None,
                       "score": score if kept is None else kept[0], "rows": board_rows(con, game, day)})
 
