@@ -16,6 +16,7 @@ h1{font-size:clamp(2rem,5.6vw,3.2rem);letter-spacing:-.015em}
 h2{font-size:1.45rem}
 h3{font-size:1.1rem}
 p{margin:0;max-width:62ch;text-wrap:pretty}
+strong{font-weight:600}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .stack{display:flex;flex-direction:column;gap:18px}
 

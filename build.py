@@ -63,6 +63,7 @@ h1{font-size:clamp(2rem,5.6vw,3.2rem);letter-spacing:-.015em}
 h2{font-size:1.45rem}
 h3{font-size:1.1rem}
 p{margin:0;max-width:62ch;text-wrap:pretty}
+strong{font-weight:600}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .stack{display:flex;flex-direction:column;gap:18px}
 
@@ -580,11 +581,13 @@ def privacy(c):
     return """
 <div class="prose">
   <h1>Privacy policy</h1>
-  <p class="lede">The short version.</p>
-  <p>This site exists so Xingjia and I can mail you a holiday card, and so you can play cards.</p>
+  <p class="lede">No accounts, no ads.</p>
+  <p>This site exists so Xingjia and I can mail you a holiday card, and so you can play a few games.</p>
   <p><strong>What we collect:</strong> the name, mailing address, and optional email, phone and notes you enter on the card sign-up form.</p>
   <p><strong>What we use it for:</strong> mailing you a card, and checking once a year that your address is still right.</p>
-  <p><strong>What stays on your device:</strong> the games remember your player names, card back and settings in your own browser. That never reaches us.</p>
+  <p><strong>What stays on your device:</strong> the games keep your settings, card back, saved games, stats and daily results in your own browser. Once you've opened a game, your browser also keeps a copy so it works with no signal.</p>
+  <p><strong>What the games send:</strong> nothing, unless you post a daily score or play in an online room. A score is the name you typed plus your result. Anyone can see the board, and I keep the scores. A room passes names and moves through a small relay I run at bryanzhang.pythonanywhere.com, and it is deleted after 12 hours. The relay does not save your IP address.</p>
+  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) and Google Fonts see your IP address, as with any website.</p>
   <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a> and we'll take care of it.</p>
 </div>
 """
