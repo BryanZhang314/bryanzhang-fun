@@ -122,7 +122,11 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 /* embeds */
 .stage{position:relative;background:var(--petal);border:1.5px solid var(--rule);border-radius:12px;overflow:hidden}
-.stage.live::before{content:"Loading\2026";position:absolute;inset:0 0 auto 0;padding:64px 24px;text-align:center;color:var(--olive);font-weight:500}
+.stage .wait{position:absolute;inset:0 0 auto 0;max-width:none;padding:64px 24px;text-align:center;color:var(--olive);font-weight:500}
+.stage .wait.slow{z-index:1}
+.stage.loaded .wait{display:none}
+.framed{margin-top:28px}
+.own{font-size:.92rem;font-weight:500}
 .stage iframe{position:relative;display:block;width:100%;border:0;height:max(720px,calc(100dvh - 150px))}
 .stage.tall iframe{height:1650px}
 .stage .standin{padding:56px 24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -332,6 +336,11 @@ def e(s):
     return html.escape(s, quote=True)
 
 
+STAGE_JS = ('<script>(function(){var st=document.currentScript.previousElementSibling,w=st.querySelector(".wait");'
+            'setTimeout(function(){if(st.classList.contains("loaded"))return;'
+            'w.firstElementChild.hidden=true;w.lastElementChild.hidden=false;w.classList.add("slow");},8000);})();</script>')
+
+
 class Ctx:
     """Knows whether we are writing the real site or the one-file preview."""
 
@@ -350,9 +359,20 @@ class Ctx:
                     f'<h2>{e(title)} loads here on the live site</h2>'
                     f'<p>This preview can\'t show outside frames. On bryanzhang.fun this box is the real thing, full width.</p>'
                     f'<a class="btn ghost" href="{e(url)}">Open it in a new tab</a></div></div>')
-        return (f'<div class="{cls} live"><iframe src="{e(url)}" title="{e(title)}" '
-                f'allow="clipboard-write; fullscreen; web-share"></iframe></div>'
-                f'<p class="aside"><a href="{e(url)}">Open it on its own page</a> if the frame misbehaves.</p>')
+        # "Loading" is a real element so it can go away: the frame's load event marks the stage
+        # loaded and the line is hidden (display:none, so a screen reader skips it too). If the
+        # frame has said nothing after 8 seconds the line changes to a way out; a late load still
+        # hides it. The link to the page itself sits above the frame (own_page), not here.
+        return (f'<div class="{cls} live"><p class="wait" role="status"><span>Loading&hellip;</span>'
+                f'<span hidden>Still waking up. <a href="{e(url)}">Open it directly.</a></span></p>'
+                f'<iframe src="{e(url)}" title="{e(title)}" allow="clipboard-write; fullscreen; web-share" '
+                f'onload="this.parentNode.classList.add(\'loaded\')"></iframe></div>{STAGE_JS}')
+
+    def own_page(self, key):
+        """The way out of a frame, placed before it so the keyboard reaches it first."""
+        if self.preview:
+            return ""   # the stand-in carries its own link
+        return f'<a class="quiet own" href="{e(EMBEDS[key])}">Open it on its own page</a>'
 
     def slot(self, kind, src, alt, caption="", w=None, h=None):
         cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ""
@@ -518,11 +538,12 @@ def game_page(key, title, blurb):
 
 def drink(c):
     return f"""
-<div class="gamehead">
+<div class="stack">
   <h1>Drink Diary</h1>
-  <p>A journal kept by Bryan and Xingjia.</p>
+  <p class="lede">What Xingjia and I have been drinking, with notes and ratings from both of us.</p>
+  {c.own_page('drink-diary')}
 </div>
-{c.embed('drink-diary', 'The Drink Diary', tall=True)}
+<div class="framed">{c.embed('drink-diary', 'The Drink Diary', tall=True)}</div>
 """
 
 
@@ -552,9 +573,9 @@ def cards(c):
 <div class="stack">
   <h1>Bryan &amp; Xingjia's Holiday Card</h1>
   <p class="lede">Once a year we mail out a card. Tell us where to send yours, or check we still have your address right.</p>
-  <div class="row"><a class="btn ghost" href="#past-cards">See our past cards</a></div>
+  <div class="row"><a class="btn ghost" href="#past-cards">See our past cards</a>{c.own_page('cards')}</div>
 </div>
-<div style="margin-top:28px">{c.embed('cards', 'The card sign-up', tall=True)}</div>
+<div class="framed">{c.embed('cards', 'The card sign-up', tall=True)}</div>
 <div class="stack" style="margin-top:48px" id="past-cards">
   <h2>Previous holiday cards</h2>
   <p>Thank you Shannon for the digital holiday cards suggestion. I'm still finding the backs of the older cards, so some years only show the front.</p>
