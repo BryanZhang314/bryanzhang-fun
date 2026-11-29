@@ -2477,7 +2477,7 @@ const STR = {
   onHost:["host a room", "开房间"], onOr:["or", "或"], onCode:["code", "房间号"], onJoin:["join", "加入"], onRoom:["Room {c}", "房间 {c}"],
   onShare:["Friends open this page, type the code and tap join. Start when everyone is in.", "朋友打开这个页面，输入房间号，点加入。人齐了就开始。"], onCopy:["copy invite link", "复制邀请链接"], onCopied:["copied", "已复制"],
   onSeats:["At the table", "牌桌"], onCpu:["computer", "电脑"], onHostTag:["host", "房主"], onYouTag:["you", "你"], onWatchers:["Watching: {l}", "观战：{l}"],
-  onStart:["start the game", "开始对局"], onClose:["close room", "关闭房间"], onLeave:["leave", "离开"], onWaiting:["You're in. Waiting for the host to start.", "已加入，等房主开始。"],
+  onStart:["start the game", "开始对局"], onClose:["close room", "关闭房间"], onLeave:["leave", "离开"], onRename:["change", "改名"], onWaiting:["You're in. Waiting for the host to start.", "已加入，等房主开始。"],
   onYouWatch:["The table is full, so you're watching this one.", "牌桌已满，这局你观战。"], onWatching:["You're watching", "观战中"],
   onRejoin:["rejoin room {c}", "回到房间 {c}"], onRejoinSub:["pick up where you left off", "接着刚才的对局"], onResume:["resume your online game", "继续联机对局"],
   onKicked:["The host removed you from the room.", "房主把你移出了房间。"], onRemove:["remove", "移除"], onRemoveSure:["tap again", "再点一次"],
@@ -3163,7 +3163,7 @@ async function hostRoom(){
   const j = await netCall("/create", { name:S.name, g:"mj" });
   Object.assign(NET, { role:"host", code:j.code, token:j.token, pid:0, after:0, v:0, guests:{}, watchers:{}, peers:{}, pending:{}, lastSent:{}, shownEnd:null });
   NET.seats = [{ type:"me" }, { type:"cpu" }, { type:"cpu" }, { type:"cpu" }];
-  netStart(); hostBeat(); G.setupStep = "hostLobby"; renderSetup();
+  netStart(); hostBeat(); G.setupStep = "hostLobby"; G.nameDraft = null; renderSetup();
 }
 function placeGuest(pid){
   if (NET.seats.some(s => s.type === "guest" && s.pid === pid) || NET.watchers[pid]) return;
@@ -3217,6 +3217,7 @@ function onNetMsg(from, b){
     return;
   }
   if (b.t === "left"){ guestLeft(from, true); return; }
+  if (b.t === "name"){ if (!G.M && NET.guests[from]){ NET.guests[from].name = cleanName(b.name); renderSetup(); pushLobby(); } return; }   // lobby only: nobody is renamed mid-hand
   if (b.t === "say"){ if (G.M) hostHeard(seatOfPid(from), b.i); return; }
   if (b.t === "ans"){
     const seat = seatOfPid(from), p = NET.pending[seat];
@@ -3281,7 +3282,8 @@ async function joinRoom(code, saved){
   NET.relay = saved ? saved.relay : relayUrl(); NET.err = "";
   const j = await netCall("/join", saved ? { code:saved.code, token:saved.token, g:"mj" } : { code, name:S.name, g:"mj" });
   Object.assign(NET, { role:"guest", code:j.code, token:j.token, pid:j.pid, after:0, v:0, lobby:null, answered:0, shownEnd:null, lastHost:Date.now() });
-  netSaveId(); G.online = true; G.guest = true; G.setupStep = "guestLobby"; netStart(); renderSetup();
+  netSaveId(); G.online = true; G.guest = true; G.setupStep = "guestLobby"; G.nameDraft = null; netStart(); renderSetup();
+  if (saved) netSend([{ to:0, body:{ t:"name", name:cleanName(S.name) } }]);
 }
 /* the host's view arrives: rebuild just enough of the table for the usual drawing code */
 function onNetState(v){
@@ -5039,6 +5041,7 @@ function ladderMigrate(){
 const menuHeld = async () => { while ((window.SH_PAUSED && document.body.classList.contains("sh-paused"))) await new Promise(r => setTimeout(r, 200)); };
 /* ---------- setup ---------- */
 function renderSetup(){
+  { const ae = document.activeElement; G.nameFocus = ae && ae.id === "lobbyName" ? [ae.selectionStart, ae.selectionEnd] : null; }   // typing a name in the lobby survives the redraw
   $("setup").classList.remove("hidden"); $("game").classList.add("hidden"); $("endOv").classList.add("hidden");
   $("setupTitle").textContent = S.game === "riichi" ? t("title") : "麻将 · " + t("g_" + S.game); $("setupTag").textContent = t(S.game === "riichi" ? "tagline" : "tagline_" + S.game) + (NET.role !== "guest" && houseLine(S.game, S.house) ? " " + t("hsLog", { l:houseLine(S.game, S.house) }) + t("hsStop") : "");
   const b = $("setupBody"); b.innerHTML = "";
@@ -5138,13 +5141,28 @@ function seatList(seats, watching, host){
   } else if (watching && watching.length){ const w = document.createElement("p"); w.className = "tiny"; w.textContent = t("onWatchers", { l:watching.join(", ") }); wrap.appendChild(w); }
   return wrap;
 }
+/* your own name can be changed while the room waits. the lobby is redrawn whenever someone joins, so what is being
+   typed is kept in G.nameDraft and the cursor is put back. cleaned the way joining cleans it: trimmed, 14 characters */
+function cleanName(v){ return String(v == null ? "" : v).trim().slice(0, 14).trim(); }
+function lobbyNameHtml(){ const v = G.nameDraft != null ? G.nameDraft : S.name;
+  return '<div class="row" id="lobbyNameRow"><span class="lbl">' + esc(t("name")) + '</span><input id="lobbyName" maxlength="14" autocomplete="off" value="' + esc(v) + '" placeholder="' + esc(t("you")) + '"><button class="btn ghost small" id="lobbyNameBtn"' + (cleanName(v) === S.name ? " disabled" : "") + ">" + esc(t("onRename")) + "</button></div>"; }
+function lobbyNameWire(){
+  const inp = $("lobbyName"), btn = $("lobbyNameBtn"); if (!inp || !btn) return;
+  const save = () => { const n = cleanName(inp.value); G.nameDraft = null; inp.blur();
+    if (n !== S.name){ S.name = n; saveSettings(); if (NET.role === "guest") netSend([{ to:0, body:{ t:"name", name:n } }]); }
+    renderSetup(); if (NET.role === "host") pushLobby(); };
+  inp.addEventListener("input", () => { G.nameDraft = inp.value; btn.disabled = cleanName(inp.value) === S.name; });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") save(); });
+  btn.addEventListener("click", save);
+  if (G.nameFocus){ inp.focus({ preventScroll:true }); try { inp.setSelectionRange(G.nameFocus[0], G.nameFocus[1]); } catch(e){} G.nameFocus = null; }
+}
 function renderHostLobby(b){
   const lv = lobbyView(0), p = document.createElement("div"); p.className = "panel";
   const seg = (key, opts) => '<div class="seg" data-key="' + key + '">' + opts.map(([v, l]) => '<button data-v="' + v + '"' + (S[key] === v ? ' class="on"' : "") + ">" + esc(t(l)) + "</button>").join("") + "</div>";
   const web = /^https?:/.test(location.protocol);
   p.innerHTML = '<div class="ptitle">' + esc(t("onRoom", { c:"" })) + '<span class="roomcode" id="roomCode">' + esc(NET.code) + '</span></div><p class="tiny">' + esc(t("onShare")) + "</p>" +
     (web ? '<div class="row"><button class="btn ghost small" id="copyBtn">' + esc(t(navigator.share ? "onShareBtn" : "onCopy")) + "</button></div>" : "") +
-    '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div>' +
+    '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div>' + lobbyNameHtml() +
     '<div class="row"><span class="lbl">' + esc(t("gameLabel")) + "</span>" + seg("game", GAMES.map(g => [g, "g_" + g])) + "</div>" +
     whichHtml() +
     '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
@@ -5163,15 +5181,16 @@ function renderHostLobby(b){
   if (web) $("copyBtn").addEventListener("click", () => { const u = location.origin + location.pathname + "?room=" + NET.code;
     if (navigator.share){ navigator.share({ title:"麻将 · Mahjong", text:t("onShareText"), url:u }).catch(() => {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("copyBtn").textContent = t("onCopied"); }).catch(() => { prompt("", u); }); });
+  lobbyNameWire();
   $("goBtn").addEventListener("click", () => startMatch(null));
   $("closeBtn").addEventListener("click", () => { leaveOnline(); G.setupStep = null; renderSetup(); });
 }
 function renderGuestLobby(b){
   const lv = NET.lobby, p = document.createElement("div"); p.className = "panel";
   p.innerHTML = '<div class="ptitle">' + esc(t("onRoom", { c:"" })) + '<span class="roomcode">' + esc(NET.code) + '</span></div><p id="lobbyMsg">' + esc(t(lv && lv.youWatch ? "onYouWatch" : "onWaiting")) + "</p>" +
-    (lv ? '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div><p class="tiny">' + esc(t("g_" + (lv.game || "riichi"))) + " · " + esc(t({ east:"lenEast", south:"lenSouth", all:"lenAll" }[lv.length] || "lenSouth")) + " · " + esc(t("diff")) + ": " + esc(t(lv.diff)) + "</p>" + (houseLine(lv.game || "riichi", lv.house) ? '<p class="tiny" id="lobbyHouse">' + esc(t("hsLog", { l:houseLine(lv.game || "riichi", lv.house) })) + "</p>" : "") : "") +
+    (lv ? '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div><p class="tiny">' + esc(t("g_" + (lv.game || "riichi"))) + " · " + esc(t({ east:"lenEast", south:"lenSouth", all:"lenAll" }[lv.length] || "lenSouth")) + " · " + esc(t("diff")) + ": " + esc(t(lv.diff)) + "</p>" + (houseLine(lv.game || "riichi", lv.house) ? '<p class="tiny" id="lobbyHouse">' + esc(t("hsLog", { l:houseLine(lv.game || "riichi", lv.house) })) + "</p>" : "") : "") + lobbyNameHtml() +
     '<div class="row"><button class="btn ghost" id="closeBtn">' + esc(t("onLeave")) + "</button></div>";
-  b.appendChild(p); if (lv) $("seatsBox").appendChild(seatList(lv.seats, lv.watching));
+  b.appendChild(p); if (lv) $("seatsBox").appendChild(seatList(lv.seats, lv.watching)); lobbyNameWire();
   $("closeBtn").addEventListener("click", () => { leaveOnline(); G.setupStep = null; renderSetup(); });
 }
 function toggleLang(){ S.lang = S.lang === "en" ? "zh" : "en"; LANG = S.lang; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; try { localStorage.setItem("sh-lang", LANG); } catch(e){} saveSettings(); if (!$("learnOv").classList.contains("hidden")) renderLearn(); if ($("game").classList.contains("hidden")) renderSetup(); else renderAll(); }
