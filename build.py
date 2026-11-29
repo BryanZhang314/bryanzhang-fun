@@ -987,8 +987,49 @@ ART_SCENES = {
 }
 
 
-def build_art():
-    import asyncio, functools, http.server, io, threading
+# Share images: the nine link-preview pictures, static/img/og/<page>.png, 1200x630. Each is a
+# small page (OG_PAGE) drawn with the site's own stylesheet, so the colours and Poppins are the
+# site's, and photographed by the art step. The three game cards carry that game's hub picture.
+# (title, line under it); a "\n" in a title is a line break.
+OG_CARDS = {
+    "home": ("Cards, games,\nand a drink diary", "bryanzhang.fun"),
+    "games": ("Games", "14 Points, Sheng Ji and Mahjong"),
+    "14-points": ("14 Points", "Play today's deal. Same shuffle for everyone."),
+    "sheng-ji": ("Sheng Ji ·\n80 points", "Play solo, or send a friend the link."),
+    "mahjong": ("Mahjong ·\nfive games", "Play solo, or send friends the link."),
+    "drink-diary": ("Drink Diary", "What we've been drinking"),
+    "cards": ("Holiday Card", "Get on the list"),
+    "about": ("About", "One website, and a holiday card habit"),
+    "privacy": ("Privacy", "It's short"),
+}
+OG_COLOURS = 96   # palette size for the three cards with a picture
+OG_CSS = """
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--blush);font-family:var(--body)}
+.og{position:absolute;inset:60px;background:var(--paper);border:4px solid var(--ink);border-radius:30px;padding:52px 56px 44px;display:flex;gap:44px}
+.og .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.og h1{font-size:104px;line-height:1.08;letter-spacing:-.02em;font-weight:600;white-space:pre-line;text-wrap:initial}
+.og.long h1{font-size:80px}
+.og.pic h1{font-size:68px}
+.og .sub{margin-top:auto;font-size:38px;line-height:1.25;color:var(--ink);max-width:none}
+.og.pic .sub{font-size:32px}
+.og .site{margin-top:12px;font-size:26px;font-weight:600;color:var(--olive)}
+.og img{align-self:center;width:456px;height:304px;border-radius:20px;flex:none}
+"""
+
+
+def og_page(key, picture=""):
+    """The page behind one share image. `picture` is a data address for a game's hub picture."""
+    title, sub = OG_CARDS[key]
+    cls = "og" + (" pic" if picture else " long" if len(title) > 12 else "")
+    pic = f'<img src="{picture}" alt="">' if picture else ""
+    return (f'<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/site.css">'
+            f'<style>{OG_CSS}</style></head><body><div class="{cls}"><div class="txt"><h1>{e(title)}</h1>'
+            f'<p class="sub">{e(sub)}</p><p class="site">{e(SITE)}</p></div>{pic}</div></body></html>')
+
+
+def build_art(only_og=False):
+    import asyncio, base64, functools, http.server, io, threading
     from playwright.async_api import async_playwright
     from PIL import Image
     here = os.path.dirname(os.path.abspath(__file__))
@@ -1005,7 +1046,7 @@ def build_art():
     async def run():
         async with async_playwright() as pw:
             b = await pw.chromium.launch()
-            for g in ART_GAMES:
+            for g in ([] if only_og else ART_GAMES):
                 with open(os.path.join(here, "static", "shared", f"icon-{g}.svg")) as f:
                     svg = f.read()
                 for size, scale, name in [(180, 1, f"icon-{g}-180.png"), (192, 1, f"icon-{g}-192.png"), (512, 1, f"icon-{g}-512.png"), (512, .86, f"icon-{g}-maskable-512.png")]:
@@ -1032,15 +1073,41 @@ def build_art():
                 shot.save(os.path.join(img, "hub", f"{g}.webp"), "WEBP", quality=86, method=6)
                 await ctx.close()
                 print("art:", g)
+            # the share images, after the hub pictures because the game cards use them
+            os.makedirs(os.path.join(img, "og"), exist_ok=True)
+            ctx = await b.new_context(viewport={"width": 1200, "height": 630}, device_scale_factor=1, color_scheme="light")
+            await ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+            for key in OG_CARDS:
+                picture = ""
+                if key in ART_GAMES:
+                    with open(os.path.join(img, "hub", f"{key}.webp"), "rb") as f:
+                        picture = "data:image/webp;base64," + base64.b64encode(f.read()).decode()
+                doc = og_page(key, picture)
+                p = await ctx.new_page()
+                async def serve(route, doc=doc):
+                    await route.fulfill(content_type="text/html; charset=utf-8", body=doc)
+                await p.route("**/__og", lambda route: serve(route))
+                await p.goto(f"{base}/__og")
+                await p.evaluate("document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode())))")
+                if await p.evaluate("(()=>{const o=document.querySelector('.og');return o.scrollWidth>o.clientWidth||o.scrollHeight>o.clientHeight})()"):
+                    raise SystemExit(f"share image {key}: the words don't fit; shorten OG_CARDS or change OG_CSS")
+                shot = Image.open(io.BytesIO(await p.screenshot(clip={"x": 0, "y": 0, "width": 1200, "height": 630}))).convert("RGB")
+                # a fixed palette keeps the file small (a card with a picture would be about 300 KB otherwise)
+                shot = shot.quantize(colors=OG_COLOURS if picture else 32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+                out = os.path.join(img, "og", f"{key}.png")
+                shot.save(out, "PNG", optimize=True)
+                print("art: og", key, os.path.getsize(out), "bytes,", await p.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0]+' '+(document.fonts.check('600 20px Poppins')?'ready':'NOT LOADED')"))
+                await p.close()
+            await ctx.close()
             await b.close()
     asyncio.run(run())
     srv.shutdown()
-    print("icons and hub pictures written to static/img; run `python3 build.py` to copy them into public/")
+    print("icons, hub pictures and share images written to static/img; run `python3 build.py` to copy them into public/")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["art"]:
-        build_art()
+    if sys.argv[1:] in (["art"], ["art", "og"]):   # "art og" makes only the share images
+        build_art(only_og=sys.argv[1:] == ["art", "og"])
         sys.exit(0)
     build_site()
     build_preview()

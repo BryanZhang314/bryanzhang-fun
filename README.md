@@ -21,7 +21,7 @@ closed until next year.
 
 The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
 from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are
-`static/img/og/<page>.png`, 1200x630. `public/404.html` is the page for an address that
+`static/img/og/<page>.png`, 1200x630, made by the art step (see "Art"). `public/404.html` is the page for an address that
 isn't there; it is built like the others but is not in the nav.
 
 ## Games
@@ -110,7 +110,7 @@ One setting for the three games and the site pages.
   `.sh-mj` in `shell.css`. In the dark theme the main button is pink for all
   three and only the ladder mark keeps the colour.
 
-### Art: icons and the hub pictures
+### Art: icons, the hub pictures and the share images
 `python3 build.py art` makes these again (it needs Playwright with Chromium,
 Pillow, and a CJK font on the machine; run a normal build first, and one after).
 
@@ -126,6 +126,13 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   felt, a Sheng Ji trick drawn by the game's `renderFelt`, Mahjong `tileEl`
   tiles on the club baize. It screenshots a 375x250 box at 3.2x. The scenes are
   `ART_SCENES` in `build.py`; the alt text is `HUB_ART`.
+- **Share images.** `static/img/og/<page>.png`, the nine link-preview pictures,
+  1200x630. Each is a small page drawn with the site's own `site.css` (its
+  colours, its Poppins) and photographed. The words are `OG_CARDS` in
+  `build.py` and the layout is `OG_CSS`; the three game cards carry that game's
+  hub picture, so they are made after it. They are saved with a small fixed
+  palette (32 colours, 96 with a picture) to stay under 60 KB. The command
+  stops if a card's words don't fit. `python3 build.py art og` makes only these.
 
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
