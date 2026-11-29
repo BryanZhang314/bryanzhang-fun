@@ -91,7 +91,7 @@ html[data-table="tea"] .table .plate{min-height:1.5rem;}
 html[data-table="tea"] .p2 .plate{margin-bottom:8px;} html[data-table="tea"] .p0 .plate{margin-top:8px;}
 html[data-table="tea"] .mid .seat{position:relative;}
 html[data-table="tea"] .p3{padding-left:calc(1.5rem + 8px);} html[data-table="tea"] .p1{padding-right:calc(1.5rem + 8px);}
-html[data-table="tea"] .mid .plate{position:absolute;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;width:1.5rem;min-height:0;max-height:100%;max-width:none;padding:.5rem 0;justify-content:center;}
+html[data-table="tea"] .mid .plate{position:absolute;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;width:1.5rem;min-height:0;max-width:none;padding:.5rem 0;justify-content:center;}
 html[data-table="tea"] .p3 .plate{left:0;} html[data-table="tea"] .p1 .plate{right:0;}
 html[data-table="tea"] .mid .plate .nm{max-width:none;max-height:6rem;}
 html[data-table="tea"] .mid .melds{max-width:calc(var(--pw) * 4 + 3px);}
@@ -2577,9 +2577,9 @@ const STR = {
   coCallAny:["Another tile you could take. The marked button is the usual choice.", "这张也可以鸣。标出的按钮是通常的选择。"],
   coHu:["That's your tile. Tap hu!", "这就是你要的牌。点和！"], coZimo:["You drew it yourself. Tap zimo!", "自己摸到了。点自摸！"], coCall:["You could take this tile. Here, pass.", "这张可以鸣，这里先过。"],
   coEndWin:["That's a win. Each line above is a scoring pattern or a bonus, and they add up to the points.", "和了。上面每一行是一个役或宝牌，加起来就是点数。"], coEndDraw:["Nobody won this one. That happens a lot.", "这局没人和，这很常见。"], coEndLost:["Someone else got there first. That happens a lot.", "别人先和了，这很常见。"], coDone:["what just happened?", "刚才发生了什么？"],
-  tk_lizhi_c1:["Lizhi! Come and get me.|Lizhi! No fear.|Here I come!", "立直！来吧。|立直！不怕。|我来了！"], tk_win_c1:["Ha! Got it!|That's how it's done!|Told you!", "哈！和了！|就是这样打！|我说吧！"], tk_dealin_c1:["Worth the risk.|Eh, I'd do it again.|Ouch. Still fun.", "值得一搏。|再来我还这么打。|哎哟，不过好玩。"],
-  tk_lizhi_c2:["Lizhi. Carefully.|Lizhi, I suppose.|Fine. Lizhi.", "立直，稳一点。|那就立直吧。|好吧，立直。"], tk_win_c2:["About time.|I'll take it.|Patience pays.", "总算。|收下了。|耐心有回报。"], tk_dealin_c2:["I knew it.|I should have folded.|Typical.", "我就知道。|早该弃和的。|果然。"],
-  tk_lizhi_c3:["Lizhi.|One away.|Lizhi, then.", "立直。|听牌。|那就立直。"], tk_win_c3:["Good.|That works.|As planned.", "好。|可以。|按计划。"], tk_dealin_c3:["Fair enough.|Noted.|Well read.", "行吧。|记下了。|读得准。"],
+  tk_lizhi_c1:["Lizhi. Negation begins.|Lizhi. Thesis stated.|Lizhi. History moves.", "立直。否定开始了。|立直。正题已立。|立直。历史在前进。"], tk_win_c1:["The whole is the true.|Synthesis.|Reason prevails.", "真理是整体。|合题。|理性胜出。"], tk_winbig_c1:["The absolute, in tiles.|Spirit arrives.|World-historical.", "绝对者，以牌显现。|精神到场。|世界历史性的。"], tk_dealin_c1:["My own negation.|A necessary moment.|Your antithesis.", "我自己的否定。|必要的环节。|你的反题。"], tk_wow_c1:["The rational is actual.|A fine moment.|Well reasoned.", "合理的即现实的。|漂亮的一环。|推得好。"], tk_draw_c1:["No synthesis yet.|The dialectic continues.|Unresolved.", "还没有合题。|辩证继续。|尚未扬弃。"], tk_uhoh_c1:["A contradiction appears.|The negative is at work.|Hm. An antithesis.", "矛盾出现了。|否定在起作用。|嗯，反题。"], tk_call_c1:["Sublated.|Into the whole.|Mine, by necessity.", "扬弃了。|归入整体。|必然归我。"],
+  tk_lizhi_c2:["Lizhi. Booked.|Lizhi, on schedule.|Lizhi. Accrued.", "立直。入账。|立直，按计划表。|立直。已计提。"], tk_win_c2:["That reconciles.|Booked.|Debits equal credits.", "对上账了。|入账。|借贷相等。"], tk_winbig_c2:["Material.|Recognized in full.|See the notes.", "金额重大。|全额确认。|见附注。"], tk_dealin_c2:["A restatement.|I'll accrue that.|Written off.", "要重述了。|先计提。|核销了。"], tk_wow_c2:["Clean books.|No exceptions noted.|An unqualified opinion.", "账很干净。|未见例外。|无保留意见。"], tk_draw_c2:["Immaterial.|Carried forward.|Nothing to book.", "金额不重大。|结转下期。|无账可入。"], tk_uhoh_c2:["A contingent liability.|Noted. Adjusting.|Risk disclosed.", "或有负债。|收到，调整中。|风险已披露。"], tk_call_c2:["Received.|Booked that.|Matched to the ledger.", "已收到。|这张入账。|与账相符。"],
+  tk_lizhi_c3:["Lizhi. Significant.|Lizhi. The priors agree.|Lizhi. n is enough.", "立直。显著。|立直。先验支持。|立直。n 够了。"], tk_win_c3:["p < 0.05.|As the model predicted.|Within the interval.", "p 小于 0.05。|模型早有预测。|在置信区间内。"], tk_winbig_c3:["An outlier. Mine.|Three sigma.|Off the chart.", "离群值，我的。|三个标准差。|超出图表了。"], tk_dealin_c3:["Regression to the mean.|An outlier.|Updating my priors.", "均值回归。|离群值。|更新先验。"], tk_wow_c3:["Significant.|A strong result.|Well sampled.", "显著。|结果很强。|样本取得好。"], tk_draw_c3:["Not significant.|Sample size too small.|The null holds.", "不显著。|样本量太小。|零假设成立。"], tk_uhoh_c3:["My priors just moved.|A signal.|Variance ahead.", "先验刚变了。|有信号。|前方方差大。"], tk_call_c3:["A data point.|Adds to the sample.|As expected.", "一个数据点。|加入样本。|符合预期。"],
   gameLabel:["game", "玩法"], g_riichi:["riichi", "立直麻将"], g_race:["race", "竞速"],
   tagline_race:["The simple game: be first to complete four sets and a pair. Any complete hand wins, so call freely. 3 points off a discard, 2 from everyone if you draw it yourself.", "最简单的玩法：最先凑成四组加一对。任何和牌型都能和，放心鸣牌。荣和3分；自摸每家2分。"],
   y_raceHu:["Complete hand, off a discard", "和牌（荣和）"], y_raceZimo:["Complete hand, drawn yourself (2 from each)", "和牌（自摸，每家2分）"],
@@ -2598,7 +2598,7 @@ const STR = {
   aimLabel:["worth {n}+:", "够{n}的路线："], aimNone:["no route to the {n} minimum yet", "还没有够{n}的路线"],
   lnPatIntroPlain:["What a winning hand can score in this game. The values add together unless one pattern already includes another.", "这个玩法里和牌可以算的番种。除非一个番种已经包含另一个，否则相加。"],
   faan:["{n} faan", "{n}番"],
-  you:["You", "你"], cpuNames:["Mei,Bo,Lan", "小梅,阿波,阿兰"],
+  you:["You", "你"], cpuNames:["Hegel,Bryan,Dr. Wang", "Hegel,Bryan,Dr. Wang"],
   roundName:["{w} {n}", "{w}{n}局"], honba:["repeat {n}", "{n}本场"], sticks:["{n} lizhi deposits", "供托{n}"], left:["{n} left", "余{n}张"],
   dora:["baopai indicator", "宝牌指示牌"], ura:["under the indicators", "里宝牌指示牌"],
   zhuang:["zhuang", "庄"], lizhiTag:["lizhi", "立直"],
@@ -4361,7 +4361,7 @@ const LEARN_SICHUAN = {
    the host decides who says what; guests just display it. */
 const TALK = { seq:0, list:[], seen:0, timers:{}, last:{} };
 const TALK_N = { lizhi:3, uhoh:3, call:3, win:3, winbig:3, dealin:3, wow:3, draw:3, q:8 };
-/* Mei, Bo and Lan each have their own voice for the lines that show character; the seat number is who is speaking */
+/* Hegel (philosophy), Bryan (accounting) and Dr. Wang (statistics) each have their own voice; the seat number is who is speaking */
 const talkText = (e) => { const own = STR["tk_" + e.k + "_c" + e.seat], who = G.M && G.M.players[e.seat]; return ((own && who && who.type === "cpu" ? t("tk_" + e.k + "_c" + e.seat) : t("tk_" + e.k)).split("|")[e.i]) || ""; };
 function showBubble(e){
   if (!S.talk || !G.M || !G.M.R) return;
@@ -4910,7 +4910,7 @@ houseSrc = () => G.M ? G.M.house : NET.role === "guest" && NET.lobby ? NET.lobby
 function houseLine(rule, h){ const n = houseNorm(h); return houseChanged(rule, h).map(k => k === "hkMin" ? t(n.hkMin ? "hsMinN" : "hsMin0", { n:n.hkMin }) : k === "multiRon" ? t("hsBump") : t("hsSwapOk")).join(t("hsSep")); }
 const SAVE_S = "riichi-settings-v1", SAVE_M = "riichi-match-v1", SAVE_MV = "riichi-matches-v2";
 const ENGINE = { easy:"easy", medium:"medium", hard:"hard", veryhard:"veryhard" };
-const STYLES = [":bold", ":careful", ""];      // Mei fights, Bo folds, Lan plays it straight
+const STYLES = [":bold", ":careful", ""];      // Hegel fights, Bryan folds, Dr. Wang plays it straight
 function loadSettings(){ let had = false; let so = {}; try { const o = JSON.parse(localStorage.getItem(SAVE_S) || "{}") || {}; had = !!o.lang; Object.assign(S, o); so = o; } catch(e){}
   soundNorm(so);
   try { const sh = localStorage.getItem("sh-lang"); if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
@@ -5017,7 +5017,7 @@ if (THEME_MQ){ const follow = () => { if (themeGet() === "auto") themeApply(); }
 /* ---------- the ladder: three tables for each game ----------
    every game has its own three rungs, so clearing a table in race says nothing about riichi. a rung is
    "<game>:<level>". all three computer players sit at every table; each rung is named for the one who
-   sets its tone: Bo (careful) hosts the easy table, Lan (straight) the medium one, Mei (bold) the hard one. */
+   sets its tone: Bryan (careful) hosts the easy table, Dr. Wang (straight) the medium one, Hegel (bold) the hard one. */
 const LADDER_HOST = { easy:1, medium:2, hard:0 };
 function ladderRungs(){
   const g = GAMES.includes(S.game) ? S.game : "riichi";
@@ -5205,7 +5205,8 @@ async function startMatch(saved, keep){
   else if (online) M = newMatch(onlinePlayers(), { length:S.length, rule:S.game });
   else {
     const cn = t("cpuNames").split(",");
-    M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map((n, i) => ({ name:n, type:"cpu", diff:ENGINE[S.diff] + STYLES[i] }))], { length:S.length, rule:S.game });
+    const mine = (S.name || t("you")).toLowerCase();      // a player who shares a computer's name: the computer takes a number, as it does in a room
+    M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map((n, i) => ({ name:n.toLowerCase() === mine ? n + " 2" : n, type:"cpu", diff:ENGINE[S.diff] + STYLES[i] }))], { length:S.length, rule:S.game });
   }
   M.house = houseFor(M.rule, saved ? saved.house : S.house);          // a resumed match keeps the rules it began with; a save from before house rules is the usual game
   M.id = saved && saved.id || Date.now(); M.stats = saved && saved.stats || newStats(); recReset(M.id);
