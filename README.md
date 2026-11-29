@@ -26,7 +26,10 @@ copies on PythonAnywhere are no longer what the site serves.
 screen, in-game menu, table moments, seat faces, icons and buttons. Each game
 file ends with a small `window.SHELL_CFG` block that tells the shell which of
 the game's own buttons and elements to use. The shell only clicks and reads
-those, so a game still works if the shell fails to load. The
+those, so a game still works if the shell fails to load. It also moves cards
+and tiles between redraws, adds the landing sounds, runs the opponent ladder
+and stats sheet (kept on the device under `sh-<game>-v1`), and handles
+swipe-to-play. The
 `*.webmanifest` files there let each game be added to a phone's home screen.
 
 ## What still lives elsewhere

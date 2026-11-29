@@ -226,8 +226,33 @@ def board_top():
         return reply({"game": game, "day": day, "rows": board_rows(con, game, day)})
 
 
+# One phone posts one score a day, so anything faster than a few posts in ten
+# minutes from one address is someone filling the board. The counts live in
+# memory only: no address is written to the database, and a reload clears them.
+BOARD_POSTS_PER_WINDOW = 4
+BOARD_WINDOW_SECONDS = 600
+_board_recent = {}
+
+
+def board_too_fast():
+    addr = (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "?")
+    now = time.time()
+    hits = [t for t in _board_recent.get(addr, []) if now - t < BOARD_WINDOW_SECONDS]
+    if len(hits) >= BOARD_POSTS_PER_WINDOW:
+        _board_recent[addr] = hits
+        return True
+    hits.append(now)
+    _board_recent[addr] = hits
+    if len(_board_recent) > 5000:   # keep the table small: drop addresses with nothing recent
+        for a in [a for a, ts in _board_recent.items() if not ts or now - ts[-1] > BOARD_WINDOW_SECONDS]:
+            del _board_recent[a]
+    return False
+
+
 @relay.route("/board/post", methods=["POST"])
 def board_post():
+    if board_too_fast():
+        return reply({"error": "slow"}, 429)
     try:
         b = body()
         game, day, score = str(b.get("g", "")), int(b.get("day")), int(b.get("score"))

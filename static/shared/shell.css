@@ -148,3 +148,51 @@ body.sh:has(.overlay:not(.hidden)) .sh-menubtn,body.sh:has(.overlay:not(.hidden)
 body.sh:has(.sh-moment) .sh-mark{opacity:0;}
 .sh-end .box .btn:not(.ghost):not(.small){font-size:1.15rem;padding:.85rem 2.2rem;border-radius:16px;box-shadow:0 5px 0 var(--sh-edge);}
 .sh-end .box .btn:not(.ghost):not(.small):active{box-shadow:0 1px 0 var(--sh-edge);transform:translateY(4px);}
+
+/* ---------- ladder on the title screen ---------- */
+.sh-ladder{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 6px;margin:-2px 0 2px;}
+.sh-ladlbl{flex-basis:100%;font-size:.68rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sh-ink2);}
+.sh-main .sh-rung{font-size:.74rem;font-weight:500;gap:5px;padding:5px 10px 5px 6px;border-radius:99px;background:transparent;color:var(--sh-ink);box-shadow:inset 0 0 0 1.5px var(--sh-line);max-width:100%;}
+.sh-rung i{font-style:normal;font-weight:700;font-size:.66rem;width:18px;height:18px;border-radius:50%;background:var(--sh-line);color:var(--sh-ink);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.sh-rung span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sh-rung .sh-ic{width:18px;height:18px;color:var(--sh-gold);}
+.sh-rung.next{background:var(--sh-paper);box-shadow:0 3px 0 var(--sh-line);font-weight:700;}
+.sh-rung.next i{background:var(--sh-ink);color:var(--sh-soft);}
+.sh-rung.locked{opacity:.5;}
+.sh-small{min-width:72px;}
+
+/* ---------- stats sheet ---------- */
+.sh-stats{display:none;position:fixed;inset:0;z-index:960;background:rgba(46,50,32,.45);align-items:flex-end;justify-content:center;font-family:var(--sh-font);color:var(--sh-ink);}
+.sh-stats.up{display:flex;}
+.sh-statscard{width:100%;max-width:440px;background:var(--sh-paper);border-radius:22px 22px 0 0;padding:22px 22px var(--sh-bot);animation:sh-sheet .2s ease-out both;max-height:86vh;overflow:auto;}
+@media (min-width:700px){.sh-stats{align-items:center;}.sh-statscard{border-radius:22px;}}
+.sh-statscard h2{margin:0 0 12px;font-size:1.5rem;font-weight:700;}
+.sh-statscard h3{margin:0 0 6px;font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--sh-ink2);}
+.sh-statsladder{list-style:none;margin:0 0 16px;padding:0;}
+.sh-statsladder li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px solid var(--sh-soft);font-weight:500;}
+.sh-statsladder i{font-style:normal;font-weight:700;font-size:.72rem;width:22px;height:22px;border-radius:50%;background:var(--sh-soft);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+.sh-statsladder .sh-ic{width:22px;height:22px;color:var(--sh-gold);}
+.sh-statsladder span{flex:1;}
+.sh-statsladder em{font-style:normal;font-size:.74rem;color:var(--sh-ink2);}
+.sh-statsladder .beaten em{color:var(--sh-good);font-weight:700;}
+.sh-statsrows{margin:0 0 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.sh-statsrows div{background:var(--sh-soft);border-radius:14px;padding:10px 12px;}
+.sh-statsrows dt{font-size:.72rem;color:var(--sh-ink2);}
+.sh-statsrows dd{margin:0;font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums;}
+.sh-statsclose{font-family:inherit;width:100%;border:0;border-radius:14px;padding:13px;font-size:1rem;font-weight:700;background:var(--sh-ink);color:var(--sh-soft);box-shadow:0 4px 0 var(--sh-edge);cursor:pointer;}
+.sh-statsclose:active{transform:translateY(4px);box-shadow:none;}
+
+/* ---------- a seat says something ---------- */
+.sh-say{position:fixed;z-index:645;display:none;max-width:70vw;background:#fff;color:var(--sh-ink);font:600 .82rem/1.25 var(--sh-font);padding:7px 12px;border-radius:14px;box-shadow:0 4px 14px rgba(46,50,32,.25);pointer-events:none;}
+.sh-say.up{display:block;animation:sh-moment .25s cubic-bezier(.2,.9,.3,1.4) both;}
+.sh-say::before{content:"";position:absolute;top:-6px;left:calc(var(--tip,20px) - 6px);border:6px solid transparent;border-top:0;border-bottom-color:#fff;}
+
+/* ---------- reach and touch ---------- */
+body.sh-is-game #hand .card,body.sh-is-game #hand .tile{touch-action:pan-x;}
+body.sh .sh-title button:focus-visible,body.sh .sh-menubtn:focus-visible,body.sh .sh-optback:focus-visible,body.sh .sh-resume:focus-visible,body.sh .sh-statsclose:focus-visible{outline:3px solid var(--sh-ink);outline-offset:3px;}
+
+/* ---------- a phone on its side: these are upright games ---------- */
+.sh-rotate{display:none;}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){
+  body.sh-is-game .sh-rotate{display:flex;position:fixed;inset:0;z-index:990;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--sh-bg);color:var(--sh-ink);font:700 1.2rem/1.3 var(--sh-font);}
+}

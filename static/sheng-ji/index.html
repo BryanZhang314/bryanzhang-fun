@@ -381,7 +381,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=1">
+<link rel="stylesheet" href="/shared/shell.css?v=2">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -4873,12 +4873,29 @@ window.SHELL_CFG = {
   first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },
   dailyDone:() => !!dailyLoad().results[todayStr()],
   hero:() => [backEl(), cardEl(CARDS.find(c => c.s === "S" && c.r === 14), { w:88, ctx:{} }), cardEl(CARDS.find(c => c.s === "H" && c.r === 2), { w:88, ctx:{} })].map((e, i) => { if (!i) e.style.setProperty("--w", "88px"); return e; }),
+  ladder:{
+    rungs:["easy", "medium", "hard", "veryhard"].map((d) => ({ d, name:() => CPU_NAMES[d] })),
+    start:(d) => { S.cpuDiff[1] = d; S.cpuDiff[3] = d; saveSettings(); document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
+    result:() => G.online || !G.M || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
+  },
+  stats:() => [[{ en:"daily streak", zh:"每日连续" }, dailyStreak()]],
+  soundOn:() => S.sound,
+  cards:"#game .card[data-cid]", cardKey:(e) => e.dataset.cid,
+  origin:(e) => {
+    const felt = document.getElementById("felt").getBoundingClientRect();
+    if (e.closest("#hand")) return { x:felt.left + felt.width / 2 - 20, y:felt.top + felt.height / 2 - 28, w:40, h:56 };
+    if (!e.closest("#felt")) return null;
+    const r = e.getBoundingClientRect(); let best = null, bd = 1e9;
+    for (const l of document.querySelectorAll("#felt .seatlbl")){ const b = l.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - r.left - r.width / 2, b.top + b.height / 2 - r.top - r.height / 2); if (d < bd){ bd = d; best = b; } }
+    return best ? { x:best.left + best.width / 2 - r.width / 2, y:best.top, w:r.width, h:r.height } : null;
+  },
+  swipe:{ cards:"#hand .card", play:(c) => { if (!c.classList.contains("sel")) c.click(); const go = document.querySelector("#actions .btn.good:not(:disabled)"); if (go) go.click(); } },
   topbar:".topbar", closeOn:"#tutBtnGame,#tipsBtnGame",
   log:"#logPanel", logList:"#log",
   names:"#felt .seatlbl .nm", end:"#roundOv",
-  css:".sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
+  css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=1"></script>
+<script src="/shared/shell.js?v=2"></script>
 </body>
 </html>

@@ -212,7 +212,7 @@ p.coach{display:block;margin:.5rem 0;}
 <meta name="apple-mobile-web-app-title" content="麻将">
 <link rel="manifest" href="/shared/mahjong.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=1">
+<link rel="stylesheet" href="/shared/shell.css?v=2">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -4782,13 +4782,27 @@ window.SHELL_CFG = {
   log:"details.logbox:not(#chatBox)", logList:"#logList",
   names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
   endWon:() => { const M = G.M; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return !!M.over && M.scores[me] === Math.max(...M.scores); },
-  once:[
-    { sel:"#hand .drawn", cls:"sh-draw", sig:(e) => e.innerHTML.length + ":" + document.querySelectorAll("#table .tile").length },
-    { sel:"#table .last", cls:"sh-drop", sig:(e) => (e.closest(".seat") || {}).id + ":" + document.querySelectorAll("#table .tile").length }
-  ],
-  css:".sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px)}"
+  ladder:{
+    plain:true,
+    rungs:[{ d:"easy", name:{ en:"easy table", zh:"初级桌" } }, { d:"medium", name:{ en:"medium table", zh:"中级桌" } }, { d:"hard", name:{ en:"hard table", zh:"高级桌" } }],
+    start:(d) => { S.diff = d; saveSettings(); renderSetup(); document.getElementById("goBtn").click(); },
+    result:() => { const M = G.M; if (G.online || !M || !M.over) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
+  },
+  stats:() => [[{ en:"daily streak", zh:"每日连续" }, (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).streak || 0]],
+  soundOn:() => S.sound, clack:true,
+  cards:"#hand .tile[data-id], #table .last",
+  cardKey:(e) => e.dataset.id ? "t" + e.dataset.id : "last:" + ((e.closest(".seat") || {}).id || "") + ":" + document.querySelectorAll("#table .tile").length,
+  origin:(e, gone) => {
+    if (e.dataset.id) return document.getElementById("center").getBoundingClientRect();           // a drawn tile comes off the wall
+    const seat = e.closest(".seat");
+    if (seat && seat.id === "seat0" && gone.length) return gone[gone.length - 1];                    // your discard leaves your hand
+    const plate = seat && seat.querySelector(".plate"); return plate ? plate.getBoundingClientRect() : null;
+  },
+  swipe:{ cards:"#hand .tile", play:(c) => { const id = c.dataset.id; c.click(); setTimeout(() => { const again = document.querySelector('#hand .tile[data-id="' + id + '"]'); if (again) again.click(); }, 0); } },
+  first:{ wrap:"#chGuided", btn:"#chGuided" },
+  css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px)}"
 };
 </script>
-<script src="/shared/shell.js?v=1"></script>
+<script src="/shared/shell.js?v=2"></script>
 </body>
 </html>
