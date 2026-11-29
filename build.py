@@ -274,6 +274,8 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 # The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
 # whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
+# static/site.webmanifest names the same mark for a phone's home screen: img/icon-192.png, icon-512.png
+# and icon-maskable-512.png (the mark at 72% on a full pink ground) are drawn from favicon.svg too.
 # The one-file preview can't load files, so it carries the SVG as a data address.
 FAVICON_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
                  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
@@ -886,6 +888,8 @@ def real_page(key):
 {share}
 {FAVICON_LINKS}
 <link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bryan's site">
 {FONTS}
 <link rel="stylesheet" href="/site.css">
 </head>
