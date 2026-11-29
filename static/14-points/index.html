@@ -197,6 +197,7 @@
       .zone-label .count{font-size:.8rem;font-weight:800;color:var(--ink-faint);}
       .field{display:flex;flex-wrap:wrap;gap:.5rem;min-height:94px;align-content:flex-start;}
       .field-empty{color:var(--ink-faint);font-weight:700;font-style:italic;padding:.6rem 0;}
+      .handfelt .field-empty{color:var(--ink);}          /* "no cards left": --ink-faint is 2.6:1 on the light hand felt */
       .deckrow{display:flex;gap:1rem;align-items:flex-start;margin-top:.6rem;flex-wrap:wrap;}
       .deckpile{position:relative;width:60px;flex:none;text-align:center;}
       .deckimg{width:60px;height:80px;border-radius:7px;box-shadow:var(--shadow);background-image:var(--back-img);background-size:cover;background-position:center;}
@@ -904,7 +905,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-14-points-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=6">
+<link rel="stylesheet" href="/shared/shell.css?v=8">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -3568,10 +3569,13 @@
       let boardResult = null;
       function boardSavedName(){ try { return (JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""; } catch(e){ return ""; } }
       async function boardCall(path, obj, get){
-        const url = relayUrl() + path;
-        const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
-          : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
-        const j = await r.json().catch(() => ({}));
+        const url = relayUrl() + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a board that hangs is treated like one that can't be reached
+        let r, j;
+        try {
+          r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
+            : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+          j = await r.json().catch(() => ({}));
+        } finally { clearTimeout(tm); }
         if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http", kicked:!!j.kicked });
         return j;
       }
@@ -5033,7 +5037,7 @@
         "a tie — nobody budges.":"平手——谁也不动。",
         "no set for you — pass puts one of your cards on the field.":"你凑不成——过牌会把你的一张牌放到场上。",
         "today's board is full.":"今日榜单已满。", "too many posts from here. try again in a few minutes.":"这里发布得太频繁了，过几分钟再试。", "couldn't reach the board. your score isn't posted.":"连不上榜单，成绩没有发布。",
-        "the series ends tied":"系列赛打平", "dead even. rematch?":"完全打平。再来一场？"
+        "the series ends tied":"系列赛打平", "game {#} is a tie":"第 {#} 局打平", "tied at {#} pts":"{#} 分打平", "dead even. rematch?":"完全打平。再来一场？"
       })) if (!(k in ZH_DATA.exact)) ZH_DATA.exact[k] = v;
       Object.assign(ZH_DATA.exact, {
         "play online":"联机对战", "{#}–{#} phones, each with its own hand":"{#}–{#} 台手机，各看各的牌", "your name":"你的名字", "host a room":"开房间", "join a room":"加入房间",
@@ -5184,6 +5188,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:flex-start;justify-content:safe center}@media (min-width:900px){.sh-p14 .table-grid .felt .inplay > #field{grid-row:3}.sh-p14 .table-grid .felt .inplay > #pilesSec{grid-row:3;grid-column:2;align-self:start}}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=6"></script>
+<script src="/shared/shell.js?v=8"></script>
 </body>
 </html>

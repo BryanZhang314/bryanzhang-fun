@@ -57,7 +57,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
-.lately .k,.dstate{font-weight:600;color:var(--olive)}
+.lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
@@ -89,6 +89,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .btn{align-self:flex-start;margin-top:auto}
 .game h2 [lang="zh"]{white-space:nowrap}
+.game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 

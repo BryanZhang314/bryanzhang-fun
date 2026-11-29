@@ -298,7 +298,7 @@ p.coach{display:block;margin:.5rem 0;}
 <meta property="og:url" content="https://www.bryanzhang.fun/mahjong/">
 <meta property="og:image" content="https://www.bryanzhang.fun/img/og/mahjong.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/shared/shell.css?v=6">
+<link rel="stylesheet" href="/shared/shell.css?v=8">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -4508,10 +4508,13 @@ async function pzGenerate(date){
 const BOARD_KEY = "14points-board-v1";
 function boardSavedName(){ try { return String((JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""); } catch(e){ return ""; } }
 async function boardCall(path, obj, get){
-  const url = relayUrl() + path;
-  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
-    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
-  const j = await r.json().catch(() => ({}));
+  const url = relayUrl() + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a board that hangs is treated like one that can't be reached
+  let r, j;
+  try {
+    r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
+      : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+    j = await r.json().catch(() => ({}));
+  } finally { clearTimeout(tm); }
   if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
   return j;
 }
@@ -5701,6 +5704,6 @@ window.SHELL_CFG = {
   css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);padding-bottom:var(--sh-bot)}"
 };
 </script>
-<script src="/shared/shell.js?v=6"></script>
+<script src="/shared/shell.js?v=8"></script>
 </body>
 </html>

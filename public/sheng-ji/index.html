@@ -466,7 +466,7 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-sheng-ji-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=6">
+<link rel="stylesheet" href="/shared/shell.css?v=8">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -5318,10 +5318,13 @@ function boardSavedName(){ try { return String((JSON.parse(localStorage.getItem(
 /* days since 2025-01-01 by this phone's own calendar date: the relay's rule, and the date todayStr() gives */
 function boardDay(s){ const [y, m, d] = s.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2025, 0, 1)) / 86400000); }
 async function boardCall(path, obj, get){
-  const url = relayUrl() + path;
-  const r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store" })
-    : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj) });
-  const j = await r.json().catch(() => ({}));
+  const url = relayUrl() + path, ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);   // a board that hangs is treated like one that can't be reached
+  let r, j;
+  try {
+    r = get ? await fetch(url + "?" + new URLSearchParams(obj), { cache:"no-store", signal:ctl.signal })
+      : await fetch(url, { method:"POST", headers:{ "Content-Type":"text/plain" }, body:JSON.stringify(obj), signal:ctl.signal });
+    j = await r.json().catch(() => ({}));
+  } finally { clearTimeout(tm); }
   if (!r.ok) throw Object.assign(new Error(j.error || ("http " + r.status)), { code:j.error || "http" });
   return j;
 }
@@ -5612,6 +5615,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=6"></script>
+<script src="/shared/shell.js?v=8"></script>
 </body>
 </html>

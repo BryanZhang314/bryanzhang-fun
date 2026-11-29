@@ -104,7 +104,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
-.lately .k,.dstate{font-weight:600;color:var(--olive)}
+.lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
@@ -136,6 +136,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .btn{align-self:flex-start;margin-top:auto}
 .game h2 [lang="zh"]{white-space:nowrap}
+.game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 
@@ -234,20 +235,13 @@ NAV = [("cards", "Holiday Card"), ("games", "Games"), ("drink-diary", "Drink Dia
 # A row that can't be fetched stays hidden.
 BOARD = "https://bryanzhang.pythonanywhere.com/sj/board"
 JOURNAL = "https://beverage-journal.onrender.com"
-LIVE = """<script>
-(function(){
-  var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
-  document.getElementById("liveDeal").textContent=" #"+num;
-  function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
-  /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
-  var ROWS=["liveWin","liveSj","liveMj"];
-  function show(id,text){
-    document.getElementById(id).textContent=text;
-    document.getElementById(id+"Row").hidden=false;
-    for(var i=0,first=true;i<ROWS.length;i++){
-      var row=document.getElementById(ROWS[i]+"Row"); if(row.hidden)continue;
-      row.querySelector(".k").textContent=first?"Yesterday":""; first=false;
-    }
+# Yesterday's top row of each daily board, as one short line a game. Shared by the home page and
+# the games hub; each supplies `num` (today's day number) and `show(id, text)`.
+YESTERDAY = """  /* 15 seconds, then give up: a line that can't be fetched stays hidden */
+  function get(url){
+    var ctl=new AbortController(), tm=setTimeout(function(){ctl.abort();},15000), done=function(){clearTimeout(tm);};
+    var p=fetch(url,{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();});
+    p.then(done,done); return p;
   }
   function board(g,id,line){
     get("%s/top?g="+g+"&day="+(num-1)).then(function(j){
@@ -259,7 +253,34 @@ LIVE = """<script>
   board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
   board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
   board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
-  get("%s/public/latest.json").then(function(j){
+""" % BOARD
+
+# The games hub shows the same lines, one under each game. A line that can't be fetched stays hidden.
+HUB_LIVE = """<script>
+(function(){
+  var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function show(id,text){
+    document.getElementById(id).textContent=text;
+    document.getElementById(id+"Row").hidden=false;
+  }
+%s})();
+</script>""" % YESTERDAY
+
+LIVE = """<script>
+(function(){
+  var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  document.getElementById("liveDeal").textContent=" #"+num;
+  /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
+  var ROWS=["liveWin","liveSj","liveMj"];
+  function show(id,text){
+    document.getElementById(id).textContent=text;
+    document.getElementById(id+"Row").hidden=false;
+    for(var i=0,first=true;i<ROWS.length;i++){
+      var row=document.getElementById(ROWS[i]+"Row"); if(row.hidden)continue;
+      row.querySelector(".k").textContent=first?"Yesterday":""; first=false;
+    }
+  }
+%s  get("%s/public/latest.json").then(function(j){
     var e=j.latest; if(!e||!e.name)return;
     var meta=[]; if(e.category)meta.push(e.category);
     var m=/^(\\d{4})-(\\d{2})-(\\d{2})/.exec(e.date_tried||"");
@@ -269,7 +290,7 @@ LIVE = """<script>
     document.getElementById("liveDrinkRow").hidden=false;
   }).catch(function(){});
 })();
-</script>""" % (BOARD, JOURNAL)
+</script>""" % (YESTERDAY, JOURNAL)
 
 # "done today" / "new" beside each daily, on the home page and the games hub.
 # Each game keeps its own daily record on the device; this reads the same keys
@@ -453,6 +474,7 @@ def games(c):
     <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
+    <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
     <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
     </div>
   </div>
@@ -462,6 +484,7 @@ def games(c):
     <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
+    <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
     <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
     </div>
   </div>
@@ -471,11 +494,12 @@ def games(c):
     <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
     <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
     </div>
   </div>
 </div>
-{"" if c.preview else DAILY_STATE}
+{"" if c.preview else HUB_LIVE + DAILY_STATE}
 """
 
 
