@@ -245,7 +245,7 @@ function checkMoment(){
   }
   if (!text) return;
   moments.innerHTML = "";
-  const pill = el("div", "sh-moment"); pill.textContent = text; moments.appendChild(pill);
+  const pill = el("div", "sh-moment"), words = el("span"); words.textContent = text; pill.appendChild(words); moments.appendChild(pill);
   clearTimeout(momentTimer);
   momentTimer = setTimeout(() => { pill.classList.add("out"); setTimeout(() => pill.remove(), 260); }, Math.min(3200, 1300 + text.length * 28));
 }
