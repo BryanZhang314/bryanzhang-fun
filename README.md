@@ -12,9 +12,17 @@ Edit copy and pages in `build.py`; never edit `public/` by hand.
 committing any change to `build.py` or `static/`.
 
 ## Images
-Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.jpg`)
+Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.webp`)
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
 the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
+The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
+Set `LIST_OPEN = False` beside it once the cards are out and the home page says the list is
+closed until next year.
+
+The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
+from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are
+`static/img/og/<page>.png`, 1200x630. `public/404.html` is the page for an address that
+isn't there; it is built like the others but is not in the nav.
 
 ## Games
 14 Points, Sheng Ji and Mahjong are single files: `static/14-points/index.html`,

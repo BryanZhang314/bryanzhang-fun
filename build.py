@@ -48,8 +48,8 @@ CSS = r"""
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
   --blush:#EBC3CA; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
-  --display:"Poppins","Helvetica Neue",Arial,sans-serif;
-  --body:"Poppins","Helvetica Neue",Arial,sans-serif;
+  --display:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --body:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -57,12 +57,16 @@ html,body{margin:0}
 body{background:var(--blush);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-text-size-adjust:100%}
 a{color:var(--olive);text-underline-offset:.18em}
 a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-80px;z-index:10;padding:10px 16px;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none}
+.skip:focus{top:10px}
+main:focus{outline:none}
 img{max-width:100%;display:block}
 h1,h2,h3{font-family:var(--display);font-weight:500;color:var(--olive);line-height:1.14;text-wrap:balance;margin:0}
 h1{font-size:clamp(2rem,5.6vw,3.2rem);letter-spacing:-.015em}
 h2{font-size:1.45rem}
 h3{font-size:1.1rem}
 p{margin:0;max-width:62ch;text-wrap:pretty}
+strong{font-weight:600}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .stack{display:flex;flex-direction:column;gap:18px}
 
@@ -85,27 +89,39 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
 /* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+/* the hero in source order is intro, card block, extras, so a phone gets the card block straight after the
+   lede; on a wide screen the card block takes the right column and the other two stack on the left */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 36px;align-items:start}
+.hero .intro,.hero .extras{grid-column:1}
+.hero .today{grid-column:2;grid-row:1/span 2}
 .today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .today h2,.today .eyebrow{color:var(--paper)}
 .today h2{font-size:1.9rem}
 .today .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);align-self:flex-start}
 .today .quiet{color:var(--paper);font-weight:500}
+.today a:focus-visible{outline-color:var(--paper)}
 .cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
 .cat{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:0 28px;border-top:1.5px solid var(--rule)}
 .cat>h2{padding-top:25px;font-size:1rem;letter-spacing:.09em;text-transform:uppercase}
 .doors{display:flex;flex-direction:column}
-.door{display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0;text-decoration:none;color:inherit}
+/* a row is one link: the title is the link (so that is its whole name), stretched over the row; "Play" and the arrow are decoration */
+.door{position:relative;display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0}
+.door h3 a{color:inherit;text-decoration:none}
+.door h3 a::after{content:"";position:absolute;inset:0}
+.door h3 a:focus-visible{outline:none}
+.door h3 a:focus-visible::after{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 .door+.door{border-top:1.5px solid var(--rule)}
 .door h3{font-size:1.3rem}
 .door .go{font-weight:600;color:var(--olive);white-space:nowrap}
 .door:hover h3{text-decoration:underline;text-underline-offset:.15em}
-.lately{margin-top:44px}
-.lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lately{padding:22px 0}
+.lately ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
 .lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pill{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;border:1.5px solid var(--rule);border-radius:999px;padding:1px 9px}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
 
@@ -121,7 +137,11 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 /* embeds */
 .stage{position:relative;background:var(--petal);border:1.5px solid var(--rule);border-radius:12px;overflow:hidden}
-.stage.live::before{content:"Loading\2026";position:absolute;inset:0 0 auto 0;padding:64px 24px;text-align:center;color:var(--olive);font-weight:500}
+.stage .wait{position:absolute;inset:0 0 auto 0;max-width:none;padding:64px 24px;text-align:center;color:var(--olive);font-weight:500}
+.stage .wait.slow{z-index:1}
+.stage.loaded .wait{display:none}
+.framed{margin-top:28px}
+.own{font-size:.92rem;font-weight:500}
 .stage iframe{position:relative;display:block;width:100%;border:0;height:max(720px,calc(100dvh - 150px))}
 .stage.tall iframe{height:1650px}
 .stage .standin{padding:56px 24px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -134,8 +154,9 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .game .art{width:100%;height:auto;aspect-ratio:3/2;background:#1d4a33;color:#f9dde3;font-size:.85rem}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
-.game .btn{align-self:flex-start;margin-top:auto}
-.game h2 [lang="zh"]{white-space:nowrap}
+.game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.game .quiet{font-size:.92rem;font-weight:500}
+[lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
@@ -153,7 +174,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 
 /* footer */
 .foot{border-top:1.5px solid var(--rule);padding:26px 0 40px;font-size:.92rem}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;align-items:center}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 .theme{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
 .theme button{font:inherit;color:var(--olive);background:none;border:0;border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
@@ -169,12 +190,31 @@ html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink
 html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
 html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
 html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
+html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
+html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
   .hero,.split,.games{grid-template-columns:minmax(0,1fr)}
+  .hero{grid-template-rows:none;row-gap:24px}
+  .hero .today{grid-column:1;grid-row:auto}
+  .lately{padding:10px 0 18px}
+  /* tap targets: 44px tall at least. Links that sit in a line of text get the height as padding, which
+     doesn't move the line. */
+  .top .wrap{padding-top:4px;padding-bottom:4px;row-gap:0}
+  .brand{display:inline-flex;align-items:center;min-height:44px}
+  .nav{row-gap:0}
+  .nav a{padding:10px 0}
+  .foot .wrap{row-gap:0}
+  .foot .links{row-gap:0}
+  .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
+  .foot .links a,.lately a,.prose p a{padding:11px 0}
+  .theme button{min-height:44px;padding:4px 8px}
+  .quiet{display:inline-flex;align-items:center;min-height:44px}
+  .door h3 a:focus-visible::after{outline-offset:0}
+  .game .acts{gap:2px}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}
@@ -182,10 +222,23 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
   .year{grid-template-columns:minmax(0,1fr)}
   .stage iframe{height:max(640px,calc(100dvh - 120px))}
 }
+@media (max-width:380px){
+  .nav{column-gap:8px}
+  .nav a{font-size:.84rem}
+}
 """
 
-FAVICON = ("data:image/svg+xml," +
-           "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23EBC3CA'/%3E%3Cpath fill='%234C5327' d='M6 39.1H11.2Q11.4 40.3 12.4 41Q13.4 41.8 15 41.8Q16.4 41.8 17.3 41.2Q18.1 40.6 18.1 39.7Q18.1 38.7 17.1 38.2Q16.1 37.7 13.8 37.1Q11.5 36.5 10.1 36Q8.6 35.4 7.5 34.1Q6.5 32.9 6.5 30.8Q6.5 29.1 7.5 27.7Q8.5 26.3 10.3 25.5Q12.1 24.7 14.6 24.7Q18.3 24.7 20.5 26.5Q22.7 28.3 22.9 31.5H17.9Q17.8 30.2 16.9 29.5Q16 28.8 14.5 28.8Q13.1 28.8 12.3 29.3Q11.5 29.8 11.5 30.8Q11.5 31.8 12.6 32.3Q13.6 32.9 15.8 33.4Q18 34 19.5 34.6Q20.9 35.2 22 36.4Q23 37.7 23.1 39.7Q23.1 41.5 22.1 42.9Q21.1 44.3 19.3 45.1Q17.4 45.9 15 45.9Q12.5 45.9 10.5 45Q8.5 44.1 7.3 42.5Q6.1 41 6 39.1ZM39.4 24.7Q42 24.7 44.1 26Q46.3 27.3 47.5 29.7Q48.8 32.1 48.8 35.2Q48.8 38.4 47.5 40.8Q46.3 43.2 44.1 44.6Q42 45.9 39.4 45.9Q37.1 45.9 35.3 45Q33.6 44.1 32.6 42.6V45.6H27.4V18.1H32.6V28Q33.6 26.5 35.3 25.6Q37.1 24.7 39.4 24.7ZM38 29.2Q36.6 29.2 35.3 30Q34.1 30.7 33.3 32.1Q32.6 33.4 32.6 35.3Q32.6 37.1 33.3 38.5Q34.1 39.9 35.3 40.6Q36.6 41.3 38 41.3Q39.4 41.3 40.7 40.6Q41.9 39.9 42.7 38.5Q43.4 37.1 43.4 35.2Q43.4 33.4 42.7 32Q41.9 30.6 40.7 29.9Q39.4 29.2 38 29.2ZM51.6 42.8Q51.6 41.5 52.5 40.6Q53.4 39.7 54.8 39.7Q56.2 39.7 57.1 40.6Q58 41.5 58 42.8Q58 44.1 57.1 45Q56.2 45.8 54.8 45.8Q53.4 45.8 52.5 45Q51.6 44.1 51.6 42.8Z'/%3E%3C/svg%3E")
+# The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
+# whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
+# The one-file preview can't load files, so it carries the SVG as a data address.
+FAVICON_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+                 '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
+
+
+def favicon_data():
+    import urllib.parse
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "favicon.svg")) as f:
+        return "data:image/svg+xml," + urllib.parse.quote(f.read().strip(), safe="/ =:")
 
 # Light or dark. THEME_HEAD is the shared contract's script, character for character: the games
 # carry the same one. It goes first in <head> after the charset so the right theme is on the root
@@ -197,7 +250,7 @@ THEME_HEAD = ('<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=
 THEME_META = ('<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#F3C6CF">\n'
               '<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;'
               'document.querySelector(\'meta[name="color-scheme"]\').content="dark";document.querySelector(\'meta[name="theme-color"]\').content="#23281A";})();</script>')
-THEME_CONTROL = ('<div class="theme" role="group" aria-label="Theme"><span>theme:</span>'
+THEME_CONTROL = ('<div class="theme" role="group" aria-label="Theme"><span>Theme:</span>'
                  '<button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span>'
                  '<button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span>'
                  '<button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div>')
@@ -321,14 +374,19 @@ DAILY_STATE = """<script>
 </script>"""
 
 
-def dstate(game, pre):
+def dstate(game, pre, cls=""):
     """An empty marker the DAILY_STATE script fills in."""
-    return f'<span class="dstate" data-daily="{game}" data-pre="{pre}" hidden></span>'
+    return f'<span class="dstate{" " + cls if cls else ""}" data-daily="{game}" data-pre="{pre}" hidden></span>'
 
 
 
 def e(s):
     return html.escape(s, quote=True)
+
+
+STAGE_JS = ('<script>(function(){var st=document.currentScript.previousElementSibling,w=st.querySelector(".wait");'
+            'setTimeout(function(){if(st.classList.contains("loaded"))return;'
+            'w.firstElementChild.hidden=true;w.lastElementChild.hidden=false;w.classList.add("slow");},8000);})();</script>')
 
 
 class Ctx:
@@ -341,6 +399,10 @@ class Ctx:
         path, name = ROUTES[key]
         return "#" + name if self.preview else path
 
+    def daily(self, key):
+        """A game's address with ?daily=1, which opens straight on today's deal or puzzle."""
+        return self.link(key) if self.preview else ROUTES[key][0] + "?daily=1"
+
     def embed(self, key, title, tall=False):
         url = EMBEDS[key]
         cls = "stage tall" if tall else "stage"
@@ -349,25 +411,36 @@ class Ctx:
                     f'<h2>{e(title)} loads here on the live site</h2>'
                     f'<p>This preview can\'t show outside frames. On bryanzhang.fun this box is the real thing, full width.</p>'
                     f'<a class="btn ghost" href="{e(url)}">Open it in a new tab</a></div></div>')
-        return (f'<div class="{cls} live"><iframe src="{e(url)}" title="{e(title)}" '
-                f'allow="clipboard-write; fullscreen; web-share"></iframe></div>'
-                f'<p class="aside"><a href="{e(url)}">Open it on its own page</a> if the frame misbehaves.</p>')
+        # "Loading" is a real element so it can go away: the frame's load event marks the stage
+        # loaded and the line is hidden (display:none, so a screen reader skips it too). If the
+        # frame has said nothing after 8 seconds the line changes to a way out; a late load still
+        # hides it. The link to the page itself sits above the frame (own_page), not here.
+        return (f'<div class="{cls} live"><p class="wait" role="status"><span>Loading&hellip;</span>'
+                f'<span hidden>Still waking up. <a href="{e(url)}">Open it directly.</a></span></p>'
+                f'<iframe src="{e(url)}" title="{e(title)}" allow="clipboard-write; fullscreen; web-share" '
+                f'onload="this.parentNode.classList.add(\'loaded\')"></iframe></div>{STAGE_JS}')
 
-    def slot(self, kind, src, alt, caption="", w=None, h=None):
+    def own_page(self, key):
+        """The way out of a frame, placed before it so the keyboard reaches it first."""
+        if self.preview:
+            return ""   # the stand-in carries its own link
+        return f'<a class="quiet own" href="{e(EMBEDS[key])}">Open it on its own page</a>'
+
+    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False):
         cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ""
         if self.preview:
             return f'<figure class="slot {kind} empty"><div class="missing">Image goes here</div>{cap}</figure>'
         dims = f' width="{w}" height="{h}"' if w and h else ""
-        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims} loading="lazy">{cap}</figure>'
+        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>{cap}</figure>'
 
 # The welcome clip from the old site's header. It starts on its own once per browser
 # session. Browsers block sound until the visitor has touched the page, so when the
 # first try is refused it starts on their first tap, click or key press instead.
-WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcomeBtn" aria-pressed="false">&#9654; Play welcome</button>
+WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcomeBtn">&#9654; Play welcome</button>
     <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio></div>
     <script>
     (function(){var b=document.getElementById("welcomeBtn"),a=document.getElementById("welcomeAudio"),KEY="welcome-played";
-    function show(on){b.textContent=on?"\\u275A\\u275A Pause welcome":"\\u25B6 Play welcome";b.setAttribute("aria-pressed",on?"true":"false");}
+    function show(on){b.textContent=on?"\\u275A\\u275A Pause welcome":"\\u25B6 Play welcome";}
     function seen(){try{return sessionStorage.getItem(KEY)==="1";}catch(e){return false;}}
     function mark(){try{sessionStorage.setItem(KEY,"1");}catch(e){}}
     var EV=["pointerdown","keydown"];
@@ -381,65 +454,71 @@ WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcom
     </script>"""
 
 
+# One sentence for Mahjong, used on the home page and the games hub.
+MAHJONG_BLURB = ('Five kinds of mahjong: riichi, race, Hong Kong, Chinese Official and Sichuan. In English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.')
+
+
 def home(c):
     past = "#past-cards" if c.preview else ROUTES["cards"][0] + "#past-cards"
     welcome = "" if c.preview else WELCOME
+    if LIST_OPEN:
+        list_eyebrow = f"{LIST_YEAR} card list is open"
+        list_line = "Tell us where to send yours, or check we still have your address right. Cards go out before the year ends."
+    else:
+        list_eyebrow = "Card list is closed until next year"
+        list_line = "This year's cards are out. You can still fix your address for next year."
     return f"""
 <div class="hero">
-  <div class="stack">
+  <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
     <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
-    {welcome}
-    <div class="thanks">
-      <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
-      <p>Thank you <span lang="zh">亚琦</span> for the inspiration behind the Drink Diary.</p>
-    </div>
   </div>
   <div class="today">
-    <span class="eyebrow">2026 card list is open</span>
+    <span class="eyebrow">{list_eyebrow}</span>
     <h2>Holiday Card</h2>
-    <p>Tell us where to send yours, or check we still have your address right. Cards go out before the year ends.</p>
+    <p>{list_line}</p>
     <div class="row">
       <a class="btn" href="{c.link('cards')}">Get on the card list</a>
       <a class="quiet" href="{past}">See past cards</a>
+    </div>
+  </div>
+  <div class="stack extras">
+    {welcome}
+    <div class="thanks">
+      <p>Thank you <span lang="zh-Hans">小冰块</span> for teaching us how to play 14 Points.</p>
+      <p>Thank you <span lang="zh-Hans">亚琦</span> for the inspiration behind the Drink Diary.</p>
     </div>
   </div>
 </div>
 
 <div class="cats">
   <section class="cat">
-    <h2>Cards</h2>
-    <div class="doors">
-      <a class="door" href="{c.link('cards')}"><h3>Card sign-up</h3><p>Once a year we mail out a card. Get on the list or fix your address.</p><span class="go">Sign up &rarr;</span></a>
-      <a class="door" href="{past}"><h3>Past cards</h3><p>Every card we've sent since 2021: Harlem, New Jersey, Tokyo, HD Museum, Alhambra.</p><span class="go">Look &rarr;</span></a>
+    <h2>Today</h2>
+    <div class="lately">
+    <ul>
+      <li><span class="k">Daily deal</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &middot; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily puzzles</span><span><a href="{c.daily('sheng-ji')}">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &middot; ')}. <a href="{c.daily('mahjong')}">Mahjong</a>, three hands{dstate('mahjong', ' &middot; ')}. Same for everyone, new at midnight.</span></li>
+      <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
+      <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
+      <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
+      <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
+    </ul>
     </div>
   </section>
   <section class="cat">
     <h2>Games</h2>
     <div class="doors">
-      <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send friends a link and play from your own phones.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('mahjong')}"><h3>Mahjong <span lang="zh">麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
+      <div class="door"><h3><a href="{c.link('14-points')}">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('mahjong')}">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>{MAHJONG_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
     <h2>Drinks</h2>
     <div class="doors">
-      <a class="door" href="{c.link('drink-diary')}"><h3>Drink Diary</h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go">Read &rarr;</span></a>
+      <div class="door"><h3><a href="{c.link('drink-diary')}">Drink Diary</a></h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go" aria-hidden="true">Read &rarr;</span></div>
     </div>
   </section>
-</div>
-
-<div class="lately">
-  <h2>Today</h2>
-  <ul>
-    <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
-    <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
-    <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
-    <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
-    <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
-    <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
-  </ul>
 </div>
 {"" if c.preview else LIVE + DAILY_STATE}
 """
@@ -454,11 +533,11 @@ HUB_ART = {
 }
 
 
-def hub_art(c, key):
+def hub_art(c, key, eager=False):
     if c.preview:
         return ""   # the preview host blocks images
     return (f'<img class="art" src="/img/hub/{key}.webp" width="1200" height="800" alt="{e(HUB_ART[key])}" '
-            f'loading="lazy" decoding="async">')
+            f'{"" if eager else 'loading="lazy" '}decoding="async">')
 
 
 def games(c):
@@ -469,33 +548,33 @@ def games(c):
 </div>
 <div class="games">
   <div class="game">
-    {hub_art(c, '14-points')}
+    {hub_art(c, '14-points', eager=True)}
     <div class="body">
-    <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
+    <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
     <h2>14 Points</h2>
-    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
+    <p>Make sets that add up to 14: one field card plus cards from your hand. Play the daily deal, the same shuffle for everyone, or open a room and send friends the link. The tutorial takes two minutes. The card backs are our old holiday cards. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
     <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
-    <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
+    <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
   </div>
   <div class="game">
-    {hub_art(c, 'sheng-ji')}
+    {hub_art(c, 'sheng-ji', eager=True)}
     <div class="body">
-    <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
-    <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
-    <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
+    <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
+    <h2>Sheng Ji <span lang="zh-Hans">升级</span></h2>
+    <p>The trick-taking game also known as 80 points, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
-    <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
+    <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
     </div>
   </div>
   <div class="game">
-    {hub_art(c, 'mahjong')}
+    {hub_art(c, 'mahjong', eager=True)}
     <div class="body">
-    <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
-    <h2>Mahjong <span lang="zh">麻将</span></h2>
-    <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
+    <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
+    <h2>Mahjong <span lang="zh-Hans">麻将</span></h2>
+    <p>{MAHJONG_BLURB}</p>
     <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
-    <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
+    <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
     </div>
   </div>
 </div>
@@ -517,11 +596,12 @@ def game_page(key, title, blurb):
 
 def drink(c):
     return f"""
-<div class="gamehead">
+<div class="stack">
   <h1>Drink Diary</h1>
-  <p>A journal kept by Bryan and Xingjia.</p>
+  <p class="lede">What Xingjia and I have been drinking, with notes and ratings from both of us.</p>
+  {c.own_page('drink-diary')}
 </div>
-{c.embed('drink-diary', 'The Drink Diary', tall=True)}
+<div class="framed">{c.embed('drink-diary', 'The Drink Diary', tall=True)}</div>
 """
 
 
@@ -532,30 +612,40 @@ CARD_YEARS = [
     ("2025", "Alhambra", [("2025-front.webp", 620, 838), ("2025-back.webp", 624, 855)]),
     ("2024", "HD Museum", [("2024-front.webp", 593, 804), ("2024-back.webp", 614, 806)]),
     ("2023", "Tokyo", [("2023-front.webp", 606, 798), ("2023-back.webp", 594, 791)]),
-    ("2022", "New Jersey", [("2022.webp", 1309, 837)]),
+    ("2022", "New Jersey", [("2022.webp", 1300, 831)]),
     ("2021", "Harlem", [("2021.webp", 695, 884)]),
 ]
-HOME_PHOTO = "/img/home-photo.jpg"
+# The card list's year and whether it is taking names. These two are the only place to change
+# when the year turns: the home page's dark block reads both. Add the new year at the top of
+# CARD_YEARS and LIST_YEAR follows; set LIST_OPEN to False once the cards are out.
+LIST_YEAR = CARD_YEARS[0][0]
+LIST_OPEN = True
+FIRST_CARD_YEAR = CARD_YEARS[-1][0]
+HOME_PHOTO = "/img/home-photo.webp"
 
 
 def cards(c):
     rows = []
     for year, where, imgs in CARD_YEARS:
         if imgs:
-            figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
+            if len(imgs) == 2:   # a front and a back, in that order
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h)
+                               for (n, w, h), side in zip(imgs, ("Front", "Back")))
+            else:
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
             body = f'<div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>'
         else:
             body = "<p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p>"
-        rows.append(f'<div class="year"><div><div class="when">{year}</div><div class="where">{e(where)}</div></div>{body}</div>')
+        rows.append(f'<div class="year"><div><h3 class="when">{year}</h3><div class="where">{e(where)}</div></div>{body}</div>')
     return f"""
 <div class="stack">
   <h1>Bryan &amp; Xingjia's Holiday Card</h1>
   <p class="lede">Once a year we mail out a card. Tell us where to send yours, or check we still have your address right.</p>
-  <div class="row"><a class="btn ghost" href="#past-cards">See our past cards</a></div>
+  <div class="row"><a class="btn ghost" href="#past-cards">See past cards</a>{c.own_page('cards')}</div>
 </div>
-<div style="margin-top:28px">{c.embed('cards', 'The card sign-up', tall=True)}</div>
+<div class="framed">{c.embed('cards', 'Holiday card sign-up form', tall=True)}</div>
 <div class="stack" style="margin-top:48px" id="past-cards">
-  <h2>Previous holiday cards</h2>
+  <h2>Past cards</h2>
   <p>Thank you Shannon for the digital holiday cards suggestion. I'm still finding the backs of the older cards, so some years only show the front.</p>
 </div>
 <div class="years">{''.join(rows)}</div>
@@ -567,11 +657,11 @@ def about(c):
 <div class="split">
   <div class="prose">
     <h1>About</h1>
-    <p class="lede">Hi, I'm Bryan.</p>
-    <p>Every year I send holiday cards to friends and family, and Xingjia has since joined in. This site started as the card sign-up. Then I kept adding games. Nothing here is for sale.</p>
+    <p class="lede">Hi, I'm Bryan Zhang.</p>
+    <p>Every year I send holiday cards to friends and family, and Xingjia has since joined in. This site started as the card sign-up. Then I added games, and then a drink diary. Nothing here is for sale.</p>
     <div class="row"><a class="btn" href="{c.link('cards')}">Get on the card list</a></div>
   </div>
-  {c.slot('photo', HOME_PHOTO, 'A person in a pink hat and sunglasses standing in a field of pink flowers', '', 800, 1000)}
+  {c.slot('photo', HOME_PHOTO, 'A person in a pink hat and sunglasses standing in a field of pink flowers', '', 800, 1000, eager=True)}
 </div>
 """
 
@@ -580,30 +670,35 @@ def privacy(c):
     return """
 <div class="prose">
   <h1>Privacy policy</h1>
-  <p class="lede">The short version.</p>
-  <p>This site exists so Xingjia and I can mail you a holiday card, and so you can play cards.</p>
+  <p class="lede">No accounts, no ads.</p>
+  <p>This site exists so Xingjia and I can mail you a holiday card, and so you can play a few games.</p>
   <p><strong>What we collect:</strong> the name, mailing address, and optional email, phone and notes you enter on the card sign-up form.</p>
   <p><strong>What we use it for:</strong> mailing you a card, and checking once a year that your address is still right.</p>
-  <p><strong>What stays on your device:</strong> the games remember your player names, card back and settings in your own browser. That never reaches us.</p>
-  <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a> and we'll take care of it.</p>
+  <p><strong>What stays on your device:</strong> the games keep your settings, card back, saved games, stats and daily results in your own browser. Once you've opened a game, your browser also keeps a copy so it works with no signal.</p>
+  <p><strong>What the games send:</strong> nothing, unless you post a daily score or play in an online room. A score is the name you typed plus your result. Anyone can see the board, and I keep the scores. A room passes names and moves through a small relay I run at bryanzhang.pythonanywhere.com, and it is deleted after 12 hours. The relay does not save your IP address.</p>
+  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) and Google Fonts see your IP address, as with any website.</p>
+  <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a> and we'll take care of it.</p>
 </div>
 """
 
 
 PAGES = {
     "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, three games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong — games you can play in the browser.", body=games),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong, playable in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
-    "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
-    "mahjong": dict(title="Mahjong 麻将", desc="Five mahjong games in one — riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan — in the browser, in English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
+    "sheng-ji": dict(title="Sheng Ji 升级", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
+    "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
-    "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
-    "about": dict(title="About", desc="About Bryan and this site.", body=about),
+    "cards": dict(title="Holiday Card", desc=f"Get on Bryan and Xingjia's holiday card list, and see every card since {FIRST_CARD_YEAR}.", body=cards),
+    "about": dict(title="About", desc="Bryan Zhang's personal site: who runs it and why.", body=about),
     "privacy": dict(title="Privacy", desc="What this site collects and why. It's short.", body=privacy),
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
-PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh">升级</span>', "80 points. Two to four players, or solo against the computers.")
-PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
+PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh-Hans">升级</span>', "80 points. Two to four players, or solo against the computers.")
+PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh-Hans">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
+
+
+SKIP = '<a class="skip" href="#main">Skip to content</a>'
 
 
 def header(c, current):
@@ -616,7 +711,7 @@ def header(c, current):
 
 def footer(c):
     return (f'<footer class="foot"><div class="wrap"><div class="links">'
-            f'<span>Say hello: <a href="mailto:BryanZhang314@Gmail.com">BryanZhang314@Gmail.com</a></span>'
+            f'<span>Say hello: <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a></span>'
             f'<a href="{c.link("privacy")}">Privacy policy (it\'s short)</a></div>'
             f'{THEME_CONTROL}'
             f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>{THEME_JS}')
@@ -626,12 +721,45 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
 
 
+def not_found(c):
+    return f"""
+<div class="prose">
+  <h1>Nothing here.</h1>
+  <p class="lede">That page doesn't exist, or it didn't survive the move off Wix.</p>
+  <div class="row"><a class="btn" href="{c.link('home')}">Go home</a><a class="btn ghost" href="{c.link('games')}">Play a game</a></div>
+</div>
+"""
+
+
+# The page a host serves for an address that isn't there (public/404.html). It is not in
+# ROUTES or PAGES, so it stays out of the nav, the preview and the sitemap. Every address
+# in it starts with "/", so it works at any depth.
+NOT_FOUND = dict(title="Not found", desc="That page doesn't exist.", body=not_found)
+
+
 def real_page(key):
     c = Ctx(False)
-    p = PAGES[key]
-    path = ROUTES[key][0]
+    missing = key == "404"
+    p = NOT_FOUND if missing else PAGES[key]
     full = p["title"] if key == "home" else f'{p["title"]} · {SITE}'
-    og_img = f"{ORIGIN}/img/og/{key}.png"
+    if missing:
+        share = '<meta name="robots" content="noindex">'
+    else:
+        path = ROUTES[key][0]
+        og_img = f"{ORIGIN}/img/og/{key}.png"
+        og_alt = SITE if key == "home" else f'{p["title"]}, on {SITE}'
+        share = f"""<link rel="canonical" href="{ORIGIN}{path}">
+<meta property="og:site_name" content="{e(SITE)}">
+<meta property="og:title" content="{e(full)}">
+<meta property="og:description" content="{e(p['desc'])}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{ORIGIN}{path}">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(og_alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{og_img}">"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -641,22 +769,16 @@ def real_page(key):
 {THEME_META}
 <title>{e(full)}</title>
 <meta name="description" content="{e(p['desc'])}">
-<link rel="canonical" href="{ORIGIN}{path}">
-<meta property="og:site_name" content="{e(SITE)}">
-<meta property="og:title" content="{e(p['title'])}">
-<meta property="og:description" content="{e(p['desc'])}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{ORIGIN}{path}">
-<meta property="og:image" content="{og_img}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{FAVICON}">
+{share}
+{FAVICON_LINKS}
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 {FONTS}
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
+{SKIP}
 {header(c, key)}
-<main><div class="wrap">{p['body'](c)}</div></main>
+<main id="main" tabindex="-1"><div class="wrap">{p['body'](c)}</div></main>
 {footer(c)}
 </body>
 </html>
@@ -664,7 +786,7 @@ def real_page(key):
 
 
 def redirect_page(to):
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moved</title>'
             f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{ORIGIN}{to}"></head>'
             f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
 
@@ -674,7 +796,7 @@ def redirect_page_qs(to):
     # string, and invite links carry the room code in it (?room=XXXX). The
     # script runs first and carries the query (and hash) over; the refresh
     # is only the no-JavaScript fallback.
-    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Moved</title>'
             f'<meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{ORIGIN}{to}">'
             f'<script>location.replace("{to}" + location.search + location.hash);</script></head>'
             f'<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>\n')
@@ -693,6 +815,8 @@ def build_site():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(real_page(key))
+    with open(os.path.join(OUT, "404.html"), "w") as f:
+        f.write(real_page("404"))
     # the old Wix address for About
     os.makedirs(os.path.join(OUT, "about-1"))
     with open(os.path.join(OUT, "about-1", "index.html"), "w") as f:
@@ -732,15 +856,16 @@ addEventListener('hashchange',show); show();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {THEME_META}
 <title>bryanzhang.fun rebuild preview</title>
-<link rel="icon" href="{FAVICON}">
+<link rel="icon" href="{favicon_data()}">
 {FONTS}
 <style>{CSS}
 section[hidden]{{display:none}}
 </style>
 </head>
 <body>
+{SKIP}
 {header(c, 'home')}
-<main>{sections}</main>
+<main id="main" tabindex="-1">{sections}</main>
 {footer(c)}
 <script>{js}</script>
 </body>
