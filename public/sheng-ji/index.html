@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="light">
 <title>升级 · 80 points</title>
 <meta name="description" content="升级 (Sheng Ji / 80 points): the classic four-player, two-deck trick-taking game. Play solo against three computers, online with friends, or try the daily puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3c6cf; --bg-soft:#f9dde3; --panel:#fbe9ed; --panel-deep:#f6d3db;
@@ -20,7 +22,7 @@
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
-body{background:var(--bg);color:var(--ink);font-family:"Nunito",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
+body{background:var(--bg);color:var(--ink);font-family:"Poppins",system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation;}
 .hidden{display:none !important;}
 .nojs{max-width:560px;margin:2rem auto;padding:1.2rem;background:#fbe9ed;border:2px solid #3c432e;border-radius:12px;font-family:system-ui,sans-serif;color:#3c432e;line-height:1.5;}
@@ -372,6 +374,14 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta property="og:url" content="https://www.bryanzhang.fun/sheng-ji/">
 <meta property="og:image" content="https://www.bryanzhang.fun/img/og/sheng-ji.png">
 <meta name="twitter:card" content="summary_large_image">
+<!-- shared game shell (static/shared): title screen, menu, icons, home-screen app -->
+<meta name="theme-color" content="#f3c6cf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="升级">
+<link rel="manifest" href="/shared/sheng-ji.webmanifest">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/shared/shell.css?v=1">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -4850,5 +4860,25 @@ wireTut();
 boot();
 
 </script>
+<script>
+/* what the shared shell (static/shared/shell.js) needs to know about this game */
+window.SHELL_CFG = {
+  id:"sj", setup:"#setup", game:"#game", mark:"升级",
+  word:() => "升级",
+  tag:{ en:"80 points. two decks, two teams.", zh:"八十分。两副牌，两队。" },
+  lang:() => LANG,
+  play:() => { document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
+  playSub:{ en:"you + 3 computers", zh:"你 + 三台电脑" },
+  daily:"#chDaily", resume:"#chResume", online:"#chOnline", learn:"#tutBtnSetup",
+  first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },
+  dailyDone:() => !!dailyLoad().results[todayStr()],
+  hero:() => [backEl(), cardEl(CARDS.find(c => c.s === "S" && c.r === 14), { w:88, ctx:{} }), cardEl(CARDS.find(c => c.s === "H" && c.r === 2), { w:88, ctx:{} })].map((e, i) => { if (!i) e.style.setProperty("--w", "88px"); return e; }),
+  topbar:".topbar", closeOn:"#tutBtnGame,#tipsBtnGame",
+  log:"#logPanel", logList:"#log",
+  names:"#felt .seatlbl .nm", end:"#roundOv",
+  css:".sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
+};
+</script>
+<script src="/shared/shell.js?v=1"></script>
 </body>
 </html>

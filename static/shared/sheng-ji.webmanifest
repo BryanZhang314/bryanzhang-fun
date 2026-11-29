@@ -1,0 +1,14 @@
+{
+  "name": "升级 · 80 points",
+  "short_name": "升级 · 80 points",
+  "start_url": "/sheng-ji/",
+  "scope": "/sheng-ji/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3c6cf",
+  "theme_color": "#f3c6cf",
+  "icons": [
+    { "src": "/shared/icon-sheng-ji.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/img/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -21,7 +21,7 @@
     <title>14 Points</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
       :root{
         --bg:#f3c6cf;
@@ -51,7 +51,7 @@
       body{
         background:var(--bg);
         color:var(--ink);
-        font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
         -webkit-font-smoothing:antialiased;
         min-height:100vh;
       }
@@ -807,7 +807,7 @@
       }
     
       /* 中文 uses the device's own Chinese face */
-      html[lang="zh"] body{font-family:"Nunito",ui-rounded,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;}
+      html[lang="zh"] body{font-family:"Poppins","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;}
     
       /* ===== online rooms ===== */
       .netcols{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.7rem;}
@@ -826,7 +826,15 @@
       .netseats li span{font-size:.8rem;font-weight:800;color:var(--ink-soft);}
       #netLobby .seg button:disabled{opacity:.4;}
     </style>
-  </head>
+  <!-- shared game shell (static/shared): title screen, menu, icons, home-screen app -->
+<meta name="theme-color" content="#f3c6cf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="14 Points">
+<link rel="manifest" href="/shared/14-points.webmanifest">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/shared/shell.css?v=1">
+</head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
          this file was opened in a preview (e.g. by tapping it in a text
@@ -4314,5 +4322,28 @@
         if(wizCurrent===3) $("wizSummary").innerHTML = wizSummaryText();
       }
     </script>
-  </body>
+  <script>
+/* what the shared shell (static/shared/shell.js) needs to know about this game */
+window.SHELL_CFG = {
+  id:"p14", setup:"#setupScreen", game:"#gameScreen", mark:"14 points",
+  word:() => "14 points",
+  tag:{ en:"make 14. count suits, not cards.", zh:"凑成十四。算花色，不算张数。" },
+  lang:() => document.documentElement.lang === "zh" ? "zh" : "en",
+  play:() => document.getElementById("quickPlayBtn").click(),
+  playSub:{ en:"you vs Robo-Bryan, CPA", zh:"你 对 Robo-Bryan, CPA" },
+  daily:"#dailyQuickBtn", online:"#onlineBtn", learn:"#learnBtn",
+  first:{ wrap:"#tutPrompt", btn:"#starterBtn" },
+  credit:"#setupScreen .title ~ p.tiny",
+  dailyDone:() => { const m = /#(\d+)/.exec(document.getElementById("dailyQuickInfo").textContent); return m ? loadDaily().last === +m[1] : null; },
+  hero:() => [backEl(), cardEl({ id:-1, suit:"spades", value:9, pts:4, label:"9" }), cardEl({ id:-2, suit:"hearts", value:5, pts:3, label:"5" })],
+  topbar:".topbar", closeOn:"#tutBtnGame,[data-tips]",
+  log:"#logPanel", logList:"#log",
+  names:"#scores .chip .nm", fullName:(nm) => nm.closest(".chip").title.split(" — ")[0],
+  score:"#scores .chip .sc", end:"#endOverlay",
+  tick:() => { const h = document.getElementById("handLabel"); if (h) h.classList.toggle("sh-hide", G.players.filter((p) => p.type === "human").length === 1 && !/new set/.test(h.textContent)); },
+  css:".sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:center}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
+};
+</script>
+<script src="/shared/shell.js?v=1"></script>
+</body>
 </html>

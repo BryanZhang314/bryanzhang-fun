@@ -21,6 +21,14 @@ the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
 `static/sheng-ji/index.html` and `static/mahjong/index.html`. These are now the copies to edit. The older
 copies on PythonAnywhere are no longer what the site serves.
 
+### The shared game shell
+`static/shared/shell.js` and `shell.css` give all three games the same title
+screen, in-game menu, table moments, seat faces, icons and buttons. Each game
+file ends with a small `window.SHELL_CFG` block that tells the shell which of
+the game's own buttons and elements to use. The shell only clicks and reads
+those, so a game still works if the shell fails to load. The
+`*.webmanifest` files there let each game be added to a phone's home screen.
+
 ## What still lives elsewhere
 - Card sign-up form, and the online-room relay both games share (`/sj`): bryanzhang.pythonanywhere.com
 - Drink Diary: beverage-journal.onrender.com

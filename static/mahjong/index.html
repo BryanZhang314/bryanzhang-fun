@@ -205,6 +205,14 @@ p.coach{display:block;margin:.5rem 0;}
 .meld.fl{margin-left:6px;opacity:.95;}
 
 </style>
+<!-- shared game shell (static/shared): title screen, menu, icons, home-screen app -->
+<meta name="theme-color" content="#f3c6cf">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="麻将">
+<link rel="manifest" href="/shared/mahjong.webmanifest">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="stylesheet" href="/shared/shell.css?v=1">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -4756,5 +4764,31 @@ function resumeOnline(saved){
 boot();
 
 </script>
+<script>
+/* what the shared shell (static/shared/shell.js) needs to know about this game */
+window.SHELL_CFG = {
+  id:"mj", setup:"#setup", game:"#game", mark:"麻将",
+  word:() => "麻将",
+  tag:{ en:"five games, one table.", zh:"五种玩法，一张桌。" },
+  lang:() => LANG,
+  play:() => document.getElementById("goBtn").click(),
+  playSub:() => { const on = document.querySelector("#setupBody .seg .on"); return on ? on.textContent.trim() : ""; },
+  daily:"#chDaily", resume:"#chResume", learn:"#chGuided", onlineAt:"#hostBtn",
+  dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
+  hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
+  topbar:".topbar", closeOn:"#helpBtn,#quitBtn",
+  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#musicBtn":{ en:" music", zh:" 音乐" }, "#soundBtn":{ en:" sound", zh:" 音效" } },
+  moment:(line) => / discards |^.{1,12}打/.test(line) ? null : line,
+  log:"details.logbox:not(#chatBox)", logList:"#logList",
+  names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
+  endWon:() => { const M = G.M; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return !!M.over && M.scores[me] === Math.max(...M.scores); },
+  once:[
+    { sel:"#hand .drawn", cls:"sh-draw", sig:(e) => e.innerHTML.length + ":" + document.querySelectorAll("#table .tile").length },
+    { sel:"#table .last", cls:"sh-drop", sig:(e) => (e.closest(".seat") || {}).id + ":" + document.querySelectorAll("#table .tile").length }
+  ],
+  css:".sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px)}"
+};
+</script>
+<script src="/shared/shell.js?v=1"></script>
 </body>
 </html>

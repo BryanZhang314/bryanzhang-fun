@@ -1,0 +1,14 @@
+{
+  "name": "麻将 · Mahjong",
+  "short_name": "麻将 · Mahjong",
+  "start_url": "/mahjong/",
+  "scope": "/mahjong/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3c6cf",
+  "theme_color": "#f3c6cf",
+  "icons": [
+    { "src": "/shared/icon-mahjong.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/img/icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
