@@ -5132,6 +5132,20 @@
         renderBackPicker($("backPicker"), refreshSetupPicker);
         if(wizCurrent===3) $("wizSummary").innerHTML = wizSummaryText();
       }
+      /* ---------- a link straight to today's deal: /14-points/?daily=1 ----------
+         Opens the daily the way its button does, as the daily links of the other
+         two games do. A room link wins. A game waiting to be resumed is never
+         dealt over: today's deal half played is picked up where it stopped, and
+         anything else leaves the choice (resume, or the daily) on the screen. */
+      (function dailyBoot(){
+        let want = false; try { want = new URLSearchParams(location.search).has("daily"); } catch(e){}
+        if (!want || roomFromUrl() || NET.role || G.screen === "game") return;
+        const c = resumeChoice();
+        if (c && c.solo && c.solo.daily){ resumeGame(c.solo); return; }
+        if (c) return;
+        $("tutPrompt").classList.add("hidden");
+        $("dailyQuickBtn").click();
+      })();
     </script>
   <script>
 /* what the shared shell (static/shared/shell.js) needs to know about this game */
