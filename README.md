@@ -15,6 +15,9 @@ committing any change to `build.py` or `static/`.
 Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.jpg`)
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
 the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
+The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
+Set `LIST_OPEN = False` beside it once the cards are out and the home page says the list is
+closed until next year.
 
 The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
 from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are

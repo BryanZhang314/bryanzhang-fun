@@ -461,6 +461,12 @@ MAHJONG_BLURB = ('Five kinds of mahjong: riichi, race, Hong Kong, Chinese Offici
 def home(c):
     past = "#past-cards" if c.preview else ROUTES["cards"][0] + "#past-cards"
     welcome = "" if c.preview else WELCOME
+    if LIST_OPEN:
+        list_eyebrow = f"{LIST_YEAR} card list is open"
+        list_line = "Tell us where to send yours, or check we still have your address right. Cards go out before the year ends."
+    else:
+        list_eyebrow = "Card list is closed until next year"
+        list_line = "This year's cards are out. You can still fix your address for next year."
     return f"""
 <div class="hero">
   <div class="stack intro">
@@ -468,9 +474,9 @@ def home(c):
     <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
   </div>
   <div class="today">
-    <span class="eyebrow">2026 card list is open</span>
+    <span class="eyebrow">{list_eyebrow}</span>
     <h2>Holiday Card</h2>
-    <p>Tell us where to send yours, or check we still have your address right. Cards go out before the year ends.</p>
+    <p>{list_line}</p>
     <div class="row">
       <a class="btn" href="{c.link('cards')}">Get on the card list</a>
       <a class="quiet" href="{past}">See past cards</a>
@@ -609,6 +615,12 @@ CARD_YEARS = [
     ("2022", "New Jersey", [("2022.webp", 1309, 837)]),
     ("2021", "Harlem", [("2021.webp", 695, 884)]),
 ]
+# The card list's year and whether it is taking names. These two are the only place to change
+# when the year turns: the home page's dark block reads both. Add the new year at the top of
+# CARD_YEARS and LIST_YEAR follows; set LIST_OPEN to False once the cards are out.
+LIST_YEAR = CARD_YEARS[0][0]
+LIST_OPEN = True
+FIRST_CARD_YEAR = CARD_YEARS[-1][0]
 HOME_PHOTO = "/img/home-photo.jpg"
 
 
@@ -677,7 +689,7 @@ PAGES = {
     "sheng-ji": dict(title="Sheng Ji 升级", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
     "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
-    "cards": dict(title="Holiday Card", desc="Get on Bryan and Xingjia's holiday card list, and see every card since 2021.", body=cards),
+    "cards": dict(title="Holiday Card", desc=f"Get on Bryan and Xingjia's holiday card list, and see every card since {FIRST_CARD_YEAR}.", body=cards),
     "about": dict(title="About", desc="Bryan Zhang's personal site: who runs it and why.", body=about),
     "privacy": dict(title="Privacy", desc="What this site collects and why. It's short.", body=privacy),
 }
