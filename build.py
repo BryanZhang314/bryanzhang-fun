@@ -629,12 +629,40 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="
          '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
 
 
+def not_found(c):
+    return f"""
+<div class="prose">
+  <h1>Nothing here.</h1>
+  <p class="lede">That page doesn't exist, or it didn't survive the move off Wix.</p>
+  <div class="row"><a class="btn" href="{c.link('home')}">Go home</a><a class="btn ghost" href="{c.link('games')}">Play a game</a></div>
+</div>
+"""
+
+
+# The page a host serves for an address that isn't there (public/404.html). It is not in
+# ROUTES or PAGES, so it stays out of the nav, the preview and the sitemap. Every address
+# in it starts with "/", so it works at any depth.
+NOT_FOUND = dict(title="Not found", desc="That page doesn't exist.", body=not_found)
+
+
 def real_page(key):
     c = Ctx(False)
-    p = PAGES[key]
-    path = ROUTES[key][0]
+    missing = key == "404"
+    p = NOT_FOUND if missing else PAGES[key]
     full = p["title"] if key == "home" else f'{p["title"]} · {SITE}'
-    og_img = f"{ORIGIN}/img/og/{key}.png"
+    if missing:
+        share = '<meta name="robots" content="noindex">'
+    else:
+        path = ROUTES[key][0]
+        og_img = f"{ORIGIN}/img/og/{key}.png"
+        share = f"""<link rel="canonical" href="{ORIGIN}{path}">
+<meta property="og:site_name" content="{e(SITE)}">
+<meta property="og:title" content="{e(p['title'])}">
+<meta property="og:description" content="{e(p['desc'])}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{ORIGIN}{path}">
+<meta property="og:image" content="{og_img}">
+<meta name="twitter:card" content="summary_large_image">"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -644,14 +672,7 @@ def real_page(key):
 {THEME_META}
 <title>{e(full)}</title>
 <meta name="description" content="{e(p['desc'])}">
-<link rel="canonical" href="{ORIGIN}{path}">
-<meta property="og:site_name" content="{e(SITE)}">
-<meta property="og:title" content="{e(p['title'])}">
-<meta property="og:description" content="{e(p['desc'])}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="{ORIGIN}{path}">
-<meta property="og:image" content="{og_img}">
-<meta name="twitter:card" content="summary_large_image">
+{share}
 <link rel="icon" href="{FAVICON}">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
 {FONTS}
@@ -696,6 +717,8 @@ def build_site():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(real_page(key))
+    with open(os.path.join(OUT, "404.html"), "w") as f:
+        f.write(real_page("404"))
     # the old Wix address for About
     os.makedirs(os.path.join(OUT, "about-1"))
     with open(os.path.join(OUT, "about-1", "index.html"), "w") as f:
