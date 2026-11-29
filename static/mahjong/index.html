@@ -32,15 +32,7 @@ html[data-theme="dark"]{
 html[data-theme="dark"] .overlay{background:rgba(10,12,7,.66);}
 html[data-theme="dark"] .row input::placeholder{color:var(--ink-soft);opacity:.75;}
 html[data-theme="dark"] .seatlist li.cpu{opacity:.85;}
-/* the shared shell draws the buttons; these give them the olive night colours */
-html[data-theme="dark"] body.sh .btn{background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--btn-edge);}
-html[data-theme="dark"] body.sh .btn:active:not(:disabled){box-shadow:0 0 0 var(--btn-edge);}
-html[data-theme="dark"] body.sh .btn.ghost{background:var(--line);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.4);}
-html[data-theme="dark"] body.sh .btn.ghost:active:not(:disabled){box-shadow:0 0 0 rgba(0,0,0,.4);}
-html[data-theme="dark"] body.sh .btn.good{background:var(--good-bg);color:#fff;box-shadow:0 3px 0 #2f5324;}
-html[data-theme="dark"] body.sh.sh-end .box .btn:not(.ghost):not(.small){box-shadow:0 5px 0 var(--btn-edge);}
-html[data-theme="dark"] body.sh .choice{box-shadow:0 3px 0 var(--line);}
-html[data-theme="dark"] body.sh .btn:focus-visible,html[data-theme="dark"] body.sh .choice:focus-visible{outline-color:var(--ink);}
+/* buttons, choice cards and focus rings are drawn by the shared shell (shell.css), which has its own olive night rules */
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{background:var(--bg);color:var(--ink);font-family:"Poppins",system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;}
@@ -5315,7 +5307,7 @@ function meldEl(m){
 }
 function renderAll(){
   const M = G.M, R = M && M.R; if (!M) return;
-  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = ["🔇", "🔉", "🔊"][S.soundLv]; $("musicBtn").textContent = ["🎵✕", "🎵", "🎵"][S.musicLv]; $("voiceBtn").setAttribute("aria-pressed", voiceOn() ? "true" : "false"); $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false"); $("tableBtn").textContent = "▣"; $("themeBtn").textContent = "◐";
+  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = ["🔇", "🔉", "🔊"][S.soundLv]; $("musicBtn").textContent = ["🎵✕", "🎵", "🎵"][S.musicLv]; $("voiceBtn").setAttribute("aria-pressed", voiceOn() ? "true" : "false"); $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false"); $("tableBtn").textContent = "▣"; $("themeBtn").textContent = "☾";
   if (!R) return;
   const prevRects = fxHandRects();
   const dealer = dealerOf(M);
