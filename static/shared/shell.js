@@ -587,15 +587,17 @@ const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)")
 let where = null, cardsDirty = true, lastSnap = 0, actx = null;
 window.addEventListener("resize", () => { where = null; });
 function audio(){ if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (actx && actx.state === "suspended") actx.resume(); return actx; }
+/* how loud the shell's own sounds are: the game's sound level (0..1) when it gives one */
+const level = () => { const v = Number(safe(C.soundLevel, 1)); return v >= 0 && v <= 1 ? v : 1; };
 function snap(){
-  const a = actx; if (!a || a.state !== "running") return;
+  const a = actx, lv = level(); if (!a || a.state !== "running" || !lv) return;
   const t = a.currentTime, len = Math.floor(a.sampleRate * .05), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
   const src = a.createBufferSource(); src.buffer = buf;
   const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = C.clack ? 3100 : 1700; f.Q.value = C.clack ? 2.2 : .9;
-  const g = a.createGain(); g.gain.value = C.clack ? .5 : .32;
+  const g = a.createGain(); g.gain.value = (C.clack ? .5 : .32) * lv;
   src.connect(f); f.connect(g); g.connect(a.destination); src.start(t);
-  if (C.clack){ const o = a.createOscillator(), og = a.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + .045); og.gain.setValueAtTime(.16, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + .07); }
+  if (C.clack){ const o = a.createOscillator(), og = a.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + .045); og.gain.setValueAtTime(.16 * lv, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + .07); }
 }
 /* the landing snap. Mahjong already knocks for every tile it draws or discards
    (measured: its own sound and the shell's land on top of each other), so the
@@ -711,9 +713,9 @@ const TURN = {
 const isMine = typeof C.myTurn === "function" ? () => !!safe(C.myTurn, false) : TURN[C.id] ? () => !!safe(TURN[C.id], false) : null;
 let mine = false, othersSince = 0, marked = null;
 function chime(){
-  const a = actx; if (!a || a.state !== "running" || !safe(C.soundOn, true)) return;
+  const a = actx, lv = level(); if (!a || a.state !== "running" || !safe(C.soundOn, true) || !lv) return;
   const t = a.currentTime;
-  [[740, 0], [988, .13]].forEach(([f, at]) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(.14, t + at + .015); g.gain.exponentialRampToValueAtTime(.001, t + at + .22); o.connect(g); g.connect(a.destination); o.start(t + at); o.stop(t + at + .25); });
+  [[740, 0], [988, .13]].forEach(([f, at]) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(Math.max(.0002, .14 * lv), t + at + .015); g.gain.exponentialRampToValueAtTime(.001, t + at + .22); o.connect(g); g.connect(a.destination); o.start(t + at); o.stop(t + at + .25); });
 }
 /* the marker in the page title: up while the tab is hidden and it is their turn */
 function titleMark(on){
