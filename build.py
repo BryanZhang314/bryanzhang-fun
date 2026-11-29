@@ -158,6 +158,14 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .quiet{font-size:.92rem;font-weight:500}
 [lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
+/* a colour per game, the same three the games' title screens use: the small label, the daily pill, the main
+   button and the daily link. Cream on each is at least 6.3:1, and each on the card's paper the same. */
+.game.g-p14{--acc:#76541D;--acc-edge:#3A2C18}
+.game.g-sj{--acc:#A3322A;--acc-edge:#5E1C17}
+.game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
+.game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
+.game .pill{border-color:var(--acc)}
+.game .btn{background:var(--acc);border-color:var(--acc);color:var(--paper)}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 
@@ -194,6 +202,13 @@ html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
 html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
+/* hub cards in the dark theme keep the pink main button; only the small label takes a light tint of the game's colour */
+html[data-theme="dark"] .game.g-p14{--acc:#D9B76A}
+html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
+html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
+html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
+html[data-theme="dark"] .game .pill{border-color:var(--rule)}
+html[data-theme="dark"] .game .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
    arriving is not a flash from dark to light. Only the live frame (.stage.live), not the preview stand-in. */
 html[data-theme="dark"] .stage.live{background:#FCF4F4;border:2px solid #F3C6CF;color-scheme:light}
@@ -552,7 +567,7 @@ def games(c):
   <p class="lede">Once you own a website, apparently you have to put games on it. Play them. Someone has to.</p>
 </div>
 <div class="games">
-  <div class="game">
+  <div class="game g-p14">
     {hub_art(c, '14-points', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
@@ -562,7 +577,7 @@ def games(c):
     <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
   </div>
-  <div class="game">
+  <div class="game g-sj">
     {hub_art(c, 'sheng-ji', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
@@ -572,7 +587,7 @@ def games(c):
     <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
     </div>
   </div>
-  <div class="game">
+  <div class="game g-mj">
     {hub_art(c, 'mahjong', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
