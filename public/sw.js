@@ -1,18 +1,59 @@
 /* bryanzhang.fun: offline copy of the games.
-   Network first, so a deploy is never hidden behind a stale cache. Whatever
-   loads successfully is kept; with no signal the kept copy is served. */
-const CACHE = "bzf-v1";
-const SHELL = ["/14-points/", "/sheng-ji/", "/mahjong/", "/games/", "/shared/shell.js", "/shared/shell.css"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
+   Network first, so a deploy is never hidden behind a stale cache. What loads
+   successfully is kept; with no signal the kept copy is served.
+
+   Only a short list is ever kept: the three game pages, the games hub, their
+   shared files and the web font. Each is stored once under its path, whatever
+   its query string (?room=AB2C, ?daily=1, ?v=6), so the cache cannot grow with
+   use. Everything else (the relay, the drink diary, the home page, images,
+   audio) is not touched by this file at all. */
+const CACHE = "bzf-v2";
+const PAGES = ["/14-points/", "/sheng-ji/", "/mahjong/", "/games/"];
+const FIRST = PAGES.concat(["/shared/shell.js", "/shared/shell.css", "/site.css"]);
+const KEEP = /^\/(?:(?:14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+)$/;
+const FONT = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
+const FONT_MAX = 16;                                   // font files and their stylesheets, newest kept
+
+/* the path a same-origin request is kept under, or null when it is not one we keep */
+function keyFor(u){
+  let p = u.pathname.replace(/\/index\.html$/, "/");
+  if (PAGES.indexOf(p + "/") >= 0) p += "/";
+  return KEEP.test(p) ? p : null;
+}
+const good = (res) => !!res && res.status === 200 && res.type === "basic" && !res.redirected;
+function keep(key, res){ return caches.open(CACHE).then((c) => c.put(key, res)).catch(() => {}); }
+function keepFont(req, res){
+  return caches.open(CACHE).then((c) => c.put(req, res).then(() => c.keys()).then((ks) => {
+    const fonts = ks.filter((k) => FONT.test(new URL(k.url).hostname));
+    return Promise.all(fonts.slice(0, Math.max(0, fonts.length - FONT_MAX)).map((k) => c.delete(k)));   // keys come oldest first
+  })).catch(() => {});
+}
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    Promise.all(FIRST.map((p) => fetch(p, { cache:"no-cache" }).then((res) => good(res) ? keep(p, res) : null).catch(() => {})))
+      .then(() => self.skipWaiting())
+  );
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
 self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
-  const fonts = /(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
-  if (u.origin !== location.origin && !fonts) return;          // the relay, the drink diary and everything else go straight out
+  if (u.origin === location.origin){
+    const key = keyFor(u);
+    if (!key) return;
+    e.respondWith(
+      fetch(r).then((res) => { if (good(res)) e.waitUntil(keep(key, res.clone())); return res; })
+        .catch(() => caches.open(CACHE).then((c) => c.match(key)).then((hit) => hit || Response.error()))
+    );
+    return;
+  }
+  if (!FONT.test(u.hostname)) return;                  // the relay, the drink diary and everything else go straight out, never kept
   e.respondWith(
-    fetch(r).then((res) => { if (res && (res.ok || res.type === "opaque")){ const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)).catch(() => {}); } return res; })
-      .catch(() => caches.match(r, { ignoreSearch:u.origin === location.origin }).then((hit) => hit || Response.error()))
+    fetch(r).then((res) => { if (res && (res.ok || res.type === "opaque")) e.waitUntil(keepFont(r, res.clone())); return res; })
+      .catch(() => caches.match(r).then((hit) => hit || Response.error()))
   );
 });

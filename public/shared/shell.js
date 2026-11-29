@@ -5,6 +5,149 @@
    working if this file fails to load. */
 (function(){
 "use strict";
+/* ---------- window.SHELL: the few things a game may ask the shell for ----------
+   SHELL.qr(text, sizePx) -> an <svg> holding a QR code for text, or null when
+   the text is too long. SHELL.options() -> leave the title for the game's own
+   setup screen. Both are safe to call at any time. */
+const SHELL = window.SHELL = window.SHELL || {};
+SHELL.options = () => false;                       // replaced below once the title exists
+
+/* A QR encoder: byte mode, error correction M, versions 1 to 10 (213 bytes),
+   all eight masks scored by the standard's four penalty rules. */
+const QR = (() => {
+  /* per version: [ec codewords per block, blocks, data codewords per block, (longer blocks, their data codewords)] */
+  const EC = [null, [10,1,16], [16,1,28], [26,1,44], [18,2,32], [24,2,43], [16,4,27], [18,4,31], [22,2,38,2,39], [22,3,36,2,37], [26,4,43,1,44]];
+  const ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => a && b ? EXP[LOG[a] + LOG[b]] : 0;
+  function ecBytes(data, n){
+    let gen = [1];
+    for (let i = 0; i < n; i++){ const next = new Array(gen.length + 1).fill(0); for (let j = 0; j < gen.length; j++){ next[j] ^= gen[j]; next[j + 1] ^= mul(gen[j], EXP[i]); } gen = next; }
+    const rem = new Array(n).fill(0);
+    for (const d of data){ const f = d ^ rem.shift(); rem.push(0); for (let j = 0; j < n; j++) rem[j] ^= mul(gen[j + 1], f); }
+    return rem;
+  }
+  const dataBytes = (v) => { const e = EC[v]; return e[1] * e[2] + (e[3] || 0) * (e[4] || 0); };
+  const room = (v) => Math.floor((dataBytes(v) * 8 - 4 - (v < 10 ? 8 : 16)) / 8);
+  function codewords(bytes, v){
+    const e = EC[v], total = dataBytes(v), bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16);
+    for (const b of bytes) put(b, 8);
+    put(0, Math.min(4, total * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8){ let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    for (let pad = 0xEC; data.length < total; pad ^= 0xEC ^ 0x11) data.push(pad);
+    const blocks = []; let at = 0;
+    for (let g = 0; g < 2; g++) for (let i = 0; i < (e[1 + g * 2] || 0); i++){ const d = data.slice(at, at + e[2 + g * 2]); at += d.length; blocks.push({ d, e:ecBytes(d, e[0]) }); }
+    const out = [];
+    for (let i = 0; i < (e[4] || e[2]); i++) for (const b of blocks) if (i < b.d.length) out.push(b.d[i]);
+    for (let i = 0; i < e[0]; i++) for (const b of blocks) out.push(b.e[i]);
+    return out;
+  }
+  const MASK = [
+    (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+  ];
+  function build(cw, v, mask){
+    const n = v * 4 + 17, m = [], fn = [];
+    for (let y = 0; y < n; y++){ m.push(new Uint8Array(n)); fn.push(new Uint8Array(n)); }
+    const set = (x, y, on) => { m[y][x] = on ? 1 : 0; fn[y][x] = 1; };
+    for (let i = 0; i < n; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }                      // timing
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy)); if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+    const al = ALIGN[v];
+    for (let i = 0; i < al.length; i++) for (let j = 0; j < al.length; j++){
+      if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) continue;   // the three finder corners
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    /* format information: level M (00) and the mask, BCH(15,5), written twice */
+    const fdata = mask; let rem = fdata;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const fbits = ((fdata << 10) | rem) ^ 0x5412, fb = (i) => (fbits >>> i) & 1;
+    for (let i = 0; i <= 5; i++) set(8, i, fb(i));
+    set(8, 7, fb(6)); set(8, 8, fb(7)); set(7, 8, fb(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, fb(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, fb(i));
+    for (let i = 8; i < 15; i++) set(8, n - 15 + i, fb(i));
+    set(8, n - 8, 1);                                                                                   // the module that is always dark
+    if (v >= 7){                                                                                        // version information, BCH(18,6), written twice
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const vbits = (v << 12) | r;
+      for (let i = 0; i < 18; i++){ const a = n - 11 + i % 3, b = Math.floor(i / 3), on = (vbits >>> i) & 1; set(a, b, on); set(b, a, on); }
+    }
+    /* the codewords, in the two-column zigzag from the bottom right, masked as they go down */
+    let k = 0; const bitsN = cw.length * 8;
+    for (let right = n - 1; right >= 1; right -= 2){
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++){
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? n - 1 - vert : vert;
+        if (fn[y][x]) continue;
+        const bit = k < bitsN ? (cw[k >>> 3] >>> (7 - (k & 7))) & 1 : 0; k++;
+        m[y][x] = bit ^ (MASK[mask](x, y) ? 1 : 0);
+      }
+    }
+    return m;
+  }
+  function penalty(m){
+    const n = m.length; let p = 0, dark = 0;
+    const line = (get) => {
+      let run = 0, col = -1, hist = 0;
+      for (let i = 0; i < n; i++){
+        const c = get(i);
+        if (c === col) run++; else { if (run >= 5) p += run - 2; col = c; run = 1; }
+        hist = ((hist << 1) | c) & 0x7FF;
+        if (i >= 10 && (hist === 0x5D0 || hist === 0x05D)) p += 40;                                     // 1011101 with four light modules on one side
+      }
+      if (run >= 5) p += run - 2;
+    };
+    for (let y = 0; y < n; y++){ line((i) => m[y][i]); line((i) => m[i][y]); }
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){
+      dark += m[y][x];
+      if (x < n - 1 && y < n - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+    }
+    return p + Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+  }
+  /* text -> { version, mask, size, rows } or null. forceMask is for tests. */
+  return function(text, forceMask){
+    const bytes = [...new TextEncoder().encode(String(text))];
+    let v = 1; while (v <= 10 && room(v) < bytes.length) v++;
+    if (v > 10) return null;
+    const cw = codewords(bytes, v);
+    let best = null;
+    for (let mask = 0; mask < 8; mask++){
+      if (forceMask != null && mask !== forceMask) continue;
+      const rows = build(cw, v, mask), score = penalty(rows);
+      if (!best || score < best.score) best = { version:v, mask, size:rows.length, rows, score };
+    }
+    return best;
+  };
+})();
+SHELL.qrMatrix = (text, mask) => { try { const q = QR(text, mask); return q && { version:q.version, mask:q.mask, size:q.size, rows:q.rows.map((r) => [...r].join("")) }; } catch(e){ return null; } };
+SHELL.qr = (text, sizePx) => {
+  let q = null; try { q = QR(text); } catch(e){}
+  if (!q) return null;
+  const NS = "http://www.w3.org/2000/svg", quiet = 4, n = q.size + quiet * 2, px = Math.max(1, Math.round(+sizePx || 180));
+  let d = "";
+  for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++){
+    if (!q.rows[y][x]) continue;
+    let run = 1; while (x + run < q.size && q.rows[y][x + run]) run++;
+    d += "M" + (x + quiet) + " " + (y + quiet) + "h" + run + "v1h-" + run + "z"; x += run - 1;
+  }
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "sh-qr"); svg.setAttribute("viewBox", "0 0 " + n + " " + n); svg.setAttribute("width", px); svg.setAttribute("height", px);
+  svg.setAttribute("role", "img"); const cfg = window.SHELL_CFG; let zh = /^zh/i.test(document.documentElement.lang || ""); try { if (cfg && typeof cfg.lang === "function") zh = cfg.lang() === "zh"; } catch(e){}
+  svg.setAttribute("aria-label", (zh ? "二维码：" : "QR code: ") + text);
+  svg.setAttribute("shape-rendering", "crispEdges");
+  const bg = document.createElementNS(NS, "rect"); bg.setAttribute("width", n); bg.setAttribute("height", n); bg.setAttribute("style", "fill:var(--sh-paper,#fcf4f4)"); svg.appendChild(bg);
+  const fg = document.createElementNS(NS, "path"); fg.setAttribute("d", d); fg.setAttribute("style", "fill:var(--sh-ink,#3c432e)"); svg.appendChild(fg);
+  return svg;
+};
+
 const C = window.SHELL_CFG;
 if (!C) return;
 const $ = (s, r) => (r || document).querySelector(s);
@@ -70,8 +213,8 @@ function iconize(){
 
 /* ---------- words ---------- */
 const W = {
-  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?", yourTurn:"your turn", paused:"paused", going:"the table keeps going while the menu is open", nextIn:"next in {t}", hr:"h", min:"m" },
-  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？", yourTurn:"轮到你了", paused:"已暂停", going:"菜单打开时，牌局仍在继续", nextIn:"{t}后更新", hr:" 小时", min:" 分钟" }
+  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?", yourTurn:"your turn", paused:"paused", going:"the table keeps going while the menu is open", nextIn:"next in {t}", hr:"h", min:"m", allLadders:"every ladder" },
+  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？", yourTurn:"轮到你了", paused:"已暂停", going:"菜单打开时，牌局仍在继续", nextIn:"{t}后更新", hr:" 小时", min:" 分钟", allLadders:"全部天梯" }
 };
 const lang = () => safe(C.lang, "en") === "zh" ? "zh" : "en";
 const w = (k) => W[lang()][k];
@@ -93,6 +236,21 @@ const keep = () => { try { localStorage.setItem(SKEY, JSON.stringify(store)); } 
 const L = C.ladder || null;
 const rungs = () => L ? L.rungs.map((r, i) => ({ d:r.d, i, name:pick(r.name), beaten:!!store.beaten[r.d] })) : [];
 const nextRung = () => { const rs = rungs(); return rs.find((r) => !r.beaten) || rs[rs.length - 1]; };
+/* rung names that all begin with the same "riichi · " say it once: [the shared part, the names without it] */
+const SEP = " \u00B7 ";
+function splitNames(names){
+  if (names.length < 2) return ["", names];
+  let pre = names[0]; for (const n of names) while (pre && n.indexOf(pre) !== 0) pre = pre.slice(0, -1);
+  const cut = pre.lastIndexOf(SEP);
+  if (cut < 1 || names.some((n) => n.length <= cut + SEP.length)) return ["", names];
+  return [pre.slice(0, cut), names.map((n) => n.slice(cut + SEP.length))];
+}
+/* every ladder the game has, when it has more than the one on the title (ladder.groups()) */
+function ladderGroups(){
+  const gs = L && typeof L.groups === "function" ? safe(() => L.groups(), null) : null;
+  if (!Array.isArray(gs) || !gs.length) return null;
+  return gs.map((g) => { const label = pick(g.label); return { label, rungs:(g.rungs || []).map((r, i) => { let name = pick(r.name); if (label && name.indexOf(label + SEP) === 0) name = name.slice(label.length + SEP.length); return { d:r.d, i, name, beaten:!!store.beaten[r.d] }; }) }; }).filter((g) => g.rungs.length);
+}
 function startRung(r){ store.pending = r.d; store.played = true; keep(); safe(() => L.start(r.d)); }
 const dropPending = () => { if (store.pending || store.last){ store.pending = null; store.last = null; keep(); } };   // any game started outside the ladder forgets the last rung too
 let mode = null;
@@ -134,6 +292,9 @@ function untilNext(){
 setInterval(() => { const n = $(".sh-nextin", title); if (n && mode === "title" && !document.hidden){ const t = untilNext(); if (n.textContent !== t) n.textContent = t; } }, 20000);
 document.addEventListener("visibilitychange", () => { const n = $(".sh-nextin", title); if (n && !document.hidden) n.textContent = untilNext(); });
 let titleSig = "";
+/* leave the title for the game's own setup screen, optionally pressing or scrolling to something there */
+function toOptions(tapSel, scrollSel){ dropPending(); setMode("options"); if (tapSel) tap(tapSel); const at = scrollSel && $(scrollSel); (at && vis(at) ? at : setup).scrollIntoView({ block:at ? "center" : "start" }); }
+SHELL.options = () => { if (mode === "game" || !vis(setup)) return false; if (mode !== "options") toOptions(null); return true; };
 function titleState(){
   const g = (sel) => { const b = sel && $(sel); return b && !b.closest(".hidden") ? b : null; };
   const resume = g(C.resume), daily = g(C.daily), first = C.first && vis($(C.first.wrap)) ? $(C.first.btn) : null;
@@ -142,7 +303,7 @@ function titleState(){
 }
 function drawTitle(){
   const s = titleState();
-  const sig = JSON.stringify([s.resumeT, s.dailyT, s.firstT, s.done, s.word, s.l, !!s.resume, !!s.daily, store.beaten, !!store.played]);
+  const sig = JSON.stringify([s.resumeT, s.dailyT, s.firstT, s.done, s.word, s.l, !!s.resume, !!s.daily, store.beaten, !!store.played, rungs().map((r) => r.d + "=" + r.name)]);
   if (sig === titleSig && title.firstChild) return;
   titleSig = sig;
   title.innerHTML = "";
@@ -175,10 +336,11 @@ function drawTitle(){
   }
   if (L){
     const lad = el("div", "sh-ladder"); main.appendChild(lad);
-    lad.appendChild(el("span", "sh-ladlbl", esc(cleared ? w("champion") : w("ladder"))));
-    for (const r of rungs()){
+    const rs = rungs(), [pre, shortNames] = splitNames(rs.map((r) => r.name));
+    lad.appendChild(el("span", "sh-ladlbl", esc((cleared ? w("champion") : w("ladder")) + (pre ? SEP + pre : ""))));
+    for (const r of rs){
       const open = r.beaten || r.i === nr.i;
-      const b = el("button", "sh-rung" + (r.beaten ? " beaten" : r.i === nr.i ? " next" : " locked"), (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(r.name) + "</span>");
+      const b = el("button", "sh-rung" + (r.beaten ? " beaten" : r.i === nr.i ? " next" : " locked"), (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(shortNames[r.i]) + "</span>");
       b.type = "button"; b.disabled = !open; b.setAttribute("aria-label", r.name + " — " + w(r.beaten ? "beaten" : open ? "next" : "locked"));
       if (open) b.addEventListener("click", () => startRung(r));
       lad.appendChild(b);
@@ -193,7 +355,6 @@ function drawTitle(){
   if (s.first && !firstUp){ const f = el("button", "sh-first", "<span>" + esc(w("first")) + "</span> <b>" + esc(s.firstT) + "</b>" + ic("go")); f.type = "button"; f.addEventListener("click", () => { dropPending(); setMode("options"); tap(s.first); }); main.appendChild(f); }
   const row = el("div", "sh-row"); title.appendChild(row);
   const small = (icon, label, fn) => { const b = el("button", "sh-small", ic(icon) + "<span>" + esc(label) + "</span>"); b.type = "button"; b.addEventListener("click", fn); row.appendChild(b); };
-  const toOptions = (tapSel, scrollSel) => { dropPending(); setMode("options"); if (tapSel) tap(tapSel); const at = scrollSel && $(scrollSel); (at && vis(at) ? at : setup).scrollIntoView({ block:at ? "center" : "start" }); };
   if (C.online || C.onlineAt) small("globe", w("online"), () => toOptions(C.online, C.onlineAt));
   if (C.learn) small("help", w("learn"), () => { dropPending(); setMode("options"); tap(C.learn); });
   small("bars", w("stats"), showStats);
@@ -211,10 +372,19 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideStats(
 function showStats(){
   let h = '<div class="sh-statscard" role="dialog" aria-label="' + esc(w("stats")) + '"><h2>' + esc(w("stats")) + "</h2>";
   if (L){
-    h += '<h3>' + esc(w("ladder")) + '</h3><ul class="sh-statsladder">';
-    const nr = nextRung();
-    for (const r of rungs()) h += '<li class="' + (r.beaten ? "beaten" : "") + '">' + (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(r.name) + "</span><em>" + esc(w(r.beaten ? "beaten" : r.i === nr.i ? "next" : "locked")) + "</em></li>";
-    h += '</ul><p class="sh-statsnote">' + esc(w("ladderHow")) + "</p>";
+    const nr = nextRung(), rs = rungs(), [pre, shortNames] = splitNames(rs.map((r) => r.name)), groups = ladderGroups();
+    h += '<h3>' + esc(w("ladder") + (pre ? SEP + pre : "")) + '</h3><ul class="sh-statsladder">';
+    for (const r of rs) h += '<li class="' + (r.beaten ? "beaten" : "") + '">' + (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(shortNames[r.i]) + "</span><em>" + esc(w(r.beaten ? "beaten" : r.i === nr.i ? "next" : "locked")) + "</em></li>";
+    h += "</ul>";
+    if (groups){                                   // one line per ladder: its name, a mark per rung, how many are beaten
+      h += '<h3>' + esc(w("allLadders")) + '</h3><ul class="sh-statsladder sh-statsgroups">';
+      for (const g of groups){
+        const done = g.rungs.filter((r) => r.beaten).length, here = g.rungs.length === rs.length && g.rungs.every((r, i) => r.d === rs[i].d);
+        h += '<li class="' + (done === g.rungs.length ? "beaten" : "") + (here ? " here" : "") + '" aria-label="' + esc(g.label + " — " + done + "/" + g.rungs.length + " " + w("beaten")) + '"><span>' + esc(g.label) + '</span><b aria-hidden="true">' + g.rungs.map((r) => r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>").join("") + "</b><em>" + done + "/" + g.rungs.length + "</em></li>";
+      }
+      h += "</ul>";
+    }
+    h += '<p class="sh-statsnote">' + esc(w("ladderHow")) + "</p>";
   }
   const rows = (L ? [[w("played"), store.games], [w("won"), store.wins]] : []).concat(safe(C.stats, []) || []);
   h += '<dl class="sh-statsrows">' + rows.map((r) => "<div><dt>" + esc(pick(r[0])) + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("") + "</dl>";
@@ -575,7 +745,9 @@ window.addEventListener("beforeunload", (e) => {
   e.preventDefault(); e.returnValue = "";
 });
 /* ---------- offline: keep the last good copy of the game on the device ---------- */
-if ("serviceWorker" in navigator && /^https:$/.test(location.protocol)) window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+/* https only. On a developer's own machine (localhost) it registers when the address carries ?sw=1, so it can be tested. */
+const swOK = location.protocol === "https:" || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]sw=1(&|$)/.test(location.search));
+if ("serviceWorker" in navigator && swOK) window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 
 /* ---------- touch ---------- */
 function buzz(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }

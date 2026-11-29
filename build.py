@@ -177,11 +177,26 @@ LIVE = """<script>
   var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
   document.getElementById("liveDeal").textContent=" #"+num;
   function get(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.json();});}
-  get("%s/top?g=14p&day="+(num-1)).then(function(j){
-    var top=j.rows&&j.rows[0]; if(!top)return;
-    document.getElementById("liveWin").textContent=top.name+" topped the 14 Points board with "+top.score+" pts.";
-    document.getElementById("liveWinRow").hidden=false;
-  }).catch(function(){});
+  /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
+  var ROWS=["liveWin","liveSj","liveMj"];
+  function show(id,text){
+    document.getElementById(id).textContent=text;
+    document.getElementById(id+"Row").hidden=false;
+    for(var i=0,first=true;i<ROWS.length;i++){
+      var row=document.getElementById(ROWS[i]+"Row"); if(row.hidden)continue;
+      row.querySelector(".k").textContent=first?"Yesterday":""; first=false;
+    }
+  }
+  function board(g,id,line){
+    get("%s/top?g="+g+"&day="+(num-1)).then(function(j){
+      var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
+      show(id,line(top));
+    }).catch(function(){});
+  }
+  function run(top){return top.streak>1?", "+top.streak+" days running":"";}
+  board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
+  board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
+  board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
   get("%s/public/latest.json").then(function(j){
     var e=j.latest; if(!e||!e.name)return;
     var meta=[]; if(e.category)meta.push(e.category);
@@ -338,6 +353,8 @@ def home(c):
     <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
     <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
     <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
+    <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
+    <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
     <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
   </ul>
 </div>
