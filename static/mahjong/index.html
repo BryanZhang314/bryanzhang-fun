@@ -2441,6 +2441,22 @@ const STR = {
   coCard:["learn by playing", "边打边学"], coCardSub:["a guided first hand, about two minutes", "带你打第一局，约两分钟"],
   coFirst:["Start by throwing what connects to nothing. Tap the marked tile twice.", "先打跟别的牌搭不上的。把标出的牌点两下。"], coSecond:["Same again: the marked tile helps least.", "一样：标出的牌用处最小。"], coMore:["Keep the runs, throw the marked tile.", "留顺子，打标出的牌。"],
   coLizhi:["You're one tile from winning. Tap lizhi.", "只差一张就和了。点立直。"], coLizhiOn:["Now tap the marked tile twice to declare it.", "现在把标出的牌点两下，宣告立直。"],
+  coFirst_race:["Race: four sets and a pair wins, in any shape. Throw what connects to nothing: tap the marked tile twice.", "竞速：四组加一对就和，什么牌型都行。先打搭不上的牌：把标出的牌点两下。"],
+  coCall_race:["That tile finishes a set. In race a call costs nothing: tap peng.", "这张能凑成一组。竞速里鸣牌没有任何损失：点碰。"],
+  coAfter_race:["Your peng is a finished set. Throw the marked tile.", "碰出来的就是一组。打标出的牌。"],
+  coFirst_hk:["Hong Kong needs 3 faan to win. One suit plus honors is Half Flush, 3 faan. Throw the marked tile.", "香港麻将要三番才能和。一门数牌加字牌是混一色，3番。打标出的牌。"],
+  coCall_hk:["A dragon peng is 1 faan. Calling only gives up Concealed Hand, 1 faan: tap peng.", "三元牌的碰是1番。鸣牌只少了门前清的1番：点碰。"],
+  coAfter_hk:["Half Flush 3 and the dragon 1: over the minimum. Throw the marked tile.", "混一色3番加白板1番，够三番了。打标出的牌。"],
+  coFirst_mcr:["Chinese Official needs 8 points to win. The same run in all three suits is Mixed Triple Chow, 8 points. Throw the marked tile.", "国标要8番才能和。三门同样的顺子是三色三同顺，8番。打标出的牌。"],
+  coCall_mcr:["This makes 2-3-4 in the third suit. Calling gives up Concealed Hand, 2 points, and the pattern alone is 8: tap chi.", "这张凑成第三门的二三四。鸣牌少了门前清的2番，三色三同顺本身就有8番：点吃。"],
+  coAfter_mcr:["Mixed Triple Chow is made: 8 points. Throw the marked tile.", "三色三同顺成了，8番。打标出的牌。"],
+  coScSwap:["Swap three: everyone passes three tiles of one suit. Your weakest three are picked. Tap pass.", "换三张：每家传出同一门的三张。最没用的三张已经选好，点确认。"],
+  coScVoid:["Void a suit: you can't win while you hold any of it. Give up the one you have fewest of.", "定缺：手里有缺门的牌就不能和。缺掉张数最少的那一门。"],
+  coFirst_sichuan:["Any complete hand without your void suit wins. Throw the marked tile.", "不含缺门的任何和牌型都能和。打标出的牌。"],
+  coCall_sichuan:["Sichuan has no chi, only peng and gang, and a call costs nothing: tap peng.", "四川麻将不能吃，只有碰和杠，鸣牌没有损失：点碰。"],
+  coAfter_sichuan:["Your peng is a finished set. Throw the marked tile.", "碰出来的就是一组。打标出的牌。"],
+  coScOut:["You won and were paid at once. Bloody battle: the other three play on until the wall is gone.", "你和了，分当场到手。血战到底：其余三家继续打，直到牌墙摸完。"],
+  coCallAny:["Another tile you could take. The marked button is the usual choice.", "这张也可以鸣。标出的按钮是通常的选择。"],
   coHu:["That's your tile. Tap hu!", "这就是你要的牌。点和！"], coZimo:["You drew it yourself. Tap zimo!", "自己摸到了。点自摸！"], coCall:["You could take this tile. Here, pass.", "这张可以鸣，这里先过。"],
   coEndWin:["That's a win. Each line above is a scoring pattern or a bonus, and they add up to the points.", "和了。上面每一行是一个役或宝牌，加起来就是点数。"], coEndDraw:["Nobody won this one. That happens a lot.", "这局没人和，这很常见。"], coEndLost:["Someone else got there first. That happens a lot.", "别人先和了，这很常见。"], coDone:["what just happened?", "刚才发生了什么？"],
   tk_lizhi_c1:["Lizhi! Come and get me.|Lizhi! No fear.|Here I come!", "立直！来吧。|立直！不怕。|我来了！"], tk_win_c1:["Ha! Got it!|That's how it's done!|Told you!", "哈！和了！|就是这样打！|我说吧！"], tk_dealin_c1:["Worth the risk.|Eh, I'd do it again.|Ouch. Still fun.", "值得一搏。|再来我还这么打。|哎哟，不过好玩。"],
@@ -4261,48 +4277,85 @@ function guidedWall(){
   for (let i = 0; i < 136; i++) if (slots[i] == null) slots[i] = rest.shift();
   const used = new Array(34).fill(0); return slots.map(k => k * 4 + used[k]++);
 }
+/* the other four games get the same kind of hand. each lesson is your 13 tiles, the tiles that come off the wall
+   from the first draw on, and the tile kind worth calling. the first opponent's discard (or, for chi, the
+   discard of the player before you) offers the call; taking it leaves you one away and the next discard wins.
+   passing it works too: a few draws later the hand is one away again without the call.
+   sichuan also fixes the three dummies' hands, so the swap hands you three tong and each dummy ends up without
+   a void-suit tile and keeps throwing what it draws. */
+const LESSON = {
+  race:{ n:136, hands:["23m 55p 78p 345s 77s 9m 1z"], draws:"6p 5p 4m 3z 1m 7s 6z 7z 2z 4z", call:13 },
+  hk:{ n:144, hands:["123456m 78m 99m 55z 2p"], draws:"3s 5z 6m 1z 5z 9m 2z 3z 4z 6z", call:31 },
+  mcr:{ n:144, hands:["234m 234p 23s 67p 99s 3z"], draws:"4z 2z 6z 4s 8p 7z 5z 4s 1z 1z", call:21 },
+  sichuan:{ n:108, hands:["234m 567m 88m 44p 159s", "11199m 111p 11223s", "333m 33399p 77788s", "14449m 267p 33446s"], draws:"9m 4p 8p 6s 5p 8m 2s 6s 9s 9s", call:12, rnd:() => 0 } };
+function lessonWall(L){
+  const suited = L.n === 144 ? 136 : L.n, kinds = L.n === 108 ? 27 : 34, slots = new Array(suited).fill(null);
+  L.hands.forEach((h, s) => parseKinds(h).forEach((k, i) => { slots[s * 13 + i] = k; }));
+  parseKinds(L.draws).forEach((k, i) => { slots[52 + i] = k; });
+  const left = new Array(34).fill(0); for (let k = 0; k < kinds; k++) left[k] = 4;
+  for (const k of slots) if (k != null) left[k]--;
+  const rest = []; for (const k of [27, 28, 29, 30, 31, 32, 33, 0, 8, 9, 17, 18, 26]) while (left[k] > 0){ rest.push(k); left[k]--; }
+  for (let k = 0; k < kinds; k++) while (left[k] > 0){ rest.push(k); left[k]--; }
+  for (let i = 0; i < suited; i++) if (slots[i] == null) slots[i] = rest.shift();
+  const used = new Array(34).fill(0), wall = slots.map(k => k * 4 + used[k]++);
+  for (let i = suited; i < L.n; i++) wall.push(i);            // bonus tiles sit at the far end, out of the lesson's way
+  return wall;
+}
 function coachLine(q){
   if (!q) return "";
-  const o = q.data.options, st = q.data.st;
-  if (q.kind === "call") return t(o.ron ? "coHu" : "coCall");
+  const o = q.data.options, st = q.data.st, g = st.rule || "riichi";
+  if (q.kind === "swap") return t("coScSwap");
+  if (q.kind === "void") return t("coScVoid");
+  if (q.kind === "call") return t(o.ron ? "coHu" : g === "riichi" ? "coCall" : q.lesson ? "coCall_" + g : "coCallAny");
   if (o.tsumo) return t("coZimo");
+  if (g !== "riichi") return t(st.melds[st.seat].length && st.drawn == null ? "coAfter_" + g : st.ponds[st.seat].length === 0 ? "coFirst_" + g : "coMore");
   if (G.lizhiMode) return t("coLizhiOn");
   if (o.riichi.length) return t("coLizhi");
   const n = st.ponds[st.seat].length;
   return t(n === 0 ? "coFirst" : n === 1 ? "coSecond" : "coMore");
 }
 async function startGuided(){
-  const run = ++G.run, cn = t("cpuNames").split(",");
-  const M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map(n => ({ name:n, type:"cpu", diff:"dummy" }))], { length:"east", firstDealer:0 });
+  const run = ++G.run, cn = t("cpuNames").split(","), game = GAMES.includes(S.game) ? S.game : "riichi", L = LESSON[game] || null;
+  const M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map(n => ({ name:n, type:"cpu", diff:"dummy" }))], { length:"east", firstDealer:0, rule:game });
   M.id = Date.now(); M.stats = newStats(); recReset(M.id);
   Object.assign(G, { M, me:0, asking:null, sel:null, lizhiMode:false, lastDiscard:null, online:false, guest:false, spectator:false, endSum:null, setupStep:null, setupMsg:"", log:[], guided:true, session:null });
   $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); syncMusic();
   const io = {
-    ev(name, d){ if (run !== G.run) return; if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); } if (name === "riichi") snd("lizhi"); if (name === "deal") G.lastDiscard = null; renderAll(); },
-    delay(kind){ if (run !== G.run) return new Promise(() => {}); return new Promise(r => setTimeout(r, { deal:500, draw:200, discard:520, call:600 }[kind] || 200)); },
+    ev(name, d){ if (run !== G.run) return;
+      if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); logAdd(t("logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }
+      if (name === "call"){ G.lastDiscard = null; snd(d.type === "pon" ? "peng" : d.type === "chi" ? "chi" : "gang"); logAdd(t("logCall", { n:nameOf(d.seat), c:t(d.type === "pon" ? "aPeng" : d.type === "chi" ? "aChi" : "aGang"), t:tileName(kindOf(d.id)) })); }
+      if (name === "kan") snd("gang");
+      if (name === "win"){ G.lastDiscard = null; logAdd(d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })); }
+      if (name === "riichi") snd("lizhi"); if (name === "deal") G.lastDiscard = null; renderAll(); },
+    // once you have won a sichuan hand the other three play the wall out quickly
+    delay(kind){ if (run !== G.run) return new Promise(() => {}); const out = M.R && M.R.out && M.R.out[0] && kind !== "win"; return new Promise(r => setTimeout(r, out ? 35 : { deal:500, draw:200, discard:520, call:600, win:900 }[kind] || 200)); },
     humanSeat(s){ return s === 0; },
     ask(seat, kind, data){
       if (run !== G.run) return new Promise(() => {});
-      if (kind === "call" && !data.options.ron) return Promise.resolve(null);      // the lesson is a closed hand: calls are passed for you
+      if (kind === "call" && !data.options.ron && !L) return Promise.resolve(null);      // the riichi lesson is a closed hand: calls are passed for you
       return new Promise(resolve => {
-        G.asking = { seat, kind, data, resolve }; G.sel = null; G.lizhiMode = false; G.hint = null;
+        G.asking = { seat, kind, data, resolve }; G.sel = null; G.lizhiMode = false; G.hint = null; G.swapSel = [];
         const o = data.options;
+        if (kind === "swap"){ const pool = data.st.hand.slice(); for (const k of chooseSwapSichuan(pool.map(kindOf))){ const i = pool.findIndex(id => kindOf(id) === k); if (i >= 0) G.swapSel.push(pool.splice(i, 1)[0]); } renderAll(); return; }
+        if (kind === "void"){ renderAll(); return; }
         if (kind === "turn" && data.st.riichi[seat] && !o.tsumo && !o.ankan.length){ setTimeout(() => { if (G.asking && G.asking.resolve === resolve) answer({ type:"discard", id:o.discards[0] }); }, 500); renderAll(); return; }
         // the coach always shows the suggestion: the tile to tap is marked
         const r = kind === "turn" ? AI.suggestTurn(data.st, o) : AI.suggestCall(data.st, o, data.tile, data.from);
+        // the lesson's own call: the tile the hand was dealt to take
+        if (kind === "call" && L && !o.ron && kindOf(data.tile) === L.call && (o.pon || o.chi.length)){ r.action = o.pon ? { type:"pon" } : { type:"chi", pair:o.chi[0] }; r.why = null; G.asking.lesson = true; }
         G.hint = { action:r.action, text:whyText(r.why, r.action), goal:null, coach:true };
         if (kind === "turn" && r.action && r.action.type === "discard" && !(o.riichi.length && r.action.riichi)) G.sel = null;
         renderAll();
       });
     } };
   renderAll();
-  const sum = await playHand(M, io, { wall:guidedWall() });
+  const sum = await playHand(M, io, L ? { wall:lessonWall(L), rnd:L.rnd } : { wall:guidedWall() });
   if (run !== G.run) return;
   snd(sum.type === "draw" ? "liuju" : "win");
   await showHandEnd(sum);
   if (run !== G.run) return;
   G.run++; G.M = null; G.guided = false; MUSIC.stop();
-  G.setupMsg = ""; renderSetup(); openLearn("how"); LEARN.step = 4; renderLearn();
+  G.setupMsg = ""; renderSetup(); openLearn("how"); LEARN.step = game === "riichi" ? 4 : 0; renderLearn();
 }
 
 /* ================= TABLE (solo) =================
@@ -4366,7 +4419,7 @@ function renderSetup(){
     r.innerHTML = esc(t("onRejoin", { c:sid.code })) + "<span>" + esc(t("onRejoinSub")) + "</span>";
     r.addEventListener("click", () => joinRoom(sid.code, sid).catch(() => { netForget(); G.setupMsg = t("onNoRoom"); renderSetup(); })); ch.appendChild(r);
   }
-  if (S.game === "riichi"){ const r = document.createElement("button"); r.className = "choice"; r.id = "chGuided"; r.innerHTML = esc(t("coCard")) + "<span>" + esc(t("coCardSub")) + "</span>"; r.addEventListener("click", startGuided); ch.appendChild(r); }
+  { const r = document.createElement("button"); r.className = "choice"; r.id = "chGuided"; r.innerHTML = esc(t("coCard") + " · " + t("g_" + S.game)) + "<span>" + esc(t("coCardSub")) + "</span>"; r.addEventListener("click", startGuided); ch.appendChild(r); }
   if (S.game === "riichi"){ const ds = pzLoad(), today = ds.date === pzToday() && ds.ans ? ds.ans : null, r = document.createElement("button"); r.className = "choice"; r.id = "chDaily";
     r.innerHTML = esc(t("pzTitle")) + "<span>" + esc(today && today.every(Boolean) ? t("pzSubDone", { k:today.filter(a => a.ok).length, n:today.length }) : t("pzSub")) + (pzLive(ds) ? " · " + esc(t("pzStreak", { n:pzLive(ds) })) : "") + "</span>";
     r.addEventListener("click", openDaily); ch.appendChild(r); }
@@ -4627,6 +4680,7 @@ function renderDock(){
       } }
   }
   if (G.guided && q) msg = '<span class="coach">' + esc(coachLine(q)) + "</span>";
+  else if (G.guided && R.out && R.out[me]) msg = '<span class="coach">' + esc(t("coScOut")) + "</span>";
   st.innerHTML = G.hint && !G.hint.coach ? "" : msg;
   const pth = $("paths"); if (pth) pth.innerHTML = G.spectator || !R.hands[me].length ? "" : ruleOf(M).riichi ? (R.riichi[me] ? "" : pathsHtml(R, M, me)) : ruleOf(M).targets ? aimsHtml(R, M, me) : "";
   // the hint floats up over the bottom of the table, so the hand stays where it is
