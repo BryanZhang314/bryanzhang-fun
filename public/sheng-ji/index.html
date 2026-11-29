@@ -668,7 +668,28 @@ function trickWinner(plays, ctx){
 }
 /* bottom multiplier = 2^(pairs in the winning combination); a follower can
    only win by matching the lead's shape, so the lead's pair count is used */
-function bottomMultiplier(leadCards, ctx){ return Math.pow(2, classifyLead(leadCards, ctx).pairs); }
+function bottomMultiplier(leadCards, ctx, rules){
+  const pairs = classifyLead(leadCards, ctx).pairs;
+  if (rules && rules.kittyPair && !pairs) return 0;                     // house rule: a single card doesn't capture the kitty
+  return rules && rules.kittyCap ? Math.min(2, Math.pow(2, pairs)) : Math.pow(2, pairs);   // house rule: double at most
+}
+/* ---------- house rules (table variations; a match carries the ones in play as
+   M.rules, each round as R.rules; null = the standard game) ----------
+     noThrow   : a lead is one card, one pair or one tractor (甩牌 not allowed)
+     kittyCap  : a captured kitty counts double at most (no ×4, ×8 for tractors)
+     kittyPair : the last trick must be won with a pair or better to capture the kitty */
+const RULE_KEYS = ["noThrow", "kittyCap", "kittyPair"];
+const rulesOn = (rules) => rules ? RULE_KEYS.filter(k => rules[k]) : [];
+/* the strongest single part of a set of cards: longest tractor, else highest pair, else highest card */
+function bestPart(cards, ctx){
+  const d = decompose(cards, ctx);
+  if (d.tractors.length) return d.tractors.slice().sort((a, b) => b.len - a.len || b.top - a.top)[0].cards;
+  if (d.pairs.length) return d.pairs.slice().sort((a, b) => b.v - a.v)[0].cards;
+  return d.singles.slice().sort((a, b) => b.v - a.v)[0].cards;
+}
+const isThrow = (cards, ctx) => { const l = cards && cards.length > 1 ? classifyLead(cards, ctx) : null; return !!l && l.type === "throw"; };
+/* a lead under the rules in play: with "no throws", a throw is cut down to its best part */
+function ruleLead(cards, ctx, rules){ return rules && rules.noThrow && isThrow(cards, ctx) ? bestPart(cards, ctx) : cards; }
 /* level change table (Section 3.6), extended by Bryan: every 40 points past 80 is another level */
 function levelResult(oppPts){
   if (oppPts <= 0) return { side:"decl", d:3 };
@@ -1564,10 +1585,16 @@ const AI = (() => {
     for (const c of st.hand) mix(c.id + 1); for (const p of st.trick) for (const c of p.cards) mix(c.id + 1000); mix(st.playedIds.length); mix(st.seat);
     let a = h; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const saved = Math.random; Math.random = rng;
-    try { return st.trick.length ? follow("hard", s2) : lead("hard", s2); } finally { Math.random = saved; }
+    try { return st.trick.length ? follow("hard", s2) : leadByRules("hard", s2); } finally { Math.random = saved; }
+  }
+  /* house rules: a lead that would be a throw becomes its best part (and the reason follows) */
+  function leadByRules(diff, st){
+    const cards = lead(diff, st), out = ruleLead(cards, st.ctx, st.rules);
+    if (out !== cards && WHY === "whyThrow") WHY = "whyBoss";
+    return out;
   }
   const lastWhy = () => WHY;
-  return { revealDuringDeal, revealAtEnd, anti, forcedCall, bury, lead, follow, suggest, lastWhy, legalFollow, followCandidates, unseen, fuzzyUnseen, isBossPart,
+  return { revealDuringDeal, revealAtEnd, anti, forcedCall, bury, lead:leadByRules, follow, suggest, lastWhy, legalFollow, followCandidates, unseen, fuzzyUnseen, isBossPart,
     // for the round review
     rv:{ sampleHands, simFollow, feedFollow, discardFollow, uniqPlays, futureCost, lowLead, keepMap } };
 })();
@@ -1624,7 +1651,7 @@ async function playRound(M, io, opts){
     round:M.round, level, trump:null, declarer:keeper0, declTeam:keeper0 == null ? null : keeper0 % 2, caller:null,
     hands:[[], [], [], []], bottom:[], buried:[], playedIds:[], tricks:[],
     oppPts:0, antis:[], reveal:null, forced:null, trumpCards:[], voids:[new Set(), new Set(), new Set(), new Set()],
-    trick:[], leader:null, dealStart,
+    trick:[], leader:null, dealStart, rules:M.rules || null,
   };
   M.R = R;
   const ctx = () => ({ level:R.level, trump:R.trump });
@@ -1839,6 +1866,7 @@ async function playTricks(M, R, io){
           cards = AI.lead(M.players[seat].diff, st);
           await io.delay("play");   // a failed computer throw is handled below like anyone's
         }
+        cards = ruleLead(cards, ctx(), R.rules);   // house rule "no throws": never more than one part
         let v = validateLead(cards, otherHands(R, seat), ctx());
         if (!v.ok && v.why === "throw"){
           // failed throw: the attempt is shown, and only the smallest beatable part is led
@@ -1879,16 +1907,18 @@ async function playTricks(M, R, io){
   const bottomPts = sumPts(R.buried);
   let bottomAward = 0, mult = 1;
   if (last.winner % 2 !== R.declTeam){
-    mult = bottomMultiplier(last.plays[0].cards, ctx());
+    mult = bottomMultiplier(last.plays[0].cards, ctx(), R.rules);
     bottomAward = bottomPts * mult;
     R.oppPts += bottomAward;
   }
+  const plainMult = last.winner % 2 !== R.declTeam ? bottomMultiplier(last.plays[0].cards, ctx()) : mult;
   const res = levelResult(R.oppPts);
   const upTeam = res.side === "decl" ? R.declTeam : 1 - R.declTeam;
   const before = M.levels[upTeam];
   const after = before + res.d;
   const summary = { round:M.round, declarer:d, caller:R.caller, forced:R.forced, declTeam:R.declTeam, level:R.level, trump:R.trump,
     oppPts:R.oppPts, bottomPts, mult, bottomAward, lastWinner:last.winner, upTeam, d:res.d, before, after };
+  if (mult !== plainMult) summary[mult ? "kittyCapped" : "kittyVoid"] = true;   // a house rule changed what the kitty paid
   M.history.push(summary);
   // you must play A (Bryan, Nov 10): jumps stop at A; the match is won only
   // by the team that keeps the bottom at A and wins that round
@@ -1923,6 +1953,7 @@ function restoreRound(o){
 }
 async function resumeRound(M, snap, io){
   const R = restoreRound(snap);
+  R.rules = M.rules || null;
   M.R = R;
   io.ev("resumed", { R });
   return playTricks(M, R, io);
@@ -1936,7 +1967,7 @@ function aiState(R, seat){
     buried:seat === R.declarer ? R.buried : null,
     declarer:R.declarer, declTeam:R.declTeam, voids:R.voids,
     round:R.round, tricks:R.tricks, trumpCards:R.trumpCards || [], caller:R.caller,
-    counts:R.counts || R.hands.map(h => h.length), oppPts:R.oppPts || 0,
+    counts:R.counts || R.hands.map(h => h.length), oppPts:R.oppPts || 0, rules:R.rules || null,
   };
 }
 
@@ -1978,7 +2009,7 @@ const REVIEW = (() => {
         const chosen = k === 0 && T.attempted ? cs(T.attempted) : cs(p.ids);
         out.push({ t, k, seat, ctx, hand:cs(T.hands[seat]), trick, after, laterHands:after.map(s => cs(T.hands[s])),
           playedIds:R.playedIds.slice(0, T.playedN), voids:voids.map(v => new Set(v)), counts, chosen, actualPlay:cs(p.ids),
-          threwFailed:k === 0 && !!T.attempted, winner:T.winner, pts:T.pts, last:t === R.playLog.length - 1, oppBefore:T.oppPts });
+          threwFailed:k === 0 && !!T.attempted, winner:T.winner, pts:T.pts, last:t === R.playLog.length - 1, oppBefore:T.oppPts, rules:R.rules || null });
         // a follower who showed out of the led suit is known void from here on
         if (k > 0 && p.ids.map(id => CARDS[id]).filter(c => effSuit(c, ctx) === lead.eff).length < lead.n) voids[seat].add(lead.eff);
       });
@@ -2029,7 +2060,7 @@ const REVIEW = (() => {
     const w = trick[trickWinner(trick, ctx)].seat;
     let pts = trick.reduce((a, p) => a + sumPts(p.cards), 0);
     // the last trick also decides the kitty
-    if (D.last && w % 2 !== declTeam) pts += kittyPts * Math.pow(2, classifyLead(trick[0].cards, ctx).pairs);
+    if (D.last && w % 2 !== declTeam) pts += kittyPts * bottomMultiplier(trick[0].cards, ctx, D.rules);
     return { w, pts, threwOk, play };
   }
   function value(D, o, res, declTeam){
@@ -2057,7 +2088,7 @@ const REVIEW = (() => {
       }
       // hindsight: the chosen play uses what really happened; others are replayed against the real hands
       let h;
-      if (oi === 0) h = { w:D.winner, pts:D.pts + (D.last && D.winner % 2 !== declTeam ? kittyPts * Math.pow(2, classifyLead(D.k === 0 ? D.actualPlay : D.trick[0].cards, D.ctx).pairs) : 0), threwOk:D.threwFailed ? false : null };
+      if (oi === 0) h = { w:D.winner, pts:D.pts + (D.last && D.winner % 2 !== declTeam ? kittyPts * bottomMultiplier(D.k === 0 ? D.actualPlay : D.trick[0].cards, D.ctx, D.rules) : 0), threwOk:D.threwFailed ? false : null };
       else h = playOut(D, o, D.laterHands, declTeam, kittyPts);
       return { o, ev:n ? ev / n : -99, pWin:n ? wins / n : 0, thr:thrN ? thrOk / thrN : null,
         hv:h ? value(D, o, h, declTeam) : -99, hWin:h ? h.w % 2 === D.seat % 2 : false, hPts:h ? h.pts : 0 };
@@ -2548,6 +2579,15 @@ const STR = {
   phaseLastCall:["last call: anyone can still declare…", "最后亮主机会……"], phaseOvertrump:["overtrump round: anyone with a stronger pair can overtrump…", "反主：有更大对子的可以反……"],
   sentWait:["sent — waiting for the table…", "已出牌，等待中……"], rejected:["the table didn't accept that — try again.", "这步没有被接受，请再试一次。"],
   hostLeft:["the host ended the game.", "房主结束了游戏。"],
+  volLow:["low", "小"], volFull:["full", "大"],
+  houseRules:["house rules", "房规"], hrNote:["all off is the standard game.", "全关就是标准玩法。"], hrLadder:["with a house rule on, matches don't count for the ladder.", "开了房规的比赛不计入天梯。"],
+  hrNoThrow:["no throws", "不许甩牌"], hrNoThrowSub:["a lead is one card, one pair or one chain.", "首出只能是单张、一对或一条拖拉机。"],
+  hrKittyCap:["kitty ×2 at most", "抠底最多翻倍"], hrKittyCapSub:["a captured kitty never counts more than double.", "抠底最多只翻一倍。"],
+  hrKittyPair:["kitty needs a pair", "单张不抠底"], hrKittyPairSub:["winning the last trick with a single card doesn't capture the kitty.", "最后一轮用单张赢，不算抠底。"],
+  lgRoundHR:["round {r}: playing {l}{who}. house rules: {x}.", "第{r}局：打{l}{who}。房规：{x}。"], hrLobby:["house rules: {x}", "房规：{x}"],
+  pNoThrow:["house rule: no throws. lead one card, one pair or one chain.", "房规：不许甩牌。请出单张、一对或一条拖拉机。"],
+  reKittyVoid:["house rule: the last trick was won with a single card, so the kitty stays buried.", "房规：最后一轮是单张赢的，底牌不算。"], reKittyCapped:["house rule: the kitty counts double at most.", "房规：抠底最多翻倍。"],
+  lgKittyVoid:["house rule: a single card doesn't capture the kitty.", "房规：单张不抠底。"],
   kickedMsg:["the host removed you from the room.", "房主把你移出了房间。"], removeGuest:["remove", "移出"], removeSure:["remove {n}? tap again", "移出{n}？再点一次"],
   lgLeft:["{n} left the room.", "{n}离开了房间。"], lgLeftCpu:["a computer plays for {n} now.", "现在由电脑替{n}打。"], leftWait:["{n} left the room.", "{n}离开了房间。"],
   takeoverLeft:["{n} left — let a computer play for them", "{n}走了，让电脑替他打"], leftTag:["left", "已离开"], watcherTag:["watching", "观战"], takeover:["let a computer play for {n}", "让电脑替{n}打"],
@@ -2585,6 +2625,8 @@ const S = { matchLen:"full", lang:"en", fit:true, back:"2025", sound:true, music
   soloName:"", passSeats:[{ type:"human", name:"" }, { type:"cpu", name:"" }, { type:"human", name:"" }, { type:"cpu", name:"" }],
   cpuNames:["", "", "", ""], cpuDiff:["medium", "easy", "medium", "hard"], tutSeen:false, fourColor:false, bigText:false,
   talk:true,            // the computers' table talk
+  hrNoThrow:false, hrKittyCap:false, hrKittyPair:false,   // house rules: all off = the standard game
+  soundVol:2, musicVol:2, // 0 off · 1 low · 2 full. S.sound / S.music are kept as "is it on" (older saves have only those)
   nLead:0, nFollow:0 }; // leads / follows played so far, up to 3 each: the first few get a plain "how" hint
 function loadSettings(){
   try { const o = JSON.parse(localStorage.getItem(SKEY) || "{}") || {};
@@ -2594,10 +2636,18 @@ function loadSettings(){
     if (!Array.isArray(S.cpuNames) || S.cpuNames.length !== 4) S.cpuNames = ["", "", "", ""];
     S.cpuNames = S.cpuNames.map(n => OLD_DEFAULTS.includes(String(n || "").trim()) ? "" : String(n || ""));
     if (!Array.isArray(S.cpuDiff) || S.cpuDiff.length !== 4 || S.cpuDiff.some(d => !CPU_NAMES[d])) S.cpuDiff = ["medium", "easy", "medium", "hard"];
+    // a save from before the volume steps: on was full, off was off
+    const step = (v, on) => typeof v === "number" && [0, 1, 2].includes(v) ? v : on ? 2 : 0;
+    S.soundVol = step(o.soundVol, S.sound); S.musicVol = step(o.musicVol, S.music);
+    S.sound = S.soundVol > 0; S.music = S.musicVol > 0;
   } catch(e){}
   LANG = S.lang === "zh" ? "zh" : "en";
 }
 function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch(e){} }
+/* the house rules a new match starts with (null when none is on) */
+function rulesFromSettings(){ const r = {}; for (const k of RULE_KEYS) if (S["hr" + k[0].toUpperCase() + k.slice(1)]) r[k] = true; return rulesOn(r).length ? r : null; }
+const ruleName = (k) => t("hr" + k[0].toUpperCase() + k.slice(1));
+const rulesText = (rules) => rulesOn(rules).map(ruleName).join(LANG === "zh" ? "、" : ", ");
 function loadMatchSave(){ try { const m = JSON.parse(localStorage.getItem(MKEY) || "null"); return m && m.players && m.levels ? m : null; } catch(e){ return null; } }
 const OKEY = "shengji-host-v1";
 function saveMatch(snap){
@@ -2607,7 +2657,7 @@ function saveMatch(snap){
     if (!G.M || G.M.winner != null || G.M.over){ localStorage.removeItem(MKEY); return; }
     const M = G.M;
     // snap = the round in progress, saved at the start of each trick (mid-round resume)
-    localStorage.setItem(MKEY, JSON.stringify({ oneRound:!!M.oneRound, players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null }));
+    localStorage.setItem(MKEY, JSON.stringify({ oneRound:!!M.oneRound, rules:M.rules || null, players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null }));
   } catch(e){}
 }
 function clearMatchSave(){ if (G.M && G.M.guided) return; try { if (G.online && !G.guest) localStorage.removeItem(OKEY); else localStorage.removeItem(MKEY); } catch(e){} }
@@ -2615,7 +2665,7 @@ function clearMatchSave(){ if (G.M && G.M.guided) return; try { if (G.online && 
 function saveHost(snap){
   if (!G.M || G.M.winner != null){ localStorage.removeItem(OKEY); return; }
   const M = G.M;
-  localStorage.setItem(OKEY, JSON.stringify({ players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null,
+  localStorage.setItem(OKEY, JSON.stringify({ rules:M.rules || null, players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null,
     net:{ relay:NET.relay, code:NET.code, token:NET.token, seats:NET.seats, guests:NET.guests, watchers:NET.watchers || {}, after:NET.after, askSeq:NET.askSeq }, ts:Date.now() }));
 }
 function loadHostSave(){ try { const o = JSON.parse(localStorage.getItem(OKEY) || "null"); return o && o.net && o.players && Date.now() - o.ts < 11 * 3600e3 ? o : null; } catch(e){ return null; } }
@@ -2623,6 +2673,25 @@ function forgetHostSave(){ try { localStorage.removeItem(OKEY); } catch(e){} }
 
 /* ---------- audio (webaudio, no files) ---------- */
 let actx = null;
+/* two buses: sounds and music each pass through their own gain node, which is
+   where off / low / full is set */
+const VOL_STEPS = [0, 0.35, 1];
+let busSfx = null, busMusic = null;
+function audioBus(isMusic){
+  if (!busSfx || busSfx.context !== actx){
+    busSfx = actx.createGain(); busMusic = actx.createGain();
+    busSfx.connect(actx.destination); busMusic.connect(actx.destination);
+    applyVolume();
+  }
+  return isMusic ? busMusic : busSfx;
+}
+function applyVolume(){ try { if (busSfx){ busSfx.gain.value = VOL_STEPS[S.soundVol] || 0; busMusic.gain.value = VOL_STEPS[S.musicVol] || 0; } } catch(e){} }
+function setVolume(which, v){
+  v = Math.max(0, Math.min(2, Math.round(+v) || 0));
+  if (which === "music"){ S.musicVol = v; S.music = v > 0; applyVolume(); if (S.music && G.M) startMusic(); else stopMusic(); }
+  else { S.soundVol = v; S.sound = v > 0; applyVolume(); }
+}
+const volLabel = (v) => t(["off", "volLow", "volFull"][v] || "off");
 function tone(f, dur, delay, vol, type, isMusic){
   if (isMusic ? !S.music : !S.sound) return;
   try {
@@ -2633,7 +2702,7 @@ function tone(f, dur, delay, vol, type, isMusic){
     o.type = type || "sine"; o.frequency.value = f;
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.02);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + (dur || 0.12));
-    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + (dur || 0.12) + 0.05);
+    o.connect(g); g.connect(audioBus(!!isMusic)); o.start(t0); o.stop(t0 + (dur || 0.12) + 0.05);
   } catch(e){}
 }
 const sndCard = () => tone(380 + Math.random() * 60, 0.05, 0, 0.05, "triangle");
@@ -2659,10 +2728,10 @@ const PHRASES = [
 const BASS = [[98.00, 146.83], [82.41, 123.47], [130.81, 196.00], [146.83, 220.00]];   // G, Em, C, D
 const EIGHTH = 0.36;
 let musicTimer = null, musicBar = 0;
-function pluck(f, delay, len, vol){
+function pluck(f, delay, len, vol, sfx){   // sfx: a jingle, which is a sound, not the music
   const d = Math.max(0.5, len * EIGHTH * 1.6);
-  tone(f, d, delay, vol, "triangle", true);
-  tone(f * 2, d * 0.5, delay, vol * 0.25, "sine", true);       // a little brightness
+  tone(f, d, delay, vol, "triangle", !sfx);
+  tone(f * 2, d * 0.5, delay, vol * 0.25, "sine", !sfx);       // a little brightness
 }
 function musicTick(){
   const phrase = PHRASES[Math.floor(musicBar / 2) % PHRASES.length], bar = phrase[musicBar % 2];
@@ -2687,10 +2756,11 @@ function wakeAudio(){
   } catch(e){ actx = null; }
   if (S.music && G.M && !document.hidden){ stopMusic(); startMusic(); }
 }
-// jingles in the same scale: up for a win, down for a loss, a plain pair for a tie
-const jingleUp = () => { ["G4", "A4", "B4", "D5", "E5"].forEach((n, i) => pluck(NOTE[n], i * 0.12, 1, 0.07)); pluck(NOTE.G5, 0.62, 4, 0.08); };
-const jingleDown = () => { ["E5", "D5", "B4", "A4"].forEach((n, i) => pluck(NOTE[n], i * 0.17, 1, 0.065)); pluck(NOTE.E4, 0.72, 4, 0.06); tone(98, 0.9, 0.72, 0.04, "sine", true); };
-const jingleFlat = () => { pluck(NOTE.D5, 0, 2, 0.06); pluck(NOTE.D5, 0.24, 3, 0.06); };
+// jingles in the same scale: up for a win, down for a loss, a plain pair for a tie.
+// they are sounds: they follow the sound setting, not the music setting
+const jingleUp = () => { ["G4", "A4", "B4", "D5", "E5"].forEach((n, i) => pluck(NOTE[n], i * 0.12, 1, 0.07, true)); pluck(NOTE.G5, 0.62, 4, 0.08, true); };
+const jingleDown = () => { ["E5", "D5", "B4", "A4"].forEach((n, i) => pluck(NOTE[n], i * 0.17, 1, 0.065, true)); pluck(NOTE.E4, 0.72, 4, 0.06, true); tone(98, 0.9, 0.72, 0.04, "sine", false); };
+const jingleFlat = () => { pluck(NOTE.D5, 0, 2, 0.06, true); pluck(NOTE.D5, 0.24, 3, 0.06, true); };
 
 /* ---------- game state ---------- */
 const G = {
@@ -2724,6 +2794,7 @@ function resolveTok(v){
     case "lvl": return LEVEL_NAMES[v.l];
     case "name": return nameOf(v.seat);
     case "cards": return v.ids.map(id => cardText(CARDS[id])).join(" ");
+    case "rules": return rulesText(v.r);
   }
   return "";
 }
@@ -2797,7 +2868,7 @@ function onEvent(type, d){
     case "roundStart":
       TALK.voiceAt = -9;
       G.lastTrick = null; G.dealing = true; G.feltMsg = ""; G.roundOver = false; G.skip = false; G.endInfo = null; G.dealFlags = []; G.dealAntis = []; G.phase = null; // a ⏩ tap in the last round must not fast-forward the next round's deal (Buttguy, Nov 11)
-      logMsg("lgRound", { r:G.M.round, l:tokLvl(r.level), who:G.M.declTeam == null ? "" : tokKey("lgRoundWho", { t:tokTeam(G.M.declTeam) }) });
+      logMsg(rulesOn(G.M.rules).length ? "lgRoundHR" : "lgRound", Object.assign({ r:G.M.round, l:tokLvl(r.level), who:G.M.declTeam == null ? "" : tokKey("lgRoundWho", { t:tokTeam(G.M.declTeam) }) }, rulesOn(G.M.rules).length ? { x:{ t:"rules", r:G.M.rules } } : {}));
       renderAll(); break;
     case "deal": if (!G.skip) renderFelt(); break;
     case "dealt": G.skip = false; G.dealing = false; renderAll(); break;
@@ -2940,7 +3011,7 @@ function renderTop(){
   $("tipsBtnGame").textContent = t("tips");
   $("glossBtnGame").textContent = t("glossary");
   $("fitBtn").textContent = S.fit ? t("fitOn") : t("fitOff");
-  $("musicBtn").textContent = "♪ " + (S.music ? t("on") : t("off"));
+  $("musicBtn").textContent = "♪ " + volLabel(S.musicVol);
   $("musicBtn").title = t("music");
   $("gearBtn").innerHTML = "⚙<span class='wide'> " + esc(t("settings")) + "</span>";
   $("gearBtn").title = t("settings");
@@ -3420,6 +3491,7 @@ function tryPlay(){
   if (a.kind === "lead"){
     const v = validateLead(picked, otherHands(r, seat), ctx);
     if (!v.ok && v.why === "mixed"){ G.msg = t("pMixed"); G.msgWarn = true; sndBad(); renderDock(); return; }
+    if (G.M.rules && G.M.rules.noThrow && isThrow(picked, ctx)){ G.msg = t("pNoThrow"); G.msgWarn = true; sndBad(); renderDock(); return; }
     // a failed throw still goes to the table: the flow plays only the smallest beatable part
   } else {
     const lead = a.data.lead;
@@ -3461,6 +3533,8 @@ function showPeek(){
 /* ---------- settings panel ---------- */
 function segHtml(id, opts, cur){ return '<div class="seg" id="' + id + '">' + opts.map(([v, l]) => '<button data-v="' + v + '"' + (String(cur) === String(v) ? ' class="on"' : "") + ">" + esc(l) + "</button>").join("") + "</div>"; }
 function backsHtml(){ return '<div class="backs">' + BACKS.map(b => '<button class="backpick' + (b.id === S.back ? " on" : "") + '" data-back="' + b.id + '" title="' + esc(b.label) + '"><img alt="' + esc(b.label) + '" src="' + b.src + '"></button>').join("") + "</div>"; }
+const volRows = () => '<div class="row"><span class="lbl">' + esc(t("sound")) + "</span>" + segHtml("setSound", [0, 1, 2].map(v => [v, volLabel(v)]), S.soundVol) + "</div>" +
+  '<div class="row"><span class="lbl">' + esc(t("music")) + "</span>" + segHtml("setMusic", [0, 1, 2].map(v => [v, volLabel(v)]), S.musicVol) + "</div>";
 function renderSettingsPanel(){
   const p = $("settingsPanel"); if (p.classList.contains("hidden")) return;
   p.innerHTML =
@@ -3471,8 +3545,7 @@ function renderSettingsPanel(){
     '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("speed")) + "</span>" + segHtml("setSpeed", [["normal", t("normal")], ["fast", t("fast")]], S.speed) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], dealSpeedNow()) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("sound")) + "</span>" + segHtml("setSound", [["1", t("on")], ["0", t("off")]], S.sound ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("music")) + "</span>" + segHtml("setMusic", [["1", t("on")], ["0", t("off")]], S.music ? "1" : "0") + "</div>" +
+    volRows() +
     '<div class="row"><span class="lbl">' + esc(t("tableTalk")) + "</span>" + segHtml("setTalk", [["1", t("on")], ["0", t("off")]], S.talk ? "1" : "0") + "</div>" +
     '<p class="tiny" style="margin:.3rem 0 0">' + esc(t("savedNote")) + "</p>";
   wireSettings(p);
@@ -3487,9 +3560,10 @@ function wireSettings(root){
   seg("setSpeed", v => { S.speed = v; });
   seg("setDealSpeed", v => { if (G.online) S.netDealSpeed = v; else S.dealSpeed = v; });
   seg("setNetDeal", v => { S.netDealSpeed = v; });
-  seg("setSound", v => { S.sound = v === "1"; });
-  seg("setMusic", v => { S.music = v === "1"; if (S.music && G.M) startMusic(); else stopMusic(); });
+  seg("setSound", v => { setVolume("sound", v); sndPick(); });
+  seg("setMusic", v => { setVolume("music", v); });
   seg("setTalk", v => { S.talk = v === "1"; });
+  for (const k of ["HrNoThrow", "HrKittyCap", "HrKittyPair"]) seg("set" + k, v => { S["h" + k.slice(1)] = v === "1"; if (NET.role === "host" && !G.M) setTimeout(pushLobby, 0); });
   seg("setDiff", v => { S.diff = v; });
   seg("setLen", v => { S.matchLen = v; });
   for (let s = 0; s < 4; s++){ const el = root.querySelector("#cpuDiff" + s); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.cpuDiff[s] = b.dataset.v; saveSettings(); refreshAll(); })); }
@@ -3516,6 +3590,9 @@ function renderSetup(){
     '<div class="row"><span class="lbl">' + esc(t("cardBack")) + "</span>" + backsHtml() + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>";
+  const hrRow = (k) => { const key = "hr" + k[0].toUpperCase() + k.slice(1); return '<div class="row"><span class="lbl">' + esc(t(key)) + "</span>" + segHtml("set" + key[0].toUpperCase() + key.slice(1), [["0", t("off")], ["1", t("on")]], S[key] ? "1" : "0") + '</div><p class="tiny" style="margin:-.2rem 0 .35rem">' + esc(t(key + "Sub")) + "</p>"; };
+  const house = (solo) => '<div class="housebox" id="houseRules"><div class="row"><span class="lbl"><b>' + esc(t("houseRules")) + "</b></span></div>" + RULE_KEYS.map(hrRow).join("") +
+    '<p class="tiny" id="houseNote" style="margin:.1rem 0 0">' + esc(rulesFromSettings() ? (solo ? t("hrLadder") : t("hrLobby", { x:rulesText(rulesFromSettings()) })) : t("hrNote")) + "</p></div>";
   if (setupStep === "home"){
     const save = loadMatchSave();
     let html = '<div class="choices">';
@@ -3532,7 +3609,7 @@ function renderSetup(){
     html += '<button class="choice" id="chSolo">' + esc(t("playSolo")) + "<span>" + esc(t("playSoloSub")) + '</span></button><button class="choice" id="chGuided">' + esc(t("guidedBtn")) + "<span>" + esc(t("guidedSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("playOnline")) + "<span>" + esc(t("playOnlineSub")) + '</span></button></div>';
     html += '<div class="panel" style="margin-top:.9rem">' + '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" + '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + "</div>";
+    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + volRows() + "</div>";
     box.innerHTML = html;
     if (save) $("chResume").addEventListener("click", () => resumeMatch(save));
     if (hs0) $("chHostResume").addEventListener("click", (e) => { e.currentTarget.disabled = true; hostResume(hs0).catch((err) => { if (err.code === "noroom" || err.code === "auth") forgetHostSave(); NET.notice = t(err.code === "noroom" || err.code === "auth" ? "roomGone" : "netError"); setupStep = "online"; renderSetup(); }); });
@@ -3546,7 +3623,7 @@ function renderSetup(){
   } else if (setupStep === "past"){
     renderPast(box); return;
   } else if (setupStep === "online" || setupStep === "hostLobby" || setupStep === "guestLobby"){
-    renderOnlineSetup(box, common); return;
+    renderOnlineSetup(box, common, house); return;
   } else if (setupStep === "solo"){
     let html = '<div class="panel"><h2>' + esc(t("playSolo")) + "</h2>";
     // teams spelled out: you + partner vs two opponents (partners sit opposite)
@@ -3557,7 +3634,7 @@ function renderSetup(){
     html += '<div class="teambox opp"><div class="teamhd">' + esc(t("teamOpp")) + '<span class="tiny">' + esc(t("teamOppSub")) + "</span></div>" +
       '<div class="seatrow">' + lbl("roleOpp", 1) + cpuFields(1) + "</div>" +
       '<div class="seatrow">' + lbl("roleOpp", 3) + cpuFields(3) + "</div></div>";
-    html += common + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
+    html += common + house(true) + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
     box.innerHTML = html;
     $("soloName").addEventListener("input", (e) => { S.soloName = e.target.value; saveSettings(); });
     box.querySelectorAll("input[data-cpu]").forEach(inp => inp.addEventListener("input", () => { S.cpuNames[+inp.dataset.cpu] = inp.value; saveSettings(); }));
@@ -3567,7 +3644,7 @@ function renderSetup(){
   wireSettings(box);
 }
 /* online: pick a name, then host a room (and wait for friends) or join one */
-function renderOnlineSetup(box, common){
+function renderOnlineSetup(box, common, house){
   let html = '<div class="panel"><h2>' + esc(t("playOnline")) + "</h2>";
   if (setupStep === "online"){
     if (NET.notice) html += '<p class="err">' + esc(NET.notice) + "</p>";
@@ -3610,7 +3687,7 @@ function renderOnlineSetup(box, common){
     }
     for (const k of Object.keys(NET.watchers || {})) html += '<div class="seatrow"><span class="sn">' + esc(t("watcherTag")) + "</span><b>" + esc((NET.guests[k] || {}).name || "…") + "</b>" + kickBtn(+k) + "</div>";
     html += '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setNetDeal", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], S.netDealSpeed) + "</div>";
-    html += common.replace(/<div class="row"><span class="lbl">[^<]*<\/span><div class="seg" id="setDealSpeed">[\s\S]*?<\/div><\/div>/, "") + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
+    html += common.replace(/<div class="row"><span class="lbl">[^<]*<\/span><div class="seg" id="setDealSpeed">[\s\S]*?<\/div><\/div>/, "") + house(false) + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
     $("copyLink").addEventListener("click", async () => {
       try { if (navigator.share) await navigator.share({ title:t("title"), text:t("joinMe", { c:NET.code }), url:link }); else { await navigator.clipboard.writeText(link); $("copyLink").textContent = t("copied"); } }
@@ -3636,6 +3713,7 @@ function renderOnlineSetup(box, common){
         html += "</div>";
       }
     }
+    if (L && rulesOn(L.rules).length) html += '<p class="tiny" id="guestRules">' + esc(t("hrLobby", { x:rulesText(L.rules) })) + "</p>";
     if (L && L.watching && L.watching.length) html += '<p class="tiny">' + esc(t("watchersAre", { n:L.watching.join(", ") })) + (L.youWatch ? " · <b>" + esc(t("youWatch")) + "</b>" : "") + "</p>";
     html += '<div class="row"><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
@@ -3677,12 +3755,14 @@ function startSolo(){
   const len = G.ladderStart && S.matchLen === "one" ? "short" : S.matchLen; G.ladderStart = false;
   const M = newMatch(players, null, len === "short" ? 10 : 2);
   if (len === "one") M.oneRound = true;
+  M.rules = rulesFromSettings();
   beginMatch(M, []);
+  if (M.rules && !M.oneRound) logMsg("hrLadder", {});   // said at the table too: a ladder match can start without passing the setup screen
 }
 function resumeMatch(save){
   G.online = false; G.guest = false;
   const M = newMatch(save.players);
-  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [], oneRound:!!save.oneRound });
+  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [], oneRound:!!save.oneRound, rules:rulesOn(save.rules).length ? save.rules : null });
   beginMatch(M, save.log || [], save.R || null);
 }
 function beginMatch(M, log, snap){
@@ -3723,10 +3803,12 @@ async function runMatch(run, snap){
 }
 function logRoundEnd(s){
   if (s.bottomAward) logMsg("lgBottom", { b:s.bottomPts, m:s.mult, a:s.bottomAward });
+  if (s.kittyVoid) logMsg("lgKittyVoid", {});
   else logMsg("lgBottomKept", { b:s.bottomPts });
   logMsg(s.d ? "lgRoundEnd" : "lgRoundEnd0", { p:s.oppPts, t:tokTeam(s.upTeam), d:s.d, l:tokLvl(Math.min(14, s.after)) });
   if (G.M.winner != null) logMsg("lgWin", { t:tokTeam(G.M.winner) });
 }
+const houseEndNote = (s) => s.kittyVoid || s.kittyCapped ? "<p class='tiny' id='reHouse' style='margin:.2rem 0'>" + esc(t(s.kittyVoid ? "reKittyVoid" : "reKittyCapped")) + "</p>" : "";
 function humanTeamOf(){ if (G.spectator) return null; if (G.online) return meSeat() % 2; const hs = humans(); const teams = new Set(hs.map(h => h % 2)); return teams.size === 1 ? [...teams][0] : null; }
 function showRoundEnd(s, run, matchOver, dealt){
   return new Promise((resolve) => {
@@ -3744,6 +3826,7 @@ function showRoundEnd(s, run, matchOver, dealt){
     if (matchOver) html += "<p>" + esc(t("meSub", { r:G.M.history.length })) + "</p>";
     html += "<p style='margin:.2rem 0'>" + esc(t("reBottom")) + " · " + s.bottomPts + "</p><div class='bottomrow' id='reBottom'></div>";
     html += s.bottomAward ? "<div><span class='stamp'>" + esc(t("reMult", { m:s.mult })) + "</span></div>" : "";
+    html += houseEndNote(s);
     html += "<div class='restats'><div>" + esc(t("reDef")) + ": <span class='big'>" + s.oppPts + "</span> / 80</div><div class='tiny'>" + esc(t("reLastBy", { n:nameOf(s.lastWinner) })) + "</div><div>" + esc(t("reLevels")) + ": " + esc(teamName(0)) + " " + LEVEL_NAMES[G.M.levels[0]] + " · " + esc(teamName(1)) + " " + LEVEL_NAMES[G.M.levels[1]] + "</div></div>";
     const revBtn = dealtHands ? "<button class='btn ghost' id='reRev'>" + esc(t("revBtn")) + "</button>" : "";
     if (G.guest) html += "<div class='row' style='justify-content:center'>" + (matchOver ? "<button class='btn' id='reSetup'>" + esc(t("leaveRoom")) + "</button>" : "<button class='btn' id='reNext' data-key='enter'>OK</button>") + revBtn + "<button class='btn ghost' id='reHist'>" + esc(t("history")) + "</button></div>";
@@ -3788,7 +3871,7 @@ function specialEndHtml(kind, s, ht, dealtHands){
   return "<h2>" + esc(ht == null ? t("orNeutral", { t:teamName(s.upTeam) }) : t(won ? "orWin" : "orLose")) + "</h2>" +
     "<p>" + esc(t(atkWon ? "orHit" : "orMiss", { p:s.oppPts }) + (ht == null ? "" : " " + t(mineAtk ? "orRoleAtk" : "orRoleDef"))) + "</p>" +
     "<p style='margin:.2rem 0'>" + esc(t("reBottom")) + " · " + s.bottomPts + "</p><div class='bottomrow' id='reBottom'></div>" +
-    (s.bottomAward ? "<div><span class='stamp'>" + esc(t("reMult", { m:s.mult })) + "</span></div>" : "") +
+    (s.bottomAward ? "<div><span class='stamp'>" + esc(t("reMult", { m:s.mult })) + "</span></div>" : "") + houseEndNote(s) +
     "<div class='restats'><div>" + esc(t("reDef")) + ": <span class='big'>" + s.oppPts + "</span> / 80</div><div class='tiny'>" + esc(t("reLastBy", { n:nameOf(s.lastWinner) })) + "</div></div>" +
     "<p class='tiny'>" + esc(t("orNote")) + "</p>" +
     "<div class='row' style='justify-content:center'><button class='btn' id='reAgain' data-key='enter'>" + esc(t("orAgain")) + "</button>" + revBtn + setupBtn + "</div>";
@@ -4112,7 +4195,7 @@ function wireStatic(){
   $("felt").addEventListener("click", () => { if (!G.asking && !G.guest){ G.skip = true; renderFelt(); } });
   $("passBtn").addEventListener("click", () => { $("passOv").classList.add("hidden"); const w = G.passWait; G.passWait = null; if (w && w.run === G.run) w.resolve(); });
   $("fitBtn").addEventListener("click", () => { S.fit = !S.fit; saveSettings(); refreshAll(); });
-  $("musicBtn").addEventListener("click", () => { S.music = !S.music; saveSettings(); if (S.music) startMusic(); else stopMusic(); renderTop(); });
+  $("musicBtn").addEventListener("click", () => { setVolume("music", (S.musicVol + 2) % 3); saveSettings(); renderTop(); });   // full → low → off → full
   $("gearBtn").addEventListener("click", (e) => { e.stopPropagation(); $("settingsPanel").classList.toggle("hidden"); renderSettingsPanel(); });
   document.addEventListener("click", (e) => { if (!e.target.closest(".setwrap")) $("settingsPanel").classList.add("hidden"); });
   let armT = null;
@@ -4556,7 +4639,7 @@ async function hostResume(save){
     seats:n.seats, askSeq:(n.askSeq || 0) + 1000, quietUntil:Date.now() + 5000 });
   G.online = true; G.guest = false; G.spectator = false;
   const M = newMatch(save.players);
-  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [] });
+  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [], rules:rulesOn(save.rules).length ? save.rules : null });
   netStart(); hostBeat();
   beginMatch(M, save.log || [], save.R || null);
   logMsg("lgHostBack", {});
@@ -4607,7 +4690,7 @@ function moveGuest(pid){
 function lobbyView(pid){
   return { kind:"lobby", code:NET.code, seats:NET.seats.map((s, i) => ({
     kind:s.type, name:s.type === "me" ? (S.soloName.trim() || t("defaultYou")) : s.type === "guest" ? (NET.guests[s.pid] || {}).name || "" : CPU_NAMES[s.diff], diff:s.diff || null, you:s.type === "guest" && s.pid === pid })),
-    watching:Object.keys(NET.watchers).map(k => (NET.guests[k] || NET.watchers[k] || {}).name || "…"), youWatch:!!NET.watchers[pid] };
+    watching:Object.keys(NET.watchers).map(k => (NET.guests[k] || NET.watchers[k] || {}).name || "…"), youWatch:!!NET.watchers[pid], rules:rulesFromSettings() };
 }
 function pushLobby(){
   if (NET.role !== "host") return;
@@ -4625,7 +4708,9 @@ function onlinePlayers(){
 }
 function startOnline(){
   G.online = true; G.guest = false;
-  beginMatch(newMatch(onlinePlayers(), null, S.matchLen === "short" ? 10 : 2), []);
+  const M = newMatch(onlinePlayers(), null, S.matchLen === "short" ? 10 : 2);
+  M.rules = rulesFromSettings();
+  beginMatch(M, []);
 }
 /* a decision from a guest: the flow waits on this promise */
 function remoteAsk(seat, kind, data, run){
@@ -4687,7 +4772,7 @@ function checkAnswer(p, v){
   const r = R(), hand = r.hands[p.seat], ctx = ctxNow();
   const cards = (ids) => { if (!Array.isArray(ids)) return null; const out = ids.map(id => hand.find(c => c.id === id)); return out.every(Boolean) && new Set(ids).size === ids.length ? out : null; };
   switch (p.kind){
-    case "lead": { const cs = cards(v); return cs && cs.length && classifyLead(cs, ctx) ? cs : undefined; }
+    case "lead": { const cs = cards(v); return cs && cs.length && classifyLead(cs, ctx) && !(r.rules && r.rules.noThrow && isThrow(cs, ctx)) ? cs : undefined; }
     case "follow": { const cs = cards(v); return cs && !followProblem(cs, hand, p.data.lead, ctx) ? cs : undefined; }
     case "bury": { const cs = cards(v); return cs && cs.length === 8 ? cs : undefined; }
     case "forceCall": return p.data.suits.includes(v) ? v : undefined;
@@ -4722,7 +4807,7 @@ function viewFor(seat){
   const M = G.M, r = M.R, ids = (a) => a.map(c => c.id);
   const watch = seat == null;
   if (watch) seat = 0;   // a watcher sees the table from the host's chair, with no hand
-  const v = { kind:"game", seat, spectator:watch, players:M.players.map(p => ({ name:p.name, type:p.type, remote:p.remote, left:!!p.left })), levels:M.levels, declTeam:M.declTeam,
+  const v = { kind:"game", seat, spectator:watch, rules:M.rules || null, players:M.players.map(p => ({ name:p.name, type:p.type, remote:p.remote, left:!!p.left })), levels:M.levels, declTeam:M.declTeam,
     round:M.round, startLevel:M.startLevel, winner:M.winner, history:M.history, dealing:G.dealing, phase:G.phase || null, dealMs:(DEAL_MS[dealSpeedNow()] || 140) / 4, roundOver:G.roundOver, feltMsg:G.feltMsg, log:G.log.slice(0, 40) };
   if (r) v.R = { round:r.round, level:r.level, trump:r.trump, declarer:r.declarer, declTeam:r.declTeam, caller:r.caller, reveal:r.reveal, forced:r.forced,
     trumpCards:r.trumpCards || [], antis:r.antis, reinforced:!!r.reinforced, oppPts:r.oppPts, leader:r.leader, dealStart:r.dealStart,
@@ -4810,10 +4895,10 @@ function applyView(v){
   const prev = G.M && G.M.R;
   const cs = (a) => a.map(id => CARDS[id]);
   NET.seat = v.seat; G.viewer = v.seat; G.spectator = !!v.spectator;
-  G.M = { players:v.players, levels:v.levels, declTeam:v.declTeam, round:v.round, startLevel:v.startLevel, winner:v.winner, history:v.history || [], R:null };
+  G.M = { players:v.players, levels:v.levels, declTeam:v.declTeam, round:v.round, startLevel:v.startLevel, winner:v.winner, history:v.history || [], R:null, rules:rulesOn(v.rules).length ? v.rules : null };
   if (v.R){
     const x = v.R, hands = [[], [], [], []]; hands[v.seat] = cs(x.hand);
-    G.M.R = Object.assign({}, x, { hands, trick:x.trick.map(p => ({ seat:p.seat, cards:cs(p.ids) })), voids:x.voids.map(a => new Set(a)),
+    G.M.R = Object.assign({}, x, { hands, rules:G.M.rules, trick:x.trick.map(p => ({ seat:p.seat, cards:cs(p.ids) })), voids:x.voids.map(a => new Set(a)),
       buried:cs(x.buried), tricks:[], bottom:[] });
     G.lastTrick = x.last ? { plays:x.last.plays.map(p => ({ seat:p.seat, cards:cs(p.ids) })), winner:x.last.winner, pts:x.last.pts } : null;
     // sounds and the trump banner, worked out from what changed
@@ -4899,8 +4984,11 @@ const TALK_MS = 3200;
 const TALK = { bubbles:{}, last:0, tm:null, cpuLast:{}, cpuTrick:-1 };
 /* the cast's own lines, by difficulty (the names are CPU_NAMES): a big trick
    won, their call overtrumped, the kitty captured, the round lost. dry, about
-   their own books, never about the person playing. sent as a key
-   ("v.<difficulty>.<event>.<n>") so every screen says it in its own language. */
+   their own trade (the Robo-Bryans keep books, Dr. Wang runs the statistics,
+   Techno-Hegel does philosophy), never about the person playing. sent as a key
+   ("v.<difficulty>.<event>.<n>") so every screen says it in its own language.
+   p_<phrase> rows are that cast member's own wording of a shared preset
+   (nice, sorry…): cpuSay swaps them in, so Dr. Wang never says a plain "nice". */
 const VOICE = {
   easy:{
     big:[["booked.", "入账。"], ["points received.", "分已收到。"], ["that one reconciles.", "这笔对上了。"]],
@@ -4915,19 +5003,35 @@ const VOICE = {
     lost:[["a qualified opinion.", "保留意见。"], ["going concern: in doubt.", "持续经营存疑。"], ["we restate next round.", "下局重述。"]],
   },
   hard:{
-    big:[["as the model predicted.", "模型早有预测。"], ["statistically earned.", "统计上应得。"], ["within tolerance.", "在容差之内。"]],
-    anti:[["an outlier. noted.", "异常值，已记录。"], ["hypothesis rejected.", "假设被拒绝了。"], ["revising my priors.", "修正先验。"]],
-    kitty:[["sampling error.", "抽样误差。"], ["a control gap.", "内控缺口。"], ["variance: unfavorable.", "不利差异。"]],
-    lost:[["peer review was harsh.", "同行评审很严。"], ["results not replicated.", "结果没能复现。"], ["footnote: we lost.", "脚注：输了。"]],
+    big:[["statistically significant.", "统计显著。"], ["p < 0.05.", "p 小于 0.05。"], ["as the model predicted.", "模型早有预测。"]],
+    anti:[["an outlier. noted.", "异常值，已记录。"], ["null hypothesis rejected.", "原假设被拒绝了。"], ["updating my priors.", "更新先验。"]],
+    kitty:[["sampling error.", "抽样误差。"], ["high variance in the kitty.", "底牌方差偏大。"], ["outside my confidence interval.", "落在置信区间外了。"]],
+    lost:[["small sample. deal again.", "样本太小，再发一局。"], ["regression to the mean.", "均值回归。"], ["results not replicated.", "结果没能复现。"]],
+    p_nice:[["a significant result.", "结果显著。"], ["well above the mean.", "远高于均值。"]],
+    p_lucky:[["within the margin of error.", "在误差范围内。"], ["n = 1.", "样本量是一。"]],
+    p_hmm:[["insufficient data.", "数据不足。"], ["correlation, not causation.", "相关不等于因果。"]],
+    p_really:[["an outlier, partner.", "队友，这是个异常值。"], ["my priors did not cover that.", "我的先验没算到这个。"]],
+    p_oops:[["my error bars were too narrow.", "我的误差棒画窄了。"], ["a type I error.", "第一类错误。"]],
+    p_sorry:[["my error term, partner.", "队友，算我的误差项。"], ["the residual is mine.", "残差算我的。"]],
+    p_gg:[["a good sample. thank you.", "好样本，谢谢。"], ["good game. n grows.", "打得好，样本量又大了。"]],
   },
   veryhard:{
-    big:[["thesis: mine.", "正题：归我。"], ["the ledger wills it.", "这是账本的意志。"], ["synthesis, with points.", "合题，带分。"]],
-    anti:[["antithesis arrives.", "反题来了。"], ["negated. how fitting.", "被否定了，合理。"], ["history audits us all.", "历史审计一切。"]],
-    kitty:[["the kitty is sublated.", "底牌被扬弃了。"], ["an absolute write-off.", "绝对核销。"], ["spirit left the kitty.", "精神离开了底牌。"]],
-    lost:[["the owl files at dusk.", "猫头鹰黄昏才报账。"], ["a necessary loss.", "必然的亏损。"], ["next round: synthesis.", "下局再合题。"]],
+    big:[["thesis: mine.", "正题：归我。"], ["the rational is actual.", "合理的就是现实的。"], ["synthesis, with points.", "合题，带分。"]],
+    anti:[["antithesis arrives.", "反题来了。"], ["negated. how fitting.", "被否定了，合理。"], ["history judges us all.", "历史审判一切。"]],
+    kitty:[["the kitty is sublated.", "底牌被扬弃了。"], ["the cunning of reason.", "理性的狡计。"], ["spirit left the kitty.", "精神离开了底牌。"]],
+    lost:[["the owl flies at dusk.", "猫头鹰黄昏才起飞。"], ["a necessary moment.", "必然的环节。"], ["next round: synthesis.", "下局再合题。"]],
+    p_nice:[["reason at work.", "理性在运作。"], ["spirit advances.", "精神前进了。"]],
+    p_lucky:[["mere contingency.", "纯属偶然。"], ["contingent, yet mine.", "偶然，但归我。"]],
+    p_hmm:[["the concept is unclear.", "概念尚不清楚。"], ["not yet for itself.", "还没到自为。"]],
+    p_really:[["a contradiction, partner.", "队友，这是矛盾。"], ["the dialectic turns.", "辩证法转了。"]],
+    p_oops:[["my own negation.", "我否定了自己。"], ["an unhappy consciousness.", "苦恼意识。"]],
+    p_sorry:[["I negated us, partner.", "队友，我把我们否定了。"], ["a moment of error, partner.", "队友，一个错误的环节。"]],
+    p_gg:[["the true is the whole. good game.", "真理是整体。打得好。"], ["good game. history moves on.", "打得好，历史继续。"]],
   },
 };
 function voiceKey(diff, ev){ const a = VOICE[diff] && VOICE[diff][ev]; return a ? "v." + diff + "." + ev + "." + Math.floor(Math.random() * a.length) : null; }
+/* a shared preset in the speaker's own words, when that cast member has them */
+function castKey(diff, k){ return TALK_PHRASES.includes(k) && VOICE[diff] && VOICE[diff]["p_" + k] ? voiceKey(diff, "p_" + k) : k; }
 function voiceLine(k){ const m = typeof k === "string" ? /^v\.(\w+)\.(\w+)\.(\d+)$/.exec(k) : null; const row = m && VOICE[m[1]] && VOICE[m[1]][m[2]] && VOICE[m[1]][m[2]][+m[3]]; return row ? row[LANG === "zh" ? 1 : 0] : null; }
 function talkText(k){ return voiceLine(k) || (TALK_EMOJI.includes(k) ? k : t("tk_" + k)); }
 function talkValid(k){ return TALK_PHRASES.includes(k) || TALK_EMOJI.includes(k) || !!voiceLine(k); }
@@ -4994,6 +5098,7 @@ function cpuSay(seat, k, delay){
   const now = Date.now();
   if (now - (TALK.cpuLast[seat] || 0) < 9000) return;   // computers don't chatter
   TALK.cpuLast[seat] = now;
+  k = castKey(G.M.players[seat].diff, k);
   const run = G.run;
   setTimeout(() => { if (G.run !== run || !G.M) return; showTalk(seat, k); talkBroadcast(seat, k, null); }, delay || 500);
 }
@@ -5076,7 +5181,10 @@ function dailyHomeSub(){
    the day's results live on the room relay (the same board endpoints 14 Points
    uses, g="sj"): 1 for the best play, 0 for anything else, plus the streak.
    a name is typed once and kept on this device under 14 Points' key, so a name
-   typed there is the name here. one post a day; practice replays never post. */
+   typed there is the name here. one post a day; practice replays never post.
+   a new row comes back with an edit token, kept with that day's result (next to
+   the name it was posted under) and sent with any later post for the day: it is
+   what lets this phone, and only this phone, correct its own row. */
 const BOARD_KEY = "14points-board-v1";
 const BD = { seq:0, st:"", rows:[], msg:"", ask:false, mine:"", busy:false, open:false, retry:null, draft:"" };
 function boardSavedName(){ try { return String((JSON.parse(localStorage.getItem(BOARD_KEY) || "{}") || {}).name || ""); } catch(e){ return ""; } }
@@ -5128,18 +5236,26 @@ async function boardOpen(){
   BD.mine = (r && r.board) || saved; BD.ask = due && !saved;
   boardRedraw();
   if (due && saved) boardSubmit(saved);
+  else if (r && r.board && r.edit && BD.fixed !== date){
+    // this phone's own row doesn't say what this phone has: correct it (once per visit)
+    const key = String(r.board).trim().toLowerCase(), row = BD.rows.find(x => String(x.name).trim().toLowerCase() === key);
+    if (row && (+row.score !== (r.stars === 3 ? 1 : 0) || (+row.streak || 0) !== dailyStreak())){ BD.fixed = date; boardSubmit(r.board, true); }
+  }
 }
-async function boardSubmit(name){
+async function boardSubmit(name, fix){
   const date = DP.date, r0 = dailyLoad().results[date];
-  if (DP.practice || !r0 || r0.board || BD.busy) return;
+  if (DP.practice || !r0 || (r0.board && !(fix && r0.edit)) || BD.busy) return;
   const seq = BD.seq;
   BD.busy = true; BD.msg = ""; BD.retry = null; BD.draft = name; boardRedraw();
   try {
-    const j = await boardCall("/board/post", { g:"sj", day:boardDay(date), name, score:r0.stars === 3 ? 1 : 0, streak:dailyStreak() });
-    try { localStorage.setItem(BOARD_KEY, JSON.stringify({ name:j.name })); } catch(e){}
-    const o = dailyLoad(); if (o.results[date]){ o.results[date].board = j.name; dailySave(o); }
-    if (seq === BD.seq){ BD.rows = j.rows || []; BD.st = "ok"; BD.ask = false; BD.mine = j.name; BD.msg = t(j.new ? "bdPosted" : "bdKept"); }
+    const body = { g:"sj", day:boardDay(date), name, score:r0.stars === 3 ? 1 : 0, streak:dailyStreak() };
+    if (r0.edit) body.edit = r0.edit;
+    const j = await boardCall("/board/post", body);
+    if (!fix) try { localStorage.setItem(BOARD_KEY, JSON.stringify({ name:j.name })); } catch(e){}
+    const o = dailyLoad(); if (o.results[date]){ o.results[date].board = j.name; if (j.edit) o.results[date].edit = j.edit; dailySave(o); }
+    if (seq === BD.seq){ BD.rows = j.rows || []; BD.st = "ok"; BD.ask = false; BD.mine = j.name; BD.msg = fix ? "" : t(j.new ? "bdPosted" : "bdKept"); }
   } catch(e){
+    if (fix) return;          // a correction that didn't go through is tried again on the next visit
     if (seq === BD.seq){ BD.msg = t(e.code === "full" ? "bdFull" : e.code === "slow" ? "bdSlow" : "bdPostFail"); BD.retry = e.code === "full" ? null : name; }
   } finally { if (seq === BD.seq){ BD.busy = false; boardRedraw(); } }
 }
@@ -5329,12 +5445,13 @@ window.SHELL_CFG = {
     start:(d) => { S.cpuDiff[1] = d; S.cpuDiff[3] = d; saveSettings(); document.getElementById("chSolo").click(); G.ladderStart = true; document.getElementById("goBtn").click(); G.ladderStart = false; },
     // a rung is beaten by winning a match (M.winner, set only at A). a one-round game and the
     // guided first hand finish with M.over and no winner, so they never credit or cost a rung
-    result:() => G.online || !G.M || G.M.guided || G.M.oneRound || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
+    result:() => G.online || !G.M || G.M.guided || G.M.oneRound || rulesOn(G.M.rules).length || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, dailyStreak()]],
   pause:(on) => { if (G.online) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
   guard:() => !!G.online,          // solo matches are saved every trick; a live room is worth a warning
   soundOn:() => S.sound,
+  soundLevel:() => VOL_STEPS[S.soundVol] || 0,   // 0, 0.35 or 1: for a shell that scales its own sounds (it may ignore this)
   cards:"#game .card[data-cid]", cardKey:(e) => e.dataset.cid,
   origin:(e) => {
     const felt = document.getElementById("felt").getBoundingClientRect();
