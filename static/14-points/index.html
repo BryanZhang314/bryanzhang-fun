@@ -852,7 +852,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=4">
+<link rel="stylesheet" href="/shared/shell.css?v=5">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -2880,7 +2880,7 @@
         const id = G.gameId;
         const tick = () => {
           if (id !== G.gameId) return;
-          if (tutIsOpen()){ setTimeout(tick, 250); return; }
+          if (tutIsOpen() || (window.SH_PAUSED && document.body.classList.contains("sh-paused"))){ setTimeout(tick, 250); return; }
           fn();
         };
         setTimeout(tick, ms);
@@ -4579,7 +4579,7 @@
         const name = $("netName").value.trim() || "Player 1";
         NET.relay = relayUrl(); NET.msg = "";
         try {
-          const r = await netCall("/create", { name });
+          const r = await netCall("/create", { name, g:"14p" });
           Object.assign(NET, { role:"host", code:r.code, token:r.token, pid:0, seat:0, after:0, guests:[], extras:[], started:false, hostName:name, dirty:false, endInfo:null, peers:{}, awaySig:"" });
           roomSave(); refreshResume();
           netLobbyRender(); netLoop();
@@ -4690,11 +4690,11 @@
         const name = $("netName").value.trim() || "Player";
         NET.relay = relayUrl(); NET.msg = "";
         try {
-          const r = await netCall("/join", token ? { code, token } : { code, name });
+          const r = await netCall("/join", token ? { code, token, g:"14p" } : { code, name, g:"14p" });
           Object.assign(NET, { role:"guest", code:r.code, token:r.token, pid:r.pid, seat:-1, after:0, v:0, lobby:null, shownEnd:null });
           netSaveId(); netLobbyRender(); netLoop();
         } catch(e){
-          NET.msg = e.code === "noroom" ? "no room with that code. check it with the host." : e.code === "full" ? "that room is full." : "couldn't reach the room server. check your connection and try again.";
+          NET.msg = e.code === "noroom" ? "no room with that code. check it with the host." : e.code === "game" ? "that room is for a different game." : e.code === "full" ? "that room is full." : "couldn't reach the room server. check your connection and try again.";
           netLobbyRender();
         }
       }
@@ -4927,6 +4927,7 @@ window.SHELL_CFG = {
   },
   stats:() => { const s = loadStats(), d = loadDaily(); return [[{ en:"all games", zh:"全部对局" }, s.games], [{ en:"best score", zh:"最高分" }, s.bestScore], [{ en:"steals", zh:"抢牌" }, s.steals], [{ en:"daily streak", zh:"每日连续" }, d.last >= dailyInfoFor(new Date()).num - 1 ? d.streak : 0], [{ en:"best streak", zh:"最长连续" }, d.best]]; },
   resume:"#resumeBtn",
+  pause:(on) => { if (NET.role) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
   guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
   soundOn:() => soundOn,
   /* the log on screen may be in 中文; the game keeps the English it wrote, in the same order */
@@ -4957,6 +4958,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:center}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=4"></script>
+<script src="/shared/shell.js?v=5"></script>
 </body>
 </html>

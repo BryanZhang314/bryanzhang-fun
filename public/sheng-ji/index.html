@@ -382,7 +382,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=4">
+<link rel="stylesheet" href="/shared/shell.css?v=5">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -2506,7 +2506,7 @@ const STR = {
   hostWait:["friends join with the code or the link. tap ⇄ to move someone; start any time — computers fill empty seats.", "朋友用房间号或链接加入。点⇄换座位；随时可以开始，空位由电脑补上。"],
   guestWait:["you're in. waiting for the host to deal…", "已加入，等房主发牌……"], joining:["joining…", "加入中……"],
   moveSeat:["move", "换座"], offline:["offline", "掉线"], hostTag:["host", "房主"], leaveRoom:["leave room", "离开房间"],
-  noRoom:["no room with that code — check it with the host.", "没有这个房间号，请和房主核对。"], roomFull:["that room is full.", "房间满了。"],
+  noRoom:["no room with that code — check it with the host.", "没有这个房间号，请和房主核对。"], wrongGame:["that room is for a different game.", "那个房间是别的游戏的。"], roomFull:["that room is full.", "房间满了。"],
   netError:["couldn't reach the game server. check your connection and try again.", "连不上游戏服务器，请检查网络后重试。"], codeNeeded:["type the 4-letter room code.", "请输入4位房间号。"],
   onlineNote:["everyone keeps this page open with the screen on. the host's phone runs the game.", "大家都要开着这个页面、别锁屏。房主的手机负责运行游戏。"],
   dealAntiHint:["{n} declared. overtrump now with a stronger pair, or wait for more cards.", "{n}亮了主。可以现在用更大的对子反主，也可以等等。"],
@@ -2703,11 +2703,11 @@ async function pacedDelay(kind, run){
   if (kind === "deal"){ renderDock(); renderFelt(); }
   let ms = G.skip ? 0 : kind === "deal" ? (DEAL_MS[dealSpeedNow()] || DEAL_MS.normal) : (DELAYS[S.speed] || DELAYS.normal)[kind] || 0;
   if (kind === "deal" && G.skip) ms = 0;
-  while (ms > 0 || tutOpen() || tipsOpen()){
+  while (ms > 0 || tutOpen() || tipsOpen() || (window.SH_PAUSED && document.body.classList.contains("sh-paused"))){
     const step = Math.min(ms > 0 ? ms : 200, 200);
     await sleep(step); ms -= step;
     if (run !== G.run) throw CANCEL;
-    if (G.skip && !tutOpen() && !tipsOpen()) break;
+    if (G.skip && !tutOpen() && !tipsOpen() && !(window.SH_PAUSED && document.body.classList.contains("sh-paused"))) break;
   }
   if (run !== G.run) throw CANCEL;
 }
@@ -3544,7 +3544,7 @@ function renderOnlineSetup(box, common){
       if (!S.soloName.trim()){ $("setupErr").textContent = t("needName"); return; }
       busy(e.target, true); $("setupErr").textContent = "";
       try { await joinRoom(code, S.soloName.trim()); }
-      catch(err){ $("setupErr").textContent = err.code === "noroom" ? t("noRoom") : err.code === "full" ? t("roomFull") : t("netError"); busy(e.target, false); }
+      catch(err){ $("setupErr").textContent = err.code === "noroom" ? t("noRoom") : err.code === "game" ? t("wrongGame") : err.code === "full" ? t("roomFull") : t("netError"); busy(e.target, false); }
     });
     $("backBtn").addEventListener("click", () => { setupStep = "home"; renderSetup(); });
   } else if (setupStep === "hostLobby"){
@@ -4488,7 +4488,7 @@ function netStop(){ NET.alive = false; clearTimeout(NET.timer); clearInterval(NE
 /* ================= HOST ================= */
 async function hostRoom(){
   NET.relay = relayUrl(); NET.err = "";
-  const j = await netCall("/create", { name:S.soloName.trim() });
+  const j = await netCall("/create", { name:S.soloName.trim(), g:"sj" });
   Object.assign(NET, { role:"host", code:j.code, token:j.token, pid:0, seat:0, after:0, v:0, guests:{}, watchers:{}, peers:{}, pending:null, lastSent:{} });
   NET.seats = [{ type:"me" }, { type:"cpu", diff:S.cpuDiff[1] }, { type:"cpu", diff:S.cpuDiff[2] }, { type:"cpu", diff:S.cpuDiff[3] }];
   netStart(); hostBeat(); setupStep = "hostLobby"; renderSetup(); pushLobby();
@@ -4691,7 +4691,7 @@ function netClose(){
 /* ================= GUEST ================= */
 async function joinRoom(code, name, saved){
   NET.relay = saved ? saved.relay : relayUrl(); NET.err = "";
-  const j = await netCall("/join", { code, name, token:saved ? saved.token : undefined });
+  const j = await netCall("/join", { code, name, token:saved ? saved.token : undefined, g:"sj" });
   Object.assign(NET, { role:"guest", code:j.code, token:j.token, pid:j.pid, after:0, v:0, lobby:null, shownEnd:null, lastHost:Date.now() });
   netSaveId(); netStart();
   setupStep = "guestLobby"; renderSetup();
@@ -5142,6 +5142,7 @@ window.SHELL_CFG = {
     result:() => G.online || !G.M || G.M.guided || G.M.oneRound || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, dailyStreak()]],
+  pause:(on) => { if (G.online) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
   guard:() => !!G.online,          // solo matches are saved every trick; a live room is worth a warning
   soundOn:() => S.sound,
   cards:"#game .card[data-cid]", cardKey:(e) => e.dataset.cid,
@@ -5177,6 +5178,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=4"></script>
+<script src="/shared/shell.js?v=5"></script>
 </body>
 </html>

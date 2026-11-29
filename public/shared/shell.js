@@ -442,7 +442,7 @@ function fly(e, from, to, loud){
   const dx = from.x - to.x, dy = from.y - to.y, sc = from.w && to.w ? from.w / to.w : 1, dist = Math.hypot(dx, dy);
   if (dist < 6 && Math.abs(sc - 1) < .05) return;
   const dur = Math.max(170, Math.min(420, 150 + dist * .45));
-  if (!calm && e.animate) e.animate([{ transform:"translate(" + dx + "px," + dy + "px) scale(" + sc + ")", transformOrigin:"0 0" }, { transform:"none", transformOrigin:"0 0" }], { duration:dur, easing:"cubic-bezier(.2,.8,.2,1)" });
+  if (!calm && e.animate){ const a = e.animate([{ transform:"translate(" + dx + "px," + dy + "px) scale(" + sc + ")", transformOrigin:"0 0" }, { transform:"none", transformOrigin:"0 0" }], { duration:dur, easing:"cubic-bezier(.2,.8,.2,1)" }); a.id = "sh-fly"; }
   if (loud && dist > 40) land(calm ? 0 : dur);
 }
 const box = (r) => ({ x:r.left, y:r.top, w:r.width, h:r.height });
@@ -450,7 +450,9 @@ function move(){
   if (!C.cards || mode !== "game"){ where = null; return; }
   if (!cardsDirty) return; cardsDirty = false;
   const cur = new Map();
-  for (const e of $$(C.cards)){ const k = safe(() => C.cardKey(e), null); if (!k || cur.has(k)) continue; const r = e.getBoundingClientRect(); if (r.width) cur.set(k, { e, b:box(r) }); }
+  for (const e of $$(C.cards)){ const k = safe(() => C.cardKey(e), null); if (!k || cur.has(k)) continue;
+    if (e.getAnimations) for (const a of e.getAnimations()) if (a.id === "sh-fly") a.cancel();   // measure where the card rests, not where an earlier flight has it
+    const r = e.getBoundingClientRect(); if (r.width) cur.set(k, { e, b:box(r) }); }
   if (where){
     const gone = []; for (const [k, b] of where) if (!cur.has(k)) gone.push(b);
     for (const [k, c] of cur){
