@@ -102,7 +102,8 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .lately ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
 .lately li[hidden]{display:none}
-.lately .k{font-weight:600;color:var(--olive)}
+.lately .k,.dstate{font-weight:600;color:var(--olive)}
+.dstate[hidden]{display:none}
 .thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
 .lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
 
@@ -192,6 +193,39 @@ LIVE = """<script>
   }).catch(function(){});
 })();
 </script>""" % (BOARD, JOURNAL)
+
+# "done today" / "new" beside each daily, on the home page and the games hub.
+# Each game keeps its own daily record on the device; this reads the same keys
+# the games write (14 Points: DAILY_KEY .last is the deal number; Sheng Ji:
+# DKEY .results[date]; Mahjong: PZ_KEY .last is the date). Nothing is sent
+# anywhere. If storage can't be read the markers stay hidden.
+DAILY_STATE = """<script>
+(function(){
+  var d=new Date(), p=function(n){return (n<10?"0":"")+n;}, day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  var num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{};}catch(e){return null;}}
+  var done={
+    "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
+    "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;}
+  };
+  function mark(){
+    var els=document.querySelectorAll("[data-daily]");
+    for(var i=0;i<els.length;i++){
+      var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
+      if(v==null){el.hidden=true;continue;}
+      el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
+    }
+  }
+  mark();
+  window.addEventListener("pageshow",mark);
+})();
+</script>"""
+
+
+def dstate(game, pre):
+    """An empty marker the DAILY_STATE script fills in."""
+    return f'<span class="dstate" data-daily="{game}" data-pre="{pre}" hidden></span>'
 
 
 
@@ -301,13 +335,13 @@ def home(c):
 <div class="lately">
   <h2>Today</h2>
   <ul>
-    <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>. The same shuffle for everyone, with a board for the day.</span></li>
-    <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands. Same for everyone, new at midnight.</span></li>
+    <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &mdash; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+    <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &mdash; ')}. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands{dstate('mahjong', ' &mdash; ')}. Same for everyone, new at midnight.</span></li>
     <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
     <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
   </ul>
 </div>
-{"" if c.preview else LIVE}
+{"" if c.preview else LIVE + DAILY_STATE}
 """
 
 
@@ -319,24 +353,25 @@ def games(c):
 </div>
 <div class="games">
   <div class="game">
-    <span class="eyebrow">2 to 4 players, or solo</span>
+    <span class="eyebrow">2 to 4 players, or solo{dstate('14-points', ' &middot; daily: ')}</span>
     <h2>14 Points</h2>
     <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
     <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
   </div>
   <div class="game">
-    <span class="eyebrow">2 to 4 players, or solo</span>
+    <span class="eyebrow">2 to 4 players, or solo{dstate('sheng-ji', ' &middot; daily: ')}</span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
     <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
   </div>
   <div class="game">
-    <span class="eyebrow">Solo, or online with friends</span>
+    <span class="eyebrow">Solo, or online with friends{dstate('mahjong', ' &middot; daily: ')}</span>
     <h2>Mahjong <span lang="zh">麻将</span></h2>
     <p>Five games in one — riichi, race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play the computers solo, or open a room and send friends the link.</p>
     <a class="btn" href="{c.link('mahjong')}">Play Mahjong</a>
   </div>
 </div>
+{"" if c.preview else DAILY_STATE}
 """
 
 

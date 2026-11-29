@@ -84,8 +84,8 @@
 <div class="lately">
   <h2>Today</h2>
   <ul>
-    <li><span class="k">Daily deal</span><span><a href="/14-points/">14 Points<span id="liveDeal"></span></a>. The same shuffle for everyone, with a board for the day.</span></li>
-    <li><span class="k">Daily puzzles</span><span><a href="/sheng-ji/?daily=1">Sheng Ji</a>, one hand. <a href="/mahjong/?daily=1">Mahjong</a>, three hands. Same for everyone, new at midnight.</span></li>
+    <li><span class="k">Daily deal</span><span><a href="/14-points/">14 Points<span id="liveDeal"></span></a><span class="dstate" data-daily="14-points" data-pre=" &mdash; " hidden></span>. The same shuffle for everyone, with a board for the day.</span></li>
+    <li><span class="k">Daily puzzles</span><span><a href="/sheng-ji/?daily=1">Sheng Ji</a>, one hand<span class="dstate" data-daily="sheng-ji" data-pre=" &mdash; " hidden></span>. <a href="/mahjong/?daily=1">Mahjong</a>, three hands<span class="dstate" data-daily="mahjong" data-pre=" &mdash; " hidden></span>. Same for everyone, new at midnight.</span></li>
     <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
     <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="/drink-diary/" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
   </ul>
@@ -109,6 +109,27 @@
     document.getElementById("liveDrinkMeta").textContent=meta.length?" · "+meta.join(" · "):"";
     document.getElementById("liveDrinkRow").hidden=false;
   }).catch(function(){});
+})();
+</script><script>
+(function(){
+  var d=new Date(), p=function(n){return (n<10?"0":"")+n;}, day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  var num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{};}catch(e){return null;}}
+  var done={
+    "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
+    "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;}
+  };
+  function mark(){
+    var els=document.querySelectorAll("[data-daily]");
+    for(var i=0;i<els.length;i++){
+      var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
+      if(v==null){el.hidden=true;continue;}
+      el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
+    }
+  }
+  mark();
+  window.addEventListener("pageshow",mark);
 })();
 </script>
 </div></main>

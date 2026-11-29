@@ -70,8 +70,8 @@ function iconize(){
 
 /* ---------- words ---------- */
 const W = {
-  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?" },
-  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？" }
+  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?", yourTurn:"your turn", paused:"paused", going:"the table keeps going while the menu is open", nextIn:"next in {t}", hr:"h", min:"m" },
+  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？", yourTurn:"轮到你了", paused:"已暂停", going:"菜单打开时，牌局仍在继续", nextIn:"{t}后更新", hr:" 小时", min:" 分钟" }
 };
 const lang = () => safe(C.lang, "en") === "zh" ? "zh" : "en";
 const w = (k) => W[lang()][k];
@@ -83,6 +83,7 @@ const setup = $(C.setup), game = $(C.game);
 if (!setup || !game) return;
 const B = document.body;
 B.classList.add("sh", "sh-" + C.id);
+game.classList.add("sh-table");
 if (C.css){ const st = el("style"); st.textContent = C.css; document.head.appendChild(st); }
 /* what the shell remembers on this device: ladder progress and whether they have played before */
 const SKEY = "sh-" + C.id + "-v1";
@@ -110,7 +111,8 @@ function setMode(m){
   B.classList.toggle("sh-is-title", m === "title");
   B.classList.toggle("sh-is-options", m === "options");
   B.classList.toggle("sh-is-game", m === "game");
-  if (m !== "game") B.classList.remove("sh-paused");
+  setup.inert = m === "title";                    // the setup screen sits under the title: keep the keyboard out of it
+  if (m !== "game" && B.classList.contains("sh-paused")){ B.classList.remove("sh-paused", "sh-held"); if (held) safe(() => C.pause(false)); held = false; game.inert = false; }
   if (m === "title"){ drawTitle(); window.scrollTo(0, 0); }
 }
 function checkMode(){
@@ -122,6 +124,15 @@ function checkMode(){
 }
 
 /* ---------- title screen ---------- */
+/* how long until the next daily (local midnight), in the player's language */
+function untilNext(){
+  const now = new Date(), mins = Math.max(1, Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 60000));
+  const h = Math.floor(mins / 60), m = mins % 60, zh = lang() === "zh";
+  const t = (h ? h + w("hr") : "") + (h && m ? " " : "") + (m || !h ? m + w("min") : "");
+  return w("nextIn").replace("{t}", zh ? t.trim() : t);
+}
+setInterval(() => { const n = $(".sh-nextin", title); if (n && mode === "title" && !document.hidden){ const t = untilNext(); if (n.textContent !== t) n.textContent = t; } }, 20000);
+document.addEventListener("visibilitychange", () => { const n = $(".sh-nextin", title); if (n && !document.hidden) n.textContent = untilNext(); });
 let titleSig = "";
 function titleState(){
   const g = (sel) => { const b = sel && $(sel); return b && !b.closest(".hidden") ? b : null; };
@@ -177,6 +188,7 @@ function drawTitle(){
     const d = big("sh-daily", s.dailyT[0], s.dailyT[1], () => { dropPending(); tap(s.daily); });
     d.insertAdjacentHTML("afterbegin", ic("cal"));
     if (s.done != null) d.insertAdjacentHTML("beforeend", '<i class="sh-pill' + (s.done ? " done" : "") + '">' + esc(w(s.done ? "done" : "isNew")) + "</i>");
+    if (s.done) d.insertAdjacentHTML("beforeend", '<small class="sh-nextin">' + esc(untilNext()) + "</small>");
   }
   if (s.first && !firstUp){ const f = el("button", "sh-first", "<span>" + esc(w("first")) + "</span> <b>" + esc(s.firstT) + "</b>" + ic("go")); f.type = "button"; f.addEventListener("click", () => { dropPending(); setMode("options"); tap(s.first); }); main.appendChild(f); }
   const row = el("div", "sh-row"); title.appendChild(row);
@@ -192,7 +204,10 @@ function drawTitle(){
 
 /* ---------- stats: ladder progress plus whatever the game itself keeps ---------- */
 const statsBox = el("div", "sh-stats"); B.appendChild(statsBox);
-statsBox.addEventListener("click", (e) => { if (e.target === statsBox || e.target.closest(".sh-statsclose")) statsBox.classList.remove("up"); });
+let statsFrom = null;
+const hideStats = () => { if (!statsBox.classList.contains("up")) return; statsBox.classList.remove("up"); if (statsFrom && statsFrom.isConnected) statsFrom.focus({ preventScroll:true }); statsFrom = null; };
+statsBox.addEventListener("click", (e) => { if (e.target === statsBox || e.target.closest(".sh-statsclose")) hideStats(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideStats(); });
 function showStats(){
   let h = '<div class="sh-statscard" role="dialog" aria-label="' + esc(w("stats")) + '"><h2>' + esc(w("stats")) + "</h2>";
   if (L){
@@ -205,7 +220,9 @@ function showStats(){
   h += '<dl class="sh-statsrows">' + rows.map((r) => "<div><dt>" + esc(pick(r[0])) + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("") + "</dl>";
   if (L && Object.keys(store.beaten).length) h += '<button type="button" class="sh-statsreset">' + esc(w("reset")) + "</button>";
   h += '<button type="button" class="sh-statsclose">' + esc(w("close")) + "</button></div>";
+  if (!statsBox.classList.contains("up")) statsFrom = document.activeElement;
   statsBox.innerHTML = h; statsBox.classList.add("up");
+  $(".sh-statsclose", statsBox).focus({ preventScroll:true });
   const rs = $(".sh-statsreset", statsBox);
   if (rs) rs.addEventListener("click", () => { if (!rs.dataset.armed){ rs.dataset.armed = "1"; rs.textContent = w("resetSure"); return; } store.beaten = {}; store.pending = null; store.last = null; keep(); titleSig = ""; showStats(); if (mode === "title") drawTitle(); });
 }
@@ -219,19 +236,37 @@ optbar.appendChild(optBack);
 
 /* ---------- in-game menu: the old toolbar becomes one sheet behind one button ---------- */
 const bar = $(C.topbar || ".topbar", game);
-let resumeBtn = null;
+let resumeBtn = null, pauseNote = null, held = false;
+/* the menu opens over the table. A game that gives the shell a pause(on) hook
+   is really stopped while it is open (the hook returns false when it cannot
+   stop, as in a room); otherwise the sheet says the table keeps going. */
+function setPaused(on){
+  on = !!on && mode === "game";
+  if (on === B.classList.contains("sh-paused")) return;
+  B.classList.toggle("sh-paused", on);
+  if (typeof C.pause === "function"){
+    if (on) held = safe(() => C.pause(true), false) !== false;
+    else { if (held) safe(() => C.pause(false)); held = false; }
+  }
+  B.classList.toggle("sh-held", on && held);
+  game.inert = on;                                // and out of the table while the menu covers it
+  drawPauseNote();
+  if (on && resumeBtn) resumeBtn.focus({ preventScroll:true });
+}
+function drawPauseNote(){ if (pauseNote) pauseNote.textContent = w(held ? "paused" : "going"); }
 if (bar){
   B.appendChild(bar);                              // out of the scaled table, so it can cover the screen
   bar.classList.add("sh-sheet");
   resumeBtn = el("button", "sh-resume sh-noic", ""); resumeBtn.type = "button";
-  resumeBtn.addEventListener("click", () => B.classList.remove("sh-paused"));
+  resumeBtn.addEventListener("click", () => setPaused(false));
   bar.prepend(resumeBtn);
+  pauseNote = el("p", "sh-pausenote"); resumeBtn.after(pauseNote);
   const logWrap = C.log && $(C.log);
   if (logWrap){ logWrap.classList.add("sh-log"); bar.appendChild(logWrap); if (logWrap.tagName === "DETAILS") logWrap.open = true; }
-  bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && C.closeOn && b.matches(C.closeOn)) B.classList.remove("sh-paused"); });
+  bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && C.closeOn && b.matches(C.closeOn)) setPaused(false); });
 }
-menuBtn.addEventListener("click", () => B.classList.toggle("sh-paused"));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") B.classList.remove("sh-paused"); });
+menuBtn.addEventListener("click", () => setPaused(!B.classList.contains("sh-paused")));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") setPaused(false); });
 
 /* ---------- moments: the newest log line, shown over the table for a beat ---------- */
 let lastLine = null, momentTimer = 0, momentArmed = false;
@@ -319,12 +354,58 @@ function react(name, mood, line){
 }
 
 /* ---------- numbers that change get a small pop ---------- */
-let scoreMemo = [];
+let scoreMemo = [], scoreEls = [], counts = [], counting = false;
+/* 14 Points already counts its own score up (measured: it writes the steps into
+   the same element), so the shell leaves it alone unless asked with countUp:true.
+   Any game seen writing a number into a live score element is left alone too. */
+const COUNT_OFF = { p14:true };
+let tween = C.countUp != null ? !!C.countUp : !COUNT_OFF[C.id];
+const NUM = /-?\d+/g;
+const shown = (e) => e.dataset.shTo != null ? e.dataset.shTo : e.textContent;      // while a number is counting, what it is counting to
+const plainText = (e) => e.childNodes.length === 1 && e.firstChild.nodeType === 3;
+/* a number that changed counts from the old value to the new one over half a
+   second. Only when the element is one piece of text with one whole number in
+   it and nothing else changed; anything else just pops. The games redraw their
+   score rows from scratch, so the count is kept per row and carries on in
+   whichever element is showing that row now. */
+function countFrom(i, was, to){
+  counts[i] = null;
+  if (calm || !tween) return;
+  const a = was.match(NUM), b = to.match(NUM);
+  if (!a || !b || a.length !== 1 || b.length !== 1 || was.replace(NUM, "#") !== to.replace(NUM, "#") || +a[0] === +b[0]) return;
+  counts[i] = { to, from:+a[0], end:+b[0], t0:performance.now(), last:null };
+  if (!counting){ counting = true; requestAnimationFrame(countStep); }
+}
+function countStep(now){
+  const els = mode === "game" && C.score ? $$(C.score) : []; let live = false;
+  counts.forEach((c, i) => {
+    if (!c) return;
+    const e = els[i], k = Math.max(0, Math.min(1, (now - c.t0) / 500));
+    const ours = e && e.dataset.shTo === c.to && plainText(e) && e.firstChild.nodeValue === c.last;     // this element is showing our count
+    const fresh = e && e.dataset.shTo == null && plainText(e) && e.textContent === c.to;                // a redraw: the row again, at its final number
+    if (k >= 1 || !(ours || fresh)){
+      counts[i] = null;
+      if (e && e.dataset.shTo === c.to){ delete e.dataset.shTo; if (ours) e.firstChild.nodeValue = c.to; }
+      return;
+    }
+    c.last = c.to.replace(NUM, String(Math.round(c.from + (c.end - c.from) * (1 - Math.pow(1 - k, 3)))));
+    e.dataset.shTo = c.to;
+    if (e.firstChild.nodeValue !== c.last) e.firstChild.nodeValue = c.last;
+    live = true;
+  });
+  counting = live;
+  if (live) requestAnimationFrame(countStep);
+}
 function scorePop(){
-  if (!C.score || mode !== "game") return;
+  if (!C.score || mode !== "game"){ scoreMemo = []; scoreEls = []; counts = []; return; }
   const now = $$(C.score);
-  now.forEach((e, i) => { const t = e.textContent; if (scoreMemo[i] != null && scoreMemo[i] !== t && !e.classList.contains("sh-pop")){ e.classList.add("sh-pop"); setTimeout(() => e.classList.remove("sh-pop"), 520); } });
-  scoreMemo = now.map((e) => e.textContent);
+  now.forEach((e, i) => {
+    const c = counts[i];
+    if (c && e.dataset.shTo === c.to && plainText(e) && e.firstChild.nodeValue !== c.last){ delete e.dataset.shTo; counts[i] = null; tween = false; }   // the game wrote a new number into a counting element
+    const t = shown(e);
+    if (scoreMemo[i] != null && scoreMemo[i] !== t){ if (scoreEls[i] === e && C.countUp == null) tween = false; countFrom(i, scoreMemo[i], t); if (!e.classList.contains("sh-pop")){ e.classList.add("sh-pop"); setTimeout(() => e.classList.remove("sh-pop"), 520); } }
+  });
+  scoreMemo = now.map(shown); scoreEls = now;
 }
 
 /* ---------- movement: every card and tile travels from where it was to where it is ----------
@@ -346,8 +427,14 @@ function snap(){
   src.connect(f); f.connect(g); g.connect(a.destination); src.start(t);
   if (C.clack){ const o = a.createOscillator(), og = a.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(520, t + .045); og.gain.setValueAtTime(.16, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t + .07); }
 }
+/* the landing snap. Mahjong already knocks for every tile it draws or discards
+   (measured: its own sound and the shell's land on top of each other), so the
+   shell stays quiet there unless the game asks for it with landSound:true.
+   landSound:false silences it for any game. */
+const QUIET = { mj:true };
+const landOn = C.landSound != null ? !!C.landSound : !QUIET[C.id];
 function land(after){
-  if (!safe(C.soundOn, true)) return;
+  if (!landOn || !safe(C.soundOn, true)) return;
   const now = performance.now(); if (now - lastSnap < 70) return; lastSnap = now;
   setTimeout(snap, after * .8);
 }
@@ -378,11 +465,28 @@ function move(){
 /* ---------- swipe a card or tile up to play it ---------- */
 if (C.swipe){
   let down = null, eat = false;
-  document.addEventListener("pointerdown", (e) => { const c = e.target.closest(C.swipe.cards); down = c ? { c, x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { passive:true });
+  /* the card follows the finger upward while it is being swiped, and goes back if let go early */
+  const lift = (d, dy) => { d.c.style.transition = "none"; d.c.style.translate = "0 " + dy + "px"; d.c.classList.add("sh-drag"); d.moved = true; };
+  const settle = (d, slow) => {
+    if (!d || !d.moved) return; const c = d.c; d.moved = false;
+    c.classList.remove("sh-drag");
+    if (!slow || calm){ c.style.transition = ""; c.style.translate = ""; return; }
+    c.style.transition = "translate .16s cubic-bezier(.2,.8,.2,1)"; c.style.translate = "0 0";
+    setTimeout(() => { c.style.transition = ""; c.style.translate = ""; }, 190);
+  };
+  document.addEventListener("pointerdown", (e) => { settle(down, false); const c = mode === "game" ? e.target.closest(C.swipe.cards) : null; down = c ? { c, x:e.clientX, y:e.clientY, t:performance.now(), moved:false } : null; }, { passive:true });
+  document.addEventListener("pointermove", (e) => {
+    const d = down; if (!d) return;
+    const up = d.y - e.clientY, side = Math.abs(e.clientX - d.x);
+    if (side > 70 || !d.c.isConnected){ settle(d, true); return; }
+    if (up > 6 || d.moved) lift(d, -Math.max(0, Math.min(96, up)));
+  }, { passive:true });
+  document.addEventListener("pointercancel", () => { settle(down, true); down = null; }, { passive:true });
   document.addEventListener("pointerup", (e) => {
     const d = down; down = null;
-    if (!d || mode !== "game") return;
-    if (d.y - e.clientY < 38 || Math.abs(e.clientX - d.x) > 70 || performance.now() - d.t > 700) return;
+    if (!d || mode !== "game") return settle(d, false);
+    if (d.y - e.clientY < 38 || Math.abs(e.clientX - d.x) > 70 || performance.now() - d.t > 700) return settle(d, true);
+    settle(d, false);
     eat = true; setTimeout(() => { eat = false; }, 60);
     safe(() => C.swipe.play(d.c));
   }, { passive:true });
@@ -401,7 +505,7 @@ function confetti(){
 function checkEnd(){
   const ov = C.end && $(C.end); const up = vis(ov);
   if (up && !endUp){
-    ov.classList.add("sh-end"); B.classList.remove("sh-paused"); buzz([18, 40, 18]);
+    ov.classList.add("sh-end"); setPaused(false); buzz([18, 40, 18]);
     let fresh = false;
     const res = L && store.pending ? safe(L.result, null) : null;
     endLadder = !!res;
@@ -420,6 +524,46 @@ function checkEnd(){
   if (!up && endUp && mode === "game" && L && endLadder && store.last && !store.pending){ store.pending = store.last; keep(); }   // "play again" straight after a ladder game still counts; after any other game it does not
   if (!up){ endLadder = false; if (endUp && ov) for (const n of $$(".sh-rungnote", ov)) n.remove(); }
   endUp = up;
+}
+
+/* ---------- your turn ----------
+   When the turn comes round to the player after at least four seconds of
+   someone else's, a short two-note chime and one buzz. If the tab is hidden the
+   page title carries a marker until they come back. The shell reads the turn
+   from what each game already draws (a game can give its own myTurn()). */
+const TURN = {
+  p14:() => $$("#actions button, #gameScreen .stack-primary").some(vis),            // the action buttons are only drawn on the player's own turn
+  sj:() => !!$("#felt .seatlbl.me.turn"),
+  mj:() => !!$("#seat0 .plate.turn") || $$("#actions .btn").some(vis)                // their turn, or a call they are being offered
+};
+const isMine = typeof C.myTurn === "function" ? () => !!safe(C.myTurn, false) : TURN[C.id] ? () => !!safe(TURN[C.id], false) : null;
+let mine = false, othersSince = 0, marked = null;
+function chime(){
+  const a = actx; if (!a || a.state !== "running" || !safe(C.soundOn, true)) return;
+  const t = a.currentTime;
+  [[740, 0], [988, .13]].forEach(([f, at]) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(.14, t + at + .015); g.gain.exponentialRampToValueAtTime(.001, t + at + .22); o.connect(g); g.connect(a.destination); o.start(t + at); o.stop(t + at + .25); });
+}
+/* the marker in the page title: up while the tab is hidden and it is their turn */
+function titleMark(on){
+  if (marked && document.title === marked.now) document.title = marked.was;      // only undo our own title, never one the game has since set
+  marked = null;
+  if (!on) return;
+  const was = document.title, now = "\u25CF " + w("yourTurn") + " \u00B7 " + was;
+  marked = { was, now }; document.title = now;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && marked){ titleMark(false); } });
+function checkTurn(){
+  if (!isMine) return;
+  if (mode !== "game" || endUp){ mine = false; othersSince = 0; if (marked) titleMark(false); return; }
+  const now = Date.now(), m = isMine();
+  if (m && !mine && othersSince && now - othersSince >= 4000){
+    chime(); buzz(60);
+    if (document.hidden) titleMark(true);
+    B.dispatchEvent(new CustomEvent("sh-turn"));
+  }
+  if (!m && (mine || !othersSince)) othersSince = now;
+  if (!m && marked) titleMark(false);
+  mine = m;
 }
 
 /* ---------- leaving a live game ---------- */
@@ -446,10 +590,11 @@ function pass(){
     if (B.dataset.shLang !== lang()){
       B.dataset.shLang = lang();
       if (resumeBtn) resumeBtn.innerHTML = ic("back") + "<span>" + esc(w("resume")) + "</span>";
+      drawPauseNote();
       rotate.textContent = w("rotate"); optBack.lastChild.textContent = w("menu"); menuBtn.setAttribute("aria-label", w("menu")); mark.textContent = pick(C.mark);
     }
     if (C.labels) for (const sel in C.labels){ const b = $(sel), t = pick(C.labels[sel]); if (b && b.dataset.shLabel !== t) b.dataset.shLabel = t; }
-    iconize(); faces(); scorePop(); move(); checkMoment(); checkEnd();
+    iconize(); faces(); scorePop(); move(); checkMoment(); checkEnd(); checkTurn();
     if (C.tick) safe(C.tick);
   } finally { busy = false; }
 }
