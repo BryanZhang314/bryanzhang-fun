@@ -194,6 +194,11 @@ html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
 html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
+/* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
+   arriving is not a flash from dark to light. Only the live frame (.stage.live), not the preview stand-in. */
+html[data-theme="dark"] .stage.live{background:#FCF4F4;border:2px solid #F3C6CF;color-scheme:light}
+html[data-theme="dark"] .stage.live .wait,html[data-theme="dark"] .stage.live .wait a{color:#4C5327}
+html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
