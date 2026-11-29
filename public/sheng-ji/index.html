@@ -381,7 +381,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=2">
+<link rel="stylesheet" href="/shared/shell.css?v=3">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -3310,7 +3310,7 @@ function renderSettingsPanel(){
 function wireSettings(root){
   root.querySelectorAll(".backpick").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.back = b.dataset.back; applyBack(); saveSettings(); sndPick(); refreshAll(); }));
   const seg = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); fn(b.dataset.v); saveSettings(); refreshAll(); })); };
-  seg("setLang", v => setLang(v));
+  seg("setLang", v => { setLang(v); try { localStorage.setItem("sh-lang", LANG); } catch(e){} });
   seg("setFit", v => { S.fit = v === "1"; applySizing(); });
   seg("setFour", v => { S.fourColor = v === "1"; applySizing(); });
   seg("setBig", v => { S.bigText = v === "1"; applySizing(); });
@@ -3931,7 +3931,10 @@ function wireStatic(){
   if (window.ResizeObserver){ let lastW = 0; new ResizeObserver((ent) => { const w = Math.round(ent[0].contentRect.width); if (w !== lastW){ lastW = w; if (G.M){ applySizing(); renderAll(); } } }).observe($("game")); }
 }
 function boot(){
-  loadSettings(); setLang(S.lang);
+  loadSettings();
+  try { const sh = localStorage.getItem("sh-lang"), had = /"lang"/.test(localStorage.getItem(SKEY) || "");   // one language choice for all three games; a Chinese browser starts in 中文
+    if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
+  setLang(S.lang);
   $("nojs").classList.add("hidden"); $("app").classList.remove("hidden");
   applyBack(); applySizing(); wireStatic();
   if (window.innerHeight < 900) $("logPanel").classList.add("collapsed");
@@ -4867,6 +4870,7 @@ window.SHELL_CFG = {
   word:() => "升级",
   tag:{ en:"80 points. two decks, two teams.", zh:"八十分。两副牌，两队。" },
   lang:() => LANG,
+  setLang:(v) => { setLang(v); saveSettings(); refreshAll(); },
   play:() => { document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
   playSub:{ en:"you + 3 computers", zh:"你 + 三台电脑" },
   daily:"#chDaily", resume:"#chResume", online:"#chOnline", learn:"#tutBtnSetup",
@@ -4896,6 +4900,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=2"></script>
+<script src="/shared/shell.js?v=3"></script>
 </body>
 </html>

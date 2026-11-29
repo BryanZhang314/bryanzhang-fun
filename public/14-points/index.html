@@ -833,7 +833,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=2">
+<link rel="stylesheet" href="/shared/shell.css?v=3">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -3986,12 +3986,13 @@
         document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === look.lang));
         if (look.lang === "zh") zhNode(document.body); else zhRestore(document.body);
       }
-      document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { look.lang = b.dataset.lang; applyLook(); }));
+      document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { look.lang = b.dataset.lang; try { localStorage.setItem("sh-lang", look.lang); } catch(e){} applyLook(); }));
 
       /* ---------- look: text size and four-colour suits (this device only) ---------- */
       const LOOK_KEY = "14points-look-v1";
       const look = { text:"normal", suits:"classic", lang:"en" };
-      try { Object.assign(look, JSON.parse(localStorage.getItem(LOOK_KEY) || "{}") || {}); } catch(e){}
+      try { const o = JSON.parse(localStorage.getItem(LOOK_KEY) || "{}") || {}, sh = localStorage.getItem("sh-lang"); Object.assign(look, o);   // one language choice for all three games; a Chinese browser starts in 中文
+        if (sh === "zh" || sh === "en") look.lang = sh; else if (!o.lang && /^zh\b/i.test(navigator.language || "")) look.lang = "zh"; } catch(e){}
       function applyLook(){
         document.documentElement.classList.toggle("bigtext", look.text === "large");
         document.body.classList.toggle("suits4", look.suits === "four");
@@ -4329,6 +4330,7 @@ window.SHELL_CFG = {
   word:() => "14 points",
   tag:{ en:"make 14. count suits, not cards.", zh:"凑成十四。算花色，不算张数。" },
   lang:() => document.documentElement.lang === "zh" ? "zh" : "en",
+  setLang:(v) => { const b = document.querySelector('[data-lang="' + v + '"]'); if (b) b.click(); },
   play:() => document.getElementById("quickPlayBtn").click(),
   playSub:{ en:"you vs Robo-Bryan, CPA", zh:"你 对 Robo-Bryan, CPA" },
   daily:"#dailyQuickBtn", online:"#onlineBtn", learn:"#learnBtn",
@@ -4367,6 +4369,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:center}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=2"></script>
+<script src="/shared/shell.js?v=3"></script>
 </body>
 </html>

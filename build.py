@@ -256,7 +256,7 @@ def home(c):
 <div class="hero">
   <div class="stack">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
-    <p class="lede">It got out of hand. Now it has two card games and a drink diary.</p>
+    <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
     {welcome}
     <div class="thanks">
       <p>Thank you <span lang="zh">小冰块</span> for teaching us how to play 14 Points.</p>
@@ -286,7 +286,7 @@ def home(c):
     <h2>Games</h2>
     <div class="doors">
       <a class="door" href="{c.link('14-points')}"><h3>14 Points</h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go">Play &rarr;</span></a>
-      <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send one friend a link and play from two phones.</p><span class="go">Play &rarr;</span></a>
+      <a class="door" href="{c.link('sheng-ji')}"><h3>Sheng Ji <span lang="zh">升级</span></h3><p>80 points, in English or 中文. Play solo, or send friends a link and play from your own phones.</p><span class="go">Play &rarr;</span></a>
       <a class="door" href="{c.link('mahjong')}"><h3>Mahjong <span lang="zh">麻将</span></h3><p>Five games in one — riichi (Tenhou rules), race, Hong Kong, Chinese Official and Sichuan — in English or 中文. Play solo, or send friends a link and play from your phones.</p><span class="go">Play &rarr;</span></a>
     </div>
   </section>
@@ -326,7 +326,7 @@ def games(c):
   <div class="game">
     <span class="eyebrow">2 to 4 players, or solo</span>
     <h2>Sheng Ji <span lang="zh">升级</span> · 80 points</h2>
-    <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, pass one device around, or open a room and send a friend the link.</p>
+    <p>The trick-taking game, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
     <a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a>
   </div>
   <div class="game">
@@ -427,7 +427,7 @@ def privacy(c):
 
 
 PAGES = {
-    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, two card games and a drink diary.", body=home),
+    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, three games and a drink diary.", body=home),
     "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong — games you can play in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级 · 80 points", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),

@@ -93,7 +93,7 @@ const L = C.ladder || null;
 const rungs = () => L ? L.rungs.map((r, i) => ({ d:r.d, i, name:pick(r.name), beaten:!!store.beaten[r.d] })) : [];
 const nextRung = () => { const rs = rungs(); return rs.find((r) => !r.beaten) || rs[rs.length - 1]; };
 function startRung(r){ store.pending = r.d; store.played = true; keep(); safe(() => L.start(r.d)); }
-const dropPending = () => { if (store.pending){ store.pending = null; keep(); } };
+const dropPending = () => { if (store.pending || store.last){ store.pending = null; store.last = null; keep(); } };   // any game started outside the ladder forgets the last rung too
 let mode = null;
 let skipTitle = /[?&](room|daily)\b/.test(location.search);
 
@@ -135,7 +135,14 @@ function drawTitle(){
   if (sig === titleSig && title.firstChild) return;
   titleSig = sig;
   title.innerHTML = "";
-  const home = el("a", "sh-home", ic("back") + "<span>" + w("home") + "</span>"); home.href = "/"; title.appendChild(home);
+  const top = el("div", "sh-top"); title.appendChild(top);
+  const home = el("a", "sh-home", ic("back") + "<span>" + w("home") + "</span>"); home.href = "/"; top.appendChild(home);
+  if (C.setLang){
+    const to = s.l === "zh" ? "en" : "zh";
+    const lb = el("button", "sh-lang", to === "zh" ? "中文" : "English"); lb.type = "button"; lb.lang = to === "zh" ? "zh-Hans" : "en";
+    lb.addEventListener("click", () => { safe(() => C.setLang(to)); try { localStorage.setItem("sh-lang", to); } catch(e){} titleSig = ""; drawTitle(); });
+    top.appendChild(lb);
+  }
   const hero = el("div", "sh-hero"); title.appendChild(hero);
   for (const node of safe(C.hero, [])) hero.appendChild(node);
   title.appendChild(el("h1", "sh-word", s.word));
@@ -380,7 +387,7 @@ if (C.swipe){
 }
 
 /* ---------- end of game ---------- */
-let endUp = false;
+let endUp = false, endLadder = false;
 function confetti(){
   const box = el("div", "sh-confetti"); B.appendChild(box);
   const cols = ["#4a7a3a", "#b23a30", "#b07d2b", "#f6efdc", "#3c432e"];
@@ -393,6 +400,7 @@ function checkEnd(){
     ov.classList.add("sh-end"); B.classList.remove("sh-paused"); buzz([18, 40, 18]);
     let fresh = false;
     const res = L && store.pending ? safe(L.result, null) : null;
+    endLadder = !!res;
     if (res){
       store.games++; store.last = store.pending;
       if (res === "win"){ store.wins++; fresh = !store.beaten[store.pending]; store.beaten[store.pending] = 1; }
@@ -400,7 +408,8 @@ function checkEnd(){
     }
     if (fresh || (C.endWon && safe(C.endWon, false))) confetti();
   }
-  if (!up && endUp && mode === "game" && L && store.last && !store.pending){ store.pending = store.last; keep(); }   // "play again" against the same opponent still counts
+  if (!up && endUp && mode === "game" && L && endLadder && store.last && !store.pending){ store.pending = store.last; keep(); }   // "play again" straight after a ladder game still counts; after any other game it does not
+  if (!up) endLadder = false;
   endUp = up;
 }
 

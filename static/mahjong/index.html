@@ -212,7 +212,15 @@ p.coach{display:block;margin:.5rem 0;}
 <meta name="apple-mobile-web-app-title" content="麻将">
 <link rel="manifest" href="/shared/mahjong.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=2">
+<link rel="canonical" href="https://www.bryanzhang.fun/mahjong/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bryan's Cyber-Physiognomy">
+<meta property="og:title" content="麻将 · Mahjong">
+<meta property="og:description" content="Five mahjong games in one: riichi, race, Hong Kong, Chinese Official and Sichuan. Play solo or send friends the link.">
+<meta property="og:url" content="https://www.bryanzhang.fun/mahjong/">
+<meta property="og:image" content="https://www.bryanzhang.fun/img/og/mahjong.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/shared/shell.css?v=3">
 </head>
 <body>
 <div id="nojs" class="nojs">
@@ -2409,6 +2417,8 @@ const STR = {
   lnPatIntro:["You need at least one of these to win. Their fan add together. Baopai add fan too, but don't count as a pattern.", "和牌至少要有其中一个役。番数相加。宝牌也加番，但不算役。"],
   lnTipsIntro:["The computers and the suggest button play by these. They come from Daina Chiba's Riichi Book I.", "电脑和提示按钮都按这些原则打。出自 Daina Chiba 的《Riichi Book I》。"],
   lnClosed:["{n} fan · closed only", "{n}番 · 仅门清"], lnOpen:["{n} fan · {o} if open", "{n}番 · 副露{o}番"],
+  inTitle:["You're invited to room", "你受邀加入房间"], inBlurb:["Type a name and join. Computers take any empty seats.", "输入名字就能加入。空位由电脑补上。"], inJoin:["join the table", "加入牌桌"], inSolo:["play solo instead", "自己玩"],
+  spLabel:["pace", "节奏"], spRelaxed:["relaxed", "慢"], spNormal:["normal", "正常"], spFast:["fast", "快"],
   tkLabel:["table talk", "牌桌闲聊"], tkOn:["on", "开"], tkOff:["off", "关"], tkSay:["say something", "说句话"],
   tk_lizhi:["Lizhi!|One away.|Here it comes.", "立直！|听牌了。|要来了。"], tk_uhoh:["Uh oh.|Careful now.|Hm.", "糟了。|小心点。|嗯……"], tk_call:["Mine.|I'll take that.|Thanks.", "我的。|这张我要。|谢了。"],
   tk_win:["Got it!|That'll do.|Finally.", "和了！|不错。|终于。"], tk_winbig:["Big one!|Count it up.|Worth the wait.", "大牌！|算算看。|等得值。"], tk_dealin:["Ouch.|That one? Really?|My mistake.", "哎哟。|居然是这张？|我的错。"],
@@ -2450,7 +2460,7 @@ const STR = {
   lnPatIntroPlain:["What a winning hand can score in this game. The values add together unless one pattern already includes another.", "这个玩法里和牌可以算的番种。除非一个番种已经包含另一个，否则相加。"],
   faan:["{n} faan", "{n}番"],
   you:["You", "你"], cpuNames:["Mei,Bo,Lan", "小梅,阿波,阿兰"],
-  roundName:["{w} {n}", "{w}{n}局"], honba:["{n} benchang", "{n}本场"], sticks:["{n} lizhi deposits", "供托{n}"], left:["{n} left", "余{n}张"],
+  roundName:["{w} {n}", "{w}{n}局"], honba:["repeat {n}", "{n}本场"], sticks:["{n} lizhi deposits", "供托{n}"], left:["{n} left", "余{n}张"],
   dora:["baopai indicator", "宝牌指示牌"], ura:["under the indicators", "里宝牌指示牌"],
   zhuang:["zhuang", "庄"], lizhiTag:["lizhi", "立直"],
   aZimo:["zimo", "自摸"], aHu:["hu", "和"], aLizhi:["lizhi", "立直"], aGang:["gang", "杠"], aPeng:["peng", "碰"], aChi:["chi", "吃"], aPass:["pass", "过"],
@@ -4290,12 +4300,15 @@ async function startGuided(){
 /* ================= TABLE (solo) =================
    phase 2: setup, the table, your hand, call buttons, the score screen. */
 const $ = (id) => document.getElementById(id);
-const S = { name:"", diff:"medium", length:"south", sound:true, music:true, lang:"en", nums:true, talk:true, game:"riichi" };
+const S = { name:"", diff:"medium", length:"south", sound:true, music:true, lang:"en", nums:true, talk:true, game:"riichi", speed:"normal" };
+const PACE = { relaxed:1.5, normal:1, fast:.5 };
 const G = { M:null, me:0, run:0, asking:null, sel:null, lizhiMode:false, waiting:null, lastDiscard:null, hint:null, log:[], session:null, online:false, guest:false, spectator:false, setupStep:null, setupMsg:"", endSum:null, hostAway:false };
 const SAVE_S = "riichi-settings-v1", SAVE_M = "riichi-match-v1";
 const ENGINE = { easy:"easy", medium:"medium", hard:"hard", veryhard:"veryhard" };
 const STYLES = [":bold", ":careful", ""];      // Mei fights, Bo folds, Lan plays it straight
-function loadSettings(){ try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE_S) || "{}")); } catch(e){} LANG = S.lang; document.body.classList.toggle("nonum", !S.nums); if (S.diff === "veryhard") S.diff = "hard"; if (!GAMES.includes(S.game)) S.game = "riichi"; }   // very hard was dropped (Bryan, Nov 28): it never beat hard
+function loadSettings(){ let had = false; try { const o = JSON.parse(localStorage.getItem(SAVE_S) || "{}") || {}; had = !!o.lang; Object.assign(S, o); } catch(e){}
+  try { const sh = localStorage.getItem("sh-lang"); if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
+  if (!PACE[S.speed]) S.speed = "normal"; LANG = S.lang === "zh" ? "zh" : "en"; S.lang = LANG; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; document.body.classList.toggle("nonum", !S.nums); if (S.diff === "veryhard") S.diff = "hard"; if (!GAMES.includes(S.game)) S.game = "riichi"; }   // very hard was dropped (Bryan, Nov 28): it never beat hard
 function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(S)); } catch(e){} }
 function saveMatch(){ const M = G.M; if (G.guest) return; try { if (!M || M.over) localStorage.removeItem(SAVE_M); else localStorage.setItem(SAVE_M, JSON.stringify({ players:M.players, scores:M.scores, length:M.length, firstDealer:M.firstDealer, handNo:M.handNo, honba:M.honba, sticks:M.sticks, session:G.session, stats:M.stats, id:M.id, rule:M.rule, dealerSeat:M.dealerSeat,
     net:G.online && NET.role === "host" ? { relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, watchers:NET.watchers, ts:Date.now() } : undefined })); } catch(e){} }
@@ -4317,6 +4330,21 @@ function renderSetup(){
   if (G.setupStep === "guestLobby" && NET.role === "guest") return renderGuestLobby(b);
   G.setupStep = null;
   if (G.setupMsg){ const n = document.createElement("p"); n.className = "note"; n.id = "setupMsg"; n.textContent = G.setupMsg; b.appendChild(n); }
+  const inv = roomFromUrl();
+  if (inv && !G.inviteOff){
+    const sidI = netSavedId(), ip = document.createElement("div"); ip.className = "panel online"; ip.id = "invitePanel";
+    ip.innerHTML = '<div class="ptitle">' + esc(t("inTitle")) + ' <span class="roomcode">' + esc(inv) + '</span></div><p class="tiny">' + esc(t("inBlurb")) + "</p>" +
+      '<div class="row"><span class="lbl">' + esc(t("name")) + '</span><input id="nameIn" maxlength="14" value="' + esc(S.name) + '" placeholder="' + esc(t("you")) + '"></div>' +
+      '<div class="row"><button class="btn" id="joinBtn">' + esc(t("inJoin")) + '</button><button class="btn ghost" id="soloBtn">' + esc(t("inSolo")) + '</button><button class="btn ghost small" id="langBtn2">' + esc(t("lang")) + "</button></div>";
+    b.appendChild(ip);
+    const failI = (e) => { G.setupMsg = t(e && e.code === "noroom" ? "onNoRoom" : e && e.code === "full" ? "onFull" : "onNetErr"); renderSetup(); };
+    $("nameIn").addEventListener("input", (e) => { S.name = e.target.value.trim(); saveSettings(); });
+    const joinI = () => { G.setupMsg = ""; $("joinBtn").disabled = true; (sidI && sidI.code === inv ? joinRoom(inv, sidI).catch(() => { netForget(); return joinRoom(inv); }) : joinRoom(inv)).catch(failI); };
+    $("joinBtn").addEventListener("click", joinI); $("nameIn").addEventListener("keydown", (e) => { if (e.key === "Enter") joinI(); });
+    $("soloBtn").addEventListener("click", () => { G.inviteOff = true; G.setupMsg = ""; renderSetup(); });
+    $("langBtn2").addEventListener("click", toggleLang);
+    return;
+  }
   const saved = loadMatch();
   const ch = document.createElement("div"); ch.className = "choices";
   if (saved){
@@ -4341,6 +4369,7 @@ function renderSetup(){
     '<div class="row"><span class="lbl">' + esc(t("name")) + '</span><input id="nameIn" maxlength="14" value="' + esc(S.name) + '" placeholder="' + esc(t("you")) + '"></div>' +
     '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
+    '<div class="row"><span class="lbl">' + esc(t("spLabel")) + "</span>" + seg("speed", [["relaxed", "spRelaxed"], ["normal", "spNormal"], ["fast", "spFast"]]) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("tkLabel")) + "</span>" + '<div class="seg" data-key="talk"><button data-v="1"' + (S.talk ? ' class="on"' : "") + ">" + esc(t("tkOn")) + '</button><button data-v=""' + (!S.talk ? ' class="on"' : "") + ">" + esc(t("tkOff")) + "</button></div></div>" +
     '<div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="learnBtn">' + esc(t("lnHow")) + '</button><button class="btn ghost small" id="langBtn2">' + esc(t("lang")) + "</button></div>";
   b.appendChild(p);
@@ -4392,7 +4421,7 @@ function renderGuestLobby(b){
   b.appendChild(p); if (lv) $("seatsBox").appendChild(seatList(lv.seats, lv.watching));
   $("closeBtn").addEventListener("click", () => { leaveOnline(); G.setupStep = null; renderSetup(); });
 }
-function toggleLang(){ S.lang = S.lang === "en" ? "zh" : "en"; LANG = S.lang; saveSettings(); if (!$("learnOv").classList.contains("hidden")) renderLearn(); if ($("game").classList.contains("hidden")) renderSetup(); else renderAll(); }
+function toggleLang(){ S.lang = S.lang === "en" ? "zh" : "en"; LANG = S.lang; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; try { localStorage.setItem("sh-lang", LANG); } catch(e){} saveSettings(); if (!$("learnOv").classList.contains("hidden")) renderLearn(); if ($("game").classList.contains("hidden")) renderSetup(); else renderAll(); }
 
 /* ---------- a match ---------- */
 async function startMatch(saved, keep){
@@ -4434,7 +4463,7 @@ async function startMatch(saved, keep){
       if (name === "handEnd") statHand(M, d.summary);
       renderAll();
     },
-    delay(kind){ if (run !== G.run) return new Promise(() => {}); return new Promise(r => setTimeout(r, { deal:500, draw:160, discard:480, call:600, win:1100 }[kind] || 200)); },
+    delay(kind){ if (run !== G.run) return new Promise(() => {}); return new Promise(r => setTimeout(r, ({ deal:500, draw:160, discard:480, call:600, win:1100 }[kind] || 200) * (PACE[S.speed] || 1))); },
     humanSeat(s){ return M.players[s].type === "human"; },
     ask(seat, kind, data){
       if (run !== G.run) return new Promise(() => {});
@@ -4771,7 +4800,8 @@ window.SHELL_CFG = {
   word:() => "麻将",
   tag:{ en:"five games, one table.", zh:"五种玩法，一张桌。" },
   lang:() => LANG,
-  play:() => document.getElementById("goBtn").click(),
+  setLang:(v) => { if (LANG !== v) toggleLang(); },
+  play:() => { if (!document.getElementById("goBtn")){ G.inviteOff = true; renderSetup(); } document.getElementById("goBtn").click(); },
   playSub:() => { const on = document.querySelector("#setupBody .seg .on"); return on ? on.textContent.trim() : ""; },
   daily:"#chDaily", resume:"#chResume", learn:"#chGuided", onlineAt:"#hostBtn",
   dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
@@ -4785,7 +4815,7 @@ window.SHELL_CFG = {
   ladder:{
     plain:true,
     rungs:[{ d:"easy", name:{ en:"easy table", zh:"初级桌" } }, { d:"medium", name:{ en:"medium table", zh:"中级桌" } }, { d:"hard", name:{ en:"hard table", zh:"高级桌" } }],
-    start:(d) => { S.diff = d; saveSettings(); renderSetup(); document.getElementById("goBtn").click(); },
+    start:(d) => { S.diff = d; G.inviteOff = true; saveSettings(); renderSetup(); document.getElementById("goBtn").click(); },
     result:() => { const M = G.M; if (G.online || !M || !M.over) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).streak || 0]],
@@ -4803,6 +4833,6 @@ window.SHELL_CFG = {
   css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px)}"
 };
 </script>
-<script src="/shared/shell.js?v=2"></script>
+<script src="/shared/shell.js?v=3"></script>
 </body>
 </html>
