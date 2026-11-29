@@ -24,6 +24,16 @@ from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictur
 `static/img/og/<page>.png`, 1200x630, made by the art step (see "Art"). `public/404.html` is the page for an address that
 isn't there; it is built like the others but is not in the nav.
 
+## Fonts
+Poppins is served from this site, not from Google Fonts. `static/shared/fonts/` holds the
+latin subset as woff2, weights 400 to 900, from the npm package `@fontsource/poppins`
+(5.3.0), with its licence (`OFL.txt`). The site pages use 400, 500 and 600: the
+`@font-face` rules are `FONT_FACES` in `build.py`, written at the top of `site.css`, and
+every page preloads the 400 file. 14 Points and Sheng Ji link
+`/shared/fonts/poppins.css`, which lists all six weights. Mahjong carries its own font
+inside its file. Only `preview.html` still asks Google Fonts, because it can't load files.
+To add a weight or a subset, copy the file from the package and add a rule in both places.
+
 ## Games
 14 Points, Sheng Ji and Mahjong are single files: `static/14-points/index.html`,
 `static/sheng-ji/index.html` and `static/mahjong/index.html`. These are now the copies to edit. The older
@@ -138,7 +148,7 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
 keeps only the three game pages, `/games/`, `site.css`, the files in `/shared/`,
-the hub's three pictures and up to 16 web-font files. Each page is kept once under its path, whatever
+the hub's three pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.

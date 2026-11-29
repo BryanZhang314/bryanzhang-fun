@@ -44,6 +44,16 @@ EMBEDS = {
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
 
+# Poppins is served from this site: static/shared/fonts/ holds the latin subset as woff2 (from the
+# npm package @fontsource/poppins, licence beside the files). The site uses three weights; the
+# games link /shared/fonts/poppins.css, which has these three and 700 to 900. FONT_FACES goes at
+# the top of site.css. The one-file preview can't load files, so it leaves these out and asks
+# Google Fonts instead (PREVIEW_FONTS).
+FONT_RANGE = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+FONT_FACES = "".join(
+    f'@font-face{{font-family:"Poppins";font-style:normal;font-weight:{w};font-display:swap;'
+    f'src:url(/shared/fonts/poppins-latin-{w}-normal.woff2) format("woff2");unicode-range:{FONT_RANGE}}}\n' for w in (400, 500, 600))
+
 CSS = r"""
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
@@ -723,7 +733,7 @@ def privacy(c):
   <p><strong>What we use it for:</strong> mailing you a card, and checking once a year that your address is still right.</p>
   <p><strong>What stays on your device:</strong> the games keep your settings, card back, saved games, stats and daily results in your own browser. Once you've opened a game, your browser also keeps a copy so it works with no signal.</p>
   <p><strong>What the games send:</strong> nothing, unless you post a daily score or play in an online room. A score is the name you typed plus your result. Anyone can see the board, and I keep the scores. A room passes names and moves through a small relay I run at bryanzhang.pythonanywhere.com, and it is deleted after 12 hours. The relay does not save your IP address.</p>
-  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) and Google Fonts see your IP address, as with any website.</p>
+  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) see your IP address, as with any website. The pages and games here load their font from this site, not from Google Fonts.</p>
   <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a> and we'll take care of it.</p>
 </div>
 """
@@ -764,8 +774,11 @@ def footer(c):
             f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>{THEME_JS}')
 
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
+# The body weight is fetched early, alongside the stylesheet that names it. (A font preload needs
+# "crossorigin" even from the same site, or the browser fetches the file twice.)
+FONTS = '<link rel="preload" href="/shared/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
+PREVIEW_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                 '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
 
 
 def not_found(c):
@@ -854,7 +867,7 @@ def build_site():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     with open(os.path.join(OUT, "site.css"), "w") as f:
-        f.write(CSS.strip() + "\n")
+        f.write(FONT_FACES + CSS.strip() + "\n")
     for key in PAGES:
         if key in GAME_FILES:
             continue  # the game's own file in static/ is the page
@@ -904,7 +917,7 @@ addEventListener('hashchange',show); show();
 {THEME_META}
 <title>bryanzhang.fun rebuild preview</title>
 <link rel="icon" href="{favicon_data()}">
-{FONTS}
+{PREVIEW_FONTS}
 <style>{CSS}
 section[hidden]{{display:none}}
 </style>
