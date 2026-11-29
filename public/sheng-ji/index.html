@@ -7,7 +7,7 @@
 <title>升级 · 80 points</title>
 <meta name="description" content="升级 (Sheng Ji / 80 points): the classic four-player, two-deck trick-taking game. Play solo against three computers, online with friends, or try the daily puzzle.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3c6cf; --bg-soft:#f9dde3; --panel:#fbe9ed; --panel-deep:#f6d3db;
@@ -366,6 +366,7 @@ body.bigtext #setup .wrap, body.bigtext .statusline, body.bigtext .logpanel, bod
 body.bigtext .felt .seatlbl{font-size:.86rem;}
 
 </style>
+<link rel="icon" href="/shared/icon-sheng-ji.svg" type="image/svg+xml">
 <link rel="canonical" href="https://www.bryanzhang.fun/sheng-ji/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bryan's Cyber-Physiognomy">
@@ -381,7 +382,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=3">
+<link rel="stylesheet" href="/shared/shell.css?v=4">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -2300,7 +2301,7 @@ const STR = {
   needTwo:["pass-and-play needs at least 2 people.", "同屏多人至少需要2人。"],
   defaultYou:["Player", "玩家"],
   savedNote:["your settings and match are saved on this device.", "设置和比赛进度保存在这台设备上。"],
-  firstTime:["first time? the hands-on tutorial teaches reveals, chains, throws and the 80-point race in a few minutes.", "第一次玩？互动教程几分钟就能教会你亮主、拖拉机、甩牌和抢80分。"],
+  firstTime:["first time? the hands-on tutorial teaches declaring trump, chains, throws and the 80-point race in a few minutes.", "第一次玩？互动教程几分钟就能教会你亮主、拖拉机、甩牌和抢80分。"],
   tryTut:["try the tutorial", "看看教程"], noThanks:["no thanks", "不用了"],
   // scoreboard
   round:["round {r}", "第{r}局"], teamLevel:["{t} · level {l}", "{t} · 打{l}"], usTeam:["your team", "我方"], themTeam:["them", "对方"],
@@ -2351,6 +2352,7 @@ const STR = {
   rvKeyPlayed:["played", "实际出的"], rvKeyBetter:["better: {c}", "更好：{c}"], rvKeyHind:["better in hindsight: {c}", "事后看更好：{c}"],
   hostResume:["resume hosting room {c}", "继续主持房间{c}"], hostResumeSub:["round {r} — your friends reconnect on their own", "第{r}局——朋友们会自动重新连上"],
   roomGone:["that room has closed (rooms last 12 hours).", "房间已关闭（房间保留12小时）。"],
+  youOffline:["your connection dropped — trying to reconnect…", "你掉线了——正在重连……"],
   hostAway:["the host's connection dropped — waiting for them to come back…", "房主掉线了——等他回来……"],
   watching:["watching", "观战中"], watchersAre:["watching: {n}", "观战：{n}"], youWatch:["the table is full, so you're watching", "座位已满，你在观战"],
   lgHostBack:["the host is back. this trick starts over.", "房主回来了，这一轮重新开始。"],
@@ -3127,11 +3129,12 @@ function renderDock(){
   if (!a && NET.pending && NET.role === "host"){
     const p = NET.pending, peer = NET.peers[G.M.players[p.seat].remote];
     text = G.phase ? "" : t("waitFor", { n:nameOf(p.seat) });
-    if (peer && peer.age > 15) addBtn(t("takeover", { n:nameOf(p.seat) }), "ghost", takeOver);
+    if ((peer && peer.age > 15) || Date.now() - (p.since || Date.now()) > 60000) addBtn(t("takeover", { n:nameOf(p.seat) }), "ghost", takeOver);
   }
   if (!a && G.phase && r) text = t(G.phase === "lastCall" ? "phaseLastCall" : "phaseOvertrump");
   if (G.spectator && !a) text = t("watching") + (text && text !== "…" ? " · " + text : "");
   if (G.guest && G.hostAway) text = t("hostAway");
+  if (G.online && NET.err === "net") text = t("youOffline");
   if (!a && !G.guest && r && (G.dealing || (r.declarer != null && !G.roundOver)) && !G.skip)
     addBtn("⏩ " + t(G.dealing ? "skipDeal" : "skipTrick"), "ghost", () => { G.skip = true; sndPick(); renderAll(); }, false, "f");
   st.innerHTML = '<span class="msg">' + esc(text) + (G.msg ? '<br><span class="' + (G.msgWarn ? "warn" : "") + '">' + esc(G.msg) + "</span>" : "") + "</span>";
@@ -3938,7 +3941,7 @@ function boot(){
   $("nojs").classList.add("hidden"); $("app").classList.remove("hidden");
   applyBack(); applySizing(); wireStatic();
   if (window.innerHeight < 900) $("logPanel").classList.add("collapsed");
-  if (!S.tutSeen){ $("tutPrompt").classList.remove("hidden"); S.tutSeen = true; saveSettings(); }
+  if (!S.tutSeen && !roomFromUrl()){ $("tutPrompt").classList.remove("hidden"); S.tutSeen = true; saveSettings(); }
   if (roomFromUrl()){ setupStep = "online"; NET.prefill = roomFromUrl(); $("tutPrompt").classList.add("hidden"); }
   let wantDaily = false; try { wantDaily = new URLSearchParams(location.search).has("daily"); } catch(e){}
   if (wantDaily && !roomFromUrl()){ $("tutPrompt").classList.add("hidden"); openDaily(); } else renderSetup();
@@ -4262,7 +4265,8 @@ function netStart(){
     if (!NET.alive) return;
     try {
       const j = await netCall("/poll", { code:NET.code, token:NET.token, after:NET.after, v:NET.v }, true);
-      NET.err = "";
+      if (NET.err){ NET.err = ""; if (G.M) renderDock(); }
+      NET.fails = 0;
       if (j.peers) NET.peers = j.peers;
       for (const m of j.msgs || []){ NET.after = Math.max(NET.after, m.seq); if (NET.role === "guest") NET.lastHost = Date.now(); onNetMsg(m.from, m.body); }
       if (j.state){ NET.v = j.state.v; NET.lastHost = Date.now(); onNetState(j.state.body); }
@@ -4270,7 +4274,9 @@ function netStart(){
       if (NET.role === "guest"){ const away = !!(G.M && G.M.winner == null && NET.lastHost && Date.now() - NET.lastHost > 25000); if (away !== !!G.hostAway){ G.hostAway = away; if (G.M) renderDock(); } }
       if (NET.role === "host" && NET.pending) renderDock();   // the take-over button depends on how long a guest has been quiet
     } catch(e){
-      NET.err = e.code === "auth" ? "gone" : "net";
+      NET.fails = (NET.fails || 0) + 1;
+      const was = NET.err; NET.err = e.code === "auth" ? "gone" : NET.fails >= 3 ? "net" : was;   // three missed polls in a row, not one blip
+      if (NET.err !== was && G.M) renderDock();
       if (e.code === "auth" && NET.role === "guest"){ netStop(); netForget(); guestEnded(t("hostLeft")); return; }
     }
     NET.timer = setTimeout(tick, document.hidden ? 1500 : NET.role === "guest" && G.dealing ? 500 : 650);
@@ -4883,6 +4889,7 @@ window.SHELL_CFG = {
     result:() => G.online || !G.M || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, dailyStreak()]],
+  guard:() => !!G.online,          // solo matches are saved every trick; a live room is worth a warning
   soundOn:() => S.sound,
   cards:"#game .card[data-cid]", cardKey:(e) => e.dataset.cid,
   origin:(e) => {
@@ -4900,6 +4907,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=3"></script>
+<script src="/shared/shell.js?v=4"></script>
 </body>
 </html>

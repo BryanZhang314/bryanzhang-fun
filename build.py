@@ -302,6 +302,7 @@ def home(c):
   <h2>Today</h2>
   <ul>
     <li><span class="k">Daily deal</span><span><a href="{c.link('14-points')}">14 Points<span id="liveDeal"></span></a>. The same shuffle for everyone, with a board for the day.</span></li>
+    <li><span class="k">Daily puzzles</span><span><a href="{c.link('sheng-ji')}?daily=1">Sheng Ji</a>, one hand. <a href="{c.link('mahjong')}?daily=1">Mahjong</a>, three hands. Same for everyone, new at midnight.</span></li>
     <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
     <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
   </ul>
@@ -320,7 +321,7 @@ def games(c):
   <div class="game">
     <span class="eyebrow">2 to 4 players, or solo</span>
     <h2>14 Points</h2>
-    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards.</p>
+    <p>Make sets that add up to 14: one field card plus cards from your hand. There's a daily deal, the same shuffle for everyone, and a two-minute tutorial. The card backs are our old holiday cards. Thank you <span lang="zh">小冰块</span> for teaching us.</p>
     <a class="btn" href="{c.link('14-points')}">Play 14 Points</a>
   </div>
   <div class="game">

@@ -70,8 +70,8 @@ function iconize(){
 
 /* ---------- words ---------- */
 const W = {
-  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"bryanzhang.fun", isNew:"new today", done:"done today", history:"what happened", first:"first time?" },
-  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"bryanzhang.fun", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？" }
+  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?" },
+  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？" }
 };
 const lang = () => safe(C.lang, "en") === "zh" ? "zh" : "en";
 const w = (k) => W[lang()][k];
@@ -136,7 +136,7 @@ function drawTitle(){
   titleSig = sig;
   title.innerHTML = "";
   const top = el("div", "sh-top"); title.appendChild(top);
-  const home = el("a", "sh-home", ic("back") + "<span>" + w("home") + "</span>"); home.href = "/"; top.appendChild(home);
+  const home = el("a", "sh-home", ic("back") + "<span>" + w("home") + "</span>"); home.href = "/games/"; top.appendChild(home);
   if (C.setLang){
     const to = s.l === "zh" ? "en" : "zh";
     const lb = el("button", "sh-lang", to === "zh" ? "中文" : "English"); lb.type = "button"; lb.lang = to === "zh" ? "zh-Hans" : "en";
@@ -199,12 +199,15 @@ function showStats(){
     h += '<h3>' + esc(w("ladder")) + '</h3><ul class="sh-statsladder">';
     const nr = nextRung();
     for (const r of rungs()) h += '<li class="' + (r.beaten ? "beaten" : "") + '">' + (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(r.name) + "</span><em>" + esc(w(r.beaten ? "beaten" : r.i === nr.i ? "next" : "locked")) + "</em></li>";
-    h += "</ul>";
+    h += '</ul><p class="sh-statsnote">' + esc(w("ladderHow")) + "</p>";
   }
   const rows = (L ? [[w("played"), store.games], [w("won"), store.wins]] : []).concat(safe(C.stats, []) || []);
   h += '<dl class="sh-statsrows">' + rows.map((r) => "<div><dt>" + esc(pick(r[0])) + "</dt><dd>" + esc(r[1]) + "</dd></div>").join("") + "</dl>";
+  if (L && Object.keys(store.beaten).length) h += '<button type="button" class="sh-statsreset">' + esc(w("reset")) + "</button>";
   h += '<button type="button" class="sh-statsclose">' + esc(w("close")) + "</button></div>";
   statsBox.innerHTML = h; statsBox.classList.add("up");
+  const rs = $(".sh-statsreset", statsBox);
+  if (rs) rs.addEventListener("click", () => { if (!rs.dataset.armed){ rs.dataset.armed = "1"; rs.textContent = w("resetSure"); return; } store.beaten = {}; store.pending = null; store.last = null; keep(); titleSig = ""; showStats(); if (mode === "title") drawTitle(); });
 }
 
 /* a "menu" chip at the top of the full setup screen, to get back to the title */
@@ -320,7 +323,7 @@ let scoreMemo = [];
 function scorePop(){
   if (!C.score || mode !== "game") return;
   const now = $$(C.score);
-  now.forEach((e, i) => { const t = e.textContent; if (scoreMemo[i] != null && scoreMemo[i] !== t && !e.classList.contains("sh-pop")) e.classList.add("sh-pop"); });
+  now.forEach((e, i) => { const t = e.textContent; if (scoreMemo[i] != null && scoreMemo[i] !== t && !e.classList.contains("sh-pop")){ e.classList.add("sh-pop"); setTimeout(() => e.classList.remove("sh-pop"), 520); } });
   scoreMemo = now.map((e) => e.textContent);
 }
 
@@ -389,6 +392,7 @@ if (C.swipe){
 /* ---------- end of game ---------- */
 let endUp = false, endLadder = false;
 function confetti(){
+  if (safe(() => matchMedia("(prefers-reduced-motion: reduce)").matches, false)) return;
   const box = el("div", "sh-confetti"); B.appendChild(box);
   const cols = ["#4a7a3a", "#b23a30", "#b07d2b", "#f6efdc", "#3c432e"];
   for (let i = 0; i < 70; i++){ const p = el("i"); p.style.cssText = "left:" + Math.random() * 100 + "%;background:" + cols[i % cols.length] + ";animation-delay:" + (Math.random() * .6).toFixed(2) + "s;animation-duration:" + (1.8 + Math.random() * 1.4).toFixed(2) + "s;transform:rotate(" + Math.round(Math.random() * 360) + "deg)"; box.appendChild(p); }
@@ -404,14 +408,28 @@ function checkEnd(){
     if (res){
       store.games++; store.last = store.pending;
       if (res === "win"){ store.wins++; fresh = !store.beaten[store.pending]; store.beaten[store.pending] = 1; }
+      const was = rungs().find((r) => r.d === store.pending), nx = nextRung(), all = rungs().every((r) => r.beaten);
       store.pending = null; keep(); titleSig = "";
+      if (res === "win" && was){
+        const note = el("p", "sh-rungnote", ic("star") + "<span><b>" + esc(was.name) + "</b> " + esc(w("beat")) + (all ? " · " + esc(w("cleared")) : fresh && nx ? " · " + esc(w("nextUp")) + " <b>" + esc(nx.name) + "</b>" : "") + "</span>");
+        (ov.querySelector(".box") || ov).prepend(note);
+      }
     }
     if (fresh || (C.endWon && safe(C.endWon, false))) confetti();
   }
   if (!up && endUp && mode === "game" && L && endLadder && store.last && !store.pending){ store.pending = store.last; keep(); }   // "play again" straight after a ladder game still counts; after any other game it does not
-  if (!up) endLadder = false;
+  if (!up){ endLadder = false; if (endUp && ov) for (const n of $$(".sh-rungnote", ov)) n.remove(); }
   endUp = up;
 }
+
+/* ---------- leaving a live game ---------- */
+window.addEventListener("beforeunload", (e) => {
+  if (mode !== "game" || endUp) return;
+  if (!safe(C.guard, true)) return;            // a game that saves itself says so
+  e.preventDefault(); e.returnValue = "";
+});
+/* ---------- offline: keep the last good copy of the game on the device ---------- */
+if ("serviceWorker" in navigator && /^https:$/.test(location.protocol)) window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 
 /* ---------- touch ---------- */
 function buzz(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }
