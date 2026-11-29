@@ -1,6 +1,6 @@
 {
-  "name": "麻将 · Mahjong",
-  "short_name": "麻将 · Mahjong",
+  "name": "Mahjong 麻将",
+  "short_name": "Mahjong 麻将",
   "start_url": "/mahjong/",
   "scope": "/mahjong/",
   "display": "standalone",
