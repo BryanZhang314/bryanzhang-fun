@@ -3744,7 +3744,23 @@ function renderSetup(){
   wireSettings(box);
 }
 /* online: pick a name, then host a room (and wait for friends) or join one */
+/* your own name in a room's lobby: an editable field for host and guest */
+function lobbyNameField(){ return '<input id="lobbyName" maxlength="20" placeholder="' + esc(t("yourName")) + '" value="' + esc(S.soloName) + '" style="flex:1 1 7rem;min-width:0">'; }
+function wireLobbyName(typing){
+  const inp = $("lobbyName"); if (!inp) return;
+  if (typing){ inp.value = typing.v; inp.focus(); try { inp.setSelectionRange(typing.a, typing.b); } catch(e){} }
+  const commit = () => {
+    const nm = inp.value.trim().slice(0, 20), was = S.soloName.trim();
+    if (!nm){ inp.value = S.soloName; return; }
+    if (nm === was) return;
+    S.soloName = nm; saveSettings();
+    if (NET.role === "host") pushLobby(); else netSend([{ to:0, body:{ t:"name", name:nm } }]);
+  };
+  inp.addEventListener("change", commit);
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); inp.blur(); } });
+}
 function renderOnlineSetup(box, common, house){
+  const typingName = document.activeElement && document.activeElement.id === "lobbyName" ? { v:document.activeElement.value, a:document.activeElement.selectionStart, b:document.activeElement.selectionEnd } : null;
   let html = '<div class="panel"><h2>' + esc(t("playOnline")) + "</h2>";
   if (setupStep === "online"){
     if (NET.notice) html += '<p class="err">' + esc(NET.notice) + "</p>";
@@ -3776,7 +3792,7 @@ function renderOnlineSetup(box, common, house){
       for (const i of seats){
         const st = NET.seats[i];
         html += '<div class="seatrow"><span class="sn">' + esc(t(i === 0 ? "roleYou" : i === 2 ? "rolePartner" : "roleOpp")) + "<small>" + esc(t(SEATKEYS[i])) + "</small></span>";
-        if (st.type === "me") html += "<b>" + esc(S.soloName.trim() || t("defaultYou")) + "</b>";
+        if (st.type === "me") html += lobbyNameField();
         else if (st.type === "guest"){
           const pr = NET.peers[st.pid];
           html += "<b>" + esc((NET.guests[st.pid] || {}).name || "…") + "</b>" + (pr && pr.age > 15 ? ' <span class="warn tiny">' + esc(t("offline")) + "</span>" : "") + ' <button class="btn small ghost" data-move="' + st.pid + '">⇄ ' + esc(t("moveSeat")) + "</button>" + kickBtn(st.pid);
@@ -3800,6 +3816,7 @@ function renderOnlineSetup(box, common, house){
     for (const i of [1, 2, 3]){ const el = box.querySelector("#onDiff" + i); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { NET.seats[i].diff = b.dataset.v; S.cpuDiff[i] = b.dataset.v; saveSettings(); renderSetup(); pushLobby(); })); }
     $("goBtn").addEventListener("click", startOnline);
     $("backBtn").addEventListener("click", () => { netClose(); setupStep = "home"; renderSetup(); });
+    wireLobbyName(typingName);
   } else {
     const L = NET.lobby;
     html += '<div class="roomcode"><span class="tiny">' + esc(t("roomIs")) + '</span><span class="code">' + esc(NET.code || "") + "</span></div>";
@@ -3809,7 +3826,7 @@ function renderOnlineSetup(box, common, house){
       for (const [team, seats] of [[0, [0, 2]], [1, [1, 3]]]){
         const mine = you >= 0 && you % 2 === team;
         html += '<div class="teambox ' + (mine ? "mine" : "opp") + '"><div class="teamhd">' + esc(t(mine ? "teamMine" : "teamOpp")) + "</div>";
-        for (const i of seats){ const x = L.seats[i]; html += '<div class="seatrow"><span class="sn">' + esc(t(SEATKEYS[i])) + "</span><b>" + esc(x.you ? t("roleYou") + " · " + S.soloName : x.name) + "</b>" + (x.kind === "cpu" ? ' <span class="tiny">' + esc(t("computer") + " · " + t(x.diff)) + "</span>" : x.kind === "me" ? ' <span class="tiny">' + esc(t("hostTag")) + "</span>" : "") + "</div>"; }
+        for (const i of seats){ const x = L.seats[i]; html += '<div class="seatrow"><span class="sn">' + esc(t(SEATKEYS[i])) + "</span>" + (x.you ? lobbyNameField() : "<b>" + esc(x.name) + "</b>") + (x.kind === "cpu" ? ' <span class="tiny">' + esc(t("computer") + " · " + t(x.diff)) + "</span>" : x.kind === "me" ? ' <span class="tiny">' + esc(t("hostTag")) + "</span>" : "") + "</div>"; }
         html += "</div>";
       }
     }
@@ -3818,6 +3835,7 @@ function renderOnlineSetup(box, common, house){
     html += '<div class="row"><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
     $("backBtn").addEventListener("click", () => { netClose(); setupStep = "home"; renderSetup(); });
+    wireLobbyName(typingName);
   }
   wireSettings(box);
 }
@@ -4838,6 +4856,14 @@ function onNetMsg(from, b){
   }
   if (from === 0) return;   // the relay's note about the host's own rejoin
   if (b.t === "left"){ guestGone(from); return; }
+  if (b.t === "name"){      // a guest changed their name in the lobby
+    const nm = String(b.name || "").trim().slice(0, 20);
+    if (nm && !G.M && NET.guests[from] && NET.guests[from].name !== nm){
+      NET.guests[from].name = nm; if (NET.watchers && NET.watchers[from]) NET.watchers[from].name = nm;
+      if (!$("setup").classList.contains("hidden")) renderSetup(); pushLobby();
+    }
+    return;
+  }
   if (b.t === "join" || b.t === "rejoin"){
     if (b.t === "join") NET.guests[from] = { name:String(b.name || "").slice(0, 20) };
     if (!G.M){ placeGuest(from); if (!$("setup").classList.contains("hidden")) renderSetup(); pushLobby(); }
