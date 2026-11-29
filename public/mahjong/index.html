@@ -190,6 +190,10 @@ body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;fo
 .pat{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:.4rem .55rem;margin:.35rem 0;}
 .pname{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;font-size:.95rem;} .pname span{font-size:.8rem;font-weight:700;color:var(--ink-soft);text-align:right;}
 .pdesc{font-size:.85rem;font-weight:500;line-height:1.35;margin-top:.1rem;}
+.pdesc.glhow b{font-weight:800;} .pat.glhit{border:2px solid var(--ink);}
+#glGames{flex-wrap:wrap;margin-bottom:.4rem;}
+.glk{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;}
+#learnOv{z-index:55;}
 .tips{margin:.2rem 0 .4rem;padding-left:1.1rem;} .tips li{font-size:.9rem;font-weight:500;line-height:1.4;margin:.3rem 0;}
 
 /* table talk */
@@ -269,7 +273,7 @@ p.coach{display:block;margin:.5rem 0;}
     <div id="setupBody"></div>
   </div></section>
   <section id="game" class="hidden">
-    <div class="topbar"><span class="logo" id="logoTxt"></span><div class="tools"><button class="btn ghost small" id="helpBtn">?</button><button class="btn ghost small" id="musicBtn"></button><button class="btn ghost small" id="soundBtn"></button><button class="btn ghost small" id="textBtn"></button><button class="btn ghost small" id="cueBtn"></button><button class="btn ghost small" id="langBtn"></button><button class="btn ghost small" id="quitBtn"></button></div></div>
+    <div class="topbar"><span class="logo" id="logoTxt"></span><div class="tools"><button class="btn ghost small" id="helpBtn">?</button><button class="btn ghost small" id="glossBtn2">番</button><button class="btn ghost small" id="musicBtn"></button><button class="btn ghost small" id="soundBtn"></button><button class="btn ghost small" id="voiceBtn">碰</button><button class="btn ghost small" id="textBtn"></button><button class="btn ghost small" id="cueBtn"></button><button class="btn ghost small" id="langBtn"></button><button class="btn ghost small" id="quitBtn"></button></div></div>
     <div class="table" id="table">
       <div class="seat p2" id="seat2"></div>
       <div class="mid">
@@ -1455,8 +1459,21 @@ function targetsMCR(c, melds, ctx){
      multiRon "all": everyone who can win on a discard does; "first": only the next in turn
    score(R, M, seat, winKind, how, concealedKinds) -> { yaku:[[name, value]], han, plain:true } or null
    pay(res, winner, dealer, selfDraw, from, M) -> { pay:[4], gain } */
+/* house rules: the few flags a table may change. HOUSE_DEF is the game as it has always been here.
+     hkMin     hong kong's minimum faan to win: 3, 1 or 0
+     multiRon  riichi: "all" = everyone who can win on a discard does, "first" = head bump
+     kuikae    riichi: true = no swap-calling, false = anything may be discarded after a call
+   a match carries its own (M.house); the rulesets read them through houseNow(), so the hand loop,
+   the computers, suggest and the glossary all see the same thing. */
+const HOUSE_DEF = { hkMin:3, multiRon:"all", kuikae:true };
+const HOUSE_KEYS = { riichi:["multiRon", "kuikae"], hk:["hkMin"] };
+function houseNorm(h){ h = h || {}; return { hkMin:h.hkMin === 0 || h.hkMin === 1 ? h.hkMin : 3, multiRon:h.multiRon === "first" ? "first" : "all", kuikae:h.kuikae !== false }; }
+let houseSrc = () => null;                                              // set once the page state exists: the table being played, else the room's lobby, else the saved setting
+const houseNow = () => houseNorm(houseSrc());
+const houseFor = (rule, h) => { const n = houseNorm(h), o = {}; for (const k of HOUSE_KEYS[rule] || []) o[k] = n[k]; return o; };          // only the rules that game has
+const houseChanged = (rule, h) => { const n = houseNorm(h); return (HOUSE_KEYS[rule] || []).filter(k => n[k] !== HOUSE_DEF[k]); };
 const RULESETS = {
-  riichi:{ id:"riichi", start:25000, riichi:true, furiten:true, abort:true, kuikae:true, noten:true, dora:true, uma:true, multiRon:"all", chi:true },
+  riichi:{ id:"riichi", start:25000, riichi:true, furiten:true, abort:true, get kuikae(){ return houseNow().kuikae; }, noten:true, dora:true, uma:true, get multiRon(){ return houseNow().multiRon; }, chi:true },
   /* race: any complete hand wins. 3 points from the discarder, or 2 from everyone if you draw it yourself */
   race:{ id:"race", start:0, riichi:false, furiten:false, abort:false, kuikae:false, noten:false, dora:false, uma:false, multiRon:"first", chi:true,
     score(R, M, seat, k, how){ return how.tsumo ? { yaku:[["raceZimo", 6]], han:6, plain:true } : { yaku:[["raceHu", 3]], han:3, plain:true }; },
@@ -1469,11 +1486,11 @@ RULESETS.sichuan = { id:"sichuan", start:0, riichi:false, furiten:false, abort:f
 /* hong kong old style: flowers and seasons, a 3-faan minimum, one winner per discard, the zhuang stays on a win or a drawn hand.
    targets() tells the computer which finished shapes are worth the minimum and how far each is (score_hk.js) */
 const flowerIdx = (R, seat) => (R.flowers ? R.flowers[seat] : []).map(id => id - 136);
-RULESETS.hk = { id:"hk", start:0, riichi:false, furiten:false, abort:false, kuikae:false, noten:false, dora:false, uma:false, multiRon:"first", chi:true, flowers:true, drawKeepsDealer:true, min:3,
+RULESETS.hk = { id:"hk", start:0, riichi:false, furiten:false, abort:false, kuikae:false, noten:false, dora:false, uma:false, multiRon:"first", chi:true, flowers:true, drawKeepsDealer:true, get min(){ return houseNow().hkMin; },
   score(R, M, seat, k, how, concealed){ return scoreHK(concealed, R.melds[seat].map(m => ({ type:m.type, kind:m.kind })), k, { tsumo:!!how.tsumo, seatWind:seatWindOf(M, seat), roundWind:roundWindOf(M), flowers:flowerIdx(R, seat),
-    afterKong:!!how.rinshan, robKong:!!how.chankan, lastTile:liveLeft(R) === 0, firstTurn:!!how.tsumo && R.firstTurn[seat] && R.uninterrupted, min:3 }); },
+    afterKong:!!how.rinshan, robKong:!!how.chankan, lastTile:liveLeft(R) === 0, firstTurn:!!how.tsumo && R.firstTurn[seat] && R.uninterrupted, min:RULESETS.hk.min }); },
   pay(res, winner, dealer, selfDraw, from){ return payHK(res, winner, dealer, selfDraw, from); },
-  targets(c, melds, st){ return targetsHK(c, melds, { seatWind:st.seatWind, roundWind:st.roundWind, flowers:((st.flowers || [])[st.seat] || []).map(id => id - 136), min:3 }).map(g => ({ key:g.key, sh:g.shanten, v:g.faan, suit:g.suit })); },
+  targets(c, melds, st){ return targetsHK(c, melds, { seatWind:st.seatWind, roundWind:st.roundWind, flowers:((st.flowers || [])[st.seat] || []).map(id => id - 136), min:RULESETS.hk.min }).map(g => ({ key:g.key, sh:g.shanten, v:g.faan, suit:g.suit })); },
   goalName(g){ const m = { chows:"hk_chows", pungs:"hk_allPungs", thirteen:"hk_thirteen" }; return g.key.startsWith("half") ? "hk_halfFlush" : g.key.startsWith("full") ? "hk_fullFlush" : m[g.key] || null; } };
 /* chinese official (MCR): 81 scoring patterns, an 8-point minimum, flowers a point each, the zhuang always passes (score_mcr.js) */
 const visibleCount = (R, k) => R.ponds.reduce((n, p) => n + p.filter(d => !d.called && kindOf(d.id) === k).length, 0) + R.melds.reduce((n, ms) => n + ms.reduce((x, m) => x + m.tiles.filter(id => kindOf(id) === k).length, 0), 0);
@@ -2450,6 +2467,18 @@ const STR = {
   rvDeal_nosafe:["Deal-in ({p}): you had nothing clearly safer than the {t}.", "放铳（{p}）：手里没有明显比{t}更安全的牌。"],
   rvDealSum:["Deal-ins: {l}.", "放铳：{l}。"], rvDealTag_chankan:["robbed gang", "被抢杠"], rvDealTag_locked:["in lizhi", "立直中"], rvDealTag_hidden:["hidden hand", "暗听"], rvDealTag_safeish:["near-safe tile", "接近安全牌"], rvDealTag_push:["fair push", "对攻"], rvDealTag_avoidable:["avoidable", "可避免"], rvDealTag_nosafe:["no safe tile", "无安全牌"],
   aw_best:["Biggest hand", "最大和牌"], aw_lizhi:["Most lizhi", "立直最多"], aw_zimo:["Most zimo", "自摸最多"], aw_wall:["Fewest deal-ins", "放铳最少"], aw_calls:["Most calls", "鸣牌最多"], aw_dealin:["Most deal-ins", "放铳最多"],
+  glTitle:["glossary", "番种表"], glIntro:["Every pattern this game scores, then what gets added on top. Pick a game above to see another.", "这个玩法里所有算分的牌型，后面是加分和规则。点上面可以看别的玩法。"], glRulesT:["Bonuses and additions", "加分和规则"],
+  sdLabel:["sound", "音效"], muLabel:["music", "音乐"], lvOff:["off", "关"], lvLow:["low", "小"], lvFull:["full", "大"], vcLabel:["spoken calls", "报牌语音"],
+  vcNote:["calls are said aloud in Chinese: 碰 吃 杠 立直 胡 自摸.", "鸣牌和和牌时会念出来：碰、吃、杠、立直、胡、自摸。"], vcNone:["this device has no Chinese voice, so calls stay silent unless you turn this on.", "这台设备没有中文语音，不打开就不会念。"],
+  pbFixed:["Your row is updated.", "你的成绩已更新。"],
+  hsTitle:["house rules", "自定规则"], hsL_hkMin:["minimum", "起和"], hsL_multiRon:["two winners", "一炮多响"], hsL_kuikae:["swap calls", "食替"],
+  hsMin3:["3 faan", "3番"], hsMin1:["1 faan", "1番"], hsMinNone:["none", "无"], hsRonAll:["all win", "都和"], hsRonFirst:["head bump", "头跳"], hsSwapNo:["not allowed", "禁止"], hsSwapYes:["allowed", "允许"],
+  hsNoteRoom:["changed from the usual game. everyone in the room is told.", "和平时的规则不同。房间里的人都会看到。"],
+  hsNote:["changed from the usual game. ladder tables don't count with changed rules.", "和平时的规则不同。改了规则的对局不计入天梯。"], hsNoLadder:["not counted for the ladder", "不计入天梯"],
+  hsLog:["house rules: {l}", "自定规则：{l}"], hsSep:[", ", "，"], hsStop:[".", "。"], hsMinN:["{n} faan minimum", "{n}番起和"], hsMin0:["no minimum", "无起和"], hsBump:["head bump", "头跳"], hsSwapOk:["swap calls allowed", "允许食替"],
+  whyGoalFree:["heads for {g}: {n}.", "朝{g}走：{n}。"],
+  glHouse:["House rule at this table.", "这桌的自定规则。"],
+  glHow:["How:", "怎么做："], glClosed:["closed only", "限门清"], glPoints:["Points", "计分"], glAlso:["Also scored", "其他"],
   lnHow:["how to play", "怎么玩"], lnPat:["patterns", "役种"], lnTips:["tips", "技巧"], lnClose:["close", "关闭"], lnStep:["{n} of {m}", "{n} / {m}"], lnNext:["next", "下一页"], lnDone:["start playing", "开始玩"],
   lnPatIntro:["You need at least one of these to win. Their fan add together. Baopai add fan too, but don't count as a pattern.", "和牌至少要有其中一个役。番数相加。宝牌也加番，但不算役。"],
   lnTipsIntro:["The computers and the suggest button play by these. They come from Daina Chiba's Riichi Book I.", "电脑和提示按钮都按这些原则打。出自 Daina Chiba 的《Riichi Book I》。"],
@@ -2919,7 +2948,7 @@ function flowerFace(i){
    sounds use the same strings: a wooden clack for a tile, and a different
    flourish for peng, chi, gang, lizhi and a win. */
 const MUSIC = (() => {
-  let ac = null, musicBus = null, sfxBus = null, timer = null, step = 0, nextT = 0, playing = false;
+  let ac = null, musicBus = null, sfxBus = null, timer = null, step = 0, nextT = 0, playing = false, mLv = 1, sLv = 1;      // mLv, sLv: 0..1, how loud each bus is (off / low / full on the settings)
   const bufs = {}, SCALE = [0, 2, 4, 7, 9], ROOT = 62, BPM = 70, STEP = 60 / BPM / 4;
   const midi = (d) => ROOT + 12 * Math.floor(d / 5) + SCALE[((d % 5) + 5) % 5];
   function ctx(){
@@ -2936,7 +2965,7 @@ const MUSIC = (() => {
       for (let ch = 0; ch < 2; ch++){ const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++){ lp += ((Math.random() * 2 - 1) - lp) * 0.35; d[i] = lp * Math.pow(1 - i / len, 2.6); } }
       room.buffer = ir; wet.gain.value = 0.18;
       body.connect(low); low.connect(mid); mid.connect(top); top.connect(comp); top.connect(room); room.connect(wet); wet.connect(comp); comp.connect(ac.destination);
-      musicBus = ac.createGain(); musicBus.gain.value = 0.3; sfxBus = ac.createGain(); sfxBus.gain.value = 0.6;
+      musicBus = ac.createGain(); musicBus.gain.value = 0.3 * mLv; sfxBus = ac.createGain(); sfxBus.gain.value = 0.6 * sLv;
       musicBus.connect(body); sfxBus.connect(body);
     } catch(e){ ac = null; }
     return ac;
@@ -3016,7 +3045,8 @@ const MUSIC = (() => {
     else if (kind === "blocked"){ knock(t, 0.3, 240, sfxBus); knock(t + 0.07, 0.2, 200, sfxBus); }                             // a tile that can't go: a soft double thud
     else if (kind === "deal"){ for (let i = 0; i < 5; i++) knock(t + i * 0.045, 0.3 + i * 0.05, 1500 - i * 70, sfxBus); }       // tiles set down in a row
   }
-  return { start, stop, sfx, isPlaying:() => playing };
+  function level(m, s){ mLv = m; sLv = s; if (musicBus){ musicBus.gain.value = 0.3 * m; sfxBus.gain.value = 0.6 * s; } }
+  return { start, stop, sfx, level, levels:() => ({ music:musicBus ? musicBus.gain.value : null, sfx:sfxBus ? sfxBus.gain.value : null, m:mLv, s:sLv }), isPlaying:() => playing };
 })();
 
 /* ================= ONLINE ROOMS =================
@@ -3082,7 +3112,7 @@ let wakeSentinel = null;
 function wakeLock(on){
   try { if (!on){ if (wakeSentinel) wakeSentinel.release(); wakeSentinel = null; return; } if (navigator.wakeLock && !wakeSentinel) navigator.wakeLock.request("screen").then(w => { wakeSentinel = w; w.addEventListener("release", () => { wakeSentinel = null; }); }).catch(() => {}); } catch(e){}
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) MUSIC.stop(); else syncMusic(); if (!document.hidden && NET.alive && G.M) wakeLock(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden){ MUSIC.stop(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e){} } else syncMusic(); if (!document.hidden && NET.alive && G.M) wakeLock(true); });
 function netStop(){ wakeLock(false); NET.alive = false; clearTimeout(NET.timer); clearInterval(NET.hbT); clearTimeout(NET.flushT); NET.flushT = null; for (const k of Object.keys(NET.pending)) clearTimeout(NET.pending[k].tm); NET.pending = {}; }
 /* host: a heartbeat, so guests can tell a quiet table from a host who has gone */
 function hostBeat(){ clearInterval(NET.hbT); NET.hbT = setInterval(() => { if (NET.role !== "host" || !NET.alive) return; const msgs = Object.keys(NET.guests).map(pid => ({ to:+pid, body:{ t:"hb" } })); if (msgs.length) netSend(msgs); }, 10000); }
@@ -3104,7 +3134,7 @@ function placeGuest(pid){
 function lobbyView(pid){
   const cn = t("cpuNames").split(",");
   return { kind:"lobby", code:NET.code, seats:NET.seats.map((s, i) => ({ kind:s.type, name:s.type === "me" ? (S.name || t("you")) : s.type === "guest" ? (NET.guests[s.pid] || {}).name || "…" : cn[i - 1], you:s.type === "guest" && s.pid === pid })),
-    watching:Object.keys(NET.watchers).map(k => (NET.guests[k] || {}).name || "…"), youWatch:!!NET.watchers[pid], length:S.length, diff:S.diff, game:S.game };
+    watching:Object.keys(NET.watchers).map(k => (NET.guests[k] || {}).name || "…"), youWatch:!!NET.watchers[pid], length:S.length, diff:S.diff, game:S.game, house:houseFor(S.game, S.house) };
 }
 function pushLobby(){ if (NET.role !== "host" || G.M) return; const states = {}; for (const pid of Object.keys(NET.guests)) states[pid] = lobbyView(+pid); if (Object.keys(states).length) netSendStates(states); }
 function onlinePlayers(){
@@ -3185,7 +3215,7 @@ function kickGuest(pid){
 function viewFor(pid){
   const M = G.M, R = M.R, watch = !!NET.watchers[pid], seat = watch ? 0 : seatOfPid(pid);
   const v = { kind:"game", code:NET.code, seat, watch, players:M.players.map(p => ({ name:p.name, type:p.type })), scores:M.scores, handNo:M.handNo, honba:M.honba, sticks:M.sticks,
-    firstDealer:M.firstDealer, length:M.length, over:M.over, result:M.result, log:G.log.slice(-40), lastDiscard:G.lastDiscard, session:G.session, stats:M.stats, id:M.id, rule:M.rule, dealerSeat:M.dealerSeat, talk:TALK.list, R:null, ask:null, end:null };
+    firstDealer:M.firstDealer, length:M.length, over:M.over, result:M.result, log:G.log.slice(-40), lastDiscard:G.lastDiscard, session:G.session, stats:M.stats, id:M.id, rule:M.rule, house:M.house, dealerSeat:M.dealerSeat, talk:TALK.list, R:null, ask:null, end:null };
   if (R) v.R = { hand:watch ? [] : R.hands[seat], melds:R.melds, ponds:R.ponds, riichi:R.riichi, doubleRiichi:R.doubleRiichi, turn:R.turn, drawn:!watch && R.turn === seat ? R.drawn : null,
     dora:doraInds(R), left:liveLeft(R), kans:R.kans, flowers:R.flowers, voidSuit:R.voidSuit || null, out:R.out || null, phase:R.phase || null, furiten:!watch && (R.tempFuriten[seat] || R.riichiFuriten[seat]), firstTurn:!watch && R.firstTurn[seat] && R.uninterrupted, ippatsu:!watch && R.ippatsu[seat], riichiN:R.riichiN };
   const p = watch ? null : NET.pending[seat];
@@ -3219,8 +3249,10 @@ function onNetState(v){
   if (v.kind === "closed"){ hostGone(); return; }
   if (v.kind === "lobby"){ if (G.M){ G.M = null; G.asking = null; MUSIC.stop(); G.setupStep = "guestLobby"; } NET.lobby = v; renderSetup(); return; }
   const first = !G.M, prev = G.M && G.M.R;
-  const M = { players:v.players, scores:v.scores, handNo:v.handNo, honba:v.honba, sticks:v.sticks, firstDealer:v.firstDealer, length:v.length, over:v.over, result:v.result, history:[], stats:v.stats, id:v.id, rule:v.rule || "riichi", dealerSeat:v.dealerSeat, R:null };
+  const M = { players:v.players, scores:v.scores, handNo:v.handNo, honba:v.honba, sticks:v.sticks, firstDealer:v.firstDealer, length:v.length, over:v.over, result:v.result, history:[], stats:v.stats, id:v.id, rule:v.rule || "riichi", house:houseFor(v.rule || "riichi", v.house), dealerSeat:v.dealerSeat, R:null };
   if (REC.id !== v.id) recReset(v.id);
+  { const was = G.log || [], now = v.log || [], at = was.length ? now.lastIndexOf(was[was.length - 1]) : -1;      // read out what is new in the host's log
+    if (G.M && now.length) for (const line of (at >= 0 ? now.slice(at + 1) : now.slice(-1)).slice(-3)) announceLog(line, DISCARD_LINE.test(line) ? "discard" : ""); }
   G.me = v.seat; G.spectator = v.watch; G.session = v.session || null; G.log = v.log || []; G.lastDiscard = v.lastDiscard;
   if (v.R){
     const r = v.R, four = (x) => [x, x, x, x], hands = [[], [], [], []]; hands[v.seat] = r.hand;
@@ -3231,8 +3263,15 @@ function onNetState(v){
     // sounds, from what changed
     if (prev){
       const n = (R) => R.ponds.reduce((a, p) => a + p.length, 0), ml = (R) => R.melds.reduce((a, m) => a + m.length, 0), rc = (R) => R.riichi.filter(Boolean).length;
-      if (rc(M.R) > rc(prev)) snd("lizhi"); else if (ml(M.R) > ml(prev)) snd("peng"); else if (n(M.R) > n(prev)) snd("tile");
+      const mt = (R) => R.melds.reduce((a, m) => a + m.reduce((x, y) => x + (y.tiles ? y.tiles.length : 3), 0), 0);
+      if (rc(M.R) > rc(prev)) snd("lizhi");
+      else if (ml(M.R) > ml(prev) || mt(M.R) > mt(prev)){ let ty = "gang"; for (let s = 0; s < 4; s++) if (M.R.melds[s].length > prev.melds[s].length){ const m = M.R.melds[s][M.R.melds[s].length - 1]; ty = m.type === "chi" ? "chi" : m.type === "pon" ? "peng" : "gang"; } snd(ty); }
+      else if (n(M.R) > n(prev)) snd("tile");
+      if (!v.watch && r.turn === v.seat && r.drawn != null && prev.drawn !== r.drawn) snd("draw");                 // my own draw
+      if (M.R.out && prev.out) for (let s = 0; s < 4; s++) if (M.R.out[s] && !prev.out[s]) sayCall(prev.turn === s && n(M.R) === n(prev) ? "zimo" : "hu");   // a sichuan win, mid-hand
     }
+    { const n0 = M.R.ponds.every(p => !p.length) && M.R.melds.every(m => !m.length);                                 // a fresh deal: the table is empty and it wasn't before
+      if (n0 && !v.end && (!prev || !(prev.ponds.every(p => !p.length) && prev.melds.every(m => !m.length)))) snd("deal"); }
   }
   G.M = M; guestTalk(v.talk, first);
   if (first){ wakeLock(true); $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); syncMusic(); }
@@ -3242,7 +3281,7 @@ function onNetState(v){
       swapInit:(G.swapSel = []), resolve:(a) => { NET.answered = v.ask.id; netSend([{ to:0, body:{ t:"ans", id:v.ask.id, a } }]); } }; G.sel = null; G.lizhiMode = false; G.hint = null; }
   } else if (!v.ask) G.asking = null;
   // the end of a hand, then the end of the match
-  if (v.end && v.end.key !== NET.shownEnd){ NET.shownEnd = v.end.key; snd(endSnd(v.end.sum)); showHandEnd(v.end.sum); }
+  if (v.end && v.end.key !== NET.shownEnd){ NET.shownEnd = v.end.key; sndEnd(v.end.sum); showHandEnd(v.end.sum); }
   else if (!v.end && !v.over && !$("endOv").classList.contains("hidden")) $("endOv").classList.add("hidden");
   if (v.over && v.result && NET.shownEnd !== "final" && !v.end){ NET.shownEnd = "final"; MUSIC.stop(); showFinal(); }
   renderAll();
@@ -3583,11 +3622,230 @@ const LEARN_RACE = {
     ["Call when it brings you closer, pass when it doesn't. Suggest will tell you which.", "鸣了更近就鸣，不更近就过。提示会告诉你。"],
     ["Late in the hand, a tile nobody has thrown is the likeliest to deal in.", "到了后半局，没人打过的牌最容易放铳。"] ] } ] };
 const LEARN_RIICHI = { steps:TUTORIAL, patterns:PATTERNS, tips:TIPS, riichi:true };
+/* ================= GLOSSARY =================
+   every pattern the engine scores in each game, with what it is, how to make it, and what gets added on top.
+   the list is built from the engine's own tables, so it can't drift from what is scored: Chinese Official from
+   MCR_FAN (name, points, order); the others from the y_ names in STR / HK_STR / SICHUAN_STR, which are the keys
+   the scorers emit. the "what it is" line and the example come from the learn pages' pattern cards (same keys);
+   GL_HOW adds the "how to make it" line; GL_MORE describes keys the learn pages fold into one card. a key with
+   no text here still gets a card with its name, so nothing scored is ever missing. */
+const GL_ALIAS = { yakuhai1:"yakuhai0", yakuhai2:"yakuhai0", seatWind:"yakuhai0", roundWind:"yakuhai0", houtei:"haitei" };
+const GL_MORE = {
+  raceHu:{ val:["3 points", "3分"], d:["Win on someone's discard. That player pays 3.", "和别人打出的牌，放铳的人付3分。"], ex:"123m 456p 789s 111z 55p" },
+  raceZimo:{ val:["2 from each", "每家2分"], d:["Draw the winning tile yourself. The other three pay 2 each, 6 in all.", "自己摸到和牌，其他三家各付2分，共6分。"] },
+  tenhou:{ fan:[13, 0], d:["The zhuang's dealt hand is already complete.", "庄家配牌就已经和牌。"] },
+  chiihou:{ fan:[13, 0], d:["Another player wins by zimo on their first draw, with no call before it.", "闲家第一巡自摸，之前没有人鸣牌。"] },
+  chuuren:{ fan:[13, 0], d:["1-1-1, 2 through 8 and 9-9-9 in one suit, plus any one more tile of that suit.", "同一门的1112345678999，再加这一门的任意一张。"], ex:"1112345678999m 5m" },
+  ryuuiisou:{ fan:[13, 13], d:["Only the all-green tiles: 2, 3, 4, 6, 8 of tiao and the green dragon.", "只用全绿的牌：二三四六八条和发。"], ex:"234s 234s 666s 888s 66z" },
+  chinroutou:{ fan:[13, 13], d:["Every tile is a 1 or a 9.", "全部是1和9。"], ex:"111m 999m 111p 999s 11s" },
+  tsuuiisou:{ fan:[13, 13], d:["Every tile is a wind or a dragon.", "全部是字牌。"], ex:"111z 222z 555z 666z 77z" },
+  shousuushii:{ fan:[13, 13], d:["Triplets of three winds and a pair of the fourth.", "三种风牌的刻子，加第四种风牌的对子。"], ex:"111z 222z 333z 123m 44z" },
+  daisuushii:{ fan:[13, 13], d:["Triplets of all four winds.", "四种风牌都是刻子。"], ex:"111z 222z 333z 444z 55m" },
+  suukantsu:{ fan:[13, 13], d:["Four gangs in one hand.", "一手牌里有四个杠。"] } };
+const GL_HOW = {
+  raceHu:["Any four sets and a pair, or seven pairs. Call whatever brings you closer.", "任意四组加一对，或者七对。能更近就鸣牌。"],
+  raceZimo:["The same hand, finished on your own draw.", "同样的牌，自己摸到最后一张。"],
+  riichi:["Stay closed, get one tile away, then tap lizhi and discard. It costs a 1,000 deposit.", "不鸣牌，听牌后点立直再打牌。要放1000点供托。"],
+  doubleRiichi:["Be one tile away on your very first discard, before anyone calls.", "第一巡打牌时就听牌，而且之前没有人鸣牌。"],
+  ippatsu:["Win within one go-around of calling lizhi, before anyone calls a tile.", "立直后一巡之内和牌，中间没有人鸣牌。"],
+  menzenTsumo:["Don't call anything, and draw the winning tile yourself.", "不鸣牌，自己摸到和牌。"],
+  pinfu:["Keep runs and two-sided shapes, pair a tile that isn't a value tile, and don't call.", "留顺子和两面搭子，雀头不用役牌，不鸣牌。"],
+  iipeikou:["Collect doubles of three tiles in a row, like 2-2-3-3-4-4. Closed only.", "凑两组一样的顺子，比如223344。只限门清。"],
+  tanyao:["Throw 1s, 9s and honors early and build from 2 to 8.", "早点打掉1、9和字牌，用2到8来组牌。"],
+  yakuhai0:["Hold a pair of dragons, your wind or the round wind, and peng the third or draw it.", "手里有三元牌、自风或场风的对子时，碰或摸第三张。"],
+  chankan:["Be waiting on the tile someone adds to their peng to make a gang.", "正好听别人加杠的那张牌。"],
+  rinshan:["Declare a gang and win on the replacement tile.", "开杠后摸岭上牌和牌。"],
+  haitei:["Still be one tile away when the wall is nearly gone. Luck does the rest.", "牌快摸完时还在听牌，剩下的看运气。"],
+  chiitoitsu:["Keep pairs and never call. Seven different pairs.", "留对子，不鸣牌。七个不同的对子。"],
+  ittsu:["Collect 1 through 9 of one suit as three runs.", "同一门凑齐一到九，三组顺子。"],
+  sanshokuDoujun:["Make the same run, like 3-4-5, in all three suits.", "三门都凑同样的顺子，比如三门的三四五。"],
+  sanshokuDoukou:["Make a triplet of the same number in all three suits.", "三门都凑同一个数字的刻子。"],
+  toitoi:["Peng everything: four triplets and a pair.", "见对就碰：四组刻子加一对。"],
+  sanankou:["Draw three triplets yourself. The fourth set can be called.", "自己摸成三组刻子，第四组可以鸣牌。"],
+  sankantsu:["Declare three gangs.", "开三个杠。"],
+  chanta:["Give every set and the pair a 1, a 9 or an honor, with at least one run.", "每一组和雀头都带1、9或字牌，至少有一组顺子。"],
+  honroutou:["Use only 1s, 9s and honors, as triplets or pairs.", "只用1、9和字牌，全是刻子或对子。"],
+  shousangen:["Triplets of two dragons and a pair of the third.", "两种三元牌的刻子，加第三种的对子。"],
+  ryanpeikou:["Two separate doubled runs, closed. A stricter Twin Sequences.", "门清凑两组一杯口。"],
+  honitsu:["Pick one suit plus honors and throw the other two suits.", "选一门数牌加字牌，其余两门都打掉。"],
+  junchan:["Give every set and the pair a 1 or a 9, with no honors.", "每一组和雀头都带1或9，不用字牌。"],
+  chinitsu:["Keep one suit only.", "只留一门数牌。"],
+  tenhou:["Luck of the deal.", "看配牌的运气。"],
+  chiihou:["Luck of the deal.", "看配牌的运气。"],
+  kokushi:["Go for it when you start with nine or more different 1s, 9s and honors.", "起手有九种以上不同的幺九牌时可以考虑。"],
+  chuuren:["Go for a closed one-suit hand built around 1-1-1 and 9-9-9.", "门清做清一色，围绕111和999来组。"],
+  ryuuiisou:["Keep tiao and green dragons, and drop the 1, 5, 7 and 9.", "留条子和发，打掉一五七九条。"],
+  suuankou:["Keep pairs and triplets and never call. On a two-pair wait it must be zimo.", "留对子和刻子，不鸣牌。双碰听牌时必须自摸。"],
+  suukantsu:["Declare four gangs.", "开四个杠。"],
+  chinroutou:["Peng 1s and 9s only.", "只碰1和9。"],
+  tsuuiisou:["Peng winds and dragons only.", "只碰字牌。"],
+  daisangen:["Peng all three dragons.", "三种三元牌都碰出来。"],
+  shousuushii:["Collect winds: three triplets and a pair.", "收集风牌：三组刻子加一对。"],
+  daisuushii:["Collect winds: all four as triplets.", "收集风牌：四种都凑成刻子。"],
+  hk_chows:["Keep runs and chi freely. Any pair will do.", "留顺子，可以放心吃。雀头不限。"],
+  hk_white:["Peng or draw three white dragons.", "碰或摸成三张白板。"], hk_green:["Peng or draw three green dragons.", "碰或摸成三张发财。"], hk_red:["Peng or draw three red dragons.", "碰或摸成三张红中。"],
+  hk_seatWind:["Peng or draw three of your own seat's wind.", "碰或摸成三张自己的门风。"], hk_roundWind:["Peng or draw three of the round's wind.", "碰或摸成三张圈风。"],
+  hk_selfDraw:["Draw the winning tile yourself.", "自己摸到和牌。"], hk_concealed:["Don't call anything.", "不鸣牌。"],
+  hk_noFlowers:["Luck: finish without drawing a single bonus tile.", "运气：一张花牌都没摸到。"], hk_ownFlower:["Luck: draw the flower with your seat's number.", "运气：摸到自己座位的那张花。"], hk_ownSeason:["Luck: draw the season with your seat's number.", "运气：摸到自己座位的那张季节牌。"],
+  hk_allFlowers:["Luck: draw all four flowers.", "运气：四张花都摸到。"], hk_allSeasons:["Luck: draw all four seasons.", "运气：四张季节牌都摸到。"],
+  hk_afterKong:["Declare a gang and win on the replacement tile.", "开杠后摸到补牌和牌。"], hk_robKong:["Be waiting on the tile someone adds to their peng.", "正好听别人加杠的那张牌。"], hk_lastTile:["Still be one tile away when the wall is nearly gone.", "牌快摸完时还在听牌。"],
+  hk_mixedOrphans:["Peng 1s, 9s and honors only.", "只碰1、9和字牌。"], hk_allPungs:["Peng everything: four triplets and a pair.", "见对就碰：四组刻子加一对。"],
+  hk_halfFlush:["Pick one suit plus honors and throw the other two suits early.", "选一门数牌加字牌，另外两门早点打掉。"], hk_fullFlush:["Keep one suit only.", "只留一门数牌。"],
+  hk_smallDragons:["Triplets of two dragons and a pair of the third.", "两种三元牌的刻子，加第三种的对子。"], hk_greatDragons:["Peng all three dragons.", "三种三元牌都碰出来。"],
+  hk_smallWinds:["Collect winds: three triplets and a pair.", "收集风牌：三组刻子加一对。"], hk_greatWinds:["Collect winds: all four as triplets.", "收集风牌：四种都凑成刻子。"],
+  hk_allHonors:["Peng winds and dragons only.", "只碰字牌。"], hk_thirteen:["Go for it when you start with nine or more different 1s, 9s and honors.", "起手有九种以上不同的幺九牌时可以考虑。"],
+  hk_orphans:["Peng 1s and 9s only.", "只碰1和9。"], hk_nineGates:["A closed one-suit hand built around 1-1-1 and 9-9-9.", "门清做清一色，围绕111和999来组。"],
+  hk_fourConcealed:["Keep pairs and triplets and never call.", "留对子和刻子，不鸣牌。"], hk_allKongs:["Declare four gangs.", "开四个杠。"],
+  hk_heaven:["Luck of the deal.", "看配牌的运气。"], hk_earth:["Luck of the deal.", "看配牌的运气。"], hk_sevenPairs:["Don't aim for it here.", "这里不要做七对。"],
+  sc_pinghu:["Clear your void suit, then finish any four sets and a pair.", "先打完缺的那门，再凑任意四组加一对。"], sc_duidui:["Peng everything: four triplets and a pair.", "见对就碰：四组刻子加一对。"],
+  sc_qingyise:["Keep one suit only.", "只留一门。"], sc_qidui:["Keep pairs and never call.", "留对子，不碰不杠。"],
+  sc_jingou:["Peng or gang four times, then wait on the last single tile.", "碰或杠四次，最后单钓一张。"], sc_longqidui:["Seven pairs with all four of one tile held as two pairs.", "七对里有四张一样的牌，当两对用。"],
+  sc_qingdui:["All triplets, all in one suit.", "一门牌，全是刻子。"], sc_qingqidui:["Seven pairs, all in one suit.", "一门牌，七个对子。"],
+  sc_qingjingou:["One suit, four sets called, waiting on a single tile.", "一门牌，碰杠四次，单钓一张。"], sc_qinglongqidui:["One suit, seven pairs, with four of one tile.", "一门牌的七对，其中有四张一样的。"],
+  sc_gen:["Keep all four of a tile, declared as a gang or spread through the hand.", "集齐四张一样的牌，杠出去或者留在手里都算。"],
+  sc_gangshanghua:["Declare a gang and win on the replacement tile.", "开杠后摸到补牌自摸。"], sc_gangshangpao:["Be waiting when a player discards right after their gang.", "别人杠后打出的那张正好是你要的。"],
+  sc_qiangganghu:["Be waiting on the tile someone adds to their peng.", "正好听别人加杠的那张牌。"], sc_haidi:["Still be one tile away when the wall is nearly gone.", "牌快摸完时还在听牌。"],
+  sc_tianhu:["Luck of the deal.", "看配牌的运气。"], sc_dihu:["Luck of the deal.", "看配牌的运气。"],
+  sc_huazhu:["Avoid it: get rid of your void suit before the wall runs out.", "要避免：牌摸完之前把缺的那门打完。"], sc_dajiao:["Avoid it: be one tile from winning when the wall runs out.", "要避免：牌摸完时要听牌。"],
+  sc_tuishui:["Avoid it: only gang when you expect to be ready by the end.", "要避免：估计最后能听牌再开杠。"],
+  mcr_big_four_winds:["Collect winds and peng all four.", "收集风牌，四种都碰出来。"], mcr_big_three_dragons:["Peng all three dragons.", "三种箭牌都碰出来。"],
+  mcr_all_green:["Keep 2, 3, 4, 6, 8 of tiao and green dragons only.", "只留二三四六八条和发。"], mcr_nine_gates:["A closed one-suit hand: 1-1-1, 2 to 8, 9-9-9, then any tile of the suit.", "门清一门牌：1112345678999，再和这一门的任意一张。"],
+  mcr_four_kongs:["Declare four gangs.", "开四个杠。"], mcr_seven_shifted_pairs:["Seven pairs in a row in one suit, like 1-1 through 7-7.", "同一门连着的七个对子，比如一一到七七。"],
+  mcr_thirteen_orphans:["Go for it when you start with ten or more different 1s, 9s and honors.", "起手有十种以上不同的幺九牌时可以考虑。"], mcr_all_terminals:["Peng 1s and 9s only.", "只碰1和9。"],
+  mcr_little_four_winds:["Collect winds: three triplets and a pair.", "收集风牌：三组刻子加一对。"], mcr_little_three_dragons:["Triplets of two dragons and a pair of the third.", "两种箭牌的刻子，加第三种的对子。"],
+  mcr_all_honors:["Peng winds and dragons only.", "只碰字牌。"], mcr_four_concealed_pungs:["Keep pairs and triplets and never call.", "留对子和刻子，不鸣牌。"],
+  mcr_pure_terminal_chows:["One suit: 1-2-3 twice, 7-8-9 twice, and a pair of 5s.", "同一门：两组一二三、两组七八九，加一对五。"], mcr_quadruple_chow:["The same run four times in one suit.", "同一门四组一样的顺子。"],
+  mcr_four_pure_shifted_pungs:["Four triplets in a row in one suit, like 3-3-3 through 6-6-6.", "同一门四组连着的刻子，比如三三三到六六六。"], mcr_four_pure_shifted_chows:["Four runs in one suit, each one or two higher than the last.", "同一门四组顺子，依次高一位或两位。"],
+  mcr_three_kongs:["Declare three gangs.", "开三个杠。"], mcr_all_terminals_and_honors:["Peng 1s, 9s and honors only.", "只碰1、9和字牌。"],
+  mcr_seven_pairs:["Keep pairs and never call.", "留对子，不鸣牌。"], mcr_greater_honors_and_knitted_tiles:["Hold one of every wind and dragon, and fill the rest from 1-4-7, 2-5-8 and 3-6-9, each group in its own suit. No calls.", "七种字牌各一张，其余从147、258、369里凑，三组各用一门。不鸣牌。"],
+  mcr_all_even_pungs:["Peng 2s, 4s, 6s and 8s only.", "只碰二、四、六、八。"], mcr_full_flush:["Keep one suit only.", "只留一门数牌。"],
+  mcr_pure_triple_chow:["The same run three times in one suit.", "同一门三组一样的顺子。"], mcr_pure_shifted_pungs:["Three triplets in a row in one suit.", "同一门三组连着的刻子。"],
+  mcr_upper_tiles:["Keep 7s, 8s and 9s only.", "只留七、八、九。"], mcr_middle_tiles:["Keep 4s, 5s and 6s only.", "只留四、五、六。"], mcr_lower_tiles:["Keep 1s, 2s and 3s only.", "只留一、二、三。"],
+  mcr_pure_straight:["Collect 1 through 9 of one suit as three runs.", "同一门凑齐一到九，三组顺子。"], mcr_three_suited_terminal_chows:["1-2-3 and 7-8-9 in two suits, and a pair of 5s in the third.", "两门各有一二三和七八九，第三门一对五。"],
+  mcr_pure_shifted_chows:["Three runs in one suit, each one or two higher than the last.", "同一门三组顺子，依次高一位或两位。"], mcr_all_fives:["Give every set and the pair a 5.", "每一组和将牌都带五。"],
+  mcr_triple_pung:["A triplet of the same number in all three suits.", "三门都凑同一个数字的刻子。"], mcr_three_concealed_pungs:["Draw three triplets yourself.", "自己摸成三组刻子。"],
+  mcr_lesser_honors_and_knitted_tiles:["Fourteen singles: honors, plus tiles from 1-4-7, 2-5-8 and 3-6-9, each group in its own suit. No calls.", "十四张单牌：字牌，加147、258、369里的牌，三组各用一门。不鸣牌。"],
+  mcr_knitted_straight:["1-4-7 in one suit, 2-5-8 in another, 3-6-9 in the third, plus one set and a pair.", "一门147、一门258、一门369，再加一组和一对。"],
+  mcr_upper_four:["Keep 6s to 9s only.", "只留六到九。"], mcr_lower_four:["Keep 1s to 4s only.", "只留一到四。"], mcr_big_three_winds:["Triplets of three different winds.", "三种风牌的刻子。"],
+  mcr_mixed_straight:["1-2-3, 4-5-6 and 7-8-9, each in a different suit.", "一二三、四五六、七八九，三组各用一门。"], mcr_reversible_tiles:["Use only tiles that look the same upside down: 1 2 3 4 5 8 9 tong, 2 4 5 6 8 9 tiao, white dragon.", "只用倒过来一样的牌：一二三四五八九筒、二四五六八九条、白板。"],
+  mcr_mixed_triple_chow:["The same run in all three suits.", "三门都凑同样的顺子。"], mcr_mixed_shifted_pungs:["Three triplets one number apart, one in each suit.", "三门各一组刻子，数字依次高一位。"],
+  mcr_chicken_hand:["It happens by accident: a mixed, open hand with nothing else in it, won on a discard.", "只能碰巧：又杂又鸣牌、什么番都没有，还要点和。"],
+  mcr_last_tile_draw:["Luck: draw the last tile of the wall and win on it.", "运气：摸到牌墙最后一张并自摸。"], mcr_last_tile_claim:["Luck: win on the last discard of the hand.", "运气：和最后一张打出的牌。"],
+  mcr_out_with_replacement_tile:["Declare a gang and win on the replacement tile.", "开杠后摸到补牌和牌。"], mcr_robbing_the_kong:["Be waiting on the tile someone adds to their peng.", "正好听别人加杠的那张牌。"],
+  mcr_two_concealed_kongs:["Draw all four of two tiles and declare both.", "两种牌都摸齐四张，开两个暗杠。"], mcr_all_pungs:["Peng everything: four triplets and a pair.", "见对就碰：四组刻子加一对。"],
+  mcr_half_flush:["Pick one suit plus honors and throw the other two suits.", "选一门数牌加字牌，其余两门都打掉。"], mcr_mixed_shifted_chows:["Three runs, one in each suit, each one higher than the last.", "三门各一组顺子，依次高一位。"],
+  mcr_all_types:["Use all three suits, a wind and a dragon.", "三门数牌、风牌、箭牌都要有。"], mcr_melded_hand:["Call all four sets, then win the pair on a discard.", "四组都鸣牌，最后点和单钓。"],
+  mcr_two_dragon_pungs:["Peng two of the three dragons.", "碰出两种箭牌。"], mcr_melded_and_concealed_kong:["One gang called and one drawn.", "一个明杠加一个暗杠。"],
+  mcr_outside_hand:["Give every set and the pair a 1, a 9 or an honor.", "每一组和将牌都带1、9或字牌。"], mcr_fully_concealed_hand:["Don't call, and draw the winning tile yourself.", "不鸣牌，并且自摸。"],
+  mcr_two_melded_kongs:["Declare two called gangs.", "开两个明杠。"], mcr_last_tile:["Wait on a tile whose other three copies are already showing.", "听一张其余三张都已经亮出来的牌。"],
+  mcr_dragon_pung:["Peng or draw three of a dragon.", "碰或摸成三张箭牌。"], mcr_prevalent_wind:["Peng or draw three of the round's wind.", "碰或摸成三张圈风。"], mcr_seat_wind:["Peng or draw three of your seat's wind.", "碰或摸成三张门风。"],
+  mcr_concealed_hand:["Don't call, and win on a discard.", "不鸣牌，点和。"], mcr_all_chows:["Four runs and a suited pair, no honors.", "四组顺子，将牌是数牌，不用字牌。"],
+  mcr_tile_hog:["Use all four of a tile without declaring a gang.", "四张一样的牌都用上，但不开杠。"], mcr_double_pung:["Triplets of the same number in two suits.", "两门凑同一个数字的刻子。"],
+  mcr_two_concealed_pungs:["Draw two triplets yourself.", "自己摸成两组刻子。"], mcr_concealed_kong:["Draw all four of a tile and declare the gang.", "摸齐四张后开暗杠。"],
+  mcr_all_simples:["Throw 1s, 9s and honors and build from 2 to 8.", "打掉1、9和字牌，用2到8来组牌。"], mcr_pure_double_chow:["The same run twice in one suit.", "同一门两组一样的顺子。"],
+  mcr_mixed_double_chow:["The same run in two suits.", "两门凑同样的顺子。"], mcr_short_straight:["Two runs in a row in one suit, like 2-3-4 and 5-6-7.", "同一门两组连着的顺子，比如二三四和五六七。"],
+  mcr_two_terminal_chows:["1-2-3 and 7-8-9 in one suit.", "同一门的一二三和七八九。"], mcr_pung_of_terminals_or_honors:["A triplet of 1s, 9s, or a wind that isn't your seat's or the round's.", "1、9的刻子，或者不是门风圈风的风牌刻子。"],
+  mcr_melded_kong:["Call a gang, or add the fourth tile to a peng.", "开明杠，或者给碰加上第四张。"], mcr_one_voided_suit:["Use only two of the three suits.", "三门数牌只用两门。"],
+  mcr_no_honors:["Throw every wind and dragon.", "字牌都打掉。"], mcr_edge_wait:["Wait on the 3 of 1-2 or the 7 of 8-9, when it is the only tile that wins.", "听一二的三或八九的七，而且只能和这一张。"],
+  mcr_closed_wait:["Wait on the middle of a run, when it is the only tile that wins.", "听顺子中间那张，而且只能和这一张。"], mcr_single_wait:["Wait on one tile to finish the pair, when it is the only tile that wins.", "单钓将牌，而且只能和这一张。"],
+  mcr_self_drawn:["Draw the winning tile yourself.", "自己摸到和牌。"], mcr_flower_tiles:["Luck of the draw.", "看摸牌的运气。"] };
+/* what is added on top of the patterns, per game. d may be a function when the numbers come from the engine */
+const GL_RULES = {
+  riichi:[
+    { id:"min", n:["Minimum", "起和"], v:["1 fan", "1番"], d:["A hand needs at least one scoring pattern to win. Baopai add fan but are not a pattern.", "和牌至少要有一个役。宝牌能加番，但不算役。"], h:["Closed: lizhi is always there. Open: value tiles or All Simples are the usual way.", "门清时随时可以立直。鸣牌后通常靠役牌或断幺九。"] },
+    { id:"dora", n:["Baopai indicator", "宝牌指示牌"], v:["1 fan each", "每张1番"], d:["The tile after the indicator is baopai. Every copy in a winning hand adds 1 fan.", "指示牌的下一张是宝牌。和牌时每有一张加1番。"], h:["Keep baopai that fit your hand. Each gang turns over one more indicator.", "能用上的宝牌尽量留。每开一个杠多翻一张指示牌。"] },
+    { id:"ura", n:["Under-baopai", "里宝牌"], v:["1 fan each", "每张1番"], d:["Indicators under the wall, turned over only for a winner who called lizhi.", "压在下面的指示牌，只有立直的人和牌时才翻开。"], h:["Call lizhi. After that it is luck.", "立直。之后看运气。"] },
+    { id:"repeat", n:["Repeat counter (本场)", "本场"], v:["+300 each", "每本场+300"], d:["Goes up when the zhuang wins or the hand is drawn. Each repeat adds 300 to a win: 300 from the discarder, or 100 from each player on zimo.", "庄家和牌或流局时加一本场。每本场给和牌加300点：荣和由放铳者付300，自摸每家付100。"], h:["Nothing to do. It clears when someone other than the zhuang wins.", "不用做什么。闲家和牌后清零。"] },
+    { id:"deposit", n:["Lizhi deposits", "立直供托"], v:["1,000 each", "每根1000"], d:["Calling lizhi puts 1,000 on the table. The next winner takes every deposit there.", "立直要放1000点在桌上。下一个和牌的人全部拿走。"], h:["Win the hand. A deposit left at the end of the game goes to first place.", "和牌就能拿。对局结束时还剩的归第一名。"] },
+    { id:"dealer", n:["Zhuang bonus", "庄家加成"], v:["×1.5", "1.5倍"], d:["The zhuang (東) wins one and a half times as much, and pays double when someone else wins by zimo.", "庄家（東）和牌得1.5倍，别人自摸时庄家付双倍。"], h:["Push a little harder as zhuang, and be careful of the zhuang's lizhi.", "做庄时可以打得更积极，也要小心庄家的立直。"] },
+    { id:"zimo", n:["Zimo", "自摸"], v:["1 fan closed", "门清1番"], d:["Drawing your own winning tile with a closed hand is a pattern by itself, and all three others pay.", "门清自摸本身就是一个役，而且三家都要付。"], h:["Stay closed.", "不鸣牌。"] },
+    { id:"gang", n:["Gang bonuses", "杠的加成"], v:["", ""], d:["A gang adds fu, turns over another baopai indicator and gives a replacement draw. Winning on that draw is a 1-fan pattern.", "杠会加符，多翻一张宝牌指示牌，并补摸一张。用补摸的牌和牌是1番的役。"], h:["Gang when it doesn't hurt your hand. The new indicator helps everyone, not only you.", "不影响手牌时再杠。新翻的指示牌对所有人都有用。"] },
+    { id:"limit", n:["Fan, fu and limits", "番、符和满贯"], v:["", ""], d:["Fan and fu together set the points. From 5 fan the hand is a limit: manguan at 5, tiaoman at 6, beiman at 8, sanbeiman at 11, yiman at 13.", "番和符一起决定点数。5番起按满贯算：5番满贯，6番跳满，8番倍满，11番三倍满，13番役满。"], h:["Fan matter far more than fu. One more fan roughly doubles a small hand.", "番比符重要得多。小牌多1番，点数大约翻倍。"] },
+    { id:"draw", n:["Drawn hand", "流局"], v:["3,000", "3000点"], d:["When the wall runs out, players who are one tile away share 3,000 paid by those who aren't.", "牌摸完时，听牌的人平分没听牌的人付出的3000点。"], h:["Late in a hand, getting one tile away is worth something even if you can't win.", "到了后半局，就算和不了，听牌也有价值。"] },
+    { id:"ron", n:["Two winners on one discard", "一炮多响"], v:() => RULESETS.riichi.multiRon === "all" ? ["all win", "都和"] : ["head bump", "头跳"],
+      d:() => RULESETS.riichi.multiRon === "all" ? ["When two or three players can win on the same discard, each of them wins and the discarder pays them all.", "两三家同时能和同一张牌时，每家都算和牌，放铳的人全部都要付。"] : ["When more than one player can win on the same discard, only the one next in turn after the discarder wins. " + STR.glHouse[0], "几家同时能和同一张牌时，只有顺位在放铳者之后最近的一家和牌。" + STR.glHouse[1]],
+      h:["Nothing to do. It only changes what a deal-in can cost.", "不用做什么。只影响放铳时要付多少。"] },
+    { id:"swap", n:["Swap calls", "食替"], v:() => RULESETS.riichi.kuikae ? ["not allowed", "禁止"] : ["allowed", "允许"],
+      d:() => RULESETS.riichi.kuikae ? ["Right after chi or peng you can't discard the tile you just called, or the tile at the other end of that run.", "吃、碰之后不能马上打出刚鸣的那张牌，也不能打顺子另一头的那张。"] : ["After a call you may discard any tile. " + STR.glHouse[0], "鸣牌后可以打任何一张牌。" + STR.glHouse[1]],
+      h:["The table won't let you throw a tile that isn't allowed.", "不能打的牌，牌桌不会让你打出去。"] },
+    { id:"game", n:["Game score", "本场得分"], v:["", ""], d:() => [STR.finalCap[0], STR.finalCap[1]], h:["Place matters as much as points. Second is far better than third.", "名次和点数一样重要。第二名比第三名好得多。"] } ],
+  race:[
+    { id:"min", n:["Minimum", "起和"], v:["none", "没有"], d:["Any complete hand wins. There are no patterns, no lizhi and no baopai.", "任何和牌型都能和。没有役，没有立直，也没有宝牌。"], h:["Call freely. Nothing is lost by opening your hand.", "放心鸣牌，副露没有任何损失。"] },
+    { id:"dealer", n:["Zhuang", "庄家"], v:["", ""], d:["No bonus in the points. The zhuang stays on after winning.", "点数上没有加成。庄家和牌后连庄。"], h:["If two players can win on one discard, only the next in turn does.", "两家同时能和同一张牌时，只有顺位在前的和。"] } ],
+  hk:[
+    { id:"min", n:["Minimum", "起和"], v:() => { const m = RULESETS.hk.min; return m ? [m + " faan", m + "番"] : ["none", "没有"]; },
+      d:() => { const m = RULESETS.hk.min, hs = m === HK_MIN ? ["", ""] : [" " + STR.glHouse[0] + " The usual minimum is " + HK_MIN + ".", STR.glHouse[1] + "平时是" + HK_MIN + "番起和。"];
+        return m ? ["A complete hand under " + m + " faan can't win. Faan from flowers and seasons count toward it." + hs[0], "牌型齐了但不到" + m + "番不能和。花牌的番也算在内。" + hs[1]] : ["Any complete hand wins, even one worth 0 faan." + hs[0], "任何和牌型都能和，0番也可以。" + hs[1]]; },
+      h:() => { const m = RULESETS.hk.min; return m >= 3 ? ["Decide early where the " + m + " faan will come from: a flush, all peng, or value tiles plus luck.", "早点想好" + m + "番从哪里来：一色、对对和，或者役牌加运气。"] : m ? ["One faan is enough: a value triplet, a zimo, all chi, or no flowers at all.", "1番就够：役牌刻子、自摸、平和，或者一张花都没有。"] : ["Call freely and finish fast. Faan still decide what the hand is paid.", "放心鸣牌，尽快和牌。番数仍然决定点数。"]; } },
+    { id:"pay", n:["Points by faan", "番数和点数"], v:["", ""], d:() => { const l = []; for (let f = RULESETS.hk.min; f <= HK_LIMIT; f++) l.push(f + ": " + HK_BASE[f]); return ["Faan to points: " + l.join(" · ") + ". The discarder pays that in full and the other two pay half each. On zimo all three pay in full.", "番数对应点数：" + l.join(" · ") + "。放铳的人付全额，另外两家各付一半。自摸时三家都付全额。"]; }, h:["Each faan is worth a lot. Don't deal into a hand that is clearly big.", "每多1番差别很大。明显的大牌不要放铳。"] },
+    { id:"flowers", n:["Flowers and seasons", "花牌"], v:["1 to 2 faan", "1到2番"], d:["Eight bonus tiles. A drawn one is set aside and replaced. Your own seat's flower or season is 1 faan each; all four flowers or all four seasons is 2; having none at all is 1.", "八张花牌，摸到就亮在一边并补一张。自己座位的花或季节各1番；四张花或四张季节齐了2番；一张都没有1番。"], h:["Nothing to do but count them toward the minimum.", "不用做什么，记得把它们算进起和的番数里。"] },
+    { id:"zimo", n:["Zimo", "自摸"], v:["1 faan", "1番"], d:["Drawing your own winning tile adds 1 faan, and all three pay in full.", "自摸加1番，而且三家都付全额。"], h:["When you are 1 faan short, a zimo can make up the difference.", "差1番时，自摸可以补上。"] },
+    { id:"gang", n:["Gang bonuses", "杠的加成"], v:["1 faan", "1番"], d:["Winning on the replacement tile after a gang is 1 faan. Winning on a tile someone adds to a peng is 1 faan.", "杠后补牌和牌1番。抢别人的加杠和牌1番。"], h:["A gang also gives one more draw.", "开杠还能多摸一张。"] },
+    { id:"limit", n:["Limit", "封顶"], v:() => [HK_LIMIT + " faan", HK_LIMIT + "番"], d:["Limit hands, and anything adding up to 10 faan or more, pay the 10-faan amount.", "满和牌型，以及加起来10番以上的牌，都按10番算。"], h:["Past the limit, extra faan add nothing. Win it before someone else does.", "过了封顶再多的番也不加分，先和下来最重要。"] },
+    { id:"dealer", n:["Zhuang", "庄家"], v:["", ""], d:["No bonus in the points. The zhuang stays on after winning or after a drawn hand.", "点数上没有加成。庄家和牌或流局后连庄。"], h:["Staying on only makes the match longer. It pays nothing extra.", "连庄只会让对局变长，不会多得分。"] } ],
+  mcr:[
+    { id:"min", n:["Minimum", "起和"], v:["8 points", "8番"], d:["A hand needs 8 points from patterns before it can win. Flower tiles don't count toward the 8.", "牌型要够8番才能和。花牌不算在这8番里。"], h:["Stack small patterns onto one 6- or 8-point pattern.", "找一个6番或8番的番种，再叠几个小番。"] },
+    { id:"pay", n:["Payment", "付分"], v:["8 + points", "底分8+番数"], d:["Every other player pays the winner 8. The discarder also pays the hand's points; on zimo all three do.", "其他三家各付8分底分。点和时放铳的人再付番数；自摸时三家都再付番数。"], h:["On zimo the hand's points are paid three times over.", "自摸时番数那部分三家都付。"] },
+    { id:"flowers", n:["Flower tiles", "花牌"], v:["1 point each", "每张1番"], d:["Eight bonus tiles. A drawn one is set aside and replaced. Each adds a point once the hand has its 8.", "八张花牌，摸到就亮在一边并补一张。牌够8番之后每张再加1番。"], h:["Luck of the draw.", "看摸牌的运气。"] },
+    { id:"excl", n:["No double counting", "不重复计"], v:["", ""], d:["A pattern that a bigger one already implies isn't counted again, and one set can't be reused to build the same kind of pattern twice.", "大番种已经包含的小番种不再另算，同一组牌也不能重复用来组同类番种。"], h:["The score screen lists exactly what counted.", "结算时会列出实际计入的番种。"] },
+    { id:"gang", n:["Gang bonuses", "杠的加成"], v:["1 to 8 points", "1到8番"], d:() => { const p = (k) => MCR_PTS["mcr_" + k] != null ? MCR_PTS["mcr_" + k] : MCR_PTS[k]; return ["Called gang " + p("melded_kong") + ", concealed gang " + p("concealed_kong") + ", two called " + p("two_melded_kongs") + ", one of each " + p("melded_and_concealed_kong") + ", two concealed " + p("two_concealed_kongs") + ". Winning on the replacement tile " + p("out_with_replacement_tile") + ".", "明杠" + p("melded_kong") + "番，暗杠" + p("concealed_kong") + "番，双明杠" + p("two_melded_kongs") + "番，明暗杠" + p("melded_and_concealed_kong") + "番，双暗杠" + p("two_concealed_kongs") + "番。杠上开花" + p("out_with_replacement_tile") + "番。"]; }, h:["A gang also gives one more draw.", "开杠还能多摸一张。"] },
+    { id:"dealer", n:["Zhuang", "庄家"], v:["", ""], d:["No bonus in the points. The zhuang always passes on after each hand.", "点数上没有加成。每局结束后都换庄。"], h:["Nothing to do. Every match is the same number of hands.", "不用做什么。每场对局的局数是固定的。"] } ],
+  sichuan:[
+    { id:"min", n:["Minimum", "起和"], v:["none", "没有"], d:["Any complete hand wins once you hold none of your void suit. A plain hand is 0 fan, worth 1 point.", "手里没有缺的那门，任何和牌型都能和。平胡0番，1分。"], h:["Throw your void suit first.", "先把缺的那门打完。"] },
+    { id:"pay", n:["Points by fan", "番数和分数"], v:() => ["cap " + SC_CAP_FAN + " fan", SC_CAP_FAN + "番封顶"], d:() => { const l = []; for (let f = 0; f <= SC_CAP_FAN; f++) l.push(f + ": " + Math.pow(2, f)); return ["Each fan doubles the points: " + l.join(" · ") + ". The discarder pays that. On zimo everyone still in pays it plus 1.", "每多1番分数翻倍：" + l.join(" · ") + "。点炮的人付这个数。自摸时还没胡的每家付这个数再加1。"]; }, h:["Shapes multiply together with extras, so one suit plus one extra is already big.", "牌型和加番会叠加，清一色再加一个番就很大了。"] },
+    { id:"gang", n:["Gang money", "杠钱"], v:() => [SC_GANG.kakan + " to " + SC_GANG.ankan + " each", "每家" + SC_GANG.kakan + "到" + SC_GANG.ankan + "分"], d:() => ["Paid at once. Concealed gang: " + SC_GANG.ankan + " from everyone still in. Gang off a discard: " + SC_GANG.minkan + " from the discarder. Fourth tile added to a peng: " + SC_GANG.kakan + " from everyone still in.", "当场结算。暗杠：还没胡的每家付" + SC_GANG.ankan + "分。明杠：点杠的人付" + SC_GANG.minkan + "分。加杠：还没胡的每家付" + SC_GANG.kakan + "分。"], h:["Gang early. The money is yours unless you end the hand not ready.", "早点杠。只要最后听牌，杠钱就是你的。"] },
+    { id:"void", n:["Void suit", "定缺"], v:["", ""], d:["Before play, everyone gives up one suit. You can't win while you hold a tile of it.", "开局前每人选一门不要。手里还有这门牌就不能和。"], h:["Give up the suit you hold fewest of.", "缺手里张数最少的那门。"] } ] };
+const GLOSS = { rule:null, key:null };
+const glRuleNow = () => G.M ? ruleOf(G.M).id : S.game;
+function openGloss(rule, key){ GLOSS.rule = GAMES.includes(rule) ? rule : glRuleNow(); GLOSS.key = key || null; LEARN.tab = "gloss"; $("learnOv").classList.remove("hidden"); renderLearn(); }
+/* the keys a game's scorer can emit */
+function glEngineKeys(rule){
+  if (rule === "mcr") return MCR_FAN.map(f => "mcr_" + f[0]);
+  if (rule === "race") return ["raceHu", "raceZimo"];
+  const pre = rule === "hk" ? "y_hk_" : rule === "sichuan" ? "y_sc_" : null;
+  return Object.keys(STR).filter(k => k.startsWith("y_") && (pre ? k.startsWith(pre) : !/^y_(hk_|sc_|mcr_|race)/.test(k))).map(k => k.slice(2));
+}
+function glGroups(rule){
+  const L = rule === "hk" ? LEARN_HK : rule === "mcr" ? LEARN_MCR : rule === "sichuan" ? LEARN_SICHUAN : rule === "race" ? null : LEARN_RIICHI;
+  const by = {}, groups = [];
+  if (L) for (const g of L.patterns){ const items = g.items.filter(it => it.k !== "others"); for (const it of items) by[it.k] = it; groups.push({ g:g.g, items }); }
+  if (rule === "mcr"){                                               // straight from the engine's table: its points, its order
+    const out = [];
+    for (const f of MCR_FAN){ const k = "mcr_" + f[0], pts = f[1]; let gr = out.find(x => x.pts === pts); if (!gr){ gr = { pts, g:[pts + (pts === 1 ? " point" : " points"), pts + "番"], items:[] }; out.push(gr); }
+      gr.items.push(Object.assign({ k }, by[k] || {}, { val:by[k] && /each|每/.test(by[k].val ? by[k].val.join("") : "") ? by[k].val : gr.g })); }
+    return out.sort((a, b) => b.pts - a.pts);
+  }
+  const have = new Set(Object.keys(by)); for (const a of Object.keys(GL_ALIAS)) if (have.has(GL_ALIAS[a])) have.add(a);
+  const rest = glEngineKeys(rule).filter(k => !have.has(k)).map(k => Object.assign({ k }, GL_MORE[k] || {}));
+  if (rest.length){ if (groups.length && rest.every(it => it.fan && it.fan[0] >= 13)) groups[groups.length - 1] = { g:groups[groups.length - 1].g, items:groups[groups.length - 1].items.concat(rest) }; else groups.push({ g:rule === "race" ? STR.glPoints : STR.glAlso, items:rest }); }
+  return groups;
+}
+const glVal = (it) => it.val ? Lx(typeof it.val === "function" ? it.val() : it.val) : !it.fan ? "" : it.fan[0] >= 13 ? t("yakuman") + (it.fan[1] === 0 ? " · " + t("glClosed") : "") : it.fan[1] === 0 ? t("lnClosed", { n:it.fan[0] }) : it.fan[1] === it.fan[0] ? t("fan", { n:it.fan[0] }) : t("lnOpen", { n:it.fan[0], o:it.fan[1] });
+function renderGloss(body){
+  const rule = GAMES.includes(GLOSS.rule) ? GLOSS.rule : glRuleNow(); GLOSS.rule = rule;
+  const seg = document.createElement("div"); seg.className = "seg"; seg.id = "glGames";
+  for (const g of GAMES){ const b = document.createElement("button"); b.type = "button"; b.dataset.g = g; b.textContent = t("g_" + g); if (g === rule) b.className = "on"; b.addEventListener("click", () => { GLOSS.rule = g; GLOSS.key = null; renderLearn(); }); seg.appendChild(b); }
+  body.appendChild(seg);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; body.appendChild(e); return e; };
+  el("p", t("glIntro"), "tiny");
+  const pair = (x) => { const v = typeof x === "function" ? x() : x; return v ? Lx(v) : ""; };
+  const card = (id, name, val, what, how, ex) => {
+    const c = document.createElement("div"); c.className = "pat"; c.id = "gl_" + id; c.dataset.gk = id;
+    c.innerHTML = '<div class="pname"><b>' + esc(name) + "</b><span>" + esc(val || "") + "</span></div>" + (what ? '<div class="pdesc">' + esc(what) + "</div>" : "") + (how ? '<div class="pdesc glhow"><b>' + esc(t("glHow")) + "</b> " + esc(how) + "</div>" : "");
+    if (ex) c.appendChild(exRow(typeof ex === "string" ? ex : ex.tiles || "")); body.appendChild(c);
+  };
+  for (const g of glGroups(rule)){
+    el("div", Lx(g.g), "lbl2");
+    for (const it of g.items) card(it.k, it.name ? Lx(it.name) : t("y_" + it.k), glVal(it), it.d ? Lx(it.d) : "", GL_HOW[it.k] ? Lx(GL_HOW[it.k]) : "", it.ex);
+  }
+  el("div", t("glRulesT"), "lbl2").id = "glRules";
+  for (const r of GL_RULES[rule] || []) card("x_" + r.id, Lx(r.n), pair(r.v), pair(r.d), pair(r.h), null);
+}
 const learnSet = () => { const g = G.M ? G.M.rule : S.game;
   return g === "race" ? LEARN_RACE : g === "hk" && typeof LEARN_HK !== "undefined" ? LEARN_HK : g === "mcr" && typeof LEARN_MCR !== "undefined" ? LEARN_MCR : g === "sichuan" && typeof LEARN_SICHUAN !== "undefined" ? LEARN_SICHUAN : LEARN_RIICHI; };
 const LEARN = { tab:"how", step:0 };
 function openLearn(tab){ if (tab) LEARN.tab = tab; $("learnOv").classList.remove("hidden"); renderLearn(); }
-function closeLearn(){ $("learnOv").classList.add("hidden"); }
+function closeLearn(){ $("learnOv").classList.add("hidden"); if (LEARN.tab === "gloss") LEARN.tab = "how"; GLOSS.key = null; }
 function renderLearn(){
   const box = $("learnBox"); box.innerHTML = "";
   const SET = learnSet(), TUT = SET.steps, PAT = SET.patterns, TIP = SET.tips;
@@ -3596,11 +3854,17 @@ function renderLearn(){
   if (LEARN.tab === "pat" && !PAT.length) LEARN.tab = "how";
   const head = document.createElement("div"); head.className = "lhead";
   const seg = document.createElement("div"); seg.className = "seg";
-  for (const [k, l] of [["how", "lnHow"], ["pat", "lnPat"], ["tips", "lnTips"]].filter(x => x[0] !== "pat" || PAT.length)){ const b = document.createElement("button"); b.textContent = t(l); b.dataset.tab = k; if (LEARN.tab === k) b.className = "on"; b.addEventListener("click", () => { LEARN.tab = k; renderLearn(); }); seg.appendChild(b); }
+  for (const [k, l] of [["how", "lnHow"], ["pat", "lnPat"], ["tips", "lnTips"], ["gloss", "glTitle"]].filter(x => x[0] !== "pat" || PAT.length)){ const b = document.createElement("button"); b.textContent = t(l); b.dataset.tab = k; if (LEARN.tab === k) b.className = "on"; b.addEventListener("click", () => { LEARN.tab = k; if (k === "gloss"){ GLOSS.rule = glRuleNow(); GLOSS.key = null; } renderLearn(); }); seg.appendChild(b); }
   const x = document.createElement("button"); x.className = "btn ghost small"; x.id = "learnClose"; x.textContent = t("lnClose"); x.addEventListener("click", closeLearn);
   head.append(seg, x); box.appendChild(head);
   const body = document.createElement("div"); body.className = "lbody"; box.appendChild(body);
   const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; body.appendChild(e); return e; };
+  if (LEARN.tab === "gloss"){
+    renderGloss(body); box.scrollTop = 0;
+    const key = GLOSS.key ? (GL_ALIAS[GLOSS.key] || GLOSS.key) : null, hit = key ? body.querySelector('.pat[data-gk="' + key.replace(/[^\w]/g, "") + '"]') : null;
+    if (hit){ hit.classList.add("glhit"); try { hit.scrollIntoView({ block:"center" }); } catch(e){} }
+    return;
+  }
   if (LEARN.tab === "how"){
     const s = TUT[LEARN.step];
     el("div", t("lnStep", { n:LEARN.step + 1, m:TUT.length }), "tiny");
@@ -4230,11 +4494,15 @@ function pzBoard(host, res){
   const post = async (name) => {
     pb.disabled = true; say("");
     try {
-      const j = await boardCall("/board/post", { g:"mj", day, name, score:res.score, streak:res.streak });
-      if (PZ.store === s){ s.posted = { date, name:j.name }; pzSave(); }
+      /* the relay hands a new row an edit token. it is kept with the posted name for this day and sent back on any
+         later post that day, so this phone (and only it) can correct its own row */
+      const mine = s.posted && s.posted.date === date ? s.posted : null, body = { g:"mj", day, name, score:res.score, streak:res.streak };
+      if (mine && mine.edit && String(mine.name).trim().toLowerCase() === String(name).trim().toLowerCase()) body.edit = mine.edit;
+      const j = await boardCall("/board/post", body);
+      if (PZ.store === s){ s.posted = { date, name:j.name, edit:j.edit || body.edit || undefined, score:res.score, streak:res.streak }; pzSave(); }
       try { localStorage.setItem(BOARD_KEY, JSON.stringify({ name:j.name })); } catch(e){}
       if (!live()) return;
-      ask.classList.add("hidden"); say(j.new ? "pbPosted" : "pbKept", { k:j.score, n:3 }); draw(j.rows || [], j.name);
+      ask.classList.add("hidden"); say(j.new ? "pbPosted" : j.updated ? "pbFixed" : "pbKept", { k:j.score, n:3 }); draw(j.rows || [], j.name);
     } catch(e){ if (!live()) return; if (e.code === "full") say("pbFull"); else say(e.code === "slow" ? "pbSlow" : "pbNoPost", null, () => post(name)); }
     finally { pb.disabled = false; }
   };
@@ -4246,7 +4514,8 @@ function pzBoard(host, res){
       const j = await boardCall("/board/top", { g:"mj", day }, true); if (!live()) return;
       const saved = posted ? posted.name : boardSavedName(), rows = j.rows || [];
       draw(rows, saved);
-      if (res && !posted){ if (saved) post(saved); else { ask.classList.remove("hidden"); inp.value = (S.name || "").slice(0, 20); if (!rows.length) say("pbEmptyFirst"); } }
+      if (res && posted && posted.edit && (posted.score !== res.score || posted.streak !== res.streak)) post(posted.name);          // what this phone posted is no longer what it has: correct the row
+      else if (res && !posted){ if (saved) post(saved); else { ask.classList.remove("hidden"); inp.value = (S.name || "").slice(0, 20); if (!rows.length) say("pbEmptyFirst"); } }
       else if (!rows.length) say("pbEmpty"); else if (!res && !posted) say("pbAfter");
     } catch(e){ if (live()) say(res && !posted ? "pbNoPost" : "pbNoReach", null, load); }
   };
@@ -4551,10 +4820,10 @@ async function startGuided(){
   $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); syncMusic();
   const io = {
     ev(name, d){ if (run !== G.run) return;
-      if (name === "discard"){ G.lastDiscard = d.id; if (!(M.R.out && M.R.out[0])) snd("tile"); logAdd(t("logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }      // the quick play-out after your sichuan win is silent
+      if (name === "discard"){ G.lastDiscard = d.id; if (!(M.R.out && M.R.out[0])) snd("tile"); logAdd(t("logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) }), "discard"); }      // the quick play-out after your sichuan win is silent
       if (name === "call"){ G.lastDiscard = null; snd(d.type === "pon" ? "peng" : d.type === "chi" ? "chi" : "gang"); logAdd(t("logCall", { n:nameOf(d.seat), c:t(d.type === "pon" ? "aPeng" : d.type === "chi" ? "aChi" : "aGang"), t:tileName(kindOf(d.id)) })); }
       if (name === "kan") snd("gang");
-      if (name === "win"){ G.lastDiscard = null; logAdd(d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })); }
+      if (name === "win"){ sayCall(d.from == null ? "zimo" : "hu"); G.lastDiscard = null; logAdd(d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })); }
       if (name === "draw" && d.seat === 0) snd("draw");
       if (name === "riichi") snd("lizhi"); if (name === "deal"){ G.lastDiscard = null; snd("deal"); } renderAll(); },
     // once you have won a sichuan hand the other three play the wall out quickly
@@ -4581,7 +4850,7 @@ async function startGuided(){
   renderAll();
   const sum = await playHand(M, io, L ? { wall:lessonWall(L), rnd:L.rnd } : { wall:guidedWall() });
   if (run !== G.run) return;
-  snd(endSnd(sum));
+  sndEnd(sum);
   await showHandEnd(sum);
   if (run !== G.run) return;
   G.run++; G.M = null; G.guided = false; MUSIC.stop();
@@ -4591,21 +4860,55 @@ async function startGuided(){
 /* ================= TABLE (solo) =================
    phase 2: setup, the table, your hand, call buttons, the score screen. */
 const $ = (id) => document.getElementById(id);
-const S = { name:"", diff:"medium", length:"south", sound:true, music:true, lang:"en", nums:true, talk:true, game:"riichi", speed:"normal", bigText:false, cue:false };
+const S = { name:"", diff:"medium", length:"south", sound:true, music:true, lang:"en", nums:true, talk:true, game:"riichi", speed:"normal", bigText:false, cue:false, soundLv:2, musicLv:2, voice:null, house:{ hkMin:3, multiRon:"all", kuikae:true } };
 const PACE = { relaxed:1.5, normal:1, fast:.5 };
 const G = { M:null, me:0, run:0, asking:null, sel:null, lizhiMode:false, waiting:null, lastDiscard:null, hint:null, log:[], session:null, online:false, guest:false, spectator:false, setupStep:null, setupMsg:"", endSum:null, hostAway:false };
+houseSrc = () => G.M ? G.M.house : NET.role === "guest" && NET.lobby ? NET.lobby.house : S.house;
+/* the changed house rules of a game, in words; "" when it is the usual game */
+function houseLine(rule, h){ const n = houseNorm(h); return houseChanged(rule, h).map(k => k === "hkMin" ? t(n.hkMin ? "hsMinN" : "hsMin0", { n:n.hkMin }) : k === "multiRon" ? t("hsBump") : t("hsSwapOk")).join(t("hsSep")); }
 const SAVE_S = "riichi-settings-v1", SAVE_M = "riichi-match-v1", SAVE_MV = "riichi-matches-v2";
 const ENGINE = { easy:"easy", medium:"medium", hard:"hard", veryhard:"veryhard" };
 const STYLES = [":bold", ":careful", ""];      // Mei fights, Bo folds, Lan plays it straight
-function loadSettings(){ let had = false; try { const o = JSON.parse(localStorage.getItem(SAVE_S) || "{}") || {}; had = !!o.lang; Object.assign(S, o); } catch(e){}
+function loadSettings(){ let had = false; let so = {}; try { const o = JSON.parse(localStorage.getItem(SAVE_S) || "{}") || {}; had = !!o.lang; Object.assign(S, o); so = o; } catch(e){}
+  soundNorm(so);
   try { const sh = localStorage.getItem("sh-lang"); if (sh === "zh" || sh === "en") S.lang = sh; else if (!had && /^zh\b/i.test(navigator.language || "")) S.lang = "zh"; } catch(e){}
-  if (!PACE[S.speed]) S.speed = "normal"; LANG = S.lang === "zh" ? "zh" : "en"; S.lang = LANG; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; document.body.classList.toggle("nonum", !S.nums); if (S.diff === "veryhard") S.diff = "hard"; if (!GAMES.includes(S.game)) S.game = "riichi"; applyLook(); }   // very hard was dropped (Bryan, Nov 28): it never beat hard
+  if (!PACE[S.speed]) S.speed = "normal"; LANG = S.lang === "zh" ? "zh" : "en"; S.lang = LANG; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; document.body.classList.toggle("nonum", !S.nums); if (S.diff === "veryhard") S.diff = "hard"; if (!GAMES.includes(S.game)) S.game = "riichi"; S.house = houseNorm(S.house); applyLook(); }
+/* loudness: sound and music each have three steps. S.sound / S.music stay as the on-off they always were (a saved
+   true is full, a saved false is off), so everything that only asks "is it on" keeps working. */
+const SND_GAIN = [0, 0.35, 1], LV_KEYS = ["lvOff", "lvLow", "lvFull"];
+function soundNorm(o){
+  o = o || {};
+  S.soundLv = [0, 1, 2].includes(o.soundLv) ? o.soundLv : S.sound === false ? 0 : 2; S.musicLv = [0, 1, 2].includes(o.musicLv) ? o.musicLv : S.music === false ? 0 : 2;
+  if (S.voice !== true && S.voice !== false) S.voice = null;
+  applySound();
+}
+function applySound(){ S.sound = S.soundLv > 0; S.music = S.musicLv > 0; MUSIC.level(SND_GAIN[S.musicLv], SND_GAIN[S.soundLv]); }
+/* ---------- spoken calls ----------
+   when someone calls, the word is said aloud in Chinese (碰 吃 杠 立直 胡 自摸), whichever language the page is in.
+   its own switch: until it is set, it is on only where the device has a Chinese voice. one call at a time (a new
+   one cuts the last short), as loud as the sound setting, and silent with sound off or the tab hidden. */
+const CALL_WORD = { peng:"碰", chi:"吃", gang:"杠", lizhi:"立直", hu:"胡", zimo:"自摸" };
+function voiceFind(){ try { const vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; return vs.find(v => /^(zh|cmn)[-_](CN|Hans)/i.test(v.lang)) || vs.find(v => /^(zh|cmn)/i.test(v.lang) && !/HK|yue/i.test(v.lang)) || null; } catch(e){ return null; } }
+const voiceOn = () => S.voice == null ? !!voiceFind() : !!S.voice;
+function sayCall(kind){
+  const w = CALL_WORD[kind]; if (!w || !S.soundLv || document.hidden || !voiceOn()) return;
+  try { const ss = window.speechSynthesis; if (!ss || typeof SpeechSynthesisUtterance === "undefined") return;
+    const u = new SpeechSynthesisUtterance(w), v = voiceFind(); u.lang = "zh-CN"; try { if (v) u.voice = v; } catch(e){} u.volume = SND_GAIN[S.soundLv]; u.rate = 1.1;
+    ss.cancel(); ss.speak(u); } catch(e){}
+}
+try { if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", voiceRowSync); } catch(e){}
+/* voices load late on some phones: when they arrive, the row on the options screen is brought up to date in place */
+function voiceRowSync(){
+  const row = $("voiceRow"), note = $("voiceNote"); if (!row) return;
+  row.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", !!b.dataset.v === voiceOn()));
+  if (note) note.textContent = t(voiceFind() ? "vcNote" : "vcNone");
+}   // very hard was dropped (Bryan, Nov 28): it never beat hard
 function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(S)); } catch(e){} }
 /* a match is saved when each hand is dealt, as it stood before the deal, with the seed the wall was shuffled from.
    the hand loop keeps its place in local variables, so a hand can't be picked up in the middle; a refresh (or quit
    and resume) instead deals the same hand again from the same wall, with the points as they were when it began.
    so a bad deal can't be re-rolled, and points paid during a hand (a lizhi stick, a sichuan win) aren't lost or kept. */
-function saveMatch(){ const M = G.M; if (G.guest || !M) return; const sn = M.snap || M, all = loadMatches(), rule = RULESETS[M.rule] ? M.rule : "riichi"; try { if (M.over) delete all[rule]; else all[rule] = JSON.parse(JSON.stringify({ players:M.players, scores:sn.scores, length:M.length, firstDealer:M.firstDealer, handNo:sn.handNo, honba:sn.honba, sticks:sn.sticks, session:G.session, stats:sn.stats, id:M.id, rule:M.rule, dealerSeat:sn.dealerSeat, seed:M.seed == null ? undefined : M.seed,
+function saveMatch(){ const M = G.M; if (G.guest || !M) return; const sn = M.snap || M, all = loadMatches(), rule = RULESETS[M.rule] ? M.rule : "riichi"; try { if (M.over) delete all[rule]; else all[rule] = JSON.parse(JSON.stringify({ players:M.players, scores:sn.scores, length:M.length, firstDealer:M.firstDealer, handNo:sn.handNo, honba:sn.honba, sticks:sn.sticks, session:G.session, stats:sn.stats, id:M.id, rule:M.rule, house:M.house, dealerSeat:sn.dealerSeat, seed:M.seed == null ? undefined : M.seed,
     net:G.online && NET.role === "host" ? { relay:NET.relay, code:NET.code, token:NET.token, after:NET.after, guests:NET.guests, watchers:NET.watchers, ts:Date.now() } : undefined })); localStorage.setItem(SAVE_MV, JSON.stringify(all)); } catch(e){} }
 /* one saved match per game (riichi, race, hong kong...), so a save in one never shows up as "resume" in another
    and starting a new match in one leaves the others alone. the single save from before this (SAVE_M) is filed
@@ -4623,7 +4926,9 @@ const roundLabel = (handNo, rule) => (RULESETS[rule || (G.M && G.M.rule) || "rii
 for (const extra of [typeof SICHUAN_STR !== "undefined" && SICHUAN_STR, typeof HK_STR !== "undefined" && HK_STR, typeof MCR_STR !== "undefined" && MCR_STR]) if (extra) Object.assign(STR, extra);
 
 /* sounds and music live in music.js; these respect the two switches */
-function snd(kind){ if (S.sound) MUSIC.sfx(kind); }
+function snd(kind){ if (S.sound) MUSIC.sfx(kind); if (CALL_WORD[kind]) sayCall(kind); }
+/* the end of a hand: its sound, and the winning call said aloud (sichuan says its wins as they happen) */
+function sndEnd(sum){ snd(endSnd(sum)); if (sum.type !== "sichuan" && sum.type !== "draw" && (sum.wins || []).length) sayCall(sum.type === "tsumo" ? "zimo" : "hu"); }
 /* the end of a hand: the fanfare is for your own win; someone else's gets the low sting */
 function endSnd(sum){ const ws = sum.wins || []; if (sum.type === "draw" || !ws.length) return "liuju"; return G.spectator || ws.some(w => w.seat === G.me) ? "win" : "lose"; }
 function syncMusic(){ if (S.music && G.M && !G.M.over) MUSIC.start(); else MUSIC.stop(); }
@@ -4635,6 +4940,18 @@ function whichHtml(){
   const hands = S.length === "east" ? 4 : S.length === "all" ? 16 : 8;
   return '<details class="which" id="gameHint"' + (G.whichOpen ? " open" : "") + "><summary>" + esc(t("whichQ")) + "</summary>" + WHICH.map(([g, lv, m]) =>
     '<button type="button" class="whichrow' + (S.game === g ? " on" : "") + '" data-g="' + g + '"><b>' + esc(t("g_" + g)) + "</b><i>" + esc(t(lv)) + "</i><em>" + esc(t("whMin", { n:Math.max(5, Math.round(hands * m / 5) * 5) })) + "</em><span>" + esc(t("whWin_" + g)) + "</span></button>").join("") + "</details>";
+}
+/* house rules, for the games that have any: one row per rule, the usual choice first. a changed rule is named and costs the ladder */
+function houseHtml(room){
+  const keys = HOUSE_KEYS[S.game]; if (!keys) return "";
+  const h = houseNorm(S.house), opt = (k, v, l) => '<button data-v="' + esc(String(v)) + '"' + (h[k] === v ? ' class="on"' : "") + ">" + esc(t(l)) + "</button>";
+  const rows = { hkMin:[["3", 3, "hsMin3"], ["1", 1, "hsMin1"], ["0", 0, "hsMinNone"]], multiRon:[["all", "all", "hsRonAll"], ["first", "first", "hsRonFirst"]], kuikae:[["1", true, "hsSwapNo"], ["", false, "hsSwapYes"]] };
+  return '<div class="lbl2" id="houseLbl">' + esc(t("hsTitle")) + "</div>" + keys.map(k => '<div class="row"><span class="lbl">' + esc(t("hsL_" + k)) + '</span><div class="seg" data-hk="' + k + '">' + rows[k].map(([dv, v, l]) => opt(k, v, l).replace(/data-v="[^"]*"/, 'data-v="' + dv + '"')).join("") + "</div></div>").join("") +
+    (houseChanged(S.game, S.house).length ? '<p class="tiny" id="houseNote">' + esc(t(room ? "hsNoteRoom" : "hsNote")) + "</p>" : "");
+}
+function houseWire(root, after){
+  root.querySelectorAll(".seg[data-hk] button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.hk, v = btn.dataset.v;
+    S.house = houseNorm(Object.assign({}, S.house, { [k]:k === "hkMin" ? +v : k === "kuikae" ? !!v : v })); saveSettings(); renderSetup(); if (after) after(); }));
 }
 /* larger text and the shape marks are classes on the page */
 function applyLook(){ document.documentElement.classList.toggle("bigtext", !!S.bigText); document.body.classList.toggle("cue", !!S.cue); }
@@ -4666,7 +4983,7 @@ const menuHeld = async () => { while ((window.SH_PAUSED && document.body.classLi
 /* ---------- setup ---------- */
 function renderSetup(){
   $("setup").classList.remove("hidden"); $("game").classList.add("hidden"); $("endOv").classList.add("hidden");
-  $("setupTitle").textContent = S.game === "riichi" ? t("title") : "麻将 · " + t("g_" + S.game); $("setupTag").textContent = t(S.game === "riichi" ? "tagline" : "tagline_" + S.game);
+  $("setupTitle").textContent = S.game === "riichi" ? t("title") : "麻将 · " + t("g_" + S.game); $("setupTag").textContent = t(S.game === "riichi" ? "tagline" : "tagline_" + S.game) + (NET.role !== "guest" && houseLine(S.game, S.house) ? " " + t("hsLog", { l:houseLine(S.game, S.house) }) + t("hsStop") : "");
   const b = $("setupBody"); b.innerHTML = "";
   if (G.setupStep === "hostLobby" && NET.role === "host") return renderHostLobby(b);
   if (G.setupStep === "guestLobby" && NET.role === "guest") return renderGuestLobby(b);
@@ -4713,11 +5030,15 @@ function renderSetup(){
     '<div class="row"><span class="lbl">' + esc(t("name")) + '</span><input id="nameIn" maxlength="14" value="' + esc(S.name) + '" placeholder="' + esc(t("you")) + '"></div>' +
     '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
+    houseHtml() +
     '<div class="row"><span class="lbl">' + esc(t("spLabel")) + "</span>" + seg("speed", [["relaxed", "spRelaxed"], ["normal", "spNormal"], ["fast", "spFast"]]) + "</div>" +
+    [["soundLv", "sdLabel"], ["musicLv", "muLabel"]].map(([k, l]) => '<div class="row"><span class="lbl">' + esc(t(l)) + '</span><div class="seg" data-key="' + k + '">' + [[0, "lvOff"], [1, "lvLow"], [2, "lvFull"]].map(([v, n]) => '<button data-v="' + v + '"' + (S[k] === v ? ' class="on"' : "") + ">" + esc(t(n)) + "</button>").join("") + "</div></div>").join("") +
+    '<div class="row" id="voiceRow"><span class="lbl">' + esc(t("vcLabel")) + '</span><div class="seg" data-key="voice"><button data-v="1"' + (voiceOn() ? ' class="on"' : "") + ">" + esc(t("tkOn")) + '</button><button data-v=""' + (!voiceOn() ? ' class="on"' : "") + ">" + esc(t("tkOff")) + "</button></div></div>" +
+    '<p class="tiny" id="voiceNote">' + esc(t(voiceFind() ? "vcNote" : "vcNone")) + "</p>" +
     '<div class="row"><span class="lbl">' + esc(t("tkLabel")) + "</span>" + '<div class="seg" data-key="talk"><button data-v="1"' + (S.talk ? ' class="on"' : "") + ">" + esc(t("tkOn")) + '</button><button data-v=""' + (!S.talk ? ' class="on"' : "") + ">" + esc(t("tkOff")) + "</button></div></div>" +
     '<div class="row"><span class="lbl">' + esc(t("txLabel")) + "</span>" + '<div class="seg" data-key="bigText"><button data-v=""' + (!S.bigText ? ' class="on"' : "") + ">" + esc(t("txNormal")) + '</button><button data-v="1"' + (S.bigText ? ' class="on"' : "") + ">" + esc(t("txLarge")) + "</button></div></div>" +
     '<div class="row"><span class="lbl">' + esc(t("cuLabel")) + "</span>" + '<div class="seg" data-key="cue"><button data-v=""' + (!S.cue ? ' class="on"' : "") + ">" + esc(t("cuPlain")) + '</button><button data-v="1"' + (S.cue ? ' class="on"' : "") + ">" + esc(t("cuShape")) + "</button></div></div>" +
-    '<div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="learnBtn">' + esc(t("lnHow")) + '</button><button class="btn ghost small" id="langBtn2">' + esc(t("lang")) + "</button></div>";
+    '<div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="learnBtn">' + esc(t("lnHow")) + '</button><button class="btn ghost" id="glossBtn">' + esc(t("glTitle")) + '</button><button class="btn ghost small" id="langBtn2">' + esc(t("lang")) + "</button></div>";
   b.appendChild(p);
   // with friends: one person hosts, the others type the code
   const o = document.createElement("div"); o.className = "panel online";
@@ -4728,13 +5049,16 @@ function renderSetup(){
   $("hostBtn").addEventListener("click", () => { G.setupMsg = ""; $("hostBtn").disabled = true; hostRoom().catch(fail); });
   const join = () => { const c = $("codeIn").value.trim().toUpperCase(); if (c.length !== 4){ $("codeIn").focus(); return; } G.setupMsg = ""; $("joinBtn").disabled = true; joinRoom(c).catch(fail); };
   $("joinBtn").addEventListener("click", join); $("codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
-  p.querySelectorAll(".seg button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.key; S[k] = k === "talk" || k === "bigText" || k === "cue" ? !!btn.dataset.v : btn.dataset.v; saveSettings(); applyLook(); renderSetup(); }));
+  houseWire(p);
+  p.querySelectorAll(".seg[data-key] button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.key; S[k] = k === "talk" || k === "bigText" || k === "cue" || k === "voice" ? !!btn.dataset.v : k === "soundLv" || k === "musicLv" ? +btn.dataset.v : btn.dataset.v; applySound(); saveSettings(); applyLook(); renderSetup();
+    if (k === "voice" && S.voice) sayCall("peng"); if (k === "soundLv" && S.soundLv) snd("tile"); }));
   $("gameHint").addEventListener("toggle", () => { G.whichOpen = $("gameHint").open; });
   p.querySelectorAll(".whichrow").forEach(btn => btn.addEventListener("click", () => { S.game = btn.dataset.g; saveSettings(); renderSetup(); }));
   $("nameIn").addEventListener("input", (e) => { S.name = e.target.value.trim(); saveSettings(); });
   $("goBtn").addEventListener("click", () => startMatch(null));
   $("langBtn2").addEventListener("click", toggleLang);
   $("learnBtn").addEventListener("click", () => openLearn());
+  $("glossBtn").addEventListener("click", () => openGloss(S.game));
 }
 function seatList(seats, watching, host){
   const ul = document.createElement("ul"); ul.className = "seatlist";
@@ -4763,15 +5087,20 @@ function renderHostLobby(b){
     (web ? '<div class="row"><button class="btn ghost small" id="copyBtn">' + esc(t(navigator.share ? "onShareBtn" : "onCopy")) + "</button></div>" : "") +
     '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div>' +
     '<div class="row"><span class="lbl">' + esc(t("gameLabel")) + "</span>" + seg("game", GAMES.map(g => [g, "g_" + g])) + "</div>" +
+    whichHtml() +
     '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
+    houseHtml(true) +
     (NET.err ? '<p class="note">' + esc(t("onNetErr")) + "</p>" : "") +
     '<div class="row"><button class="btn" id="goBtn">' + esc(t("onStart")) + '</button><button class="btn ghost" id="closeBtn">' + esc(t("onClose")) + "</button></div>";
   b.appendChild(p); $("seatsBox").appendChild(seatList(lv.seats, lv.watching, true));
   /* 3. a QR code for the invite link, when the shell can draw one */
   if (web){ let qr = null; try { qr = window.SHELL && typeof SHELL.qr === "function" ? SHELL.qr(location.origin + location.pathname + "?room=" + NET.code, 160) : null; } catch(e){ qr = null; }
     if (qr && qr.nodeType === 1){ const box = document.createElement("div"); box.className = "qrbox"; box.id = "qrBox"; box.appendChild(qr); const cap = document.createElement("div"); cap.className = "tiny"; cap.textContent = t("onScan"); box.appendChild(cap); $("copyBtn").parentNode.after(box); } }
-  p.querySelectorAll(".seg button").forEach(btn => btn.addEventListener("click", () => { S[btn.parentNode.dataset.key] = btn.dataset.v; saveSettings(); renderSetup(); pushLobby(); }));
+  houseWire(p, pushLobby);
+  p.querySelectorAll(".seg[data-key] button").forEach(btn => btn.addEventListener("click", () => { S[btn.parentNode.dataset.key] = btn.dataset.v; saveSettings(); renderSetup(); pushLobby(); }));
+  $("gameHint").addEventListener("toggle", () => { G.whichOpen = $("gameHint").open; });
+  p.querySelectorAll(".whichrow").forEach(btn => btn.addEventListener("click", () => { S.game = btn.dataset.g; saveSettings(); renderSetup(); pushLobby(); }));
   if (web) $("copyBtn").addEventListener("click", () => { const u = location.origin + location.pathname + "?room=" + NET.code;
     if (navigator.share){ navigator.share({ title:"麻将 · Mahjong", text:t("onShareText"), url:u }).catch(() => {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("copyBtn").textContent = t("onCopied"); }).catch(() => { prompt("", u); }); });
@@ -4781,7 +5110,7 @@ function renderHostLobby(b){
 function renderGuestLobby(b){
   const lv = NET.lobby, p = document.createElement("div"); p.className = "panel";
   p.innerHTML = '<div class="ptitle">' + esc(t("onRoom", { c:"" })) + '<span class="roomcode">' + esc(NET.code) + '</span></div><p id="lobbyMsg">' + esc(t(lv && lv.youWatch ? "onYouWatch" : "onWaiting")) + "</p>" +
-    (lv ? '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div><p class="tiny">' + esc(t("g_" + (lv.game || "riichi"))) + " · " + esc(t({ east:"lenEast", south:"lenSouth", all:"lenAll" }[lv.length] || "lenSouth")) + " · " + esc(t("diff")) + ": " + esc(t(lv.diff)) + "</p>" : "") +
+    (lv ? '<div class="lbl2">' + esc(t("onSeats")) + '</div><div id="seatsBox"></div><p class="tiny">' + esc(t("g_" + (lv.game || "riichi"))) + " · " + esc(t({ east:"lenEast", south:"lenSouth", all:"lenAll" }[lv.length] || "lenSouth")) + " · " + esc(t("diff")) + ": " + esc(t(lv.diff)) + "</p>" + (houseLine(lv.game || "riichi", lv.house) ? '<p class="tiny" id="lobbyHouse">' + esc(t("hsLog", { l:houseLine(lv.game || "riichi", lv.house) })) + "</p>" : "") : "") +
     '<div class="row"><button class="btn ghost" id="closeBtn">' + esc(t("onLeave")) + "</button></div>";
   b.appendChild(p); if (lv) $("seatsBox").appendChild(seatList(lv.seats, lv.watching));
   $("closeBtn").addEventListener("click", () => { leaveOnline(); G.setupStep = null; renderSetup(); });
@@ -4800,6 +5129,7 @@ async function startMatch(saved, keep){
     const cn = t("cpuNames").split(",");
     M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map((n, i) => ({ name:n, type:"cpu", diff:ENGINE[S.diff] + STYLES[i] }))], { length:S.length, rule:S.game });
   }
+  M.house = houseFor(M.rule, saved ? saved.house : S.house);          // a resumed match keeps the rules it began with; a save from before house rules is the usual game
   M.id = saved && saved.id || Date.now(); M.stats = saved && saved.stats || newStats(); recReset(M.id);
   G.guided = false; wakeLock(online);
   G.M = M; G.me = 0; G.asking = null; G.sel = null; G.lizhiMode = false; G.lastDiscard = null; G.online = online; G.guest = false; G.spectator = false; G.endSum = null; G.setupStep = null; G.setupMsg = ""; G.log = [];
@@ -4810,11 +5140,11 @@ async function startMatch(saved, keep){
     ev(name, d){
       if (run !== G.run) return;
       talkEvent(M, name, d);
-      if (name === "deal"){ snd("deal"); clearBubbles(); G.lastDiscard = null; G.waiting = null; logAdd("— " + roundLabel(M.handNo) + (M.honba ? " · " + t("honba", { n:M.honba }) : "") + " —"); }
-      if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); logAdd(t(d.riichi ? "logLizhiD" : "logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) })); }
+      if (name === "deal"){ snd("deal"); clearBubbles(); G.lastDiscard = null; G.waiting = null; logAdd("— " + roundLabel(M.handNo) + (M.honba ? " · " + t("honba", { n:M.honba }) : "") + (houseLine(M.rule, M.house) ? " · " + t("hsLog", { l:houseLine(M.rule, M.house) }) : "") + " —"); }
+      if (name === "discard"){ G.lastDiscard = d.id; snd("tile"); logAdd(t(d.riichi ? "logLizhiD" : "logDiscard", { n:nameOf(d.seat), t:tileName(kindOf(d.id)) }), d.riichi ? "" : "discard"); }
       if (name === "call") logAdd(t("logCall", { n:nameOf(d.seat), c:t(d.type === "pon" ? "aPeng" : d.type === "chi" ? "aChi" : "aGang"), t:tileName(kindOf(d.id)) }));
       if (name === "kan") logAdd(t("logCall", { n:nameOf(d.seat), c:t("aGang"), t:tileName(d.kind) }));
-      if (name === "win"){ snd(d.seat === G.me ? "win" : "lose"); G.lastDiscard = null; logAdd((d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })) + " · " + t("pts", { n:d.gain })); }
+      if (name === "win"){ snd(d.seat === G.me ? "win" : "lose"); sayCall(d.from == null ? "zimo" : "hu"); G.lastDiscard = null; logAdd((d.from == null ? t("endZimo", { n:nameOf(d.seat) }) : t("endHu", { n:nameOf(d.seat), f:nameOf(d.from) })) + " · " + t("pts", { n:d.gain })); }
       if (name === "swap") logAdd(t("scSwapLog" + d.dir));
       if (name === "void") logAdd(t("scVoidLog", { l:[0, 1, 2, 3].map(s => nameOf(s) + " " + t("scSuit" + d.R.voidSuit[s])).join(", ") }));
       if (name === "gangpay") logAdd(t("scGangLog", { n:nameOf(d.seat), p:d.pay[d.seat] }));
@@ -4854,7 +5184,7 @@ async function startMatch(saved, keep){
     if (run !== G.run) return;
     M.seed = null; M.snap = null;
     saveMatch();
-    snd(endSnd(sum));
+    sndEnd(sum);
     G.endSum = sum; netDirty();
     await showHandEnd(sum);
     G.endSum = null; netDirty();
@@ -4862,7 +5192,11 @@ async function startMatch(saved, keep){
   if (run === G.run){ MUSIC.stop(); showFinal(); }
 }
 function answer(a){ const q = G.asking; if (!q) return; recAdd(q, a); G.asking = null; G.sel = null; G.lizhiMode = false; G.hint = null; q.resolve(a); renderAll(); }
-function logAdd(line){ announce(line.replace(/^— | —$/g, "")); G.log.push(line); if (G.log.length > 80) G.log.shift(); }
+/* the log is also read out to screen readers. at the fast pace a line for every discard is too much talk: then only
+   the round, the calls and the wins are read; whose turn it is and a discard you can call are read from the status line as before. */
+const DISCARD_LINE = / discards |^.{1,14}打/;
+function announceLog(line, kind){ if (kind === "discard" && S.speed === "fast") return; announce(line.replace(/^— | —$/g, "")); }
+function logAdd(line, kind){ announceLog(line, kind); G.log.push(line); if (G.log.length > 80) G.log.shift(); }
 /* ---------- suggest: what the strongest computer would do here, and why ---------- */
 function whyText(w, a){
   if (!w) return a ? "" : t(ruleOf(G.M).riichi ? "whyPass" : "whyPassPlain");
@@ -4878,7 +5212,7 @@ function whyText(w, a){
     case "lizhi": s = t(w.good ? "whyLizhiGood" : "whyLizhi", { t:names(w.waits), n:w.left }); break;
     case "dama": s = t("whyDama_" + w.why, { t:names(w.waits), n:w.left }); break;
     case "peng": case "chi": case "pengHonor": s = t((w.k === "chi" ? "whyChi" : "whyPeng") + (w.plain ? "Plain" : ""), { n:w.sh === 0 ? t("whyTing") : t("whyAway", { n:w.sh }) }); break;
-    case "goal": { const RS = ruleOf(G.M), nm = RS.goalName && RS.goalName({ key:w.goal }); s = t(w.short ? "whyGoalShort" : "whyGoal", { g:nm ? t("y_" + nm) + (w.suit != null ? " (" + t("scSuit" + w.suit) + ")" : "") : t("whyGoalAny"), n:w.sh === 0 ? t("whyTing") : t("whyAway", { n:w.short ? w.sh - 3 : w.sh }), m:RS.min }); break; }
+    case "goal": { const RS = ruleOf(G.M), nm = RS.goalName && RS.goalName({ key:w.goal }); s = t(!RS.min ? "whyGoalFree" : w.short ? "whyGoalShort" : "whyGoal", { g:nm ? t("y_" + nm) + (w.suit != null ? " (" + t("scSuit" + w.suit) + ")" : "") : t("whyGoalAny"), n:w.sh === 0 ? t("whyTing") : t("whyAway", { n:w.short ? w.sh - 3 : w.sh }), m:RS.min }); break; }
     default: s = w.sh === 0 ? t("whyEffTing", { n:w.uke }) : t("whyEff", { s:w.sh, n:w.uke, t:names((w.good || []).slice(0, 8)) + ((w.good || []).length > 8 ? "…" : "") });
   }
   if (w.k === "eff" && w.same && w.same.length) s += " " + t(w.tie === "dora" ? "whyTieDora" : "whyTieEdge", { t:names(w.same.slice(0, 4)) });
@@ -4897,7 +5231,7 @@ function suggest(){
 /* ---------- drawing ---------- */
 /* a game with a minimum: the two nearest finished shapes that are worth it */
 function aimsHtml(R, M, seat){
-  const RS = ruleOf(M), n = R.hands[seat].length; if (n % 3 !== 1) return "";
+  const RS = ruleOf(M), n = R.hands[seat].length; if (n % 3 !== 1 || !RS.min) return "";          // no minimum (a house rule): every shape wins, nothing to aim for
   let gs; try { gs = RS.targets(countsOf(R.hands[seat].map(kindOf)), R.melds[seat].map(m => ({ type:m.type, kind:m.kind })), viewOf(R, M, seat)); } catch(e){ return ""; }
   const ok = gs.filter(g => g.v >= RS.min && g.sh < 7).sort((a, b) => a.sh - b.sh || b.v - a.v).slice(0, 2);
   if (!ok.length) return '<span class="warn">' + esc(t("aimNone", { n:RS.min })) + "</span>";
@@ -4914,7 +5248,7 @@ function meldEl(m){
 }
 function renderAll(){
   const M = G.M, R = M && M.R; if (!M) return;
-  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = S.sound ? "🔊" : "🔇"; $("musicBtn").textContent = S.music ? "🎵" : "🎵✕"; $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false");
+  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = ["🔇", "🔉", "🔊"][S.soundLv]; $("musicBtn").textContent = ["🎵✕", "🎵", "🎵"][S.musicLv]; $("voiceBtn").setAttribute("aria-pressed", voiceOn() ? "true" : "false"); $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false");
   if (!R) return;
   const prevRects = fxHandRects();
   const dealer = dealerOf(M);
@@ -5109,6 +5443,7 @@ function handRow(concealedIds, melds, winId){
   for (const m of melds || []){ const g = document.createElement("span"); g.className = "gap"; row.append(g, meldEl(m)); }
   return row;
 }
+const glk = (key, label) => '<button type="button" class="glk" data-gk="' + esc(key) + '">' + esc(label) + "</button>";
 async function showHandEnd(sum){
   const beat = fxHandEnd(sum); if (beat) await new Promise(r => setTimeout(r, beat));
   return new Promise(resolve => {
@@ -5121,9 +5456,9 @@ async function showHandEnd(sum){
         if (ev.kind === "win"){
           h("div", (ev.from == null ? t("endZimo", { n:nameOf(ev.seat) }) : t(ev.robKong ? "endChankan" : "endHu", { n:nameOf(ev.seat), f:nameOf(ev.from) })) + " · +" + ev.gain, "ysum");
           const ids = ev.hand.slice(); const i = ids.indexOf(ev.tile); if (i >= 0) ids.splice(i, 1); box.appendChild(handRow(ids, ev.melds, ev.tile));
-          h("div", ev.res.yaku.map(y => t("y_" + y[0]) + (y[1] ? " " + t("fan", { n:y[1] }) : "")).join(" · "), "tiny");
+          h("div", "", "tiny").innerHTML = ev.res.yaku.map(y => glk(y[0], t("y_" + y[0])) + esc(y[1] ? " " + t("fan", { n:y[1] }) : "")).join(" · ");
         } else if (ev.kind === "gang") h("div", t("scGangLog", { n:nameOf(ev.seat), p:ev.pay[ev.seat] }), "tiny");
-        else if (ev.kind === "settle") for (const nt of ev.notes) h("div", nameOf(nt.seat) + ": " + t("y_" + nt.key) + " (" + nt.amount + ")", "tiny");
+        else if (ev.kind === "settle") for (const nt of ev.notes) h("div", "", "tiny").innerHTML = esc(nameOf(nt.seat) + ": ") + glk(nt.key, t("y_" + nt.key)) + esc(" (" + nt.amount + ")");
       }
       const left = [0, 1, 2, 3].filter(s => !sum.out[s] && sum.hands[s].length);
       if (left.length){ h("div", t("scLeft"), "lbl2"); for (const s of left){ h("div", nameOf(s) + " · " + t("scNo", { s:t("scSuit" + sum.voidSuit[s]) }), "tiny"); box.appendChild(handRow(sum.hands[s], M.R.melds[s], null)); } }
@@ -5142,9 +5477,9 @@ async function showHandEnd(sum){
         const ids = w.hand.slice(); if (sum.type === "tsumo") ids.splice(ids.indexOf(sum.tile), 1);
         box.appendChild(handRow(ids, w.melds, sum.tile));
         const ul = document.createElement("ul"); ul.className = "ylist";
-        for (const [nm, han] of w.res.yaku) ul.innerHTML += "<li><span>" + esc(t("y_" + nm)) + "</span><span>" + esc(w.res.plain ? "+" + han : w.res.yakuman ? t("yakuman") : w.res.unit === "points" ? String(han) : t(w.res.unit === "faan" ? "faan" : "fan", { n:han })) + "</span></li>";
-        if (w.res.dora) ul.innerHTML += "<li><span>" + esc(t("baopai")) + "</span><span>" + esc(t("fan", { n:w.res.dora })) + "</span></li>";
-        if (w.res.ura) ul.innerHTML += "<li><span>" + esc(t("libaopai")) + "</span><span>" + esc(t("fan", { n:w.res.ura })) + "</span></li>";
+        for (const [nm, han] of w.res.yaku) ul.innerHTML += "<li>" + glk(nm, t("y_" + nm)) + "<span>" + esc(w.res.plain ? "+" + han : w.res.yakuman ? t("yakuman") : w.res.unit === "points" ? String(han) : t(w.res.unit === "faan" ? "faan" : "fan", { n:han })) + "</span></li>";
+        if (w.res.dora) ul.innerHTML += "<li>" + glk("x_dora", t("baopai")) + "<span>" + esc(t("fan", { n:w.res.dora })) + "</span></li>";
+        if (w.res.ura) ul.innerHTML += "<li>" + glk("x_ura", t("libaopai")) + "<span>" + esc(t("fan", { n:w.res.ura })) + "</span></li>";
         box.appendChild(ul);
         h("div", (w.res.plain || w.res.yakuman ? "" : t(w.res.unit === "points" ? "pts" : w.res.unit === "faan" ? "faan" : "fan", { n:w.res.han }) + " · " + (w.res.fu != null ? t("fu", { n:w.res.fu }) + " · " : "")) + (typeof w.res.limit === "string" ? t(w.res.limit) + " · " : w.res.limit === true ? t("limitHand") + " · " : "") + t("ptsWon", { n:w.gain }), "ysum");
         if (w === sum.wins[0] && sum.sticksWon) h("div", t("sticksWon", { n:sum.sticksWon, p:sum.sticksWon * 1000 }), "tiny");
@@ -5185,6 +5520,7 @@ function showFinal(){
   M.result.final.forEach((f, i) => { tb.innerHTML += "<tr><td>" + esc(t("place", { n:i + 1 })) + " " + esc(nameOf(f.seat)) + '</td><td class="n">' + f.points + "</td>" + (uma ? sc(f.score) : "") + (ses ? sc(ses.totals[f.seat]) : "") + "</tr>"; });
   box.appendChild(tb);
   const cap = document.createElement("div"); cap.className = "tiny"; cap.textContent = t(uma ? "finalCap" : "finalCapPlain"); box.appendChild(cap);
+  if (!G.online && houseChanged(M.rule, M.house).length){ const hn = document.createElement("div"); hn.className = "tiny"; hn.id = "finHouse"; hn.textContent = t("hsLog", { l:houseLine(M.rule, M.house) }) + t("hsSep") + t("hsNoLadder"); box.appendChild(hn); }
   const row = document.createElement("div"); row.className = "row end";
   const a = document.createElement("button"); a.className = "btn"; a.id = "finAgain"; a.textContent = t("again"); a.addEventListener("click", () => { $("endOv").classList.add("hidden"); startMatch(null, true); });
   const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = t("home"); b.addEventListener("click", () => { G.run++; G.M = null; MUSIC.stop(); if (G.online) leaveOnline(); renderSetup(); });
@@ -5208,11 +5544,14 @@ function boot(){
     if (wasOnline){ if (NET.role === "host") netStop(), NET.role = null, G.online = false; else leaveOnline(); }   // the host can resume from the saved game; a guest can rejoin by code
     renderSetup(); });
   setInterval(() => { const e = $("tmr"), q = G.asking; if (e && q && q.until) e.textContent = Math.max(0, Math.ceil((q.until - Date.now()) / 1000)); }, 500);
-  $("musicBtn").addEventListener("click", () => { S.music = !S.music; saveSettings(); syncMusic(); renderAll(); });
+  $("musicBtn").addEventListener("click", () => { S.musicLv = (S.musicLv + 2) % 3; applySound(); saveSettings(); syncMusic(); renderAll(); });      // full, low, off, and round again
+  $("voiceBtn").addEventListener("click", () => { S.voice = !voiceOn(); saveSettings(); renderAll(); if (S.voice) sayCall("peng"); });
   $("langBtn").addEventListener("click", toggleLang);
   $("helpBtn").addEventListener("click", () => openLearn());
+  $("glossBtn2").addEventListener("click", () => openGloss(glRuleNow()));
+  $("endBox").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".glk[data-gk]"); if (b) openGloss(G.M ? ruleOf(G.M).id : null, b.dataset.gk); });   // a pattern on the score screen opens its glossary card
   $("learnOv").addEventListener("click", (e) => { if (e.target === $("learnOv")) closeLearn(); });
-  $("soundBtn").addEventListener("click", () => { S.sound = !S.sound; saveSettings(); renderAll(); });
+  $("soundBtn").addEventListener("click", () => { S.soundLv = (S.soundLv + 2) % 3; applySound(); saveSettings(); renderAll(); if (S.soundLv) snd("tile"); });
   $("textBtn").addEventListener("click", () => { S.bigText = !S.bigText; saveSettings(); applyLook(); renderAll(); });
   $("cueBtn").addEventListener("click", () => { S.cue = !S.cue; saveSettings(); applyLook(); renderAll(); });
   document.addEventListener("keydown", onKey);
@@ -5249,8 +5588,8 @@ window.SHELL_CFG = {
   daily:"#chDaily", resume:"#chResume", learn:"#chGuided", onlineAt:"#hostBtn",
   dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
   hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
-  topbar:".topbar", closeOn:"#helpBtn,#quitBtn",
-  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#musicBtn":{ en:" music", zh:" 音乐" }, "#soundBtn":{ en:" sound", zh:" 音效" }, "#textBtn":() => ({ en:" larger text: " + (S.bigText ? "on" : "off"), zh:" 大号字：" + (S.bigText ? "开" : "关") }), "#cueBtn":() => ({ en:" shape marks: " + (S.cue ? "on" : "off"), zh:" 形状标记：" + (S.cue ? "开" : "关") }) },
+  topbar:".topbar", closeOn:"#helpBtn,#glossBtn2,#quitBtn",
+  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#glossBtn2":{ en:" glossary", zh:" 番种表" }, "#musicBtn":() => ({ en:" music: " + STR[LV_KEYS[S.musicLv]][0], zh:" 音乐：" + STR[LV_KEYS[S.musicLv]][1] }), "#soundBtn":() => ({ en:" sound: " + STR[LV_KEYS[S.soundLv]][0], zh:" 音效：" + STR[LV_KEYS[S.soundLv]][1] }), "#voiceBtn":() => ({ en:" spoken calls: " + (voiceOn() ? "on" : "off"), zh:" 报牌语音：" + (voiceOn() ? "开" : "关") }), "#textBtn":() => ({ en:" larger text: " + (S.bigText ? "on" : "off"), zh:" 大号字：" + (S.bigText ? "开" : "关") }), "#cueBtn":() => ({ en:" shape marks: " + (S.cue ? "on" : "off"), zh:" 形状标记：" + (S.cue ? "开" : "关") }) },
   moment:(line) => / discards |^.{1,12}打/.test(line) ? null : line,
   log:"details.logbox:not(#chatBox)", logList:"#logList",
   names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
@@ -5260,12 +5599,12 @@ window.SHELL_CFG = {
     get rungs(){ return ladderRungs(); },          // read by the shell every time it draws: the three tables of the game picked in options
     groups:() => GAMES.map(g => ({ label:t("g_" + g), rungs:["easy", "medium", "hard"].map(d => ({ d:g + ":" + d, name:t("g_" + g) + " · " + t("ldTable", { n:t("cpuNames").split(",")[LADDER_HOST[d]] }) })) })),   // every game's three tables, for the stats sheet
     start:(d) => ladderStart(d),
-    result:() => { const M = G.M; if (G.online || !M || !M.over) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
+    result:() => { const M = G.M; if (G.online || !M || !M.over || houseChanged(M.rule, M.house).length) return null; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return M.scores[me] === Math.max(...M.scores) ? "win" : "loss"; }
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, pzLive(JSON.parse(localStorage.getItem(PZ_KEY) || "null"))]],
   pause:(on) => { if (G.online) return false; window.SH_PAUSED = on; return true; },          // a room keeps going
   guard:() => !!G.online,          // solo matches are saved; a live room is worth a warning
-  soundOn:() => S.sound, clack:true,
+  soundOn:() => S.sound, soundLevel:() => SND_GAIN[S.soundLv] || 0, clack:true,
   cards:"#hand .tile[data-id], #table .last",
   cardKey:(e) => e.dataset.id ? "t" + e.dataset.id : "last:" + ((e.closest(".seat") || {}).id || "") + ":" + document.querySelectorAll("#table .tile").length,
   origin:(e, gone) => {
