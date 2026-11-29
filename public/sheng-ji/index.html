@@ -411,6 +411,7 @@ body.bigtext .felt .seatlbl{font-size:.86rem;}
       <div class="tools">
         <button class="btn ghost small" id="tutBtnGame"></button>
         <button class="btn ghost small" id="tipsBtnGame"></button>
+        <button class="btn ghost small" id="glossBtnGame"></button>
         <button class="btn ghost small" id="fitBtn"></button>
         <button class="btn ghost small" id="musicBtn"></button>
         <div class="setwrap"><button class="btn ghost small" id="gearBtn"></button><div class="settings hidden" id="settingsPanel"></div></div>
@@ -2375,7 +2376,47 @@ const STR = {
   reinforceBtn:["reinforce: show {c}{c}", "加固：亮{c}{c}"], reinforceHint:["you have the second card — reinforce your call so only a joker pair can overtrump it.", "你摸到了第二张——加固，这样只有一对王能反。"],
   reinforceAsk:["reinforce your call with the pair? then only a joker pair can overtrump.", "用对子加固你的主？之后只有一对王能反。"],
   toastReinforce:["{n} ({r}) reinforced", "{n}（{r}）加固了主"], lgReinforce:["{n} reinforces trump with {c}.", "{n}用{c}加固了主。"],
-  talkBtn:["say something", "说点什么"],
+  talkBtn:["say something", "说点什么"], tableTalk:["computer talk", "电脑说话"],
+  // guided first hand
+  guidedBtn:["guided first hand", "带教第一局"], guidedSub:["one real round, with a coach line at every decision", "真打一局，每一步都有教练提示"],
+  guidedPrompt:["first time? play one guided hand: a real round where every decision is explained. the tutorial below drills the rules first if you prefer.", "第一次玩？先打一局带教牌：真打一局，每一步都有讲解。想先学规则，可以看下面的教程。"],
+  guidedTag:["guided hand", "带教局"],
+  coDealAsk:["you hold a {l}, this round's level card. showing it (declaring) makes its suit trump.", "你有{l}，这局的级牌。亮出来（亮主），它的花色就是主。"],
+  coLastAsk:["the deal is done. last chance to declare a {l} and name trump.", "牌发完了。这是亮{l}定主的最后机会。"],
+  coDeclareYes:["declare {c}: {n} of your {m} cards are {s}, plenty for a trump suit.", "亮{c}：{m}张牌里有{n}张{s}，做主够多了。"],
+  coDeclareNo:["keep dealing: just {n} {s} among your {m} cards so far. you can still declare later.", "继续发牌：{m}张里只有{n}张{s}。之后还能亮。"],
+  coLastNo:["pass: just {n} {s} among your {m} cards. let someone else name trump.", "不亮：{m}张里只有{n}张{s}，让别人定主。"],
+  coForceAsk:["nobody declared, so you must name trump with a level card.", "没人亮主，你必须用级牌定主。"],
+  coForce:["call {c}: of the suits you can call, you hold the most {s} ({n}).", "亮{c}：这几门里{s}最长，有{n}张。"],
+  coAntiAsk:["{n} declared. a stronger pair can overtrump it and change trump.", "{n}亮了主。更大的对子可以反主，把主换掉。"],
+  coAntiYes:["overtrump with {c}{c}: you hold {a} {s} against {b} in their suit.", "用{c}{c}反主：你有{a}张{s}，他们那门你只有{b}张。"],
+  coAntiNo:["pass: the trump as it stands suits your hand at least as well.", "不反：现在的主对你的牌不差。"],
+  coAntiPartner:["pass: that call is your partner's.", "不反：那是搭档亮的主。"],
+  coReinforce:["reinforce: it costs nothing, and then only a joker pair can overtrump you.", "加固：没有代价，之后只有一对王能反。"],
+  coBuryAsk:["you are the trump host: the 8 kitty cards are in your hand now. bury 8 face down.", "你是庄家：8张底牌已经进了你的手牌。选8张扣回去。"],
+  coLeadAsk:["your lead: you start this trick. a single, a pair, a chain or a throw, all in one suit.", "你先出：这一轮由你开始。单张、对子、拖拉机或甩牌，必须同一门。"],
+  coFollowSuit:["follow with {n} card(s). you hold {s}, so you must play it.", "跟{n}张。你有{s}，必须跟。"],
+  coFollowFree:["you are out of {s}: play any {n} card(s). trump can win the trick.", "你没有{s}了：随便出{n}张，出主可以赢这一轮。"],
+  coPicked:["the cards are picked for you: tap play, or tap cards to choose your own.", "牌已经帮你选好：点出牌，或者自己点牌换。"],
+  coPickedBury:["the 8 are picked for you: tap bury, or tap cards to swap.", "8张已经帮你选好：点扣这8张，或者自己点牌换。"],
+  goTitle:["your first hand", "你的第一局"], goWon:["that round went your way.", "这一局你们赢了。"], goLost:["that round went to the other team.", "这一局对方赢了。"],
+  goHost:["{n} was the trump host. trump: {s}.", "{n}是庄家。主：{s}。"],
+  goRoleAtk:["your team attacked: the job was to win 80 points.", "你们是闲家：任务是抢到80分。"], goRoleDef:["your team hosted: the job was to keep the attackers under 80.", "你们是庄家方：任务是不让闲家拿到80分。"],
+  goScoreHit:["the attackers scored {p}. that reaches 80, so they take over as host.", "闲家得了{p}分，够80，闲家上台坐庄。"], goScoreMiss:["the attackers scored {p}, short of 80. the host team goes up {d}.", "闲家得了{p}分，不到80。庄家方升{d}级。"],
+  goKittyWon:["the attackers won the last trick and captured the kitty: {b} points ×{m}.", "闲家赢了最后一轮，抠了底：{b}分 ×{m}。"], goKittyKept:["the host team won the last trick, so the kitty's {b} points stayed buried.", "庄家方赢了最后一轮，底牌的{b}分没被抠走。"],
+  goNext:["in a match the next round would be dealt now. this hand was practice: nothing was saved or counted.", "正式比赛接下来会发下一局。这一局是练习：不存档，不计成绩。"],
+  goPlay:["play a normal game", "开始正式对局"],
+  tutGuided:["next: play a <b>guided first hand</b>, one real round with a coach line at every decision.", "下一步：打一局<b>带教牌</b>，真打一局，每一步都有教练提示。"],
+  // one round
+  matchOne:["one round", "只打一局"], resumeOne:["one round · trick {k}", "只打一局 · 第{k}轮"],
+  orWin:["you won the round", "这一局你们赢了"], orLose:["you lost the round", "这一局对方赢了"], orNeutral:["{t} win the round", "{t}赢了这一局"],
+  orHit:["the attackers reached 80 with {p}.", "闲家得了{p}分，够80。"], orMiss:["the attackers stopped at {p}, short of 80.", "闲家只得了{p}分，不到80。"],
+  orRoleAtk:["you were attacking.", "你们是闲家。"], orRoleDef:["you were hosting.", "你们是庄家方。"],
+  orNote:["one round is a quick game. it does not count on the ladder.", "只打一局是快速局，不计入天梯。"], orAgain:["another round", "再来一局"],
+  // glossary, first-turn hints
+  glossary:["glossary", "词汇表"], glossBack:["tip book", "技巧手册"],
+  leadHint:["tap a card, then play. not sure? tap suggest.", "点一张牌，再点出牌。拿不准就点提示。"],
+  followHint:["tap your card(s), then play. not sure? tap suggest.", "点要出的牌，再点出牌。拿不准就点提示。"],
   tk_nice:["nice!", "好牌！"], tk_sorry:["sorry partner", "对不起队友"], tk_really:["betrayal!", "队友背叛了我"], tk_oops:["oops", "哎呀"],
   tk_hmm:["hmm…", "嗯……"], tk_lucky:["lucky!", "运气真好！"], tk_hurry:["your turn~", "快点~"], tk_gg:["good game", "打得好"],
   rvTabHi:["highlights", "精彩"], rvTabPbp:["play-by-play", "逐轮回放"], rvTabHands:["hands", "手牌"],
@@ -2433,7 +2474,7 @@ const STR = {
   whyFishSmall:["钓主: you're long in trump, so lead a small one ({c}). {n} may take it; if the other team spends a joker or a big trump on it, your big trumps take over.", "钓主：你主多，先出小主（{c}）。{n}可能拿下；对方要是用王或大主来拿，你的大主就成了最大的。"],
   whyFishPartner:["钓主: a small trump ({c}) so {n}, who's strong in trump, can take it with a big one — and the other team has to spend trump following.", "钓主：出小主（{c}），让主多的{n}用大主拿下，对方也得跟主消耗主牌。"],
   whyReturnSuit:["{n} led {s} earlier — they're likely strong there, so lead it back to them.", "{n}之前出过{s}，说明他这门强，回给他。"],
-  whyForce:["the other team is out of {s}, but so is {n}: they trump it, and {n} can overtrump.", "对方没有{s}了，{n}也没有：他们毙，{n}可以盖毙。"],
+  whyForce:["the other team is out of {s}, but so is {n}: they trump it, and {n} can trump higher.", "对方没有{s}了，{n}也没有：他们毙，{n}可以盖毙。"],
   whyRideAlong:["you can't beat {c}, but {n} plays after you and could still take it with a higher card that's still out — so your {p} points go along. It's a gamble: if the other team wins, they get them.", "你管不住{c}，但{n}在你后面出，外面还有更大的牌，他可能拿下这轮——所以带上{p}分。这是赌：对方赢了，分就归他们。"],
   whyCantWin:["nothing you hold beats {c} — play low and keep your points.", "你管不住{c}——出小牌，别送分。"],
   whyNotWorth:["you could win this, but it's only worth {p} points — save your big cards.", "能赢但只有{p}分——大牌留着。"],
@@ -2504,7 +2545,9 @@ const CANCEL = { cancelled:true };
 const SKEY = "shengji-settings-v1", MKEY = "shengji-match-v1";
 const S = { matchLen:"full", lang:"en", fit:true, back:"2025", sound:true, music:true, speed:"normal", dealSpeed:"normal", netDealSpeed:"slow", diff:"medium",
   soloName:"", passSeats:[{ type:"human", name:"" }, { type:"cpu", name:"" }, { type:"human", name:"" }, { type:"cpu", name:"" }],
-  cpuNames:["", "", "", ""], cpuDiff:["medium", "easy", "medium", "hard"], tutSeen:false, fourColor:false, bigText:false };
+  cpuNames:["", "", "", ""], cpuDiff:["medium", "easy", "medium", "hard"], tutSeen:false, fourColor:false, bigText:false,
+  talk:true,            // the computers' table talk
+  nLead:0, nFollow:0 }; // leads / follows played so far, up to 3 each: the first few get a plain "how" hint
 function loadSettings(){
   try { const o = JSON.parse(localStorage.getItem(SKEY) || "{}") || {};
     for (const k of Object.keys(S)) if (o[k] !== undefined && typeof o[k] === typeof S[k]) S[k] = o[k];
@@ -2522,13 +2565,14 @@ const OKEY = "shengji-host-v1";
 function saveMatch(snap){
   try {
     if (G.online){ if (!G.guest && NET.role === "host") saveHost(snap); return; }
-    if (!G.M || G.M.winner != null){ localStorage.removeItem(MKEY); return; }
+    if (G.M && G.M.guided) return;   // the guided first hand is practice: it never touches the saved match
+    if (!G.M || G.M.winner != null || G.M.over){ localStorage.removeItem(MKEY); return; }
     const M = G.M;
     // snap = the round in progress, saved at the start of each trick (mid-round resume)
-    localStorage.setItem(MKEY, JSON.stringify({ players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null }));
+    localStorage.setItem(MKEY, JSON.stringify({ oneRound:!!M.oneRound, players:M.players, levels:M.levels, declTeam:M.declTeam, keeper:M.keeper, startLevel:M.startLevel, round:M.round, dealStart:M.dealStart, history:M.history, log:G.log.slice(0, 80), R:snap || null }));
   } catch(e){}
 }
-function clearMatchSave(){ try { if (G.online && !G.guest) localStorage.removeItem(OKEY); else localStorage.removeItem(MKEY); } catch(e){} }
+function clearMatchSave(){ if (G.M && G.M.guided) return; try { if (G.online && !G.guest) localStorage.removeItem(OKEY); else localStorage.removeItem(MKEY); } catch(e){} }
 /* the host's online match: the game plus the room, so the host can come back to it */
 function saveHost(snap){
   if (!G.M || G.M.winner != null){ localStorage.removeItem(OKEY); return; }
@@ -2693,6 +2737,7 @@ async function askHuman(seat, kind, data, run){
       const req = followReq(R().hands[seat], data.lead, ctxNow());
       if (req.all) for (const c of req.hs) G.sel.add(c.id);   // must play these anyway
     }
+    if (guidedOn()){ try { coachPrep(G.asking); } catch(e){ G.asking.coach = null; } }
     renderAll();
   });
 }
@@ -2712,6 +2757,7 @@ function onEvent(type, d){
   netDirty();   // online: every engine event (each dealt card too) reaches the guests
   switch (type){
     case "roundStart":
+      TALK.voiceAt = -9;
       G.lastTrick = null; G.dealing = true; G.feltMsg = ""; G.roundOver = false; G.skip = false; G.endInfo = null; G.dealFlags = []; G.dealAntis = []; G.phase = null; // a ⏩ tap in the last round must not fast-forward the next round's deal (Buttguy, Nov 11)
       logMsg("lgRound", { r:G.M.round, l:tokLvl(r.level), who:G.M.declTeam == null ? "" : tokKey("lgRoundWho", { t:tokTeam(G.M.declTeam) }) });
       renderAll(); break;
@@ -2735,7 +2781,7 @@ function onEvent(type, d){
       const ch = d.choice;
       const w = ch.kind === "level" ? tokKey("antiPairW", { c:LEVEL_NAMES[r.level] + SUIT_SYM[ch.suit] }) : tokKey(ch.kind === "sj" ? "sjPair" : "bjPair");
       logMsg("lgAnti", { n:tokName(d.seat), w, s:tokSuit(ch.kind === "level" ? ch.suit : null) }); sndReveal(); renderAll();
-      announceTrump(d.seat, "anti", ch.kind === "level" ? ch.suit : null, r.trumpCards); break;
+      announceTrump(d.seat, "anti", ch.kind === "level" ? ch.suit : null, r.trumpCards); cpuVoiceAnti(r, d.seat); break;
     }
     case "reinforce": {
       logMsg("lgReinforce", { n:tokName(d.seat), c:{ t:"cards", ids:r.trumpCards } });
@@ -2854,6 +2900,7 @@ function renderTop(){
   $("logoTxt").textContent = t("title");
   $("tutBtnGame").textContent = t("tutorial");
   $("tipsBtnGame").textContent = t("tips");
+  $("glossBtnGame").textContent = t("glossary");
   $("fitBtn").textContent = S.fit ? t("fitOn") : t("fitOff");
   $("musicBtn").textContent = "♪ " + (S.music ? t("on") : t("off"));
   $("musicBtn").title = t("music");
@@ -2890,7 +2937,7 @@ function renderScore(){
     tc.appendChild(cs);
   }
   info.appendChild(tc);
-  const rd = document.createElement("span"); rd.textContent = t("round", { r:M.round }) + (G.M.startLevel > 2 ? " · " + t("matchShort") : "");
+  const rd = document.createElement("span"); rd.textContent = t("round", { r:M.round }) + (G.M.guided ? " · " + t("guidedTag") : G.M.oneRound ? " · " + t("matchOne") : G.M.startLevel > 2 ? " · " + t("matchShort") : "");
   info.appendChild(rd);
   const race = document.createElement("div"); race.className = "race";
   const pts = r ? r.oppPts : 0;
@@ -3042,6 +3089,10 @@ function renderDock(){
   renderHand();
   const st = $("status"), act = $("actions"); act.innerHTML = "";
   const r = R(); const a = G.asking;
+  // guided first hand: the coach's pick is the one bright button
+  const co = guidedOn() && a ? a.coach : null;
+  const pickCls = (v) => !co || co.pick === v ? "good" : "ghost";
+  let coachTip = "";
   const addBtn = (label, cls, fn, dis, key) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; b.disabled = !!dis; if (key) b.dataset.key = key; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); act.appendChild(b); return b; };
   let text = "";
   if (G.dealing && r && !a){
@@ -3085,22 +3136,22 @@ function renderDock(){
     const seat = a.seat;
     if (a.kind === "dealCheck"){
       text = a.data.live ? t("dealPause", { l:LEVEL_NAMES[r.level] }) : a.data.suits.length ? t("dealCheck", { k:a.data.chunk, l:LEVEL_NAMES[r.level] }) : t("dealCheckNone", { k:a.data.chunk, l:LEVEL_NAMES[r.level] });
-      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), "good", () => a.resolve(s));
-      addBtn(t("keepDealing"), a.data.suits.length ? "ghost" : "", () => a.resolve(null), false, "enter");
+      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), pickCls(s), () => a.resolve(s));
+      addBtn(t("keepDealing"), co ? pickCls(null) : a.data.suits.length ? "ghost" : "", () => a.resolve(null), false, "enter");
     } else if (a.kind === "forceCall"){
       text = a.data.keeper === seat ? t("forceKeeper") : t("forcePartner");
-      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), "good", () => a.resolve(s));
+      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), pickCls(s), () => a.resolve(s));
     } else if (a.kind === "reveal"){
       text = a.data.suits.length ? t(a.data.look ? "lookAsk" : "revealAsk", { l:LEVEL_NAMES[r.level] }) : t("lookNone", { l:LEVEL_NAMES[r.level] });
-      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), "good", () => a.resolve(s));
-      addBtn(a.data.suits.length ? t("passBtn") : t("keepGoing"), a.data.suits.length ? "ghost" : "", () => a.resolve(null), false, "enter");
+      for (const s of a.data.suits) addBtn(t("revealBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[s] }), pickCls(s), () => a.resolve(s));
+      addBtn(a.data.suits.length ? t("passBtn") : t("keepGoing"), co ? pickCls(null) : a.data.suits.length ? "ghost" : "", () => a.resolve(null), false, "enter");
     } else if (a.kind === "anti"){
       text = a.data.reinforce || (a.data.opts[0] && a.data.opts[0].kind === "reinforce") ? t("reinforceAsk") : t("antiAsk", { n:nameOf(a.data.caller) });
       for (const o of a.data.opts){
         const label = o.kind === "reinforce" ? t("reinforceBtn", { c:LEVEL_NAMES[r.level] + SUIT_SYM[o.suit] }) : o.kind === "level" ? t("antiLevel", { c:LEVEL_NAMES[r.level] + SUIT_SYM[o.suit], s:suitName(o.suit) }) : o.kind === "sj" ? t("antiSJ") : t("antiBJ");
-        addBtn(label, "good", () => a.resolve(o));
+        addBtn(label, pickCls(o), () => a.resolve(o));
       }
-      addBtn(t("noAnti"), "ghost", () => a.resolve(null));
+      addBtn(t("noAnti"), co ? pickCls(null) : "ghost", () => a.resolve(null));
     } else if (a.kind === "bury"){
       const picked = r.hands[seat].filter(c => G.sel.has(c.id));
       const p = sumPts(picked);
@@ -3114,12 +3165,14 @@ function renderDock(){
       if (lead){
         const req = followReq(r.hands[seat], lead, ctxNow());
         text = t("followAsk", { n:lead.n }) + (req.hs.length ? " " + t("followSuit", { s:suitName(lead.eff === "T" ? "T" : lead.eff) }) : "");
-      } else text = t("leadAsk");
+        if (S.nFollow < 3) text += " " + t("followHint");
+      } else text = t("leadAsk") + (S.nLead < 3 ? " " + t("leadHint") : "");
       const picked = r.hands[seat].filter(c => G.sel.has(c.id));
       addBtn(t("play") + (picked.length ? " · " + picked.length : ""), "good", () => tryPlay(), !picked.length || (lead && picked.length !== lead.n), "enter");
-      addBtn(t("suggest"), "ghost", () => { const st0 = aiState(r, seat); const sg = AI.suggest(st0); G.sel = new Set(sg.map(c => c.id)); const w = explainPlay(AI.lastWhy(), sg, st0); G.msg = w ? "💡 " + w : ""; G.msgWarn = false; sndPick(); renderDock(); }, false, "s");
+      addBtn(t("suggest"), "ghost", () => { if (co && co.cards){ G.sel = new Set(co.cards.map(c => c.id)); G.msg = ""; G.msgWarn = false; sndPick(); renderDock(); return; } const st0 = aiState(r, seat); const sg = AI.suggest(st0); G.sel = new Set(sg.map(c => c.id)); const w = explainPlay(AI.lastWhy(), sg, st0); G.msg = w ? "💡 " + w : ""; G.msgWarn = false; sndPick(); renderDock(); }, false, "s");
       addBtn(t("clear"), "ghost", () => { G.sel = new Set(); G.msg = ""; renderDock(); }, !picked.length, "c");
     }
+    if (co){ const ct = coachText(a); if (ct){ text = ct.ask; coachTip = ct.tip; } }
   } else if (r && r.declarer != null && !G.roundOver){
     const turn = r.trick && r.trick.length < 4 && buriedDone(r) ? (r.leader + r.trick.length) % 4 : r.declarer;
     if (r.trick.length === 4 || !buriedDone(r)) text = G.feltMsg || "…";
@@ -3137,7 +3190,7 @@ function renderDock(){
   if (G.online && NET.err === "net") text = t("youOffline");
   if (!a && !G.guest && r && (G.dealing || (r.declarer != null && !G.roundOver)) && !G.skip)
     addBtn("⏩ " + t(G.dealing ? "skipDeal" : "skipTrick"), "ghost", () => { G.skip = true; sndPick(); renderAll(); }, false, "f");
-  st.innerHTML = '<span class="msg">' + esc(text) + (G.msg ? '<br><span class="' + (G.msgWarn ? "warn" : "") + '">' + esc(G.msg) + "</span>" : "") + "</span>";
+  st.innerHTML = '<span class="msg">' + esc(text) + (coachTip ? '<br><span class="coachtip">💡 ' + esc(coachTip) + "</span>" : "") + (G.msg ? '<br><span class="' + (G.msgWarn ? "warn" : "") + '">' + esc(G.msg) + "</span>" : "") + "</span>";
 }
 /* a big banner when someone else sets or changes trump: who (partner or
    opponent), what they showed, and what trump is now. tap to dismiss. */
@@ -3152,6 +3205,76 @@ function announceTrump(seat, how, suit, ids){
   box.innerHTML = '<div class="th">' + esc(head) + '</div><div class="tc"></div><div class="tt' + (suit === "H" || suit === "D" ? " red" : "") + '">' + esc(trumpNow) + "</div>";
   const tc = box.querySelector(".tc"); for (const id of ids || []) tc.appendChild(cardEl(CARDS[id], { plain:true, w:38 }));
   clearTimeout(announceTrump.tm); announceTrump.tm = setTimeout(() => box.classList.add("hidden"), 3200);
+}
+/* ---------- guided first hand ----------
+   one real round against three easy computers. at each of the person's
+   decisions the status line says what is being asked, and a coach line gives
+   the suggestion and why; the suggested cards are already picked and the
+   suggested button is the bright one. the advice for plays and the kitty is
+   the same suggest / explain machinery every game has. it is practice: no
+   save, no ladder (M.guided; the round also ends the "match", like M.oneRound). */
+const guidedOn = () => !!(G.M && G.M.guided);
+function startGuided(){
+  G.online = false; G.guest = false; G.coachN = 0;
+  closeTut(); closeTips();
+  const players = [0, 1, 2, 3].map(s => s === 0 ? { name:S.soloName.trim(), type:"human", diff:"medium" } : { name:CPU_NAMES.easy + " " + s, type:"cpu", diff:"easy" });
+  const M = newMatch(players, null, 2); M.guided = true; M.oneRound = true;
+  beginMatch(M, []);
+}
+/* worked out once per decision; the words are made at render time so a
+   language switch rewrites them */
+function coachPrep(a){
+  const r = R(), hand = r.hands[a.seat], d = a.data, ctx = ctxNow();
+  const cnt = (s) => hand.filter(c => c.s === s).length;
+  const longest = (suits) => suits.slice().sort((x, y) => cnt(y) - cnt(x))[0];
+  a.coach = null;
+  if (a.kind === "dealCheck" || a.kind === "reveal"){
+    if (!d.suits.length) return;
+    const best = longest(d.suits), n = cnt(best), m = hand.length;
+    const yes = a.kind === "reveal" ? n >= 6 : m >= 8 && n >= Math.ceil(m * 0.3);
+    a.coach = { pick:yes ? best : null, best, n, m };
+  } else if (a.kind === "forceCall"){
+    const best = longest(d.suits);
+    a.coach = { pick:best, best, n:cnt(best), m:hand.length };
+  } else if (a.kind === "anti"){
+    const re = d.opts.find(o => o.kind === "reinforce");
+    if (re) a.coach = { pick:re, mode:"reinforce" };
+    else if (d.caller % 2 === a.seat % 2) a.coach = { pick:null, mode:"partner" };
+    else {
+      const lv = d.opts.filter(o => o.kind === "level").sort((x, y) => cnt(y.suit) - cnt(x.suit))[0];
+      const have = lv ? cnt(lv.suit) : 0, theirs = r.trump ? cnt(r.trump) : 0;
+      a.coach = lv && have > theirs + 1 ? { pick:lv, mode:"yes", a:have, b:theirs, best:lv.suit } : { pick:null, mode:"no" };
+    }
+  } else if (a.kind === "bury"){
+    const cards = AI.bury("medium", hand, ctx);
+    a.coach = { pick:null, cards }; G.sel = new Set(cards.map(c => c.id));
+  } else if (a.kind === "lead" || a.kind === "follow"){
+    const cards = AI.suggest(d.st);
+    a.coach = { pick:null, cards, why:AI.lastWhy() }; G.sel = new Set(cards.map(c => c.id));
+  }
+}
+function coachText(a){
+  const co = a.coach, r = R(); if (!co || !r) return null;
+  const lv = LEVEL_NAMES[r.level], cs = (s) => lv + SUIT_SYM[s];
+  let ask = "", tip = "";
+  if (a.kind === "dealCheck" || a.kind === "reveal"){
+    ask = t(a.kind === "reveal" ? "coLastAsk" : "coDealAsk", { l:lv });
+    tip = t(co.pick ? "coDeclareYes" : a.kind === "reveal" ? "coLastNo" : "coDeclareNo", { c:cs(co.best), n:co.n, m:co.m, s:suitName(co.best) });
+  } else if (a.kind === "forceCall"){
+    ask = t("coForceAsk"); tip = t("coForce", { c:cs(co.best), n:co.n, s:suitName(co.best) });
+  } else if (a.kind === "anti"){
+    ask = co.mode === "reinforce" ? t("reinforceAsk") : t("coAntiAsk", { n:nameOf(a.data.caller) });
+    tip = co.mode === "yes" ? t("coAntiYes", { c:cs(co.best), a:co.a, b:co.b, s:suitName(co.best) }) : t({ reinforce:"coReinforce", partner:"coAntiPartner", no:"coAntiNo" }[co.mode]);
+  } else if (a.kind === "bury"){
+    ask = t("coBuryAsk"); tip = explainBury(co.cards, r.hands[a.seat], ctxNow());
+  } else if (a.kind === "lead" || a.kind === "follow"){
+    if (a.kind === "lead") ask = t("coLeadAsk");
+    else { const lead = a.data.lead, req = followReq(r.hands[a.seat], lead, ctxNow()); ask = t(req.hs.length ? "coFollowSuit" : "coFollowFree", { n:lead.n, s:suitName(lead.eff === "T" ? "T" : lead.eff) }); }
+    tip = explainPlay(co.why, co.cards, a.data.st) || "";
+  } else return null;
+  if (a.kind === "bury") tip += " " + t("coPickedBury");
+  else if (co.cards && (G.coachN || 0) < 2) tip += " " + t("coPicked");
+  return { ask, tip };
 }
 /* the reason shown after "suggest", worked out from the actual play, so it
    always describes this hand (the AI's own key is only a hint) */
@@ -3267,6 +3390,9 @@ function tryPlay(){
       G.msgWarn = true; sndBad(); renderDock(); return;
     }
   }
+  if (a.kind === "lead" && S.nLead < 3){ S.nLead++; saveSettings(); }
+  if (a.kind === "follow" && S.nFollow < 3){ S.nFollow++; saveSettings(); }
+  if (guidedOn()) G.coachN = (G.coachN || 0) + 1;
   a.resolve(picked);
 }
 function renderLog(){
@@ -3307,6 +3433,7 @@ function renderSettingsPanel(){
     '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], dealSpeedNow()) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("sound")) + "</span>" + segHtml("setSound", [["1", t("on")], ["0", t("off")]], S.sound ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("music")) + "</span>" + segHtml("setMusic", [["1", t("on")], ["0", t("off")]], S.music ? "1" : "0") + "</div>" +
+    '<div class="row"><span class="lbl">' + esc(t("tableTalk")) + "</span>" + segHtml("setTalk", [["1", t("on")], ["0", t("off")]], S.talk ? "1" : "0") + "</div>" +
     '<p class="tiny" style="margin:.3rem 0 0">' + esc(t("savedNote")) + "</p>";
   wireSettings(p);
 }
@@ -3322,6 +3449,7 @@ function wireSettings(root){
   seg("setNetDeal", v => { S.netDealSpeed = v; });
   seg("setSound", v => { S.sound = v === "1"; });
   seg("setMusic", v => { S.music = v === "1"; if (S.music && G.M) startMusic(); else stopMusic(); });
+  seg("setTalk", v => { S.talk = v === "1"; });
   seg("setDiff", v => { S.diff = v; });
   seg("setLen", v => { S.matchLen = v; });
   for (let s = 0; s < 4; s++){ const el = root.querySelector("#cpuDiff" + s); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.cpuDiff[s] = b.dataset.v; saveSettings(); refreshAll(); })); }
@@ -3338,10 +3466,10 @@ function renderSetup(){
   $("tutBtnSetup").textContent = "▶ " + t("tutorial");
   $("tipsBtnSetup").textContent = "💡 " + t("tips");
   const tp = $("tutPrompt");
-  tp.querySelector(".grow").textContent = t("firstTime");
-  $("tutPromptBtn").textContent = t("tryTut"); $("tutPromptNo").textContent = t("noThanks");
+  tp.querySelector(".grow").textContent = t("guidedPrompt");
+  $("tutPromptBtn").textContent = t("guidedBtn"); $("tutPromptNo").textContent = t("noThanks");
   const common =
-    '<div class="row"><span class="lbl">' + esc(t("matchLen")) + "</span>" + segHtml("setLen", [["full", t("matchFull")], ["short", t("matchShort")]], S.matchLen) + "</div>" +
+    '<div class="row"><span class="lbl">' + esc(t("matchLen")) + "</span>" + segHtml("setLen", [["full", t("matchFull")], ["short", t("matchShort")]].concat(setupStep === "solo" ? [["one", t("matchOne")]] : []), setupStep !== "solo" && S.matchLen === "one" ? "full" : S.matchLen) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], S.dealSpeed) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
@@ -3353,7 +3481,7 @@ function renderSetup(){
     let html = '<div class="choices">';
     if (save){
       const hs = save.players.findIndex(p => p.type === "human"); const myT = (hs < 0 ? 0 : hs) % 2;
-      const sub = save.R ? t("resumeMid", { r:save.round, k:save.R.tricks.length + 1, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] }) : t("resumeSub", { r:save.round, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] });
+      const sub = save.oneRound ? (save.R ? t("resumeOne", { k:save.R.tricks.length + 1 }) : t("matchOne")) : save.R ? t("resumeMid", { r:save.round, k:save.R.tricks.length + 1, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] }) : t("resumeSub", { r:save.round, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] });
       html += '<button class="choice resume" id="chResume">' + esc(t("resume")) + "<span>" + esc(sub) + "</span></button>";
     }
     const hs0 = loadHostSave();
@@ -3361,7 +3489,7 @@ function renderSetup(){
     const rj = netSavedId();
     if (rj) html += '<button class="choice resume" id="chRejoin">' + esc(t("rejoin", { c:rj.code })) + "<span>" + esc(t("rejoinSub")) + "</span></button>";
     html += '<button class="choice daily" id="chDaily">🧩 ' + esc(t("dailyBtn")) + "<span>" + esc(dailyHomeSub()) + "</span></button>";
-    html += '<button class="choice" id="chSolo">' + esc(t("playSolo")) + "<span>" + esc(t("playSoloSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("playOnline")) + "<span>" + esc(t("playOnlineSub")) + '</span></button></div>';
+    html += '<button class="choice" id="chSolo">' + esc(t("playSolo")) + "<span>" + esc(t("playSoloSub")) + '</span></button><button class="choice" id="chGuided">' + esc(t("guidedBtn")) + "<span>" + esc(t("guidedSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("playOnline")) + "<span>" + esc(t("playOnlineSub")) + '</span></button></div>';
     html += '<div class="panel" style="margin-top:.9rem">' + '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" + '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
     '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + "</div>";
@@ -3370,6 +3498,7 @@ function renderSetup(){
     if (hs0) $("chHostResume").addEventListener("click", (e) => { e.currentTarget.disabled = true; hostResume(hs0).catch((err) => { if (err.code === "noroom" || err.code === "auth") forgetHostSave(); NET.notice = t(err.code === "noroom" || err.code === "auth" ? "roomGone" : "netError"); setupStep = "online"; renderSetup(); }); });
     $("chSolo").addEventListener("click", () => { setupStep = "solo"; renderSetup(); });
     $("chDaily").addEventListener("click", () => openDaily());
+    $("chGuided").addEventListener("click", startGuided);
     $("chOnline").addEventListener("click", () => { setupStep = "online"; NET.notice = ""; renderSetup(); });
     if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch(() => { netForget(); NET.notice = t("noRoom"); setupStep = "online"; renderSetup(); }); });
   } else if (setupStep === "daily"){
@@ -3498,12 +3627,17 @@ function startSolo(){
   const players = [0, 1, 2, 3].map(s => s === 0
     ? { name:S.soloName.trim(), type:"human", diff:"medium" }
     : { name:names[s], type:"cpu", diff:S.cpuDiff[s] });
-  beginMatch(newMatch(players, null, S.matchLen === "short" ? 10 : 2), []);
+  // "one round": a single round decides it. the ladder is a match against a
+  // rung, so a ladder game is never one round (it plays the short match instead)
+  const len = G.ladderStart && S.matchLen === "one" ? "short" : S.matchLen; G.ladderStart = false;
+  const M = newMatch(players, null, len === "short" ? 10 : 2);
+  if (len === "one") M.oneRound = true;
+  beginMatch(M, []);
 }
 function resumeMatch(save){
   G.online = false; G.guest = false;
   const M = newMatch(save.players);
-  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [] });
+  Object.assign(M, { levels:save.levels, declTeam:save.declTeam, keeper:save.keeper == null ? null : save.keeper, startLevel:save.startLevel || 2, round:save.round, dealStart:save.dealStart, history:save.history || [], oneRound:!!save.oneRound });
   beginMatch(M, save.log || [], save.R || null);
 }
 function beginMatch(M, log, snap){
@@ -3520,18 +3654,21 @@ function beginMatch(M, log, snap){
 }
 async function runMatch(run, snap){
   try {
-    while (G.M.winner == null){
+    while (G.M.winner == null && !G.M.over){
       const io = makeIO(run);
       let s;
       if (snap){ const sn = snap; snap = null; s = await resumeRound(G.M, sn, io); }
       else s = await playRound(G.M, io);
       if (run !== G.run) return;
       G.roundOver = true;
+      // one round (and the guided first hand): the round is the whole game. M.winner
+      // stays null on purpose: that is a match won at A, and what the ladder credits
+      if (G.M.oneRound) G.M.over = true;
       logRoundEnd(s);
-      G.endInfo = { key:s.round, summary:s, over:G.M.winner != null, dealt:R() && R().dealt ? R().dealt.map(a => a.slice()) : null };
+      G.endInfo = { key:s.round, summary:s, over:G.M.winner != null || !!G.M.over, dealt:R() && R().dealt ? R().dealt.map(a => a.slice()) : null };
       startRoundReview(G.M.R, s);   // replays the round in the background for the review
       saveMatch();
-      if (G.M.winner != null) break;
+      if (G.M.winner != null || G.M.over) break;
       await showRoundEnd(s, run, false, G.endInfo.dealt);
     }
     if (run === G.run){ const last = G.M.history[G.M.history.length - 1]; await showRoundEnd(last, run, true, G.endInfo && G.endInfo.dealt); }
@@ -3553,7 +3690,12 @@ function showRoundEnd(s, run, matchOver, dealt){
     const dealtHands = dealt || (G.endInfo && G.endInfo.dealt) || null;
     const ht = humanTeamOf();
     const upName = neutralView() ? teamName(s.upTeam) : s.upTeam === ht ? t("usTeam") : t("themTeam");
-    let html = "<h2>" + esc(matchOver ? t("meTitle", { t:teamName(G.M.winner) }) : neutralView() ? t(s.d ? "reTitlePP" : "reTitlePP0", { t:upName, d:s.d }) : s.upTeam === ht ? t(s.d ? "reTitleUs" : "reTitleUs0", { d:s.d }) : t(s.d ? "reTitleThem" : "reTitleThem0", { d:s.d })) + "</h2>";
+    // one round and the guided first hand end on their own cards
+    const special = G.guest ? "" : G.M.guided ? "guided" : G.M.oneRound ? "one" : "";
+    let html;
+    if (special) html = specialEndHtml(special, s, ht, dealtHands);
+    else {
+    html = "<h2>" + esc(matchOver ? t("meTitle", { t:teamName(G.M.winner) }) : neutralView() ? t(s.d ? "reTitlePP" : "reTitlePP0", { t:upName, d:s.d }) : s.upTeam === ht ? t(s.d ? "reTitleUs" : "reTitleUs0", { d:s.d }) : t(s.d ? "reTitleThem" : "reTitleThem0", { d:s.d })) + "</h2>";
     if (matchOver) html += "<p>" + esc(t("meSub", { r:G.M.history.length })) + "</p>";
     html += "<p style='margin:.2rem 0'>" + esc(t("reBottom")) + " · " + s.bottomPts + "</p><div class='bottomrow' id='reBottom'></div>";
     html += s.bottomAward ? "<div><span class='stamp'>" + esc(t("reMult", { m:s.mult })) + "</span></div>" : "";
@@ -3561,25 +3703,50 @@ function showRoundEnd(s, run, matchOver, dealt){
     const revBtn = dealtHands ? "<button class='btn ghost' id='reRev'>" + esc(t("revBtn")) + "</button>" : "";
     if (G.guest) html += "<div class='row' style='justify-content:center'>" + (matchOver ? "<button class='btn' id='reSetup'>" + esc(t("leaveRoom")) + "</button>" : "<button class='btn' id='reNext' data-key='enter'>OK</button>") + revBtn + "<button class='btn ghost' id='reHist'>" + esc(t("history")) + "</button></div>";
     else html += "<div class='row' style='justify-content:center'>" + (matchOver ? "<button class='btn' id='reAgain'>" + esc(t("playAgain")) + "</button><button class='btn ghost' id='reSetup'>" + esc(t("toSetup")) + "</button>" : "<button class='btn' id='reNext' data-key='enter'>" + esc(t("reNext")) + "</button>") + revBtn + "<button class='btn ghost' id='reHist'>" + esc(t("history")) + "</button></div>";
+    }
+    if (special !== "guided"){ const q = roundQuip(s); if (q) html += "<p class='tiny' style='margin:.6rem 0 0'>" + esc(nameOf(q.seat)) + ": " + esc(q.text) + "</p>"; }
     box.innerHTML = html;
-    $("reHist").addEventListener("click", showHistory);
+    if ($("reHist")) $("reHist").addEventListener("click", showHistory);
     if (dealtHands) $("reRev").addEventListener("click", () => showReview(dealtHands, s));
     const br = $("reBottom");
     const buried = R() ? R().buried : [];
     buried.forEach((c, i) => { const el = cardEl(c, { plain:true, w:40 }); el.classList.add("flip"); el.style.animationDelay = (i * 0.06) + "s"; br.appendChild(el); });
     ov.classList.remove("hidden");
-    if (ht == null) jingleFlat(); else if ((matchOver ? G.M.winner : s.upTeam) === ht) jingleUp(); else jingleDown();
+    if (ht == null) jingleFlat(); else if ((matchOver && !special ? G.M.winner : s.upTeam) === ht) jingleUp(); else jingleDown();
     // confetti when your team beats A (pass-and-play with people on both teams: for the winners)
-    if (matchOver && (ht == null || G.M.winner === ht)) confetti();
+    if (matchOver && !special && (ht == null || G.M.winner === ht)) confetti();
     if (G.guest){
       if (matchOver){ stopMusic(); $("reSetup").addEventListener("click", () => { ov.classList.add("hidden"); toSetup(); resolve(); }); }
       else $("reNext").addEventListener("click", () => { ov.classList.add("hidden"); resolve(); });
     } else if (matchOver){
       stopMusic(); clearMatchSave();
-      $("reAgain").addEventListener("click", () => { ov.classList.add("hidden"); const players = G.M.players, sl = G.M.startLevel; beginMatch(newMatch(players, null, sl), []); resolve(); });
+      if ($("reAgain")) $("reAgain").addEventListener("click", () => { ov.classList.add("hidden"); const players = G.M.players, sl = G.M.startLevel, one = G.M.oneRound; const M2 = newMatch(players, null, sl); if (one) M2.oneRound = true; beginMatch(M2, []); resolve(); });
+      if ($("reGoPlay")) $("reGoPlay").addEventListener("click", () => { ov.classList.add("hidden"); startSolo(); resolve(); });
       $("reSetup").addEventListener("click", () => { ov.classList.add("hidden"); toSetup(); resolve(); });
     } else $("reNext").addEventListener("click", () => { ov.classList.add("hidden"); if (run === G.run) resolve(); });
   });
+}
+/* the end card for a one-round game, and the "what happened" card after the
+   guided first hand. the round's winner is the side of the 80-point line the
+   attackers finished on (s.upTeam); no levels, no match winner. */
+function specialEndHtml(kind, s, ht, dealtHands){
+  const atkWon = s.oppPts >= 80, mineAtk = ht != null && ht !== s.declTeam, won = ht != null && s.upTeam === ht;
+  const kittyWon = s.lastWinner % 2 !== s.declTeam;
+  const revBtn = dealtHands ? "<button class='btn ghost' id='reRev'>" + esc(t("revBtn")) + "</button>" : "";
+  const setupBtn = "<button class='btn ghost' id='reSetup'>" + esc(t("toSetup")) + "</button>";
+  if (kind === "guided")
+    return "<h2>" + esc(t("goTitle")) + "</h2><p>" + esc(t(won ? "goWon" : "goLost")) + "</p>" +
+      "<div class='restats'><div>" + esc(t("goHost", { n:nameOf(s.declarer), s:suitName(s.trump) })) + "</div><div>" + esc(t(mineAtk ? "goRoleAtk" : "goRoleDef")) + "</div><div>" +
+      esc(t(atkWon ? "goScoreHit" : "goScoreMiss", { p:s.oppPts, d:s.d })) + "</div><div>" + esc(t(kittyWon ? "goKittyWon" : "goKittyKept", { b:s.bottomPts, m:s.mult })) + "</div></div>" +
+      "<div class='bottomrow' id='reBottom'></div><p class='tiny'>" + esc(t("goNext")) + "</p>" +
+      "<div class='row' style='justify-content:center'><button class='btn' id='reGoPlay' data-key='enter'>" + esc(t("goPlay")) + "</button>" + revBtn + setupBtn + "</div>";
+  return "<h2>" + esc(ht == null ? t("orNeutral", { t:teamName(s.upTeam) }) : t(won ? "orWin" : "orLose")) + "</h2>" +
+    "<p>" + esc(t(atkWon ? "orHit" : "orMiss", { p:s.oppPts }) + (ht == null ? "" : " " + t(mineAtk ? "orRoleAtk" : "orRoleDef"))) + "</p>" +
+    "<p style='margin:.2rem 0'>" + esc(t("reBottom")) + " · " + s.bottomPts + "</p><div class='bottomrow' id='reBottom'></div>" +
+    (s.bottomAward ? "<div><span class='stamp'>" + esc(t("reMult", { m:s.mult })) + "</span></div>" : "") +
+    "<div class='restats'><div>" + esc(t("reDef")) + ": <span class='big'>" + s.oppPts + "</span> / 80</div><div class='tiny'>" + esc(t("reLastBy", { n:nameOf(s.lastWinner) })) + "</div></div>" +
+    "<p class='tiny'>" + esc(t("orNote")) + "</p>" +
+    "<div class='row' style='justify-content:center'><button class='btn' id='reAgain' data-key='enter'>" + esc(t("orAgain")) + "</button>" + revBtn + setupBtn + "</div>";
 }
 /* ---------- round review (Nov 21) ----------
    highlights (the 3 most relevant awards, each tied to its trick, plus
@@ -3927,7 +4094,8 @@ function wireStatic(){
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); else stopMusic(); });
   window.addEventListener("pageshow", wakeAudio);
   document.addEventListener("pointerdown", () => { if (actx && actx.state !== "running") wakeAudio(); }, true);
-  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); openTut(0); });
+  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); startGuided(); });
+  $("glossBtnGame").addEventListener("click", () => openTips("gloss"));
   $("tutPromptNo").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); });
   window.addEventListener("resize", () => { applySizing(); if (G.M) renderAll(); });
   // embedded frames can resize without a window resize event
@@ -4156,7 +4324,13 @@ function tut8(b){
   P(b, L("In a game: tap <b>suggest</b> any time for a legal play (it tells you why), and <b>last trick</b> to check what just fell. Tap the table to speed up the computers. <b>Tips</b> has strategy for when you want to get better.", "游戏中：随时点<b>提示</b>获得一个合法出法（会告诉你原因），点<b>上一轮</b>查看刚出的牌。点桌面可以让电脑加速。想提高就看<b>技巧</b>。"));
   P(b, L("Keyboard: <b>Enter</b> play · <b>S</b> suggest · <b>C</b> clear · <b>L</b> last trick · <b>F</b> fast-forward · <b>Esc</b> close.", "键盘：<b>回车</b>出牌 · <b>S</b>提示 · <b>C</b>清除 · <b>L</b>上一轮 · <b>F</b>快进 · <b>Esc</b>关闭。"));
   const again = document.createElement("button"); again.className = "btn ghost small"; again.textContent = L("↺ restart tutorial", "↺ 重新开始教程");
-  again.addEventListener("click", () => openTut(0)); b.appendChild(again);
+  again.addEventListener("click", () => openTut(0));
+  if (!G.M){   // not while a game is on the table behind the tutorial
+    P(b, t("tutGuided"));
+    const gh = document.createElement("button"); gh.className = "btn small"; gh.id = "tutGuidedBtn"; gh.style.marginRight = ".5rem"; gh.textContent = "▶ " + t("guidedBtn");
+    gh.addEventListener("click", startGuided); b.appendChild(gh);
+  }
+  b.appendChild(again);
 }
 function wireTut(){
   $("tutClose").addEventListener("click", closeTut);
@@ -4186,7 +4360,7 @@ const TIPS = [
     ["Host team with lots of trump: pull trump by leading it, so the attackers have nothing left to kill your side suits with.", "庄家方主多就调主，把闲家的主逼光，副牌就安全了。"],
     ["Lead a suit your partner is out of: they can trump it and take the trick.", "出搭档缺的那门，让搭档毙牌。"],
     ["Return your partner's suit: if they led a suit, they're probably strong in it, so lead it back when you get the lead.", "回搭档的牌：搭档出过的花色多半是他的强门，轮到你出时回给他。"],
-    ["If an opponent and your partner are both out of a suit, lead it low: the opponent has to spend a trump, and your partner can overtrump.", "如果对手和搭档都缺同一门，出这门小牌：对手得用主毙，搭档可以盖毙。"],
+    ["If an opponent and your partner are both out of a suit, lead it low: the opponent has to spend a trump, and your partner can beat it with a higher trump.", "如果对手和搭档都缺同一门，出这门小牌：对手得用主毙，搭档可以盖毙。"],
     ["钓主: when your partner is clearly strong in trump (they called it or have shown jokers), a small trump lets them win with a big one and makes the other team spend trump. Don't do it on a hunch: with an ordinary partner it usually costs you.", "钓主：搭档主明显多（他亮的主，或者出过王）时，出小主让他用大主拿下，同时逼对方出主。没把握别钓：搭档主一般时，通常会亏。"],
     ["Don't lead a suit an opponent is out of — they'll kill it with trump.", "别出对手缺的那门，他们会毙。"],
     ["A throw only works when every part is the top one left. Count before you throw; a failed throw shows your hand and plays only its smallest part.", "甩牌要每一部分都是剩下最大的才行。甩之前先记牌；甩失败会暴露手牌，只能出最小那部分。"],
@@ -4219,12 +4393,33 @@ const TIPS = [
   ]},
 ];
 function tipsOpen(){ return !$("tipsOv").classList.contains("hidden"); }
-function openTips(){
-  $("tipsTitle").textContent = t("tipsTitle");
+/* the table's words, in one place. English first with the 中文 beside it (and
+   the other way round in 中文), so either name can be looked up. */
+const GLOSS = [
+  ["trump", "主", "the strongest group of cards this round: both jokers, every level card, and the whole trump suit. any trump beats any card of a side suit.", "这一局最大的一组牌：大小王、所有级牌，再加主花色整门。主牌比任何副牌都大。"],
+  ["level card", "级牌", "the rank the trump host's team is playing, 2 at the start. all eight cards of that rank are trump.", "庄家那队正在打的点数，开局是2。这个点数的八张牌都是主。"],
+  ["declare", "亮主", "show a level card during the deal to make its suit trump.", "发牌时亮出一张级牌，它的花色就成为主。"],
+  ["overtrump", "反主", "beat a declaration with a stronger pair (a pair of level cards, then small jokers, then big jokers) and change trump. it only ever means this: beating a trump inside a trick is just a higher trump.", "用更大的对子（一对级牌，再往上是一对小王、一对大王）压过别人亮的主，把主换掉。"],
+  ["trump host", "庄家", "the player who takes the kitty and leads first. the host's team defends, and its level is this round's level card.", "拿底牌并第一个出牌的人。庄家那队是守方，他们的级就是这一局的级牌。"],
+  ["kitty", "底牌", "the 8 cards left over after the deal. the trump host picks them up, then buries 8 cards face down. if the attackers win the last trick, the points buried there go to them, multiplied.", "发完牌剩下的8张。庄家拿起来，再扣8张回去。闲家赢了最后一轮，扣在底牌里的分翻倍归闲家。"],
+  ["attackers and defenders", "闲家和庄家方", "the trump host's team defends. the other team attacks: it needs 80 of the 200 points (5s, 10s and kings) to take over as host.", "庄家那队是庄家方，守。另一队是闲家，攻：要在200分（5、10、K）里抢到80分才能上台坐庄。"],
+  ["chain", "拖拉机", "two or more pairs next to each other in rank, in one suit, such as 7 7 8 8. if a chain is led and you hold one in that suit, you must play it.", "同一门里点数相连的两对或更多对，比如7788。别人出拖拉机，你这门有拖拉机就必须跟。"],
+  ["throw", "甩牌", "leading several top cards of one suit at once. every part has to be unbeatable; if one is not, only the smallest beatable part is played.", "一次出同一门的几张大牌。每一部分都必须没人管得住，否则只能出能被管住的最小那部分。"],
+  ["killing the hand", "毙牌", "winning a side-suit trick with trump when you hold none of the suit led. the trump has to match the lead's shape: a pair to beat a pair.", "手里没有首出的那门时，用主牌赢下这一轮。牌型要对上：对子要用一对主来毙。"],
+];
+let tipsMode = "tips";
+function openTips(mode){
+  tipsMode = mode === "gloss" ? "gloss" : "tips";
+  $("tipsTitle").textContent = t(tipsMode === "gloss" ? "glossary" : "tipsTitle");
   $("tipsClose").textContent = t("tutClose");
   const i = LANG === "zh" ? 1 : 0;
-  $("tipsBody").innerHTML = TIPS.map(sec => "<h3>" + esc(sec.h[i]) + "</h3><ul>" + sec.items.map(x => "<li>" + esc(x[i]) + "</li>").join("") + "</ul>").join("") +
+  const swap = '<p style="margin:0 0 .6rem"><button class="btn ghost small" id="tipsSwap">' + esc(t(tipsMode === "gloss" ? "glossBack" : "glossary")) + "</button></p>";
+  if (tipsMode === "gloss") $("tipsBody").innerHTML = swap + "<ul>" + GLOSS.map(g => "<li><b>" + esc(i ? g[1] + "（" + g[0] + "）" : g[0] + " " + g[1]) + "</b><br>" + esc(g[2 + i]) + "</li>").join("") + "</ul>" +
     '<p class="tiny">' + esc(t("tutPause")) + "</p>";
+  else $("tipsBody").innerHTML = swap + TIPS.map(sec => "<h3>" + esc(sec.h[i]) + "</h3><ul>" + sec.items.map(x => "<li>" + esc(x[i]) + "</li>").join("") + "</ul>").join("") +
+    '<p class="tiny">' + esc(t("tutPause")) + "</p>";
+  $("tipsSwap").addEventListener("click", () => openTips(tipsMode === "gloss" ? "tips" : "gloss"));
+  $("tipsBody").scrollTop = 0;
   $("tipsOv").classList.remove("hidden");
 }
 function closeTips(){ $("tipsOv").classList.add("hidden"); }
@@ -4615,8 +4810,59 @@ const TALK_PHRASES = ["nice", "sorry", "really", "oops", "hmm", "lucky", "hurry"
 const TALK_EMOJI = ["👏", "😂", "😮", "😤", "😭", "🙏", "🔥"];
 const TALK_MS = 3200;
 const TALK = { bubbles:{}, last:0, tm:null, cpuLast:{}, cpuTrick:-1 };
-function talkText(k){ return TALK_EMOJI.includes(k) ? k : t("tk_" + k); }
-function talkValid(k){ return TALK_PHRASES.includes(k) || TALK_EMOJI.includes(k); }
+/* the cast's own lines, by difficulty (the names are CPU_NAMES): a big trick
+   won, their call overtrumped, the kitty captured, the round lost. dry, about
+   their own books, never about the person playing. sent as a key
+   ("v.<difficulty>.<event>.<n>") so every screen says it in its own language. */
+const VOICE = {
+  easy:{
+    big:[["booked.", "入账。"], ["points received.", "分已收到。"], ["that one reconciles.", "这笔对上了。"]],
+    anti:[["restated already.", "这就重述了。"], ["noted. adjusting.", "收到，调整中。"], ["my call was a draft.", "我那是草稿。"]],
+    kitty:[["kitty: written off.", "底牌：核销了。"], ["that was off the books.", "那笔在账外。"], ["an unrecorded liability.", "未入账负债。"]],
+    lost:[["a loss. I'll accrue it.", "亏了，先计提。"], ["closing the books.", "结账了。"], ["carried forward.", "结转下期。"]],
+  },
+  medium:{
+    big:[["debits equal credits.", "借贷相等。"], ["material.", "金额重大。"], ["recognized as revenue.", "确认收入。"]],
+    anti:[["a change in estimate.", "会计估计变更。"], ["prior call: superseded.", "前主：已被取代。"], ["I'll disclose that.", "这个我会披露。"]],
+    kitty:[["the kitty is impaired.", "底牌减值了。"], ["a contingent loss.", "或有损失。"], ["see note 8: the kitty.", "见附注八：底牌。"]],
+    lost:[["a qualified opinion.", "保留意见。"], ["going concern: in doubt.", "持续经营存疑。"], ["we restate next round.", "下局重述。"]],
+  },
+  hard:{
+    big:[["as the model predicted.", "模型早有预测。"], ["statistically earned.", "统计上应得。"], ["within tolerance.", "在容差之内。"]],
+    anti:[["an outlier. noted.", "异常值，已记录。"], ["hypothesis rejected.", "假设被拒绝了。"], ["revising my priors.", "修正先验。"]],
+    kitty:[["sampling error.", "抽样误差。"], ["a control gap.", "内控缺口。"], ["variance: unfavorable.", "不利差异。"]],
+    lost:[["peer review was harsh.", "同行评审很严。"], ["results not replicated.", "结果没能复现。"], ["footnote: we lost.", "脚注：输了。"]],
+  },
+  veryhard:{
+    big:[["thesis: mine.", "正题：归我。"], ["the ledger wills it.", "这是账本的意志。"], ["synthesis, with points.", "合题，带分。"]],
+    anti:[["antithesis arrives.", "反题来了。"], ["negated. how fitting.", "被否定了，合理。"], ["history audits us all.", "历史审计一切。"]],
+    kitty:[["the kitty is sublated.", "底牌被扬弃了。"], ["an absolute write-off.", "绝对核销。"], ["spirit left the kitty.", "精神离开了底牌。"]],
+    lost:[["the owl files at dusk.", "猫头鹰黄昏才报账。"], ["a necessary loss.", "必然的亏损。"], ["next round: synthesis.", "下局再合题。"]],
+  },
+};
+function voiceKey(diff, ev){ const a = VOICE[diff] && VOICE[diff][ev]; return a ? "v." + diff + "." + ev + "." + Math.floor(Math.random() * a.length) : null; }
+function voiceLine(k){ const m = typeof k === "string" ? /^v\.(\w+)\.(\w+)\.(\d+)$/.exec(k) : null; const row = m && VOICE[m[1]] && VOICE[m[1]][m[2]] && VOICE[m[1]][m[2]][+m[3]]; return row ? row[LANG === "zh" ? 1 : 0] : null; }
+function talkText(k){ return voiceLine(k) || (TALK_EMOJI.includes(k) ? k : t("tk_" + k)); }
+function talkValid(k){ return TALK_PHRASES.includes(k) || TALK_EMOJI.includes(k) || !!voiceLine(k); }
+/* a computer whose call was just overtrumped by the other team */
+function cpuVoiceAnti(r, by){
+  if (G.guest || !G.M || !r) return;
+  const prev = r.antis.length >= 2 ? r.antis[r.antis.length - 2].seat : r.reveal && !(r.forced && r.forced.flip) ? r.reveal.seat : null;
+  if (prev == null || prev % 2 === by % 2 || G.M.players[prev].type !== "cpu" || Math.random() > 0.7) return;
+  const k = voiceKey(G.M.players[prev].diff, "anti"); if (k) cpuSay(prev, k, 900);
+}
+/* one line under the round-end card (solo): the kitty was captured, or a
+   computer's team lost the round. not every round. */
+function roundQuip(s){
+  if (!S.talk || G.online || !G.M || Math.random() > 0.6) return null;
+  const cpu = (x) => G.M.players[x].type === "cpu";
+  const kitty = s.lastWinner % 2 !== s.declTeam && s.bottomAward > 0;
+  const team = kitty ? s.declTeam : 1 - s.upTeam;
+  const seat = [team, team + 2].filter(cpu)[0];
+  if (seat == null) return null;
+  const k = voiceKey(G.M.players[seat].diff, kitty ? "kitty" : "lost"), text = k && voiceLine(k);
+  return text ? { seat, text } : null;
+}
 
 /* show a bubble (everyone's screen calls this for every message) */
 function showTalk(seat, k){
@@ -4657,7 +4903,7 @@ function talkBroadcast(seat, k, exceptPid){
   if (msgs.length) netSend(msgs);
 }
 function cpuSay(seat, k, delay){
-  if (!G.M || G.M.players[seat].type !== "cpu" || G.guest) return;
+  if (!G.M || G.M.players[seat].type !== "cpu" || G.guest || !S.talk) return;
   const now = Date.now();
   if (now - (TALK.cpuLast[seat] || 0) < 9000) return;   // computers don't chatter
   TALK.cpuLast[seat] = now;
@@ -4674,6 +4920,11 @@ function cpuTalkTrick(r, d, killed){
   const cpu = (s) => G.M.players[s].type === "cpu";
   let said = false;
   const go = (s, k, p) => { if (!said && cpu(s) && Math.random() < p){ cpuSay(s, k, 700); said = true; TALK.cpuTrick = t0; } };
+  // the winner's own line for a big trick: at most one every few tricks
+  if (pts >= 20 && cpu(w) && S.talk && t0 - (TALK.voiceAt == null ? -9 : TALK.voiceAt) >= 3 && Math.random() < 0.6){
+    const k = voiceKey(G.M.players[w].diff, "big");
+    if (k){ cpuSay(w, k, 700); said = true; TALK.cpuTrick = t0; TALK.voiceAt = t0; }
+  }
   if (pts >= 20) go(partner, pick(["nice", "👏", "🔥"]), 0.45);
   if (pts >= 20 && killed) go(w, pick(["lucky", "🔥", "😤"]), 0.35);
   if (pts >= 25){ const loser = [(w + 1) % 4, (w + 3) % 4].find(cpu); if (loser != null) go(loser, pick(["😮", "😤", "😭", "hmm"]), 0.3); }
@@ -4880,13 +5131,15 @@ window.SHELL_CFG = {
   play:() => { document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
   playSub:{ en:"you + 3 computers", zh:"你 + 三台电脑" },
   daily:"#chDaily", resume:"#chResume", online:"#chOnline", learn:"#tutBtnSetup",
-  first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },
+  first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },   // first visit: "start here" is the guided first hand; "how to play" is still the tutorial
   dailyDone:() => !!dailyLoad().results[todayStr()],
   hero:() => [backEl(), cardEl(CARDS.find(c => c.s === "S" && c.r === 14), { w:88, ctx:{} }), cardEl(CARDS.find(c => c.s === "H" && c.r === 2), { w:88, ctx:{} })].map((e, i) => { if (!i) e.style.setProperty("--w", "88px"); return e; }),
   ladder:{
     rungs:["easy", "medium", "hard", "veryhard"].map((d) => ({ d, name:() => CPU_NAMES[d] })),
-    start:(d) => { S.cpuDiff[1] = d; S.cpuDiff[3] = d; saveSettings(); document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
-    result:() => G.online || !G.M || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
+    start:(d) => { S.cpuDiff[1] = d; S.cpuDiff[3] = d; saveSettings(); document.getElementById("chSolo").click(); G.ladderStart = true; document.getElementById("goBtn").click(); G.ladderStart = false; },
+    // a rung is beaten by winning a match (M.winner, set only at A). a one-round game and the
+    // guided first hand finish with M.over and no winner, so they never credit or cost a rung
+    result:() => G.online || !G.M || G.M.guided || G.M.oneRound || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
   },
   stats:() => [[{ en:"daily streak", zh:"每日连续" }, dailyStreak()]],
   guard:() => !!G.online,          // solo matches are saved every trick; a live room is worth a warning
@@ -4901,7 +5154,24 @@ window.SHELL_CFG = {
     return best ? { x:best.left + best.width / 2 - r.width / 2, y:best.top, w:r.width, h:r.height } : null;
   },
   swipe:{ cards:"#hand .card", play:(c) => { if (!c.classList.contains("sel")) c.click(); const go = document.querySelector("#actions .btn.good:not(:disabled)"); if (go) go.click(); } },
-  topbar:".topbar", closeOn:"#tutBtnGame,#tipsBtnGame",
+  topbar:".topbar", closeOn:"#tutBtnGame,#tipsBtnGame,#glossBtnGame",
+  // the points race and the team levels pop when they change
+  score:"#infobar .racelbl span:first-child, #scorebar .teamchip .tl",
+  // faces: a trick's winner looks pleased, and the other side less so when points went with it;
+  // an overtrump pleases whoever made it; a captured kitty splits the table. no lines here:
+  // the computers' words are the game's own table talk
+  react:(line) => {
+    if (!G.M || !G.log.length) return null;
+    const e = G.log.slice(0, 12).find((x) => t(x.key, resolveParams(x.p)).trim() === line); if (!e) return null;
+    const out = [], face = (seat, mood) => out.push({ name:nameOf(seat), mood, say:"" });
+    if (e.key === "lgTrick" || e.key === "lgKill"){
+      const tr = G.lastTrick; if (!tr) return null;
+      face(tr.winner, "happy");
+      if (tr.pts >= 10){ face((tr.winner + 1) % 4, "sad"); face((tr.winner + 3) % 4, "sad"); }
+    } else if (e.key === "lgAnti" && e.p.n && e.p.n.seat != null) face(e.p.n.seat, "happy");
+    else if (e.key === "lgBottom"){ const r = R(); if (r && r.declTeam != null) for (let s = 0; s < 4; s++) face(s, s % 2 === r.declTeam ? "sad" : "happy"); }
+    return out;
+  },
   log:"#logPanel", logList:"#log",
   names:"#felt .seatlbl .nm", end:"#roundOv",
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
