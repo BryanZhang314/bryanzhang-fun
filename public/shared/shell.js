@@ -387,7 +387,7 @@ function drawTitle(){
     }
   }
   if (s.daily){
-    const d = big("sh-daily", s.dailyT[0], s.dailyT[1], () => { dropPending(); tap(s.daily); });
+    const d = big("sh-daily", s.dailyT[0], s.dailyT[1], () => { dropPending(); setMode("options"); tap(s.daily); });   // leave the title first: a daily that opens as a sheet (Sheng Ji, Mahjong) would otherwise open underneath it
     d.insertAdjacentHTML("afterbegin", ic("cal"));
     if (s.done != null) d.insertAdjacentHTML("beforeend", '<i class="sh-pill' + (s.done ? " done" : "") + '">' + esc(w(s.done ? "done" : "isNew")) + "</i>");
     if (s.done) d.insertAdjacentHTML("beforeend", '<small class="sh-nextin">' + esc(untilNext()) + "</small>");
