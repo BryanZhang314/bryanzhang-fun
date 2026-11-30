@@ -234,6 +234,8 @@ body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;fo
 #glGames{flex-wrap:wrap;margin-bottom:.4rem;}
 .glk{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;}
 #learnOv{z-index:55;}
+#settingsOv{z-index:940;}   /* over the in-game menu, which stays up (and the table stays held) behind it */
+#settingsBox .panel{border:0;padding:0;background:none;}
 .tips{margin:.2rem 0 .4rem;padding-left:1.1rem;} .tips li{font-size:.9rem;font-weight:500;line-height:1.4;margin:.3rem 0;}
 
 /* table talk */
@@ -318,7 +320,7 @@ p.coach{display:block;margin:.5rem 0;}
     <div id="setupBody"></div>
   </div></section>
   <section id="game" class="hidden">
-    <div class="topbar"><span class="logo" id="logoTxt"></span><div class="tools"><button class="btn ghost small" id="helpBtn">?</button><button class="btn ghost small" id="glossBtn2">番</button><button class="btn ghost small" id="musicBtn"></button><button class="btn ghost small" id="soundBtn"></button><button class="btn ghost small" id="voiceBtn">碰</button><button class="btn ghost small" id="textBtn"></button><button class="btn ghost small" id="cueBtn"></button><button class="btn ghost small" id="tableBtn"></button><button class="btn ghost small" id="themeBtn"></button><button class="btn ghost small" id="langBtn"></button><button class="btn ghost small" id="quitBtn"></button></div></div>
+    <div class="topbar"><span class="logo" id="logoTxt"></span><div class="tools"><button class="btn ghost small" id="helpBtn">?</button><button class="btn ghost small" id="glossBtn2">番</button><button class="btn ghost small" id="setBtn">⚙</button><button class="btn ghost small" id="quitBtn"></button></div></div>
     <div class="table" id="table">
       <div class="seat p2" id="seat2"></div>
       <div class="mid">
@@ -342,6 +344,7 @@ p.coach{display:block;margin:.5rem 0;}
   </section>
   <div class="overlay hidden" id="endOv"><div class="box" id="endBox"></div></div>
   <div class="overlay hidden" id="learnOv"><div class="box learn" id="learnBox"></div></div>
+  <div class="overlay hidden" id="settingsOv"><div class="box" id="settingsBox" role="dialog" aria-modal="true" aria-labelledby="settingsTtl"></div></div>
 </div>
 <script>
 /* ================= RIICHI MAHJONG: RULES =================
@@ -2479,6 +2482,10 @@ const STR = {
   easy:["easy", "简单"], medium:["medium", "中等"], hard:["hard", "困难"], veryhard:["very hard", "很难"],
   lenEast:["東 only (short)", "東风战（短）"], lenSouth:["東 + 南 (full)", "東南战（完整）"], lenAll:["東南西北 (long)", "四风战（长）"],
   colPts:["points", "点数"], colGame:["game", "本场"], colTotal:["total · {n} games", "累计 · {n}场"],
+  stSetup:["set up game", "设置对局"], stMulti:["multiplayer", "多人联机"], stSettings:["settings", "设置"], stLang:["language", "语言"],
+  stSaved:["a {g} match is saved. starting a new one replaces it.", "有一局{g}存着。新开一局会替换它。"],
+  lenS_east:["東", "東风战"], lenS_south:["東+南", "東南战"], lenS_all:["東南西北", "四风战"],
+  qsSaved:["tap again: the saved {g} match is replaced", "再点一次：存着的{g}对局会被替换"], qsRoom:["tap again: this leaves room {c}", "再点一次：会离开房间 {c}"], qsRoomSub:["back to the room", "回到房间"],
   start:["start", "开始"], back:["back", "返回"], quit:["quit", "退出"], lang:["中文", "English"],
   onTitle:["Play with friends", "和朋友一起玩"], onBlurb:["One person hosts and shares the room code. Computers take any empty seats.", "一个人开房间，把房间号发给朋友。空位由电脑补上。"],
   onHost:["host a room", "开房间"], onOr:["or", "或"], onCode:["code", "房间号"], onJoin:["join", "加入"], onRoom:["Room {c}", "房间 {c}"],
@@ -4955,7 +4962,12 @@ function voiceRowSync(){
   row.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", !!b.dataset.v === voiceOn()));
   if (note) note.textContent = t(voiceFind() ? "vcNote" : "vcNone");
 }   // very hard was dropped (Bryan, Nov 28): it never beat hard
-function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(S)); } catch(e){} }
+/* the set-up screen edits S as it always did, but until "start" what is kept on the device is the setup last
+   played (G.setupSnap, taken when the screen opens), so looking around there never changes what quick start deals */
+function saveSettings(){ try { localStorage.setItem(SAVE_S, JSON.stringify(G.setupSnap ? Object.assign({}, S, G.setupSnap) : S)); } catch(e){} }
+const MATCH_KEYS = ["game", "diff", "length", "house"];
+function setupSnapTake(){ G.setupSnap = NET.role ? null : JSON.parse(JSON.stringify(Object.fromEntries(MATCH_KEYS.map(k => [k, S[k]])))); }
+function setupSnapDrop(back){ if (G.setupSnap && back) Object.assign(S, G.setupSnap); G.setupSnap = null; saveSettings(); }
 /* a match is saved when each hand is dealt, as it stood before the deal, with the seed the wall was shuffled from.
    the hand loop keeps its place in local variables, so a hand can't be picked up in the middle; a refresh (or quit
    and resume) instead deals the same hand again from the same wall, with the points as they were when it began.
@@ -5036,7 +5048,7 @@ function ladderRungs(){
 function ladderStart(d){
   const at = String(d).split(":"), g = at.length > 1 ? at[0] : S.game, lv = at[at.length - 1];
   if (GAMES.includes(g)) S.game = g; if (ENGINE[lv] && lv !== "veryhard") S.diff = lv;
-  G.inviteOff = true; saveSettings(); renderSetup(); document.getElementById("goBtn").click();
+  G.inviteOff = true; G.view = "setup"; setupSnapDrop(false); startMatch(null);
 }
 /* progress saved before the rungs were per game ("easy", "medium", "hard") goes to the game in the saved
    settings, which is the one last played (riichi when there is none). runs before the shell reads its store. */
@@ -5053,8 +5065,11 @@ const menuHeld = async () => { while ((window.SH_PAUSED && document.body.classLi
 function renderSetup(){
   { const ae = document.activeElement; G.nameFocus = ae && ae.id === "lobbyName" ? [ae.selectionStart, ae.selectionEnd] : null; }   // typing a name in the lobby survives the redraw
   $("setup").classList.remove("hidden"); $("game").classList.add("hidden"); $("endOv").classList.add("hidden");
-  $("setupTitle").textContent = S.game === "riichi" ? t("title") : "麻将 · " + t("g_" + S.game); $("setupTag").textContent = t(S.game === "riichi" ? "tagline" : "tagline_" + S.game) + (NET.role !== "guest" && houseLine(S.game, S.house) ? " " + t("hsLog", { l:houseLine(S.game, S.house) }) + t("hsStop") : "");
-  const b = $("setupBody"); b.innerHTML = "";
+  const lobby = (G.setupStep === "hostLobby" && NET.role === "host") || (G.setupStep === "guestLobby" && NET.role === "guest"), invite = !lobby && roomFromUrl() && !G.inviteOff;
+  const view = lobby ? "lobby" : invite ? "multi" : VIEWS.includes(G.view) ? G.view : "setup";
+  $("setupTitle").textContent = view === "lobby" ? (S.game === "riichi" ? t("title") : "麻将 · " + t("g_" + S.game)) : t(view === "multi" ? "stMulti" : view === "settings" ? "stSettings" : "stSetup");
+  $("setupTag").textContent = view === "lobby" || view === "setup" ? t(S.game === "riichi" ? "tagline" : "tagline_" + S.game) + (NET.role !== "guest" && houseLine(S.game, S.house) ? " " + t("hsLog", { l:houseLine(S.game, S.house) }) + t("hsStop") : "") : "";
+  const b = $("setupBody"); b.innerHTML = ""; b.dataset.view = view;
   if (G.setupStep === "hostLobby" && NET.role === "host") return renderHostLobby(b);
   if (G.setupStep === "guestLobby" && NET.role === "guest") return renderGuestLobby(b);
   G.setupStep = null;
@@ -5070,10 +5085,19 @@ function renderSetup(){
     $("nameIn").addEventListener("input", (e) => { S.name = e.target.value.trim(); saveSettings(); });
     const joinI = () => { G.setupMsg = ""; $("joinBtn").disabled = true; (sidI && sidI.code === inv ? joinRoom(inv, sidI).catch(() => { netForget(); return joinRoom(inv); }) : joinRoom(inv)).catch(failI); };
     $("joinBtn").addEventListener("click", joinI); $("nameIn").addEventListener("keydown", (e) => { if (e.key === "Enter") joinI(); });
-    $("soloBtn").addEventListener("click", () => { G.inviteOff = true; G.setupMsg = ""; renderSetup(); });
+    $("soloBtn").addEventListener("click", () => { G.inviteOff = true; G.setupMsg = ""; G.view = "setup"; renderSetup(); try { if (window.SHELL && typeof SHELL.title === "function") SHELL.title(); } catch(e){} });
     $("langBtn2").addEventListener("click", toggleLang);
     return;
   }
+  if (view === "multi") return renderMulti(b);
+  if (view === "settings") return renderSettingsView(b);
+  renderMatchSetup(b);
+}
+const VIEWS = ["setup", "multi", "settings"];
+/* after a redraw, the keyboard goes back to the control that was just used */
+function refocus(root, sel){ const e = sel && root.querySelector(sel); if (e) try { e.focus({ preventScroll:true }); } catch(x){} }
+/* set up game: only what the match is. which mahjong, how good the computers are, how long, its house rules, start */
+function renderMatchSetup(b){
   const saved = loadMatch(S.game);                                  // only the save of the game picked below
   const ch = document.createElement("div"); ch.className = "choices";
   if (saved){
@@ -5082,55 +5106,87 @@ function renderSetup(){
     r.innerHTML = esc(t(saved.net ? "onResumeV" : "resumeV", { g:t("g_" + S.game), r:roundLabel(saved.handNo, S.game) })) + "<span>" + esc(t("resumeSub2", { p:saved.scores[0] })) + (saved.net ? " · " + esc(t("onRoom", { c:saved.net.code })) : "") + "</span>";
     r.addEventListener("click", () => saved.net ? resumeOnline(saved) : startMatch(saved)); ch.appendChild(r);
   }
+  if (saved) b.appendChild(ch);
+  const p = document.createElement("div"); p.className = "panel";
+  const seg = (key, opts) => '<div class="seg" data-key="' + key + '">' + opts.map(([v, l]) => '<button data-v="' + v + '"' + (S[key] === v ? ' class="on"' : "") + ">" + esc(t(l)) + "</button>").join("") + "</div>";
+  p.innerHTML = '<div class="row"><span class="lbl">' + esc(t("gameLabel")) + "</span>" + seg("game", GAMES.map(g => [g, "g_" + g])) + "</div>" +
+    whichHtml() +
+    '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
+    '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
+    houseHtml() +
+    (saved ? '<p class="tiny" id="savedNote">' + esc(t("stSaved", { g:t("g_" + S.game) })) + "</p>" : "") +
+    '<div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + "</button></div>";
+  b.appendChild(p);
+  houseWire(p, () => refocus($("setupBody"), ".seg[data-hk] button.on"));
+  p.querySelectorAll(".seg[data-key] button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.key; S[k] = btn.dataset.v; saveSettings(); renderSetup(); refocus($("setupBody"), '.seg[data-key="' + k + '"] button.on'); }));
+  $("gameHint").addEventListener("toggle", () => { G.whichOpen = $("gameHint").open; });
+  p.querySelectorAll(".whichrow").forEach(btn => btn.addEventListener("click", () => { S.game = btn.dataset.g; saveSettings(); renderSetup(); refocus($("setupBody"), ".whichrow.on"); }));
+  $("goBtn").addEventListener("click", () => { setupSnapDrop(false); startMatch(null); });      // starting from here is the new "last setup"
+}
+/* multiplayer: your name, host a room, or join one with its code. a room you can go back to is offered first */
+function renderMulti(b){
+  const ch = document.createElement("div"); ch.className = "choices";
+  for (const [rule, saved] of Object.entries(loadMatches())){ if (!saved || !saved.net || !Array.isArray(saved.players) || !GAMES.includes(rule)) continue;
+    const r = document.createElement("button"); r.className = "choice resume"; r.id = "chRoom_" + rule;
+    r.innerHTML = esc(t("onResumeV", { g:t("g_" + rule), r:roundLabel(saved.handNo, rule) })) + "<span>" + esc(t("resumeSub2", { p:saved.scores[0] })) + " · " + esc(t("onRoom", { c:saved.net.code })) + "</span>";
+    r.addEventListener("click", () => resumeOnline(saved)); ch.appendChild(r); }
   const sid = netSavedId();
   if (sid){
     const r = document.createElement("button"); r.className = "choice resume"; r.id = "chRejoin";
     r.innerHTML = esc(t("onRejoin", { c:sid.code })) + "<span>" + esc(t("onRejoinSub")) + "</span>";
     r.addEventListener("click", () => joinRoom(sid.code, sid).catch((e) => { netForget(); G.setupMsg = t(e && e.kicked ? "onKicked" : "onNoRoom"); renderSetup(); })); ch.appendChild(r);
   }
-  { const r = document.createElement("button"); r.className = "choice"; r.id = "chGuided"; r.innerHTML = esc(t("coCard") + " · " + t("g_" + S.game)) + "<span>" + esc(t("coCardSub")) + "</span>"; r.addEventListener("click", startGuided); ch.appendChild(r); }
-  if (S.game === "riichi"){ const ds = pzLoad(), today = ds.date === pzToday() && ds.ans ? ds.ans : null, r = document.createElement("button"); r.className = "choice"; r.id = "chDaily";
-    r.innerHTML = esc(t("pzTitle")) + "<span>" + esc(today && today.every(Boolean) ? t("pzSubDone", { k:today.filter(a => a.ok).length, n:today.length }) : t("pzSub")) + (pzLive(ds) ? " · " + esc(t("pzStreak", { n:pzLive(ds) })) : "") + "</span>";
-    r.addEventListener("click", openDaily); ch.appendChild(r); }
-  b.appendChild(ch);
-  const p = document.createElement("div"); p.className = "panel";
-  const seg = (key, opts) => '<div class="seg" data-key="' + key + '">' + opts.map(([v, l]) => '<button data-v="' + v + '"' + (S[key] === v ? ' class="on"' : "") + ">" + esc(t(l)) + "</button>").join("") + "</div>";
-  p.innerHTML = '<div class="row"><span class="lbl">' + esc(t("gameLabel")) + "</span>" + seg("game", GAMES.map(g => [g, "g_" + g])) + "</div>" +
-    whichHtml() +
-    '<div class="row"><span class="lbl">' + esc(t("name")) + '</span><input id="nameIn" maxlength="14" value="' + esc(S.name) + '" placeholder="' + esc(t("you")) + '"></div>' +
-    '<div class="row"><span class="lbl">' + esc(t("diff")) + "</span>" + seg("diff", [["easy", "easy"], ["medium", "medium"], ["hard", "hard"]]) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("length")) + "</span>" + seg("length", [["east", "lenEast"], ["south", "lenSouth"], ["all", "lenAll"]]) + "</div>" +
-    houseHtml() +
-    '<div class="row"><span class="lbl">' + esc(t("spLabel")) + "</span>" + seg("speed", [["relaxed", "spRelaxed"], ["normal", "spNormal"], ["fast", "spFast"]]) + "</div>" +
-    [["soundLv", "sdLabel"], ["musicLv", "muLabel"]].map(([k, l]) => '<div class="row"><span class="lbl">' + esc(t(l)) + '</span><div class="seg" data-key="' + k + '">' + [[0, "lvOff"], [1, "lvLow"], [2, "lvFull"]].map(([v, n]) => '<button data-v="' + v + '"' + (S[k] === v ? ' class="on"' : "") + ">" + esc(t(n)) + "</button>").join("") + "</div></div>").join("") +
-    '<div class="row" id="voiceRow"><span class="lbl">' + esc(t("vcLabel")) + '</span><div class="seg" data-key="voice"><button data-v="1"' + (voiceOn() ? ' class="on"' : "") + ">" + esc(t("tkOn")) + '</button><button data-v=""' + (!voiceOn() ? ' class="on"' : "") + ">" + esc(t("tkOff")) + "</button></div></div>" +
-    '<p class="tiny" id="voiceNote">' + esc(t(voiceFind() ? "vcNote" : "vcNone")) + "</p>" +
-    '<div class="row"><span class="lbl">' + esc(t("tkLabel")) + "</span>" + '<div class="seg" data-key="talk"><button data-v="1"' + (S.talk ? ' class="on"' : "") + ">" + esc(t("tkOn")) + '</button><button data-v=""' + (!S.talk ? ' class="on"' : "") + ">" + esc(t("tkOff")) + "</button></div></div>" +
-    '<div class="row"><span class="lbl">' + esc(t("txLabel")) + "</span>" + '<div class="seg" data-key="bigText"><button data-v=""' + (!S.bigText ? ' class="on"' : "") + ">" + esc(t("txNormal")) + '</button><button data-v="1"' + (S.bigText ? ' class="on"' : "") + ">" + esc(t("txLarge")) + "</button></div></div>" +
-    '<div class="row"><span class="lbl">' + esc(t("cuLabel")) + "</span>" + '<div class="seg" data-key="cue"><button data-v=""' + (!S.cue ? ' class="on"' : "") + ">" + esc(t("cuPlain")) + '</button><button data-v="1"' + (S.cue ? ' class="on"' : "") + ">" + esc(t("cuShape")) + "</button></div></div>" +
-    '<div class="row"><span class="lbl">' + esc(t("tbLabel")) + "</span>" + seg("table", TABLES.map(v => [v, TABLE_STR[v]])) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("thLabel")) + '</span><div class="seg" data-key="theme">' + THEMES.map(v => '<button data-v="' + v + '"' + (themeGet() === v ? ' class="on"' : "") + ">" + esc(t("th_" + v)) + "</button>").join("") + "</div></div>" +
-    '<div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="learnBtn">' + esc(t("lnHow")) + '</button><button class="btn ghost" id="glossBtn">' + esc(t("glTitle")) + '</button><button class="btn ghost small" id="langBtn2">' + esc(t("lang")) + "</button></div>";
-  b.appendChild(p);
-  // with friends: one person hosts, the others type the code
-  const o = document.createElement("div"); o.className = "panel online";
-  o.innerHTML = '<div class="ptitle">' + esc(t("onTitle")) + '</div><p class="tiny">' + esc(t("onBlurb")) + '</p><div class="row"><button class="btn" id="hostBtn">' + esc(t("onHost")) + '</button><span class="or">' + esc(t("onOr")) + '</span><input id="codeIn" class="code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="' + esc(t("onCode")) + '" value="' + esc(G.codeDraft || roomFromUrl()) + '"><button class="btn ghost" id="joinBtn">' + esc(t("onJoin")) + "</button></div>";
+  if (ch.firstChild) b.appendChild(ch);
+  // one person hosts, the others type the code
+  const o = document.createElement("div"); o.className = "panel online"; o.id = "multiPanel";
+  o.innerHTML = '<p class="tiny">' + esc(t("onBlurb")) + "</p>" +
+    '<div class="row"><label class="lbl" for="nameIn">' + esc(t("name")) + '</label><input id="nameIn" maxlength="14" autocomplete="off" value="' + esc(S.name) + '" placeholder="' + esc(t("you")) + '"></div>' +
+    '<div class="row"><button class="btn" id="hostBtn">' + esc(t("onHost")) + '</button><span class="or">' + esc(t("onOr")) + '</span><input id="codeIn" class="code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="' + esc(t("onCode")) + '" placeholder="' + esc(t("onCode")) + '" value="' + esc(G.codeDraft || roomFromUrl()) + '"><button class="btn ghost" id="joinBtn">' + esc(t("onJoin")) + "</button></div>";
   b.appendChild(o);
   const fail = (e) => { G.setupMsg = t(e && e.code === "noroom" ? "onNoRoom" : e && e.code === "game" ? "onWrongGame" : e && e.code === "full" ? "onFull" : "onNetErr"); renderSetup(); };
+  $("nameIn").addEventListener("input", (e) => { S.name = e.target.value.trim(); saveSettings(); });
   $("codeIn").addEventListener("input", (e) => { e.target.value = G.codeDraft = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
   $("hostBtn").addEventListener("click", () => { G.setupMsg = ""; $("hostBtn").disabled = true; hostRoom().catch(fail); });
   const join = () => { const c = $("codeIn").value.trim().toUpperCase(); if (c.length !== 4){ $("codeIn").focus(); return; } G.setupMsg = ""; $("joinBtn").disabled = true; joinRoom(c).catch(fail); };
   $("joinBtn").addEventListener("click", join); $("codeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
-  houseWire(p);
-  p.querySelectorAll(".seg[data-key] button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.key; if (k === "theme"){ themeSet(btn.dataset.v); return; } S[k] = k === "talk" || k === "bigText" || k === "cue" || k === "voice" ? !!btn.dataset.v : k === "soundLv" || k === "musicLv" ? +btn.dataset.v : btn.dataset.v; applySound(); saveSettings(); applyLook(); renderSetup();
+}
+/* ---------- settings: how the game sounds and looks, never what is being played ----------
+   one panel, drawn on its own screen (the gear on the title) and in a box over the in-game menu */
+function settingsHtml(){
+  const seg = (key, opts) => '<div class="seg" data-key="' + key + '" role="group" aria-label="' + esc(t(SET_LBL[key])) + '">' + opts.map(([v, l, on]) => '<button data-v="' + v + '" aria-pressed="' + !!on + '"' + (on ? ' class="on"' : "") + (key === "lang" ? ' lang="' + (v === "zh" ? "zh-Hans" : "en") + '"' : "") + ">" + esc(key === "lang" ? l : t(l)) + "</button>").join("") + "</div>";
+  const row = (key, opts, id) => '<div class="row"' + (id ? ' id="' + id + '"' : "") + '><span class="lbl">' + esc(t(SET_LBL[key])) + "</span>" + seg(key, opts) + "</div>";
+  const lv = (k) => [[0, "lvOff", S[k] === 0], [1, "lvLow", S[k] === 1], [2, "lvFull", S[k] === 2]];
+  return row("soundLv", lv("soundLv")) + row("musicLv", lv("musicLv")) +
+    row("voice", [["1", "tkOn", voiceOn()], ["", "tkOff", !voiceOn()]], "voiceRow") + '<p class="tiny" id="voiceNote">' + esc(t(voiceFind() ? "vcNote" : "vcNone")) + "</p>" +
+    row("talk", [["1", "tkOn", !!S.talk], ["", "tkOff", !S.talk]]) +
+    row("speed", [["relaxed", "spRelaxed", S.speed === "relaxed"], ["normal", "spNormal", S.speed === "normal"], ["fast", "spFast", S.speed === "fast"]]) +
+    row("bigText", [["", "txNormal", !S.bigText], ["1", "txLarge", !!S.bigText]]) +
+    row("cue", [["", "cuPlain", !S.cue], ["1", "cuShape", !!S.cue]]) +
+    row("table", TABLES.map(v => [v, TABLE_STR[v], S.table === v])) +
+    row("theme", THEMES.map(v => [v, "th_" + v, themeGet() === v])) +
+    row("lang", [["en", "English", S.lang !== "zh"], ["zh", "中文", S.lang === "zh"]]);
+}
+const SET_LBL = { soundLv:"sdLabel", musicLv:"muLabel", voice:"vcLabel", talk:"tkLabel", speed:"spLabel", bigText:"txLabel", cue:"cuLabel", table:"tbLabel", theme:"thLabel", lang:"stLang" };
+function settingsWire(root, redraw){
+  root.querySelectorAll(".seg[data-key] button").forEach(btn => btn.addEventListener("click", () => { const k = btn.parentNode.dataset.key, v = btn.dataset.v, back = '.seg[data-key="' + k + '"] button.on';
+    if (k === "lang"){ if (S.lang !== v) toggleLang(); refocus(root.isConnected ? root : document, back); return; }
+    if (k === "theme") themeSet(v);
+    else { S[k] = k === "talk" || k === "bigText" || k === "cue" || k === "voice" ? !!v : k === "soundLv" || k === "musicLv" ? +v : v; applySound(); saveSettings(); applyLook(); syncMusic(); }
+    redraw(); refocus(root.isConnected ? root : document, back);
     if (k === "voice" && S.voice) sayCall("peng"); if (k === "soundLv" && S.soundLv) snd("tile"); }));
-  $("gameHint").addEventListener("toggle", () => { G.whichOpen = $("gameHint").open; });
-  p.querySelectorAll(".whichrow").forEach(btn => btn.addEventListener("click", () => { S.game = btn.dataset.g; saveSettings(); renderSetup(); }));
-  $("nameIn").addEventListener("input", (e) => { S.name = e.target.value.trim(); saveSettings(); });
-  $("goBtn").addEventListener("click", () => startMatch(null));
-  $("langBtn2").addEventListener("click", toggleLang);
-  $("learnBtn").addEventListener("click", () => openLearn());
-  $("glossBtn").addEventListener("click", () => openGloss(S.game));
+}
+function renderSettingsView(b){
+  const p = document.createElement("div"); p.className = "panel"; p.id = "settingsPanel"; p.innerHTML = settingsHtml(); b.appendChild(p);
+  settingsWire(p, renderSetup);
+}
+/* the same panel over the in-game menu. the menu stays up behind it, so a solo table stays held */
+function openSettings(){ if (G.view === "settings"){ G.view = "setup"; $("setupBody").innerHTML = ""; } G.setFrom = document.activeElement; $("settingsOv").classList.remove("hidden"); renderSettingsOv(); refocus($("settingsBox"), "#settingsClose"); }
+function closeSettings(){ $("settingsOv").classList.add("hidden"); $("settingsBox").innerHTML = ""; const f = G.setFrom; G.setFrom = null; if (f && f.isConnected) try { f.focus({ preventScroll:true }); } catch(e){} }
+function renderSettingsOv(){
+  const box = $("settingsBox");
+  box.innerHTML = '<div class="lhead"><div class="ptitle" id="settingsTtl">' + esc(t("stSettings")) + '</div><button class="btn ghost small" id="settingsClose">' + esc(t("lnClose")) + '</button></div><div class="panel" id="settingsPanel">' + settingsHtml() + "</div>";
+  $("settingsClose").addEventListener("click", closeSettings);
+  settingsWire(box, () => { renderSettingsOv(); if (G.M && !$("game").classList.contains("hidden")) renderAll(); });
 }
 function seatList(seats, watching, host){
   const ul = document.createElement("ul"); ul.className = "seatlist";
@@ -5203,7 +5259,7 @@ function renderGuestLobby(b){
   b.appendChild(p); if (lv) $("seatsBox").appendChild(seatList(lv.seats, lv.watching)); lobbyNameWire();
   $("closeBtn").addEventListener("click", () => { leaveOnline(); G.setupStep = null; renderSetup(); });
 }
-function toggleLang(){ S.lang = S.lang === "en" ? "zh" : "en"; LANG = S.lang; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; try { localStorage.setItem("sh-lang", LANG); } catch(e){} saveSettings(); if (!$("learnOv").classList.contains("hidden")) renderLearn(); if ($("game").classList.contains("hidden")) renderSetup(); else renderAll(); }
+function toggleLang(){ S.lang = S.lang === "en" ? "zh" : "en"; LANG = S.lang; document.documentElement.lang = LANG === "zh" ? "zh-Hans" : "en"; try { localStorage.setItem("sh-lang", LANG); } catch(e){} saveSettings(); if (!$("learnOv").classList.contains("hidden")) renderLearn(); if ($("game").classList.contains("hidden")) renderSetup(); else renderAll(); if (!$("settingsOv").classList.contains("hidden")) renderSettingsOv(); }
 
 /* ---------- a match ---------- */
 async function startMatch(saved, keep){
@@ -5337,7 +5393,7 @@ function meldEl(m){
 }
 function renderAll(){
   const M = G.M, R = M && M.R; if (!M) return;
-  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit"); $("langBtn").textContent = t("lang"); $("soundBtn").textContent = ["🔇", "🔉", "🔊"][S.soundLv]; $("musicBtn").textContent = ["🎵✕", "🎵", "🎵"][S.musicLv]; $("voiceBtn").setAttribute("aria-pressed", voiceOn() ? "true" : "false"); $("textBtn").textContent = "A"; $("textBtn").setAttribute("aria-pressed", S.bigText ? "true" : "false"); $("cueBtn").textContent = "◣"; $("cueBtn").setAttribute("aria-pressed", S.cue ? "true" : "false"); $("tableBtn").textContent = "▣"; $("themeBtn").textContent = "☾";
+  $("logoTxt").textContent = ruleOf(M).riichi ? t("title") : "麻将 · " + t("g_" + ruleOf(M).id); $("quitBtn").textContent = t("quit");
   if (!R) return;
   const prevRects = fxHandRects();
   const dealer = dealerOf(M);
@@ -5486,6 +5542,7 @@ function onKey(e){
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
   const key = e.key;
   if (key === "Escape"){
+    if (!$("settingsOv").classList.contains("hidden")){ closeSettings(); return; }
     if (!$("learnOv").classList.contains("hidden")){ closeLearn(); return; }
     const q = G.asking; if (!q || $("game").classList.contains("hidden")) return;
     if (G.sel != null || G.lizhiMode || (G.hint && !G.hint.coach) || (q.kind === "swap" && G.swapSel.length)){
@@ -5633,18 +5690,12 @@ function boot(){
     if (wasOnline){ if (NET.role === "host") netStop(), NET.role = null, G.online = false; else leaveOnline(); }   // the host can resume from the saved game; a guest can rejoin by code
     renderSetup(); });
   setInterval(() => { const e = $("tmr"), q = G.asking; if (e && q && q.until) e.textContent = Math.max(0, Math.ceil((q.until - Date.now()) / 1000)); }, 500);
-  $("musicBtn").addEventListener("click", () => { S.musicLv = (S.musicLv + 2) % 3; applySound(); saveSettings(); syncMusic(); renderAll(); });      // full, low, off, and round again
-  $("voiceBtn").addEventListener("click", () => { S.voice = !voiceOn(); saveSettings(); renderAll(); if (S.voice) sayCall("peng"); });
-  $("langBtn").addEventListener("click", toggleLang);
+  $("setBtn").addEventListener("click", openSettings);
+  $("settingsOv").addEventListener("click", (e) => { if (e.target === $("settingsOv")) closeSettings(); });
   $("helpBtn").addEventListener("click", () => openLearn());
   $("glossBtn2").addEventListener("click", () => openGloss(glRuleNow()));
   $("endBox").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".glk[data-gk]"); if (b) openGloss(G.M ? ruleOf(G.M).id : null, b.dataset.gk); });   // a pattern on the score screen opens its glossary card
   $("learnOv").addEventListener("click", (e) => { if (e.target === $("learnOv")) closeLearn(); });
-  $("soundBtn").addEventListener("click", () => { S.soundLv = (S.soundLv + 2) % 3; applySound(); saveSettings(); renderAll(); if (S.soundLv) snd("tile"); });
-  $("textBtn").addEventListener("click", () => { S.bigText = !S.bigText; saveSettings(); applyLook(); renderAll(); });
-  $("cueBtn").addEventListener("click", () => { S.cue = !S.cue; saveSettings(); applyLook(); renderAll(); });
-  $("tableBtn").addEventListener("click", () => { S.table = TABLES[(TABLES.indexOf(S.table) + 1) % TABLES.length]; saveSettings(); applyLook(); renderAll(); });
-  $("themeBtn").addEventListener("click", () => { themeSet(THEMES[(THEMES.indexOf(themeGet()) + 1) % THEMES.length]); renderAll(); });
   document.addEventListener("keydown", onKey);
   document.addEventListener("pointerdown", () => kbMode(false));
   renderSetup();
@@ -5674,19 +5725,35 @@ window.SHELL_CFG = {
   tag:{ en:"five games, one table.", zh:"五种玩法，一张桌。" },
   lang:() => LANG,
   setLang:(v) => { if (LANG !== v) toggleLang(); },
-  play:() => { if (!document.getElementById("goBtn")){ G.inviteOff = true; renderSetup(); } document.getElementById("goBtn").click(); },
-  playSub:() => { const on = document.querySelector("#setupBody .seg .on"); return on ? on.textContent.trim() : ""; },
-  daily:"#chDaily", resume:"#chResume", learn:"#chGuided", onlineAt:"#hostBtn",
+  /* quick start deals the setup last played (S on file): which mahjong, the computers' level, the length, its house rules */
+  quick:{
+    sub:() => [t("g_" + S.game), t(S.diff), t("lenS_" + S.length)].concat(houseLine(S.game, S.house) || []).join(" · "),
+    warn:() => NET.role ? t("qsRoom", { c:NET.code }) : loadMatch(S.game) ? t("qsSaved", { g:t("g_" + S.game) }) : "",
+    go:() => { if (NET.role){ leaveOnline(); G.setupStep = null; } G.inviteOff = true; G.view = "setup"; setupSnapDrop(true); startMatch(null); }
+  },
+  /* a room that is open comes first; else the saved match of the game last played (saves are one per game) */
+  resume:() => {
+    if (NET.role && (G.setupStep === "hostLobby" || G.setupStep === "guestLobby")) return { label:t("onRoom", { c:NET.code }), sub:t("qsRoomSub"), go:() => { renderSetup(); window.SHELL.options(); } };
+    const sv = loadMatch(S.game); if (!sv) return null;
+    return { label:t("g_" + S.game) + " · " + roundLabel(sv.handNo, S.game), sub:t("resumeSub2", { p:sv.scores[0] }) + (sv.net ? " · " + t("onRoom", { c:sv.net.code }) : ""), go:() => sv.net ? resumeOnline(sv) : startMatch(sv) };
+  },
+  daily:() => ({ label:t("pzTitle"), sub:"", go:openDaily }),
+  setupGame:() => { G.view = "setup"; setupSnapTake(); renderSetup(); },
+  multi:() => { G.view = "multi"; renderSetup(); },
+  settings:() => { G.view = "settings"; renderSetup(); },
+  resetSetup:() => { setupSnapDrop(true); G.view = "setup"; G.setupMsg = ""; renderSetup(); },      // "menu" on the set-up screen: what was changed there and not started is put back
+  tutorial:() => startGuided(), howTo:() => openLearn(),
+  skipTitle:() => !!roomFromUrl(),          // an invite link lands in the lobby; ?daily=1 opens the puzzle over the title
   dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
   hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
   topbar:".topbar", closeOn:"#helpBtn,#glossBtn2,#quitBtn",
-  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#glossBtn2":{ en:" glossary", zh:" 番种表" }, "#musicBtn":() => ({ en:" music: " + STR[LV_KEYS[S.musicLv]][0], zh:" 音乐：" + STR[LV_KEYS[S.musicLv]][1] }), "#soundBtn":() => ({ en:" sound: " + STR[LV_KEYS[S.soundLv]][0], zh:" 音效：" + STR[LV_KEYS[S.soundLv]][1] }), "#voiceBtn":() => ({ en:" spoken calls: " + (voiceOn() ? "on" : "off"), zh:" 报牌语音：" + (voiceOn() ? "开" : "关") }), "#textBtn":() => ({ en:" larger text: " + (S.bigText ? "on" : "off"), zh:" 大号字：" + (S.bigText ? "开" : "关") }), "#cueBtn":() => ({ en:" shape marks: " + (S.cue ? "on" : "off"), zh:" 形状标记：" + (S.cue ? "开" : "关") }), "#tableBtn":() => ({ en:" table: " + STR[TABLE_STR[S.table]][0], zh:" 牌桌：" + STR[TABLE_STR[S.table]][1] }), "#themeBtn":() => ({ en:" theme: " + STR["th_" + themeGet()][0], zh:" 外观：" + STR["th_" + themeGet()][1] }) },
+  labels:{ "#helpBtn":{ en:" how to play", zh:" 怎么玩" }, "#glossBtn2":{ en:" glossary", zh:" 番种表" }, "#setBtn":{ en:" settings", zh:" 设置" } },
   moment:(line) => / discards |^.{1,12}打/.test(line) ? null : line,
   log:"details.logbox:not(#chatBox)", logList:"#logList",
   names:"#table .plate .nm", score:"#table .plate .nm + span", end:"#endOv",
   endWon:() => { const M = G.M; let me = 0; for (let s = 0; s < 4; s++) if (posOf(s) === 0) me = s; return !!M.over && M.scores[me] === Math.max(...M.scores); },
   ladder:{
-    plain:true,
+    plain:true, unit:{ en:"table", zh:"桌" },
     get rungs(){ return ladderRungs(); },          // read by the shell every time it draws: the three tables of the game picked in options
     groups:() => GAMES.map(g => ({ label:t("g_" + g), rungs:["easy", "medium", "hard"].map(d => ({ d:g + ":" + d, name:t("g_" + g) + " · " + t("ldTable", { n:t("cpuNames").split(",")[LADDER_HOST[d]] }) })) })),   // every game's three tables, for the stats sheet
     start:(d) => ladderStart(d),
@@ -5705,10 +5772,9 @@ window.SHELL_CFG = {
     const plate = seat && seat.querySelector(".plate"); return plate ? plate.getBoundingClientRect() : null;
   },
   swipe:{ cards:"#hand .tile", play:(c) => { const id = c.dataset.id; c.click(); setTimeout(() => { const again = document.querySelector('#hand .tile[data-id="' + id + '"]'); if (again) again.click(); }, 0); } },
-  first:{ wrap:"#chGuided", btn:"#chGuided" },
-  css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);padding-bottom:var(--sh-bot)}"
+  css:".sh-mj.sh-is-options .tagline{display:block!important}.sh-mj.sh-is-options .tagline:empty{display:none!important}.sh-mj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);padding-bottom:var(--sh-bot)}"
 };
 </script>
-<script src="/shared/shell.js?v=8"></script>
+<script src="/shared/shell.js?v=9"></script>
 </body>
 </html>
