@@ -14,15 +14,28 @@ committing any change to `build.py` or `static/`.
 ## Images
 Card scans (`static/img/cards/`) and the About photo (`static/img/home-photo.webp`)
 live in this repo. Nothing on the site loads from Wix. To add a year's card, drop
-the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`.
+the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`, with its size and
+its card box (where the card sits inside the scan; the page shows only that, so fronts and backs
+line up and no white paper shows). What a back says goes in `CARD_BACKS` beside it, as text, and
+appears under the pair as a closed "Read the back". Leave phone numbers and email out of it.
 The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
 Set `LIST_OPEN = False` beside it once the cards are out and the home page says the list is
 closed until next year.
 
 The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
 from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are
-`static/img/og/<page>.png`, 1200x630. `public/404.html` is the page for an address that
+`static/img/og/<page>.png`, 1200x630, made by the art step (see "Art"). `public/404.html` is the page for an address that
 isn't there; it is built like the others but is not in the nav.
+
+## Fonts
+Poppins is served from this site, not from Google Fonts. `static/shared/fonts/` holds the
+latin subset as woff2, weights 400 to 900, from the npm package `@fontsource/poppins`
+(5.3.0), with its licence (`OFL.txt`). The site pages use 400, 500 and 600: the
+`@font-face` rules are `FONT_FACES` in `build.py`, written at the top of `site.css`, and
+every page preloads the 400 file. 14 Points and Sheng Ji link
+`/shared/fonts/poppins.css`, which lists all six weights. Mahjong carries its own font
+inside its file. Only `preview.html` still asks Google Fonts, because it can't load files.
+To add a weight or a subset, copy the file from the package and add a rule in both places.
 
 ## Games
 14 Points, Sheng Ji and Mahjong are single files: `static/14-points/index.html`,
@@ -110,7 +123,7 @@ One setting for the three games and the site pages.
   `.sh-mj` in `shell.css`. In the dark theme the main button is pink for all
   three and only the ladder mark keeps the colour.
 
-### Art: icons and the hub pictures
+### Art: icons, the hub pictures and the share images
 `python3 build.py art` makes these again (it needs Playwright with Chromium,
 Pillow, and a CJK font on the machine; run a normal build first, and one after).
 
@@ -126,12 +139,19 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   felt, a Sheng Ji trick drawn by the game's `renderFelt`, Mahjong `tileEl`
   tiles on the club baize. It screenshots a 375x250 box at 3.2x. The scenes are
   `ART_SCENES` in `build.py`; the alt text is `HUB_ART`.
+- **Share images.** `static/img/og/<page>.png`, the nine link-preview pictures,
+  1200x630. Each is a small page drawn with the site's own `site.css` (its
+  colours, its Poppins) and photographed. The words are `OG_CARDS` in
+  `build.py` and the layout is `OG_CSS`; the three game cards carry that game's
+  hub picture, so they are made after it. They are saved with a small fixed
+  palette (32 colours, 96 with a picture) to stay under 60 KB. The command
+  stops if a card's words don't fit. `python3 build.py art og` makes only these.
 
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
 keeps only the three game pages, `/games/`, `site.css`, the files in `/shared/`,
-the hub's three pictures and up to 16 web-font files. Each page is kept once under its path, whatever
+the hub's three pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.

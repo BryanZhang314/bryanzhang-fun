@@ -3,7 +3,9 @@
    successfully is kept; with no signal the kept copy is served.
 
    Only a short list is ever kept: the three game pages, the games hub, the
-   plain pages (home, about, privacy), their shared files and the web font.
+   plain pages (home, about, privacy), their shared files and the web font
+   (/shared/fonts/, served from this site since November 2026; the Google
+   Fonts lines below are left for copies of a page loaded before then).
    Each is stored once under its path, whatever its query string (?room=AB2C,
    ?daily=1, ?v=6), so the cache cannot grow with use. The hub's three pictures
    (/img/hub/<game>.webp, about 20KB each) are kept too, so the hub is whole
@@ -13,7 +15,7 @@
 const CACHE = "bzf-v3";
 const PAGES = ["/", "/about/", "/privacy/", "/14-points/", "/sheng-ji/", "/mahjong/", "/games/"];
 const FIRST = PAGES.concat(["/shared/shell.js", "/shared/shell.css", "/site.css"]);
-const KEEP = /^\/(?:|(?:about|privacy|14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/[\w.-]+|img\/hub\/(?:14-points|sheng-ji|mahjong)\.webp)$/;
+const KEEP = /^\/(?:|(?:about|privacy|14-points|sheng-ji|mahjong|games)\/|site\.css|shared\/(?:fonts\/)?[\w.-]+|img\/hub\/(?:14-points|sheng-ji|mahjong)\.webp)$/;
 /* KEEP's first alternative is empty: it is "/" alone, the home page, and no other path */
 const FONT = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 const FONT_MAX = 16;                                   // font files and their stylesheets, newest kept

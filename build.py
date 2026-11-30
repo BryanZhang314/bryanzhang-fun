@@ -44,10 +44,20 @@ EMBEDS = {
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
 
+# Poppins is served from this site: static/shared/fonts/ holds the latin subset as woff2 (from the
+# npm package @fontsource/poppins, licence beside the files). The site uses three weights; the
+# games link /shared/fonts/poppins.css, which has these three and 700 to 900. FONT_FACES goes at
+# the top of site.css. The one-file preview can't load files, so it leaves these out and asks
+# Google Fonts instead (PREVIEW_FONTS).
+FONT_RANGE = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+FONT_FACES = "".join(
+    f'@font-face{{font-family:"Poppins";font-style:normal;font-weight:{w};font-display:swap;'
+    f'src:url(/shared/fonts/poppins-latin-{w}-normal.woff2) format("woff2");unicode-range:{FONT_RANGE}}}\n' for w in (400, 500, 600))
+
 CSS = r"""
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
-  --blush:#EBC3CA; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
+  --blush:#F3C6CF; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
   --display:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --body:"Poppins","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   color-scheme:light;
@@ -80,11 +90,14 @@ strong{font-weight:600}
 
 main{padding:44px 0 64px}
 .lede{font-size:1.15rem}
-.btn{display:inline-block;font-weight:600;text-decoration:none;padding:11px 20px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper)}
-.btn.ghost{background:transparent;color:var(--ink)}
-button.btn{font:inherit;font-weight:600;cursor:pointer}
-.btn:hover{transform:translateY(-1px)}
-@media (prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+/* buttons have the games' character (body.sh .btn in shared/shell.css): the same ink and edge, a 12px corner,
+   a hard 3px bottom edge, and a press that sinks onto it. The ghost is the same shape in outline. */
+.btn{--btn:#3C432E;--btn-edge:#23281A;--btn-text:#F9DDE3;display:inline-block;font-weight:600;letter-spacing:.005em;text-decoration:none;padding:11px 20px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btn-text);box-shadow:0 3px 0 var(--btn-edge);transition:transform .07s,box-shadow .07s}
+.btn.ghost{background:transparent;color:var(--btn);box-shadow:0 3px 0 var(--btn)}
+button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
+.btn:focus-visible{border-radius:12px;outline-offset:5px}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--btn-edge)}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:active{transform:none}}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
@@ -97,7 +110,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .today h2,.today .eyebrow{color:var(--paper)}
 .today h2{font-size:1.9rem}
-.today .btn{background:var(--paper);color:var(--ink);border-color:var(--paper);align-self:flex-start}
+.today .btn{--btn:var(--paper);--btn-edge:var(--blush);--btn-text:var(--ink);align-self:flex-start}
 .today .quiet{color:var(--paper);font-weight:500}
 .today a:focus-visible{outline-color:var(--paper)}
 .cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
@@ -133,6 +146,12 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .slot.card{display:block}
 .slot.card img{position:static;width:100%;height:auto}
 .slot.card.empty{aspect-ratio:3/4;display:flex}
+/* a card scan shows through a window of one fixed shape (--ar), placed over the card's own box in the file
+   (--w, --x, --y from scan_box in build.py), so the white paper around the card is out of view. A paired
+   card's window is rounded like the card's own corners. */
+.slot.card .scan{display:block;position:relative;overflow:hidden;aspect-ratio:var(--ar)}
+.slot.card .scan img{position:absolute;left:var(--x);top:var(--y);width:var(--w);max-width:none;height:auto}
+.slot.card .scan.round{border-radius:6.8%/4.9%}
 .slot .missing{position:absolute;inset:0 0 40px 0;display:grid;place-items:center;text-align:center;padding:12px;font-size:.85rem;color:var(--olive);font-weight:500}
 
 /* embeds */
@@ -158,6 +177,14 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .game .quiet{font-size:.92rem;font-weight:500}
 [lang="zh-Hans"]{white-space:nowrap}
 .game .yday{margin:0;font-size:.95rem}
+/* a colour per game, the same three the games' title screens use: the small label, the daily pill, the main
+   button and the daily link. Cream on each is at least 6.3:1, and each on the card's paper the same. */
+.game.g-p14{--acc:#76541D;--acc-edge:#3A2C18}
+.game.g-sj{--acc:#A3322A;--acc-edge:#5E1C17}
+.game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
+.game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
+.game .pill{border-color:var(--acc)}
+.game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
 @media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .aside{margin-top:36px;font-size:.92rem}
 
@@ -168,6 +195,12 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .year .where{font-weight:500;font-size:.92rem}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;align-items:start}
 .pair.wide{grid-template-columns:minmax(0,1fr)}
+/* "Read the back": the card's message as text, closed until asked for, under the pair so it has the pair's width */
+.cardset{min-width:0}
+.back{max-width:640px;margin-top:6px}
+.back summary{width:fit-content;padding:6px 4px 6px 0;font-size:.92rem;font-weight:500;color:var(--olive);cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.back summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.backtext{display:flex;flex-direction:column;gap:10px;margin:4px 0 6px;padding-left:14px;border-left:3px solid var(--olive);font-size:.95rem}
 .prose{display:flex;flex-direction:column;gap:16px}
 .prose h2{margin-top:14px}
 .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;align-items:start}
@@ -185,15 +218,25 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
    setting ("sh-theme": auto, light or dark) is shared with the games. Photos, card scans, the
    hub pictures and the framed pages keep their own colours. */
 html[data-theme="dark"]{--blush:#23281A;--petal:#343B27;--paper:#343B27;--olive:#F3C6CF;--ink:#F9DDE3;--rule:#4A5238;color-scheme:dark}
-html[data-theme="dark"] .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
-html[data-theme="dark"] .btn.ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .today .btn,html[data-theme="dark"] .game .btn{--btn:#F3C6CF;--btn-edge:#B98894;--btn-text:#23281A}
+html[data-theme="dark"] .btn.ghost{--btn:var(--ink)}
 html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
 html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
-html[data-theme="dark"] .today .btn{background:#F3C6CF;border-color:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
 html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
+/* hub cards in the dark theme keep the pink main button; only the small label takes a light tint of the game's colour */
+html[data-theme="dark"] .game.g-p14{--acc:#D9B76A}
+html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
+html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
+html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
+html[data-theme="dark"] .game .pill{border-color:var(--rule)}
+/* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
+   arriving is not a flash from dark to light. Only the live frame (.stage.live), not the preview stand-in. */
+html[data-theme="dark"] .stage.live{background:#FCF4F4;border:2px solid #F3C6CF;color-scheme:light}
+html[data-theme="dark"] .stage.live .wait,html[data-theme="dark"] .stage.live .wait a{color:#4C5327}
+html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
@@ -212,6 +255,7 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
   .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
   .foot .links a,.lately a,.prose p a{padding:11px 0}
   .theme button{min-height:44px;padding:4px 8px}
+  .back summary{padding:11px 4px 11px 0}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
@@ -230,6 +274,8 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 
 # The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
 # whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
+# static/site.webmanifest names the same mark for a phone's home screen: img/icon-192.png, icon-512.png
+# and icon-maskable-512.png (the mark at 72% on a full pink ground) are drawn from favicon.svg too.
 # The one-file preview can't load files, so it carries the SVG as a data address.
 FAVICON_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
                  '<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
@@ -426,12 +472,15 @@ class Ctx:
             return ""   # the stand-in carries its own link
         return f'<a class="quiet own" href="{e(EMBEDS[key])}">Open it on its own page</a>'
 
-    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False):
+    def slot(self, kind, src, alt, caption="", w=None, h=None, eager=False, scan=None, rounded=False):
         cap = f'<figcaption>{e(caption)}</figcaption>' if caption else ""
         if self.preview:
             return f'<figure class="slot {kind} empty"><div class="missing">Image goes here</div>{cap}</figure>'
         dims = f' width="{w}" height="{h}"' if w and h else ""
-        return f'<figure class="slot {kind}"><img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>{cap}</figure>'
+        img = f'<img src="{e(src)}" alt="{e(alt)}"{dims}{"" if eager else ' loading="lazy"'}>'
+        if scan:   # a card scan shown through its card box: the style comes from scan_box()
+            img = f'<span class="scan{" round" if rounded else ""}" style="{scan}">{img}</span>'
+        return f'<figure class="slot {kind}">{img}{cap}</figure>'
 
 # The welcome clip from the old site's header. It starts on its own once per browser
 # session. Browsers block sound until the visitor has touched the page, so when the
@@ -547,7 +596,7 @@ def games(c):
   <p class="lede">Once you own a website, apparently you have to put games on it. Play them. Someone has to.</p>
 </div>
 <div class="games">
-  <div class="game">
+  <div class="game g-p14">
     {hub_art(c, '14-points', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
@@ -557,7 +606,7 @@ def games(c):
     <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
     </div>
   </div>
-  <div class="game">
+  <div class="game g-sj">
     {hub_art(c, 'sheng-ji', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
@@ -567,7 +616,7 @@ def games(c):
     <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
     </div>
   </div>
-  <div class="game">
+  <div class="game g-mj">
     {hub_art(c, 'mahjong', eager=True)}
     <div class="body">
     <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
@@ -609,12 +658,75 @@ def drink(c):
 CARDS = "/img/cards/"
 CARD_YEARS = [
     ("2026", "On its way", []),
-    ("2025", "Alhambra", [("2025-front.webp", 620, 838), ("2025-back.webp", 624, 855)]),
-    ("2024", "HD Museum", [("2024-front.webp", 593, 804), ("2024-back.webp", 614, 806)]),
-    ("2023", "Tokyo", [("2023-front.webp", 606, 798), ("2023-back.webp", 594, 791)]),
-    ("2022", "New Jersey", [("2022.webp", 1300, 831)]),
-    ("2021", "Harlem", [("2021.webp", 695, 884)]),
+    ("2025", "Alhambra", [("2025-front.webp", 620, 838, (7, 0, 610, 837)), ("2025-back.webp", 624, 855, (12, 7, 615, 845))]),
+    ("2024", "HD Museum", [("2024-front.webp", 593, 804, (17, 11, 576, 788)), ("2024-back.webp", 614, 806, (34, 12, 592, 789))]),
+    ("2023", "Tokyo", [("2023-front.webp", 606, 798, (26, 10, 585, 787)), ("2023-back.webp", 594, 791, (21, 6, 580, 783))]),
+    ("2022", "New Jersey", [("2022.webp", 1300, 831, (0, 0, 1299, 830))]),
+    ("2021", "Harlem", [("2021.webp", 695, 884, (1, 0, 691, 880))]),
 ]
+# Each scan is (file, width, height, card box). The scans are photos of the card on white paper,
+# each with a different margin, so the box says where the card itself sits in the file: left,
+# top, right, bottom, in the file's own pixels (the first and last column and row that are card
+# rather than paper). The page shows only that box, so a front and its back come out the same
+# shape and no white paper shows in the dark theme. The files are never cropped. For a new scan,
+# measure the box in any image editor; (0, 0, width - 1, height - 1) shows the whole file.
+# What the back of a card says, as text, for anyone who can't read it off the scan (a screen
+# reader, a small phone, the dark theme). Keyed by year; shown under that year's pair as a closed
+# "Read the back". The card's own wording and spelling, kept as printed. A list inside the list is
+# lines that stay together (a recipe). The phone number and email on the cards are left out on
+# purpose: they stay in the scan only.
+CARD_BACKS = {
+    "2025": [
+        "This picture was taken at the Alhambra in Grenada, Spain, a stunning example of Islamic and Renaissance architecture.",
+        "Hello- you are the recipient of our fifth annual holiday card!",
+        "News: Dr. Xingjia Wang is now a Ph.D. in Statistics!",
+        "As we continue drinking around the world, we share another cocktail we've loved this year:",
+        ["Dreamy Dorini Smoking Martini:",
+         "Materials: (a) 60 ml Vodka; (b) 15 ml Islay Whiskey; (c) A dash of Pernod; (d) Lemon peel; (e) Martini glass",
+         "Preparation: (i) Stir (a) - (c) in a glass with ice; (ii) Strain and pour into glass; (iii) Express a lemon twist and garnish. (iv) enjoy!"],
+        "Please continue to keep in touch with us about your lives as well.",
+        "-- Bryan & Xingjia",
+    ],
+    "2024": [
+        "This picture was taken in the Harley-Davidson Museum in Milwaukee, Wisconsin. Did you know that Harley-Davidson invented the first motorcycles?",
+        "Hello- you are the recipient of my fourth annual holiday card!",
+        'In addition to my regular travels, I have been enjoying beer, wine, spirits, and cocktails around the world! See below for a recipe from an "off the beaten path" cocktail I really enjoyed in Beijing and Tokyo.',
+        "Please continue to keep in touch with me about your lives as well.",
+        ["Kildalton Cross:",
+         "Materials: (i) Your favorite Islay Whisky; (ii) Your favorite chocolate liqueur (i.e. Mozart or Godiva); (iii) Whipping Cream; (iv) Sherry/Grappa glass",
+         "Preparation: (i) Stir 25ml of Whisky with 25 ml of chocolate liqueur in a glass with ice; (ii) strain and pour into your glass; (iii) float with 10ml of heavy cream using a bar spoon. (iv) enjoy! - Bryan"],
+    ],
+    "2023": [   # the card is set in capitals; here it is in sentence case
+        "Howdy",
+        "You are the recipient of my third annual holiday card!",
+        "As my mailing list increases, I've decided to start doing a QR code sign up for the following year's card instead of hunting down recipients that move around every year. Please sign up so that we can stay in contact!",
+        "This is a picture I had taken during my trip to Japan in May in front of a giant Unicorn Gundam statue. For those of you unfamiliar, Gundam assembly is like the Japanese equivalent of model train enthusiasts; I thought it would be a cute joke for my pun this year (I promise it's better than the one I was going to do about shitake mushrooms).",
+        "Tell me about your adventures this past year!",
+        "Wishing you a (Gun)dam good holidays,",
+    ],
+}
+
+
+def card_back(year):
+    """The closed "Read the back" under a year's pair, or nothing for a year with no text."""
+    text = CARD_BACKS.get(year)
+    if not text:
+        return ""
+    paras = "".join(f'<p>{"<br>".join(e(line) for line in (p if isinstance(p, list) else [p]))}</p>' for p in text)
+    return f'<details class="back"><summary>Read the back</summary><div class="backtext">{paras}</div></details>'
+
+
+CARD_SHAPE = (18, 25)   # the printed cards are all this shape (the six paired scans measure 0.718 to 0.721)
+CARD_TRIM = 3           # pixels shaved inside the box, so no sliver of paper is left at an edge
+
+
+def scan_box(w, h, box, paired):
+    """The inline style that places a scan so only its card box shows (see .scan in CSS)."""
+    x0, y0, x1, y1 = box
+    bx, by = x0 + CARD_TRIM, y0 + CARD_TRIM
+    bw, bh = x1 - x0 + 1 - 2 * CARD_TRIM, y1 - y0 + 1 - 2 * CARD_TRIM
+    ar = f"{CARD_SHAPE[0]}/{CARD_SHAPE[1]}" if paired else f"{bw}/{bh}"
+    return f"--ar:{ar};--w:{w / bw * 100:.3f}%;--x:{-bx / bw * 100:.3f}%;--y:{-by / bh * 100:.3f}%"
 # The card list's year and whether it is taking names. These two are the only place to change
 # when the year turns: the home page's dark block reads both. Add the new year at the top of
 # CARD_YEARS and LIST_YEAR follows; set LIST_OPEN to False once the cards are out.
@@ -629,11 +741,12 @@ def cards(c):
     for year, where, imgs in CARD_YEARS:
         if imgs:
             if len(imgs) == 2:   # a front and a back, in that order
-                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}, {side.lower()}", side, w, h)
-                               for (n, w, h), side in zip(imgs, ("Front", "Back")))
+                back_alt = f"{where} holiday card, {year}, back" + (". The text is below." if year in CARD_BACKS else "")
+                figs = "".join(c.slot("card", CARDS + n, back_alt if side == "Back" else f"{where} holiday card, {year}, front", side, w, h, scan=scan_box(w, h, box, True), rounded=True)
+                               for (n, w, h, box), side in zip(imgs, ("Front", "Back")))
             else:
-                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h) for n, w, h in imgs)
-            body = f'<div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>'
+                figs = "".join(c.slot("card", CARDS + n, f"{where} holiday card, {year}", f"{where}, {year}", w, h, scan=scan_box(w, h, box, False)) for n, w, h, box in imgs)
+            body = f'<div class="cardset"><div class="pair{" wide" if len(imgs) == 1 and imgs[0][1] > imgs[0][2] else ""}">{figs}</div>{card_back(year)}</div>'
         else:
             body = "<p>This year's card goes out before the year ends. It shows up here once it has landed in mailboxes.</p>"
         rows.append(f'<div class="year"><div><h3 class="when">{year}</h3><div class="where">{e(where)}</div></div>{body}</div>')
@@ -676,7 +789,7 @@ def privacy(c):
   <p><strong>What we use it for:</strong> mailing you a card, and checking once a year that your address is still right.</p>
   <p><strong>What stays on your device:</strong> the games keep your settings, card back, saved games, stats and daily results in your own browser. Once you've opened a game, your browser also keeps a copy so it works with no signal.</p>
   <p><strong>What the games send:</strong> nothing, unless you post a daily score or play in an online room. A score is the name you typed plus your result. Anyone can see the board, and I keep the scores. A room passes names and moves through a small relay I run at bryanzhang.pythonanywhere.com, and it is deleted after 12 hours. The relay does not save your IP address.</p>
-  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) and Google Fonts see your IP address, as with any website.</p>
+  <p><strong>Who else sees a page load:</strong> the hosts (Render and PythonAnywhere) see your IP address, as with any website. The pages and games here load their font from this site, not from Google Fonts.</p>
   <p><strong>Want off the list, or want your info deleted?</strong> Use the personal link we sent you, or email <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a> and we'll take care of it.</p>
 </div>
 """
@@ -717,8 +830,11 @@ def footer(c):
             f'<span>&copy; 2666 by {e(SITE)}</span></div></footer>{THEME_JS}')
 
 
-FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-         '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
+# The body weight is fetched early, alongside the stylesheet that names it. (A font preload needs
+# "crossorigin" even from the same site, or the browser fetches the file twice.)
+FONTS = '<link rel="preload" href="/shared/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
+PREVIEW_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                 '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">')
 
 
 def not_found(c):
@@ -772,6 +888,8 @@ def real_page(key):
 {share}
 {FAVICON_LINKS}
 <link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bryan's site">
 {FONTS}
 <link rel="stylesheet" href="/site.css">
 </head>
@@ -807,7 +925,7 @@ def build_site():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     with open(os.path.join(OUT, "site.css"), "w") as f:
-        f.write(CSS.strip() + "\n")
+        f.write(FONT_FACES + CSS.strip() + "\n")
     for key in PAGES:
         if key in GAME_FILES:
             continue  # the game's own file in static/ is the page
@@ -857,7 +975,7 @@ addEventListener('hashchange',show); show();
 {THEME_META}
 <title>bryanzhang.fun rebuild preview</title>
 <link rel="icon" href="{favicon_data()}">
-{FONTS}
+{PREVIEW_FONTS}
 <style>{CSS}
 section[hidden]{{display:none}}
 </style>
@@ -941,8 +1059,49 @@ ART_SCENES = {
 }
 
 
-def build_art():
-    import asyncio, functools, http.server, io, threading
+# Share images: the nine link-preview pictures, static/img/og/<page>.png, 1200x630. Each is a
+# small page (OG_PAGE) drawn with the site's own stylesheet, so the colours and Poppins are the
+# site's, and photographed by the art step. The three game cards carry that game's hub picture.
+# (title, line under it); a "\n" in a title is a line break.
+OG_CARDS = {
+    "home": ("Cards, games,\nand a drink diary", "bryanzhang.fun"),
+    "games": ("Games", "14 Points, Sheng Ji and Mahjong"),
+    "14-points": ("14 Points", "Play today's deal. Same shuffle for everyone."),
+    "sheng-ji": ("Sheng Ji ·\n80 points", "Play solo, or send a friend the link."),
+    "mahjong": ("Mahjong ·\nfive games", "Play solo, or send friends the link."),
+    "drink-diary": ("Drink Diary", "What we've been drinking"),
+    "cards": ("Holiday Card", "Get on the list"),
+    "about": ("About", "One website, and a holiday card habit"),
+    "privacy": ("Privacy", "It's short"),
+}
+OG_COLOURS = 96   # palette size for the three cards with a picture
+OG_CSS = """
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:var(--blush);font-family:var(--body)}
+.og{position:absolute;inset:60px;background:var(--paper);border:4px solid var(--ink);border-radius:30px;padding:52px 56px 44px;display:flex;gap:44px}
+.og .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.og h1{font-size:104px;line-height:1.08;letter-spacing:-.02em;font-weight:600;white-space:pre-line;text-wrap:initial}
+.og.long h1{font-size:80px}
+.og.pic h1{font-size:68px}
+.og .sub{margin-top:auto;font-size:38px;line-height:1.25;color:var(--ink);max-width:none}
+.og.pic .sub{font-size:32px}
+.og .site{margin-top:12px;font-size:26px;font-weight:600;color:var(--olive)}
+.og img{align-self:center;width:456px;height:304px;border-radius:20px;flex:none}
+"""
+
+
+def og_page(key, picture=""):
+    """The page behind one share image. `picture` is a data address for a game's hub picture."""
+    title, sub = OG_CARDS[key]
+    cls = "og" + (" pic" if picture else " long" if len(title) > 12 else "")
+    pic = f'<img src="{picture}" alt="">' if picture else ""
+    return (f'<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/site.css">'
+            f'<style>{OG_CSS}</style></head><body><div class="{cls}"><div class="txt"><h1>{e(title)}</h1>'
+            f'<p class="sub">{e(sub)}</p><p class="site">{e(SITE)}</p></div>{pic}</div></body></html>')
+
+
+def build_art(only_og=False):
+    import asyncio, base64, functools, http.server, io, threading
     from playwright.async_api import async_playwright
     from PIL import Image
     here = os.path.dirname(os.path.abspath(__file__))
@@ -959,7 +1118,7 @@ def build_art():
     async def run():
         async with async_playwright() as pw:
             b = await pw.chromium.launch()
-            for g in ART_GAMES:
+            for g in ([] if only_og else ART_GAMES):
                 with open(os.path.join(here, "static", "shared", f"icon-{g}.svg")) as f:
                     svg = f.read()
                 for size, scale, name in [(180, 1, f"icon-{g}-180.png"), (192, 1, f"icon-{g}-192.png"), (512, 1, f"icon-{g}-512.png"), (512, .86, f"icon-{g}-maskable-512.png")]:
@@ -986,15 +1145,41 @@ def build_art():
                 shot.save(os.path.join(img, "hub", f"{g}.webp"), "WEBP", quality=86, method=6)
                 await ctx.close()
                 print("art:", g)
+            # the share images, after the hub pictures because the game cards use them
+            os.makedirs(os.path.join(img, "og"), exist_ok=True)
+            ctx = await b.new_context(viewport={"width": 1200, "height": 630}, device_scale_factor=1, color_scheme="light")
+            await ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
+            for key in OG_CARDS:
+                picture = ""
+                if key in ART_GAMES:
+                    with open(os.path.join(img, "hub", f"{key}.webp"), "rb") as f:
+                        picture = "data:image/webp;base64," + base64.b64encode(f.read()).decode()
+                doc = og_page(key, picture)
+                p = await ctx.new_page()
+                async def serve(route, doc=doc):
+                    await route.fulfill(content_type="text/html; charset=utf-8", body=doc)
+                await p.route("**/__og", lambda route: serve(route))
+                await p.goto(f"{base}/__og")
+                await p.evaluate("document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode())))")
+                if await p.evaluate("(()=>{const o=document.querySelector('.og');return o.scrollWidth>o.clientWidth||o.scrollHeight>o.clientHeight})()"):
+                    raise SystemExit(f"share image {key}: the words don't fit; shorten OG_CARDS or change OG_CSS")
+                shot = Image.open(io.BytesIO(await p.screenshot(clip={"x": 0, "y": 0, "width": 1200, "height": 630}))).convert("RGB")
+                # a fixed palette keeps the file small (a card with a picture would be about 300 KB otherwise)
+                shot = shot.quantize(colors=OG_COLOURS if picture else 32, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+                out = os.path.join(img, "og", f"{key}.png")
+                shot.save(out, "PNG", optimize=True)
+                print("art: og", key, os.path.getsize(out), "bytes,", await p.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily.split(',')[0]+' '+(document.fonts.check('600 20px Poppins')?'ready':'NOT LOADED')"))
+                await p.close()
+            await ctx.close()
             await b.close()
     asyncio.run(run())
     srv.shutdown()
-    print("icons and hub pictures written to static/img; run `python3 build.py` to copy them into public/")
+    print("icons, hub pictures and share images written to static/img; run `python3 build.py` to copy them into public/")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["art"]:
-        build_art()
+    if sys.argv[1:] in (["art"], ["art", "og"]):   # "art og" makes only the share images
+        build_art(only_og=sys.argv[1:] == ["art", "og"])
         sys.exit(0)
     build_site()
     build_preview()
