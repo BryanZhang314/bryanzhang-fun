@@ -53,6 +53,35 @@ and stats sheet (kept on the device under `sh-<game>-v1`), and handles
 swipe-to-play. The
 `*.webmanifest` files there let each game be added to a phone's home screen.
 
+The title screen is the same in all three games: "all games", a settings gear and
+the language switch across the top; the game's art and name; one big button; five
+rows (set up game, multiplayer, tutorial, ladder, the daily); and how to play and
+stats at the bottom. The big button is quick start: one tap deals the setup last
+played. With a saved game it reads "resume" and "new game" sits under it (two taps,
+the first says what is replaced). Quick start is never a ladder game: those start
+from the ladder sheet, which lists the rungs and has a switch per variant when the
+game gives `ladder.groups()`. The `SHELL_CFG` keys behind it, all optional:
+
+- `quick:{ sub, go, warn }` — the line under quick start, what it does, and what
+  "new game" says before it replaces a save. Without it: `play()` and `playSub`.
+- `resume`, `daily` — a selector of the game's own button (its two lines are read
+  from it), or a function returning `{ label, sub, go }` or `null`.
+- `setupGame`, `multi`, `settings` — functions that draw that screen on the game's
+  setup section. Without them: the setup section as it is, `online`/`onlineAt`
+  pressed or scrolled to for multiplayer, `settingsAt` scrolled to for the gear.
+- `tutorial`, `howTo` — a selector or a function. Without them: `first.btn` and
+  `learn`. The tutorial row says "new here?" until it is opened once or the game's
+  own first-visit prompt (`first.wrap`) is answered.
+- `atHome()` — true when the setup section is back at its first step. A step
+  opened from the title (a daily, rooms) then closes back to the title.
+- `resetSetup()` — called by "menu" on the setup section, before the title returns.
+- `skipTitle()` — true when the page should open on the setup section (an invite
+  link). Without it: any `?room` or `?daily` address.
+- `ladder.unit` — the word for a rung on the ladder row ("table 2 of 3").
+
+One of the game's `.overlay` elements opened from the title sits over it and closes
+back to it. `SHELL.title()` returns to the title from the setup section.
+
 Things the shell does on its own, and the optional `SHELL_CFG` keys that change
 them (a game that sets none of these keeps working):
 
