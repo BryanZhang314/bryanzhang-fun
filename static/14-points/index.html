@@ -745,8 +745,37 @@
       .setpanel{margin-top:.8rem;background:var(--bg-soft);border:1.5px solid var(--line);border-radius:12px;padding:.8rem 1rem;}
       .setpanel .displayrow{margin:0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;}
       .setpanel .displayrow-lbl{font-size:.8rem;font-weight:800;color:var(--ink-soft);min-width:3.6rem;}
-      #wizStep1 .wiz-nav,#wizStep2 .wiz-nav,#wizSummary{display:none;}
       #wizStep1 .wiz-panel,#wizStep2 .wiz-panel{margin-bottom:.7rem;}
+      /* ===== the screens behind the title: set up game, multiplayer, settings, how to play ===== */
+      .tutprompt.away{display:none;}
+      #setupScreen .seat-sub .lbl,#seats .seat-top .tiny{color:var(--ink);}
+      body.sh-is-options #setupScreen .title ~ p.tiny{display:none;}
+      #wizStep3 .setup-err:empty,#wizOnline .setup-err:empty{display:none;}
+      .roomback{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:.2rem 0 .7rem;font-weight:700;line-height:1.4;}
+      .roomback .grow{flex:1;min-width:180px;}
+      #settingsSlot .settings{position:static!important;width:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;padding:0;background:transparent;gap:.75rem;}
+      #settingsSlot .settings .setrow .lbl{min-width:6.4rem;}
+      #settingsSlot .backswitch button img{width:40px;height:45px;}
+      .howto h3{margin:.7rem 0 .3rem;font-size:1.02rem;font-weight:900;}
+      .howto > ul:not(.tips-list){margin:.3rem 0 .4rem;padding-left:1.2rem;}
+      .howto > ul:not(.tips-list) li{line-height:1.5;color:var(--ink);margin:.25rem 0;}
+      .howto .tips-list{margin-top:.4rem;gap:.45rem;}
+      .howto .tips-list li{background:#fff;}
+      html[data-theme="dark"] .roomback,html[data-theme="dark"] .howto .tips-list li{background:var(--bg);}
+      /* the same screens with the phone on its side: two columns, so the start button and the first settings are on the first screenful */
+      @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+        body.sh-is-options #setupScreen .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:.7rem;align-items:start;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+        body.sh-is-options #setupScreen .wrap > *{grid-column:1 / -1;min-width:0;}
+        body.sh-is-options #setupScreen .title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;}
+        body.sh-is-options #setupScreen .sh-optbar{margin-bottom:8px;}
+        body.sh-is-options #setupScreen #wizStep1{grid-column:1;grid-row:span 2;}
+        body.sh-is-options #setupScreen #wizStep2,body.sh-is-options #setupScreen #wizStep3{grid-column:2;}
+        body.sh-is-options #setupScreen .wiz-panel{margin-top:0;padding:.7rem .85rem;}
+        body.sh-is-options #setupScreen .tutprompt{margin:0 0 .6rem;}
+        #settingsSlot .settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.55rem 1.2rem;align-items:center;}
+        #settingsSlot .settings > h3,#settingsSlot .settings > .backswitch,#settingsSlot .settings > .setrow:last-of-type,#settingsSlot .settings > p{grid-column:1 / -1;}
+        #settingsSlot .settings .setrow .lbl{min-width:5.2rem;}
+      }
       .wiz-panel h2{text-transform:none;}
       /* the in-game settings box used to hang off the left edge of a phone */
       @media (max-width:560px){
@@ -917,14 +946,14 @@
     </div>
     <script>document.getElementById("previewNote").style.display = "none";</script>
     <!-- ================= SETUP ================= -->
-    <section id="setupScreen">
+    <section id="setupScreen" role="main">
       <div class="wrap">
         <a href="/" style="display:inline-block;margin-bottom:.4rem;font-size:.85rem;font-weight:700;color:inherit;opacity:.75;text-decoration:none">&larr; Bryan's Cyber-Physiognomy</a>
         <h1 class="title">14 points</h1>
         <p class="tagline">make sets that add up to <b>14</b> — one field card + cards from your hand. Suits are points: ♠ 4 · ♥ 3 · ♣ 2 · ♦ 1.</p>
         <p class="tiny" style="margin:-.3rem 0 .8rem">Taught to us by <span lang="zh">小冰块</span>. Thank you.</p>
 
-        <div class="tutprompt hidden" id="tutPrompt" role="note">
+        <div class="tutprompt hidden away" id="tutPrompt" role="note">
           <span class="grow"><b>first time?</b> try a starter game: base rules against an easy computer, no stealing yet.</span>
           <button class="btn small" id="starterBtn" type="button">play a starter game</button>
           <button class="btn small ghost" id="tutPromptBtn" type="button">tutorial</button>
@@ -937,63 +966,17 @@
           <button class="tut-skip" id="wizRestart" type="button">← Start over</button>
         </div>
 
-        <!-- STEP 0 · branch -->
-        <div id="wizStep0">
-          <div class="quickrow">
-            <button class="btn ghost" id="learnBtn" type="button">▶ tutorial &amp; rules</button>
-            <button class="btn ghost" data-tips type="button">💡 tips</button>
-          </div>
-          <div class="branch-grid" role="group" aria-label="Choose how to start">
-            <button class="branch-card hidden" id="resumeBtn" type="button">
-              <span class="branch-title">resume game</span>
-              <span class="branch-desc" id="resumeInfo"></span>
-            </button>
-            <button class="branch-card daily" id="dailyQuickBtn" type="button">
-              <span class="branch-title">daily deal</span>
-              <span class="branch-desc" id="dailyQuickInfo">today's deal, the same shuffle for everyone.</span>
-            </button>
-            <button class="branch-card" id="quickPlayBtn" type="button">
-              <span class="branch-title">play solo</span>
-              <span class="branch-desc">you vs Robo-Bryan, CPA · one game, deals straight away</span>
-            </button>
-            <button class="branch-card" id="onlineBtn" type="button">
-              <span class="branch-title">play online</span>
-              <span class="branch-desc">2–4 phones, each with its own hand</span>
-            </button>
-            <button class="branch-card" id="customBtn" type="button">
-              <span class="branch-title">set up a table</span>
-              <span class="branch-desc">2–4 players, people or computers, on one device</span>
-            </button>
-          </div>
-          <div class="setpanel">
-            <div class="displayrow" role="group" aria-label="Display size">
-              <span class="displayrow-lbl">display</span>
-              <div class="seg" id="fitSegSetup"><button data-fit="1" class="on" type="button">fit to screen</button><button data-fit="0" type="button">full size</button></div>
-            </div>
-            <div class="displayrow" role="group" aria-label="Language">
-              <span class="displayrow-lbl">language</span>
-              <div class="seg"><button data-lang="en" class="on" type="button">English</button><button data-lang="zh" type="button" lang="zh">中文</button></div>
-            </div>
-            <div class="displayrow" role="group" aria-label="Suit colors">
-              <span class="displayrow-lbl">suit colors</span>
-              <div class="seg"><button data-suits="classic" class="on" type="button">classic</button><button data-suits="four" type="button">four colors</button></div>
-            </div>
-            <div class="displayrow" role="group" aria-label="Text size">
-              <span class="displayrow-lbl">text size</span>
-              <div class="seg"><button data-text="normal" class="on" type="button">normal</button><button data-text="large" type="button">large</button></div>
-            </div>
-            <div class="displayrow" role="group" aria-label="Theme">
-              <span class="displayrow-lbl">theme</span>
-              <div class="seg"><button data-theme-set="auto" class="on" type="button">auto</button><button data-theme-set="light" type="button">light</button><button data-theme-set="dark" type="button">dark</button></div>
-            </div>
-            <p class="tiny" style="margin:.5rem 0 0">with 2+ people on one device, the screen hides each hand between turns. names, card back and choices are remembered on this device.</p>
-          </div>
-        </div>
+        <!-- the first step is the shared title screen (static/shared/shell.js). each block below is one
+             screen reached from a row there: set up game (steps 1 to 3), multiplayer, settings, how to play -->
 
         <!-- ONLINE branch -->
         <div id="wizOnline" class="hidden">
           <div class="wiz-panel">
             <h2>play online</h2>
+            <div class="roomback hidden" id="netRoomBack">
+              <span class="grow"><span>your room</span> <b id="netRoomCode"></b> <span>is still open.</span> <span class="tiny" id="netRoomWho"></span></span>
+              <button class="btn small" id="netRoomBtn" type="button">back to the room</button>
+            </div>
             <div id="netForm">
               <div class="seat-sub"><span class="lbl">your name</span> <input type="text" id="netName" maxlength="20" placeholder="your name" autocomplete="off"></div>
               <div class="netcols">
@@ -1011,21 +994,16 @@
             </div>
             <p class="setup-err" id="netMsg"></p>
             <div id="netLobby"></div>
-            <div class="wiz-nav"><button class="btn ghost" id="netBack" type="button">← back</button></div>
+            <div class="wiz-nav hidden" id="netNav"><button class="btn ghost" id="netBack" type="button">leave room</button></div>
           </div>
         </div>
 
-        <!-- LEARN branch -->
+        <!-- HOW TO PLAY · rules and tips -->
         <div id="wizLearn" class="hidden">
           <div class="wiz-panel">
-            <h2>Learn the game</h2>
-            <p class="lede">Pick a walkthrough, or read the rules. Nothing here starts a game.</p>
-            <div class="tut-cta" style="margin-top:0">
-              <button class="btn" id="tutBtnSetup" type="button">▶ Interactive tutorial — learn the game</button>
-              <button class="btn ghost" id="tutBtnMeanSetup" type="button">Mean mode walkthrough</button>
-            </div>
-            <details class="rules">
-              <summary>How to play (the whole thing)</summary>
+            <h2>how to play</h2>
+            <div class="rules howto">
+              <h3>rules</h3>
               <ul>
                 <li><b>The deck:</b> 54 cards, jokers included. A=1, 2–10 face, J=11, Q=12, K=13, joker=7.</li>
                 <li><b>The deal:</b> everyone gets 3 cards, one card face-up on the field.</li>
@@ -1036,8 +1014,10 @@
                 <li><b>Computers:</b> easy takes most sets sloppily &amp; stacks randomly; medium takes the best set, cheapest-on-top; hard also stacks by lowest expected loss and keeps cards that are one field card from a set.</li>
                 <li><b>Mean mode:</b> opponents' pile tops count as field cards. Steal one and its points move to you; you choose your stack order to bury valuable cards.</li>
               </ul>
-            </details>
-            <div class="wiz-nav"><button class="btn ghost" id="learnBack" type="button">← Back to start</button><span class="spacer"></span><button class="btn" id="learnPlayBtn" type="button">Play now →</button></div>
+              <h3>tips</h3>
+              <ul class="tips-list" id="learnTips"></ul>
+            </div>
+            <div class="wiz-nav"><button class="btn ghost" id="tutBtnSetup" type="button">full tutorial →</button></div>
           </div>
         </div>
 
@@ -1047,8 +1027,7 @@
             <h2>who's playing?</h2>
             <p class="lede">2–4 seats. Leave seats 3–4 empty if you don't need them.</p>
             <div id="seats"></div>
-            <p class="setup-err" id="wizErr1"></p>
-            <div class="wiz-nav"><button class="btn ghost" data-wiz-back="0" type="button">← Back</button><span class="spacer"></span><button class="btn" id="wiz1Next" type="button">Continue → Format</button></div>
+            <p class="tiny" style="margin:.6rem 0 0">with 2+ people on one device, the screen hides each hand between turns.</p>
           </div>
         </div>
 
@@ -1065,26 +1044,26 @@
             <details style="margin-top:.7rem"><summary style="font-weight:900;cursor:pointer">What does mean mode change?</summary>
               <p class="tiny" style="margin:.45rem 0 0">The top card of each opponent's point pile also counts as a field card. Make a set with it and the card — and its points — move to your pile; the card underneath becomes their new top. You choose the order your set stacks, so you can bury good cards under a cheap top. Your own top is never usable by you. Computers steal too. With 4 players it's chaos mode.</p>
             </details>
-            <div class="wiz-nav"><button class="btn ghost" data-wiz-back="1" type="button">← Players</button><span class="spacer"></span><button class="btn" id="wiz2Next" type="button">Continue → Card back &amp; start</button></div>
           </div>
         </div>
 
-        <!-- STEP 3 · look & start -->
+        <!-- STEP 3 · start -->
         <div id="wizStep3" class="hidden">
           <div class="wiz-panel">
-            <h2>card back</h2>
-            <p class="lede">One deck-wide back, from Bryan &amp; Xingjia's holiday cards. Changeable mid-game too.</p>
-            <div class="backs" id="backPicker"></div>
-            <div class="suit-chips" aria-label="Suit points"><span>♠ Spades &amp; jokers · 4 pts</span><span>♥ Hearts · 3 pts</span><span>♣ Clubs · 2 pts</span><span>♦ Diamonds · 1 pt</span></div>
-            <p class="tiny" style="margin:0">A set scores the suit points of <i>every</i> card in it, field card included.</p>
-            <div class="wiz-summary" id="wizSummary"></div>
             <p class="setup-err" id="setupErr"></p>
-            <div class="startrow" style="margin-top:.4rem">
-              <button class="btn" id="startBtn">deal the cards</button>
+            <div class="startrow" style="margin-top:0">
+              <button class="btn" id="startBtn" type="button">deal the cards</button>
               <button class="btn ghost" id="dailyBtn" type="button">daily deal with these players</button>
             </div>
             <span class="tiny" id="dailyInfo"></span>
-            <div class="wiz-nav"><button class="btn ghost" data-wiz-back="0" type="button">← back</button></div>
+          </div>
+        </div>
+
+        <!-- SETTINGS · the panel itself (#settingsPanel) lives in the in-game menu and is moved here while this screen is open -->
+        <div id="wizSettings" class="hidden">
+          <div class="wiz-panel">
+            <h2>settings</h2>
+            <div id="settingsSlot"></div>
           </div>
         </div>
 
@@ -1751,6 +1730,19 @@
       ];
       let matchChoice = 1;
       let meanChoice = true;
+      /* the seats, match length and mean mode last PLAYED. quick start deals this, and it is what the device
+         remembers. the set-up screen edits seatState / matchChoice / meanChoice; what is changed there and
+         not started is put back (setupBack) when the screen is left. the daily deal, a ladder game, the
+         starter game and a room borrow the seats for one deal and never become "last played". */
+      const setupSnap = () => ({ seats:seatState.map(s => ({ type:s.type, diff:s.diff, name:s.name })), match:matchChoice, mean:meanChoice });
+      let played = setupSnap();
+      function setupSync(){
+        $("matchSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.match === String(matchChoice)));
+        $("meanSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", (x.dataset.mean === "1") === meanChoice));
+        renderSeats();
+      }
+      function setupBack(){ played.seats.forEach((sv, i) => Object.assign(seatState[i], sv)); matchChoice = played.match; meanChoice = played.mean; $("setupErr").textContent = ""; setupSync(); }
+      function setupCommit(){ played = setupSnap(); }
 
       /* ---------- remembered settings (this device only) ----------
          music mute matters most — unexpected sound is the top complaint
@@ -1768,8 +1760,8 @@
             musicOn: musicOn, soundOn: soundOn, musicVol: musVol, soundVol: sndVol,
             speed: G.speed, showHints: G.showHints, fitScreen: fitScreen,
             cardBack: G.cardBack,
-            mean: meanChoice, match: matchChoice,
-            seats: seatState.map(s => ({ type:s.type, diff:s.diff, name:s.name })),
+            mean: played.mean, match: played.match,
+            seats: played.seats.map(s => ({ type:s.type, diff:s.diff, name:s.name })),
             tutPromptSeen: tutPromptSeen,
           }));
         } catch(e){ /* storage blocked — play on without remembering */ }
@@ -1822,6 +1814,7 @@
           sel.innerHTML = '<option value="human">human</option><option value="cpu">computer</option>' +
                           (i >= 2 ? '<option value="off">nobody — empty seat</option>' : "");
           sel.value = s.type;
+          sel.setAttribute("aria-label", document.documentElement.lang === "zh" ? "第 " + (i+1) + " 个座位：谁来打" : "seat " + (i+1) + ": who plays");
           sel.addEventListener("change", () => {
             s.type = sel.value;
             if (s.type === "cpu" && !s.name.trim()) s.name = uniqueCpuDefault(s.diff, i);
@@ -1872,16 +1865,6 @@
           box.appendChild(div);
         });
       }
-      function renderBackPicker(container, onPick){
-        container.innerHTML = "";
-        for (const b of BACKS){
-          const btn = document.createElement("button");
-          btn.className = "backpick" + (G.cardBack === b.id ? " on" : "");
-          btn.innerHTML = '<img src="' + b.src + '" alt="holiday card back: ' + esc(b.label) + '" /><span>' + esc(b.label) + "</span>";
-          btn.addEventListener("click", () => { G.cardBack = b.id; applyBack(); saveSettings(); sndPick(); onPick && onPick(); });
-          container.appendChild(btn);
-        }
-      }
       /* renderAll calls this on every render — but the switcher only
          depends on the chosen back, so rebuild it only when that
          actually changes instead of re-injecting five images per tap */
@@ -1897,7 +1880,8 @@
           btn.className = G.cardBack === b.id ? "on" : "";
           btn.title = b.label;
           btn.innerHTML = '<img src="' + b.src + '" alt="" />';
-          btn.addEventListener("click", () => { G.cardBack = b.id; saveSettings(); sndPick(); renderAll(); });
+          btn.setAttribute("aria-label", b.label); btn.setAttribute("aria-pressed", String(G.cardBack === b.id));
+          btn.addEventListener("click", () => { G.cardBack = b.id; saveSettings(); sndPick(); if (G.screen === "game") renderAll(); else renderBackSwitch(); });
           sw.appendChild(btn);
         }
       }
@@ -1915,8 +1899,40 @@
       });
       /* a blank name is fine: it becomes "Player N", as in Sheng Ji */
       function fillBlankNames(){ seatState.forEach((s2, i) => { if (s2.type === "human" && !s2.name.trim()) s2.name = "Player " + (i + 1); }); renderSeats(); }
-      $("startBtn").addEventListener("click", () => { fillBlankNames(); G.starterGame = false; G.daily = null; startMatch(); });
-      $("dailyBtn").addEventListener("click", () => { fillBlankNames(); G.starterGame = false; G.daily = dailyInfoFor(new Date()); startMatch(); });
+      function setupStart(daily){
+        fillBlankNames();
+        const err = validateSetup(); $("setupErr").textContent = err; if (err) return;
+        setupCommit(); G.starterGame = false; G.daily = daily ? dailyInfoFor(new Date()) : null; startMatch();
+      }
+      $("startBtn").addEventListener("click", () => setupStart(false));
+      $("dailyBtn").addEventListener("click", () => setupStart(true));
+      /* quick start: the set-up last played, in one tap */
+      function quickStart(){
+        if (NET.role) netLeave();
+        setupBack(); fillBlankNames(); setupCommit();
+        G.starterGame = false; G.daily = null; startMatch();
+      }
+      /* you against one computer, one game: the table the daily deal, the ladder and the starter game are played on.
+         the seats are borrowed for the deal and put back, so quick start still deals the set-up last played */
+      function presetStart(diff, mean, pre){
+        if (NET.role) netLeave();
+        setupBack();
+        seatState[0].type = "human"; if (!seatState[0].name.trim()) seatState[0].name = "Player 1";
+        seatState[1].type = "cpu"; seatState[1].diff = diff;
+        if (!seatState[1].name.trim() || isDefaultCpuName(seatState[1].name) || pre === "ladder") seatState[1].name = CPU_NAMES[diff];
+        seatState[2].type = "off"; seatState[3].type = "off";
+        matchChoice = 1; meanChoice = mean;
+        G.starterGame = pre === "starter"; G.daily = pre === "daily" ? Object.assign(dailyInfoFor(new Date()), { board:true }) : null;
+        if (pre === "commit") setupCommit();
+        startMatch();
+        setupBack();
+      }
+      /* today's deal from the title or a ?daily=1 link. half played, it is picked up where it stopped */
+      function dailyStart(){
+        const o = soloSaved();
+        if (o && o.daily){ resumeGame(o); return; }
+        presetStart("medium", true, "daily");
+      }
       $("dailyInfo").textContent = "today's daily is #" + dailyInfoFor(new Date()).num + " — the same shuffle for everyone who plays it today.";
       $("speedSeg").addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b) return;
@@ -1948,7 +1964,7 @@
          default, remembered on this device like the other settings. */
       function syncFitUI(){
         document.body.classList.toggle("fit", fitScreen);
-        document.querySelectorAll("#fitSeg button, #fitSegSetup button").forEach(x =>
+        document.querySelectorAll("#fitSeg button").forEach(x =>
           x.classList.toggle("on", (x.dataset.fit === "1") === fitScreen));
         const gb = $("fitBtnGame");
         if (gb){
@@ -1967,7 +1983,6 @@
         setFitScreen(b.dataset.fit === "1");
       }
       $("fitSeg").addEventListener("click", fitSegClick);
-      $("fitSegSetup").addEventListener("click", fitSegClick);
       $("fitBtnGame").addEventListener("click", () => setFitScreen(!fitScreen));
       syncFitUI();
       $("gearBtn").addEventListener("click", () => {
@@ -1977,7 +1992,7 @@
         $("gearBtn").textContent = open ? "settings ▴" : "settings ▾";
       });
       document.addEventListener("click", (e) => {
-        if (!$("settingsPanel").classList.contains("hidden") && !e.target.closest(".settingswrap")){
+        if (!$("settingsPanel").classList.contains("hidden") && $("settingsPanel").closest(".settingswrap") && !e.target.closest(".settingswrap")){
           $("settingsPanel").classList.add("hidden");
           $("gearBtn").setAttribute("aria-expanded", "false");
           $("gearBtn").textContent = "settings ▾";
@@ -2070,6 +2085,11 @@
           startGame(lead);
           return;
         }
+        rpsForLead();
+      }
+      /* rock-paper-scissors for the lead. a match left at this step is kept, so the title can offer it again */
+      function rpsForLead(){
+        if (!NET.role) saveGame("rps");
         runRPS(G.players.map((_, i) => i), (winner) => {
           logMsg("<b>" + esc(G.players[winner].name) + "</b> won rock-paper-scissors and goes first.");
           startGame(winner);
@@ -3092,12 +3112,15 @@
       /* ---------- the game in progress survives a refresh ----------
          Saved at the start of every turn (solo and pass-and-play; a room is
          the host's to keep). Resuming puts the table back at the start of
-         the turn that was being played. */
+         the turn that was being played. Two moments between turns are kept
+         as well, each marked in "stage": "rps" (the match has begun and the
+         throw for the lead is still to come) and "between" (a game of a
+         series is over and the next one has not been dealt). */
       const SAVE_KEY = "14points-game-v1";
-      function saveGame(){
+      function saveGame(stage){
         if (NET.role === "host"){ roomSave(); return; }
         if (NET.role || G.starterGame || !G.players.length) return;
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, ts:Date.now(), players:G.players, deck:G.deck, field:G.field, current:G.current, meanMode:G.meanMode,
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, ts:Date.now(), stage:stage || "", players:G.players, deck:stage === "rps" ? [] : G.deck, field:stage === "rps" ? [] : G.field, current:G.current, meanMode:G.meanMode,
           matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), daily:G.daily, dailyLine:G.dailyLine, review:G.review })); } catch(e){}
         refreshResume();
       }
@@ -3127,23 +3150,14 @@
           return o; } catch(e){ return null; }
       }
       function roomClear(){ try { localStorage.removeItem(ROOM_KEY); } catch(e){} }
-      /* the newer of the two things that can be picked up again */
-      function resumeChoice(){
-        if (G.screen === "game" || NET.role) return null;
-        const o = loadSavedGame(), r = roomLoad();
-        if (r && (!o || r.ts > (o.ts || 0))) return { room:r };
-        return o ? { solo:o } : null;
-      }
+      /* the solo or pass-and-play game waiting to be picked up: the title's "resume" */
+      function soloSaved(){ return G.screen === "game" || NET.role ? null : loadSavedGame(); }
+      /* a room this phone was hosting is picked up from the multiplayer screen */
       function refreshResume(){
-        const b = $("resumeBtn"); if (!b) return;
-        const c = resumeChoice();
-        b.classList.toggle("hidden", !c);
-        if (c && c.solo) $("resumeInfo").textContent = c.solo.players.map(p => p.name + " " + p.score).join(" · ");
-        if (c && c.room) $("resumeInfo").textContent = c.room.net.code + " · " + [c.room.net.hostName].concat(c.room.net.guests.map(g => g.name)).join(" · ");
-      }
-      function resumeAny(){
-        const c = resumeChoice();
-        if (c && c.room) hostResume(c.room); else if (c) resumeGame(); else refreshResume();
+        const box = $("netRoomBack"); if (!box) return;
+        const r = G.screen === "game" || NET.role ? null : roomLoad();
+        box.classList.toggle("hidden", !r);
+        if (r){ $("netRoomCode").textContent = r.net.code; $("netRoomWho").textContent = [r.net.hostName].concat(r.net.guests.map(g => g.name)).join(" · "); }
       }
       function resumeGame(saved){
         const o = saved && saved.players ? saved : loadSavedGame(); if (!o) { refreshResume(); return; }
@@ -3158,9 +3172,21 @@
         G.lastSet = o.lastSet || null; G.log = o.log || []; G.daily = o.daily || null; G.dailyLine = o.dailyLine || ""; G.starterGame = false;
         G.review = Array.isArray(o.review) ? o.review : [];
         G.phase = "play"; G.pendingOrder = null; G.orderSel = []; G.statsRecorded = false; NET.endInfo = null;
+        G.selHand.clear(); G.selField = null; G.viewing = -1; G.busy = false;
         $("setupScreen").classList.add("hidden"); $("endOverlay").classList.add("hidden"); $("gameScreen").classList.remove("hidden");
         G.screen = "game";
-        renderBackSwitch(); startMusic();
+        renderBackSwitch();
+        /* left at the throw for the lead: throw again */
+        if (o.stage === "rps"){ rpsForLead(); return; }
+        /* left between two games of a series: the table and the score sheet as they were, nothing counted twice */
+        if (o.stage === "between"){
+          G.phase = "over"; G.statsRecorded = true;
+          renderAll();
+          const top = Math.max(...G.players.map(p => p.score)), winners = G.players.filter(p => p.score === top);
+          showEndOverlay(winners.length === 1 ? G.players.indexOf(winners[0]) : -1, top);
+          return;
+        }
+        startMusic();
         beginTurn();
       }
       function endTurn(){
@@ -3493,6 +3519,8 @@
         /* a tie is nobody's win — it gets the neutral sting, not the
            rising win jingle, even when a human is among the tied */
         playEndJingle(winIdx < 0 ? "tie" : (G.players[winIdx].type === "human" ? "win" : "lose"));
+        /* a series with games still to play is kept between games, so it can be resumed from the title */
+        if (!NET.role && G.matchGames > 1 && !G.players.some(p => p.wins >= G.winsNeeded) && G.gameNumber < G.matchGames) saveGame("between");
         showEndOverlay(winIdx, top);
       }
       function lowestTotalIdx(){
@@ -3553,7 +3581,6 @@
         G.dailyLine = zhShare ? "14 点 #" + G.daily.num + " · " + me.score + " 分 · 抢牌 " + me.stats.steals + " 次 · " + outcome
           : "14 Points #" + G.daily.num + " · " + me.score + " pts · " + me.stats.steals + (me.stats.steals === 1 ? " steal" : " steals") + " · " + outcome;
         const run = recordDaily(G.daily.num);
-        refreshDailyInfo();
         if (run.streak >= 2) G.dailyLine += " · \u{1F525} " + (zhShare ? "连续 " + run.streak + " 天" : run.streak + "-day streak");
         $("dailyLine").textContent = G.dailyLine;
         $("dailyCopied").textContent = "";
@@ -3692,11 +3719,7 @@
             g2.textContent = "game two · mean mode on →";
             g2.addEventListener("click", () => {
               $("endOverlay").classList.add("hidden");
-              G.starterGame = false;
-              meanChoice = true;
-              $("meanSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.mean === "1"));
-              saveSettings();
-              startMatch();
+              presetStart("easy", true, "commit");            // the same easy table with stealing on: from here it is the set-up last played
             });
             btns.appendChild(g2);
           }
@@ -3707,10 +3730,7 @@
             G.starterGame = false;
             for (const p of G.players){ p.wins = 0; p.totalPoints = 0; }
             G.gameNumber = 1;
-            runRPS(G.players.map((_, i) => i), (winner) => {
-              logMsg("<b>" + esc(G.players[winner].name) + "</b> won rock-paper-scissors and goes first.");
-              startGame(winner);
-            });
+            rpsForLead();
           });
           btns.appendChild(again);
           const setup = document.createElement("button"); setup.className = "btn ghost";
@@ -4310,7 +4330,6 @@
         body.appendChild(row);
       }
       $("tutBtnSetup").addEventListener("click", () => openTutorial(0));
-      $("tutBtnMeanSetup").addEventListener("click", () => openTutorial(5));
       /* in a game the button opens one screen of rules; the walkthrough is a tap further */
       $("tutBtnGame").addEventListener("click", () => { $("rulesMean").classList.toggle("hidden", !G.meanMode); $("rulesOverlay").classList.remove("hidden"); });
       $("rulesClose").addEventListener("click", () => $("rulesOverlay").classList.add("hidden"));
@@ -4362,23 +4381,7 @@
         $("tutPrompt").classList.add("hidden");
         /* starter game: just you vs an easy computer, base rules —
            no stealing yet. mean mode comes back on for game two. */
-        seatState[0].type = "human";
-        if (!seatState[0].name.trim()) seatState[0].name = "Player 1";
-        seatState[1].type = "cpu"; seatState[1].diff = "easy";
-        if (!seatState[1].name.trim() || isDefaultCpuName(seatState[1].name)) seatState[1].name = CPU_NAMES.easy;
-        seatState[2].type = "off"; seatState[3].type = "off";
-        matchChoice = 1;
-        $("matchSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.match === "1"));
-        meanChoice = false;
-        $("meanSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.mean === "0"));
-        G.starterGame = true; G.daily = null;
-        renderSeats();
-        startMatch();
-        /* mean mode is the default overall — restore it (and its
-           toggle) for whatever comes after the starter game */
-        meanChoice = true;
-        $("meanSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.mean === "1"));
-        saveSettings();
+        presetStart("easy", false, "starter");
       });
       $("tutPromptBtn").addEventListener("click", () => {
         $("tutPrompt").classList.add("hidden");
@@ -4395,62 +4398,32 @@
       }
 
 
-      /* ---------- branching setup wizard ----------
-         Step 0 is the only thing shown at first: Play now / Custom /
-         Daily / Learn. Custom narrows to 1) players 2) format
-         3) card back & start, one short panel at a time, so the
-         lobby fits a phone screen instead of listing everything. */
-      const WIZ_PANELS = ["wizStep0","wizStep1","wizStep2","wizStep3","wizLearn"];
-      let wizCurrent = 0; // 0 branch, 1..3 custom steps, -1 learn
-      function wizSummaryText(){
-        const active = seatState.filter(s=>s.type!=="off");
-        const names = active.map(s=>{
-          const nm = (s.name||"").trim() || (s.type==="cpu" ? CPU_NAMES[s.diff] : "Player");
-          return s.type==="human" ? nm : nm+" ("+s.diff+")";
-        }).join(" vs ");
-        return "<b>"+esc(names||"—")+"</b> · "+(matchChoice===1?"Single game":"Best of "+matchChoice)+" · Mean mode "+(meanChoice?"<b>on</b>":"off")+" · Back: "+esc((BACKS.find(b=>b.id===G.cardBack)||{}).label||"");
-      }
+      /* ---------- the screens behind the title ----------
+         The shared title (static/shared/shell.js) is the first step. Each of its rows opens one screen
+         here: "setup" (who plays, match length, mean mode, start), "multi" (rooms), "settings" (sound and
+         look) and "learn" (rules and tips). 0 means none is open and the title is showing. */
+      const WIZ_VIEWS = { setup:["wizStep1", "wizStep2", "wizStep3"], multi:["wizOnline"], settings:["wizSettings"], learn:["wizLearn"] };
+      let wizCurrent = 0;
       function showWiz(n){
+        if (!WIZ_VIEWS[n]) n = 0;
         wizCurrent = n;
-        WIZ_PANELS.forEach(id=>$(id).classList.add("hidden"));
-        $("wizOnline").classList.add("hidden");
-        const bar = $("wizBar");
-        if(n===-1){ $("wizLearn").classList.remove("hidden"); bar.classList.add("hidden"); }
-        else if(n===0){ $("wizStep0").classList.remove("hidden"); bar.classList.add("hidden"); }
-        else{
-          /* players, format and card back sit on one screen, as in Sheng Ji */
-          [1,2,3].forEach(i=>$("wizStep"+i).classList.remove("hidden")); bar.classList.add("hidden");
-        }
-        const w = document.querySelector("#setupScreen .wrap"); if(w) w.scrollIntoView({block:"start"});
+        for (const k of Object.keys(WIZ_VIEWS)) for (const id of WIZ_VIEWS[k]) $(id).classList.toggle("hidden", k !== n);
+        $("wizBar").classList.add("hidden");
+        $("tutPrompt").classList.toggle("away", n !== "setup");
+        settingsPlace(n === "settings");
+        if (n === "multi"){ refreshResume(); netLobbyRender(); }
+        const w = document.querySelector("#setupScreen .wrap"); if (w && n) w.scrollIntoView({ block:"start" });
       }
-      function prepQuickDefaults(){
-        seatState[0].type="human"; if(!seatState[0].name.trim()) seatState[0].name="Player 1";
-        seatState[1].type="cpu"; seatState[1].diff="medium";
-        if(!seatState[1].name.trim() || isDefaultCpuName(seatState[1].name)) seatState[1].name=CPU_NAMES.medium;
-        seatState[2].type="off"; seatState[3].type="off";
-        matchChoice=1; $("matchSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.match==="1"));
-        meanChoice=true; $("meanSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mean==="1"));
-        renderSeats();
+      /* one settings panel. it hangs off the in-game menu; the settings screen borrows it while it is open */
+      function settingsPlace(here){
+        const p = $("settingsPanel"), home = document.querySelector(".settingswrap"), slot = $("settingsSlot");
+        if (here){ if (p.parentNode !== slot) slot.appendChild(p); p.classList.remove("hidden"); lastBackRendered = null; renderBackSwitch(); }
+        else if (p.parentNode !== home){ home.appendChild(p); p.classList.add("hidden"); $("gearBtn").setAttribute("aria-expanded", "false"); $("gearBtn").textContent = "settings ▾"; }
       }
-      $("resumeBtn").addEventListener("click", resumeAny);
+      /* the tips, as the tips sheet has them, under the rules on "how to play" (copied before any 中文 is laid over the page) */
+      $("learnTips").innerHTML = document.querySelector("#tipsOverlay .tips-list").innerHTML;
       refreshResume();
-      $("quickPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
-      $("learnPlayBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=null; saveSettings(); startMatch(); });
-      $("dailyQuickBtn").addEventListener("click",()=>{ prepQuickDefaults(); G.starterGame=false; G.daily=dailyInfoFor(new Date()); G.daily.board=true; saveSettings(); startMatch(); });
-      $("customBtn").addEventListener("click",()=>{ sndPick(); showWiz(1); });
-      $("learnBtn").addEventListener("click",()=>{ sndPick(); showWiz(-1); });
-      $("learnBack").addEventListener("click",()=>{ sndPick(); showWiz(0); });
-      $("wizRestart").addEventListener("click",()=>{ sndPick(); showWiz(0); });
-      document.querySelectorAll("[data-wiz-back]").forEach(b=>b.addEventListener("click",()=>{ sndPick(); showWiz(parseInt(b.dataset.wizBack,10)); }));
-      $("wiz1Next").addEventListener("click",()=>{
-        const err = validateSetup(); const el=$("wizErr1");
-        // only player-related errors block this step; the rest is re-checked at Start
-        if(err && /players|human|name/i.test(err)){ el.textContent=err; return; }
-        el.textContent=""; sndPick(); showWiz(2);
-      });
-      $("wiz2Next").addEventListener("click",()=>{ sndPick(); showWiz(3); });
-      function refreshDailyInfo(){ try{ const di=$("dailyQuickInfo"); if(di) { const dn=dailyInfoFor(new Date()).num; di.textContent="#"+dn+" · the same shuffle for everyone today."+dailyStreakNote(dn).toLowerCase(); } }catch(e){} }
-      refreshDailyInfo();
+      $("netRoomBtn").addEventListener("click", () => { const r = roomLoad(); if (r) hostResume(r); else refreshResume(); });
 
 
       /* ---------- 中文: a second language laid over the English text ----------
@@ -4669,11 +4642,7 @@
       }
       /* from the title screen the way to the online panel is the shell's */
       function netShowOnline(){
-        if (document.body.classList.contains("sh-is-title")){
-          try { if (window.SHELL && typeof SHELL.options === "function") SHELL.options(); } catch(e){}
-          const sb = document.body.classList.contains("sh-is-title") ? [...document.querySelectorAll(".sh-small")].find(b => /online|联机/.test(b.textContent)) : null;
-          if (sb){ sb.click(); return; }
-        }
+        if (document.body.classList.contains("sh-is-title")){ try { if (window.SHELL && typeof SHELL.options === "function") SHELL.options(); } catch(e){} }
         showOnline();
       }
       /* what the table says about the connection, on either side */
@@ -4930,20 +4899,16 @@
       }
 
       /* ----- lobby ----- */
-      function showOnline(){
-        WIZ_PANELS.forEach(id => $(id).classList.add("hidden"));
-        $("wizBar").classList.add("hidden");
-        $("wizOnline").classList.remove("hidden");
-        netLobbyRender();
-      }
+      function showOnline(){ showWiz("multi"); }
       function netLobbyRender(){
         const box = $("netLobby"); if (!box) return;
         const form = $("netForm");
         const warn = NET.err === "offline" ? '<p class="setup-err">connection lost. trying again…</p>'
           : NET.err === "gone" ? '<p class="setup-err">this room has closed.</p>' : "";
         $("netMsg").textContent = NET.msg || "";
-        if (!NET.role){ form.classList.remove("hidden"); box.innerHTML = ""; return; }
-        form.classList.add("hidden");
+        $("netNav").classList.toggle("hidden", !NET.role);            // "leave room" only inside one; the menu chip is the way back otherwise
+        if (!NET.role){ form.classList.remove("hidden"); box.innerHTML = ""; refreshResume(); return; }
+        form.classList.add("hidden"); $("netRoomBack").classList.add("hidden");
         const typing = document.activeElement && document.activeElement.id === "netMyName" ? { v:document.activeElement.value, a:document.activeElement.selectionStart, b:document.activeElement.selectionEnd } : null;
         const myName = NET.role === "host" ? NET.hostName : (NET.myName || $("netName").value.trim() || "Player");
         const nameRow = '<div class="seat-sub"><span class="lbl">your name</span> <input type="text" id="netMyName" maxlength="20" placeholder="your name" autocomplete="off" value="' + esc(myName) + '"></div>';
@@ -5011,10 +4976,9 @@
           wireName();
         }
       }
-      $("onlineBtn").addEventListener("click", () => { sndPick(); showOnline(); });
       $("netHostBtn").addEventListener("click", netHost);
       $("netJoinBtn").addEventListener("click", () => { const c = $("netCode").value.trim().toUpperCase(); if (c.length === 4) netJoin(c); else { NET.msg = "the code is 4 letters or numbers."; netLobbyRender(); } });
-      $("netBack").addEventListener("click", () => { sndPick(); if (NET.role) netLeave(); NET.msg = ""; $("wizOnline").classList.add("hidden"); showWiz(0); });
+      $("netBack").addEventListener("click", () => { sndPick(); if (NET.role) netLeave(); NET.msg = ""; netLobbyRender(); });
       $("quitBtn").addEventListener("click", (e) => { if (NET.role === "guest" && quitArmed){ e.stopImmediatePropagation(); netLeave(true); } }, true);
       (function netBoot(){
         const room = roomFromUrl(); if (!room) return;
@@ -5076,6 +5040,8 @@
         "left":"已离开", "left the room.":"离开了房间。", "let a computer play for them":"让电脑替他打", "left — a computer plays for them.":"离开了——之后由电脑代打。",
         "remove":"移除", "tap again to remove":"再点一次就移除", "the host removed you from the room.":"房主把你移出了房间。",
         "sound:":"音效：", "music:":"音乐：", "low":"小", "full":"大",
+        "settings":"设置", "how to play":"怎么玩", "leave room":"离开房间", "your room":"你的房间", "is still open.":"还开着。", "back to the room":"回到房间",
+        "with {#}+ people on one device, the screen hides each hand between turns.":"一台设备上有 {#} 个以上真人时，换人之间屏幕会把手牌藏起来。",
         "#{#} · the same shuffle for everyone today. you've played today. \u{1F525} {#}-day streak.":"#{#} · 今天所有人都是同一副牌。你今天已经玩过了。\u{1F525} 连续 {#} 天。",
         "#{#} · the same shuffle for everyone today. play to make it {#} days in a row.":"#{#} · 今天所有人都是同一副牌。今天玩一局，就连续 {#} 天了。"
       });
@@ -5123,14 +5089,10 @@
           }
         } catch(e){ /* a corrupt save must never break the game */ }
       })();
+      setupCommit();            // what the device remembered is the set-up last played
       applyBack();
       updateMusicBtn();
-      renderSeats();
-      renderBackPicker($("backPicker"), refreshSetupPicker);
-      function refreshSetupPicker(){
-        renderBackPicker($("backPicker"), refreshSetupPicker);
-        if(wizCurrent===3) $("wizSummary").innerHTML = wizSummaryText();
-      }
+      setupSync();
       /* ---------- a link straight to today's deal: /14-points/?daily=1 ----------
          Opens the daily the way its button does, as the daily links of the other
          two games do. A room link wins. A game waiting to be resumed is never
@@ -5139,11 +5101,10 @@
       (function dailyBoot(){
         let want = false; try { want = new URLSearchParams(location.search).has("daily"); } catch(e){}
         if (!want || roomFromUrl() || NET.role || G.screen === "game") return;
-        const c = resumeChoice();
-        if (c && c.solo && c.solo.daily){ resumeGame(c.solo); return; }
-        if (c) return;
+        const o = soloSaved();
+        if (o && !o.daily) return;            // the title shows both: resume, and the daily row
         $("tutPrompt").classList.add("hidden");
-        $("dailyQuickBtn").click();
+        dailyStart();
       })();
     </script>
   <script>
@@ -5154,30 +5115,58 @@ window.SHELL_CFG = {
   tag:{ en:"make 14. count suits, not cards.", zh:"凑成十四。算花色，不算张数。" },
   lang:() => document.documentElement.lang === "zh" ? "zh" : "en",
   setLang:(v) => { const b = document.querySelector('[data-lang="' + v + '"]'); if (b) b.click(); },
-  play:() => document.getElementById("quickPlayBtn").click(),
-  playSub:{ en:"you vs Robo-Bryan, CPA", zh:"你 对 Robo-Bryan, CPA" },
   /* quick start deals the table last played (the seats, match length and mean mode kept on this device; you against Robo-Bryan, CPA the first time) */
   quick:{
-    sub:() => { const on = seatState.filter((s) => s.type !== "off"), cpus = on.filter((s) => s.type === "cpu"), zh = document.documentElement.lang === "zh";
+    sub:() => { const on = played.seats.filter((s) => s.type !== "off"), cpus = on.filter((s) => s.type === "cpu"), zh = document.documentElement.lang === "zh";
       const who = on.length - cpus.length === 1 && cpus.length === 1 ? (zh ? "你 对 " : "you vs ") + (cpus[0].name.trim() || CPU_NAMES[cpus[0].diff]) : on.length - cpus.length === 1 ? (zh ? "你 对 " + cpus.length + " 台电脑" : "you vs " + cpus.length + " computers") : (zh ? on.length + " 人，同一台设备" : on.length + " players, one device");
-      return who + (matchChoice > 1 ? (zh ? " · " + matchChoice + " 局" + Math.ceil(matchChoice / 2) + " 胜" : " · best of " + matchChoice) : "") + (meanChoice ? "" : zh ? " · 基础规则" : " · base rules"); },
-    go:() => { if (NET.role) return document.getElementById("quickPlayBtn").click(); fillBlankNames(); G.starterGame = false; G.daily = null; startMatch(); }
+      return who + (played.match > 1 ? (zh ? " · " + played.match + " 局" + Math.ceil(played.match / 2) + " 胜" : " · best of " + played.match) : "") + (played.mean ? "" : zh ? " · 基础规则" : " · base rules"); },
+    warn:() => NET.role ? (document.documentElement.lang === "zh" ? "再点一次：会离开房间 " + NET.code : "tap again: you leave room " + NET.code) : "",
+    go:() => quickStart()
   },
-  tutorial:"#tutBtnSetup", settingsAt:".setpanel",
-  atHome:() => !document.getElementById("wizStep0").classList.contains("hidden"),
-  resetSetup:() => { if (document.getElementById("wizOnline").classList.contains("hidden")) showWiz(0); },
-  daily:"#dailyQuickBtn", online:"#onlineBtn", learn:"#learnBtn",
-  first:{ wrap:"#tutPrompt", btn:"#starterBtn" },
+  /* the big button reads "resume" while a solo or pass-and-play game is saved; in a room's lobby it leads back there */
+  resume:() => {
+    if (NET.role && !NET.started) return { label:{ en:"room " + NET.code, zh:"房间 " + NET.code }, sub:{ en:"back to the lobby", zh:"回到房间" }, go:() => { showOnline(); try { window.SHELL.options(); } catch(e){} } };
+    const o = soloSaved(); if (!o) return null;
+    const zh = document.documentElement.lang === "zh", n = o.gameNumber || 1, of = o.matchGames || 1;
+    const bits = [];
+    if (o.daily) bits.push(zh ? "每日一局 #" + o.daily.num : "daily deal #" + o.daily.num);
+    if (of > 1) bits.push(zh ? (o.stage === "between" ? "第 " + n + " 局打完" : "第 " + n + " 局") + "，" + of + " 局" + Math.ceil(of / 2) + " 胜" : (o.stage === "between" ? "after game " + n : "game " + n) + ", best of " + of);
+    bits.push(o.stage === "rps" ? (zh ? "石头剪刀布：" : "rock-paper-scissors: ") + o.players.map((p) => p.name).join(zh ? "、" : ", ")
+      : o.players.map((p) => p.name + " " + (of > 1 && o.stage === "between" ? p.wins : p.score)).join(" · "));
+    return { label:{ en:"resume game", zh:"继续上一局" }, sub:bits.join(" · "), go:() => resumeGame() };
+  },
+  /* the screens behind the rows. "menu" on any of them comes back to the title; set-up changes not started are put back */
+  setupGame:() => { setupBack(); showWiz("setup"); },
+  multi:() => showOnline(),
+  settings:() => showWiz("settings"),
+  howTo:() => showWiz("learn"),
+  tutorial:() => openTutorial(0),
+  atHome:() => wizCurrent === 0,
+  resetSetup:() => { setupBack(); NET.msg = ""; showWiz(0); },
+  skipTitle:() => !!roomFromUrl(),
+  /* today's deal. it never deals over a saved game without saying so: the first tap says what is replaced */
+  daily:() => {
+    const o = soloSaved(), over = !!o && !o.daily, armed = over && Date.now() - (G.dailyArm || 0) < 5000;
+    return { label:armed ? { en:"tap again: the saved game is replaced", zh:"再点一次：已保存的对局会被替换" } : { en:"daily deal", zh:"每日一局" }, sub:"",
+      go:() => {
+        if (over && !armed){
+          G.dailyArm = Date.now();
+          const back = () => { try { if (G.screen !== "game" && wizCurrent === 0) window.SHELL.title(); } catch(e){} };
+          setTimeout(back, 0); setTimeout(back, 5100);
+          return;
+        }
+        G.dailyArm = 0; dailyStart();
+      } };
+  },
   credit:"#setupScreen .title ~ p.tiny",
-  dailyDone:() => { const m = /#(\d+)/.exec(document.getElementById("dailyQuickInfo").textContent); return m ? loadDaily().last === +m[1] : null; },
+  dailyDone:() => Date.now() - (G.dailyArm || 0) < 5000 && soloSaved() ? null : loadDaily().last === dailyInfoFor(new Date()).num,          // no pill beside the warning: the row has no room for both
   hero:() => [backEl(), cardEl({ id:-1, suit:"spades", value:9, pts:4, label:"9" }), cardEl({ id:-2, suit:"hearts", value:5, pts:3, label:"5" })],
   ladder:{
     rungs:[{ d:"easy", name:() => CPU_NAMES.easy }, { d:"medium", name:() => CPU_NAMES.medium }, { d:"hard", name:() => CPU_NAMES.hard }],
-    start:(d) => { prepQuickDefaults(); seatState[1].diff = d; seatState[1].name = CPU_NAMES[d]; renderSeats(); G.starterGame = false; G.daily = null; saveSettings(); startMatch(); },
+    start:(d) => presetStart(d, true, "ladder"),
     result:() => { if (G.phase !== "over" || G.players.length !== 2) return null; const me = G.players.find((p) => p.type === "human"), cpu = G.players.find((p) => p.type === "cpu"); return me && cpu ? (me.score > cpu.score ? "win" : "loss") : null; }
   },
   stats:() => { const s = loadStats(), d = loadDaily(); return [[{ en:"all games", zh:"全部对局" }, s.games], [{ en:"best score", zh:"最高分" }, s.bestScore], [{ en:"steals", zh:"抢牌" }, s.steals], [{ en:"daily streak", zh:"每日连续" }, d.last >= dailyInfoFor(new Date()).num - 1 ? d.streak : 0], [{ en:"best streak", zh:"最长连续" }, d.best]]; },
-  resume:"#resumeBtn",
   pause:(on) => { if (NET.role) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
   guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
   soundOn:() => soundOn, soundLevel:() => VOL_GAIN[sndVol],
