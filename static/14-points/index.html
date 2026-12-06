@@ -904,7 +904,7 @@
 <meta name="apple-mobile-web-app-title" content="14 Points">
 <link rel="manifest" href="/shared/14-points.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-14-points-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=8">
+<link rel="stylesheet" href="/shared/shell.css?v=9">
 </head>
   <body>
     <!-- If you're reading this in the page, the game code never ran:
@@ -5156,6 +5156,16 @@ window.SHELL_CFG = {
   setLang:(v) => { const b = document.querySelector('[data-lang="' + v + '"]'); if (b) b.click(); },
   play:() => document.getElementById("quickPlayBtn").click(),
   playSub:{ en:"you vs Robo-Bryan, CPA", zh:"你 对 Robo-Bryan, CPA" },
+  /* quick start deals the table last played (the seats, match length and mean mode kept on this device; you against Robo-Bryan, CPA the first time) */
+  quick:{
+    sub:() => { const on = seatState.filter((s) => s.type !== "off"), cpus = on.filter((s) => s.type === "cpu"), zh = document.documentElement.lang === "zh";
+      const who = on.length - cpus.length === 1 && cpus.length === 1 ? (zh ? "你 对 " : "you vs ") + (cpus[0].name.trim() || CPU_NAMES[cpus[0].diff]) : on.length - cpus.length === 1 ? (zh ? "你 对 " + cpus.length + " 台电脑" : "you vs " + cpus.length + " computers") : (zh ? on.length + " 人，同一台设备" : on.length + " players, one device");
+      return who + (matchChoice > 1 ? (zh ? " · " + matchChoice + " 局" + Math.ceil(matchChoice / 2) + " 胜" : " · best of " + matchChoice) : "") + (meanChoice ? "" : zh ? " · 基础规则" : " · base rules"); },
+    go:() => { if (NET.role) return document.getElementById("quickPlayBtn").click(); fillBlankNames(); G.starterGame = false; G.daily = null; startMatch(); }
+  },
+  tutorial:"#tutBtnSetup", settingsAt:".setpanel",
+  atHome:() => !document.getElementById("wizStep0").classList.contains("hidden"),
+  resetSetup:() => { if (document.getElementById("wizOnline").classList.contains("hidden")) showWiz(0); },
   daily:"#dailyQuickBtn", online:"#onlineBtn", learn:"#learnBtn",
   first:{ wrap:"#tutPrompt", btn:"#starterBtn" },
   credit:"#setupScreen .title ~ p.tiny",
@@ -5201,6 +5211,6 @@ window.SHELL_CFG = {
   css:"@media (min-width:820px){.sh-p14.sh-is-game #gameScreen .wrap{max-width:760px;margin:0 auto}}.sh-p14 #gameScreen .table-grid{grid-template-columns:minmax(0,1fr)!important}.sh-p14 .inplay-head,.sh-p14 .zone-label:not(#handLabel),.sh-p14 #handLabel.sh-hide{display:none}.sh-p14.sh-is-game.fit #gameScreen{height:100vh!important;height:100dvh!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid{flex:1 1 auto!important;grid-template-rows:minmax(0,1fr)!important}.sh-p14.sh-is-game.fit #gameScreen .table-grid .felt{flex:1 1 auto!important;overflow-y:auto!important;display:flex;flex-direction:column;justify-content:flex-start;justify-content:safe center}@media (min-width:900px){.sh-p14 .table-grid .felt .inplay > #field{grid-row:3}.sh-p14 .table-grid .felt .inplay > #pilesSec{grid-row:3;grid-column:2;align-self:start}}.sh-p14.sh-is-game.fit #gameScreen .dock{padding-bottom:var(--sh-bot)}.sh-p14.sh-is-game.fit #gameScreen .wrap{height:100%!important}.sh-p14.sh-is-game #gameScreen .wrap{padding-top:calc(var(--sh-top) + 46px)!important}.sh-p14 .sh-hero .card{--w:88px;width:88px;height:124px}"
 };
 </script>
-<script src="/shared/shell.js?v=8"></script>
+<script src="/shared/shell.js?v=9"></script>
 </body>
 </html>

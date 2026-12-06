@@ -207,7 +207,7 @@ const P = {
   mute:'<path d="M4 10v4h3l5 4V6l-5 4z"/><path d="M16 9l5 6M21 9l-5 6"/>',
   chat:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
   fast:'<path class="f" d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/>',
-  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+  gear:'<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="6.6"/><path stroke-width="3" stroke-linecap="butt" d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M5.2 18.8l2.1-2.1M16.7 7.3l2.1-2.1"/>',   // a cog: ring, hub and eight square teeth (the plain rays read as a sun)
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
   star:'<path class="f" d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
   starO:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6-4.5-4.2 6.1-.8z"/>',
@@ -253,8 +253,8 @@ function iconize(){
 
 /* ---------- words ---------- */
 const W = {
-  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?", yourTurn:"your turn", paused:"paused", going:"the table keeps going while the menu is open", nextIn:"next in {t}", hr:"h", min:"m", allLadders:"every ladder" },
-  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？", yourTurn:"轮到你了", paused:"已暂停", going:"菜单打开时，牌局仍在继续", nextIn:"{t}后更新", hr:" 小时", min:" 分钟", allLadders:"全部天梯" }
+  en:{ stats:"stats", ladder:"ladder", beaten:"beaten", next:"next up", locked:"locked", vs:"vs", played:"ladder games", won:"won", close:"close", rotate:"turn your phone upright to play", startHere:"start here", champion:"ladder cleared", play:"play", online:"online", learn:"how to play", options:"options", menu:"menu", resume:"back to the table", home:"all games", ladderHow:"Beat each opponent in a solo game to climb. Rooms and dailies don't count. Progress stays on this device.", reset:"reset ladder", resetSure:"tap again to reset", beat:"beaten", nextUp:"next up", cleared:"ladder cleared", isNew:"new today", done:"done today", history:"what happened", first:"first time?", yourTurn:"your turn", paused:"paused", going:"the table keeps going while the menu is open", nextIn:"next in {t}", hr:"h", min:"m", allLadders:"every ladder", quick:"quick start", resumeGame:"resume", newGame:"new game", newSure:"tap again: the saved game is replaced", setupGame:"set up game", multi:"multiplayer", tutorial:"tutorial", newHere:"new here?", settings:"settings" },
+  zh:{ stats:"战绩", ladder:"天梯", beaten:"已击败", next:"下一位", locked:"未解锁", vs:"对战", played:"天梯对局", won:"胜", close:"关闭", rotate:"请把手机竖过来玩", startHere:"从这里开始", champion:"天梯通关", play:"开始", online:"联机", learn:"怎么玩", options:"选项", menu:"菜单", resume:"回到牌桌", home:"全部游戏", ladderHow:"在单人对局中依次击败对手即可晋级。联机和每日一题不计入。进度只保存在这台设备上。", reset:"重置天梯", resetSure:"再点一次确认重置", beat:"已击败", nextUp:"下一位", cleared:"天梯通关", isNew:"今日新题", done:"今日已完成", history:"牌局记录", first:"第一次玩？", yourTurn:"轮到你了", paused:"已暂停", going:"菜单打开时，牌局仍在继续", nextIn:"{t}后更新", hr:" 小时", min:" 分钟", allLadders:"全部天梯", quick:"快速开始", resumeGame:"继续", newGame:"新开一局", newSure:"再点一次：已保存的对局会被替换", setupGame:"设置对局", multi:"多人联机", tutorial:"教程", newHere:"第一次玩？", settings:"设置" }
 };
 const lang = () => safe(C.lang, "en") === "zh" ? "zh" : "en";
 const w = (k) => W[lang()][k];
@@ -294,7 +294,7 @@ function ladderGroups(){
 function startRung(r){ store.pending = r.d; store.played = true; keep(); safe(() => L.start(r.d)); }
 const dropPending = () => { if (store.pending || store.last){ store.pending = null; store.last = null; keep(); } };   // any game started outside the ladder forgets the last rung too
 let mode = null;
-let skipTitle = /[?&](room|daily)\b/.test(location.search);
+let skipTitle = typeof C.skipTitle === "function" ? !!safe(C.skipTitle, false) : /[?&](room|daily)\b/.test(location.search);
 
 const title = el("div", "sh-title");
 B.appendChild(title);
@@ -335,78 +335,160 @@ let titleSig = "";
 /* leave the title for the game's own setup screen, optionally pressing or scrolling to something there */
 function toOptions(tapSel, scrollSel){ dropPending(); setMode("options"); if (tapSel) tap(tapSel); const at = scrollSel && $(scrollSel); (at && vis(at) ? at : setup).scrollIntoView({ block:at ? "center" : "start" }); }
 SHELL.options = () => { if (mode === "game" || !vis(setup)) return false; if (mode !== "options") toOptions(null); return true; };
-function titleState(){
-  const g = (sel) => { const b = sel && $(sel); return b && !b.closest(".hidden") ? b : null; };
-  const resume = g(C.resume), daily = g(C.daily), first = C.first && vis($(C.first.wrap)) ? $(C.first.btn) : null;
-  const lines = (b) => { if (!b) return ["", ""]; const sub = b.querySelector("span:last-child"); const subT = sub ? sub.textContent.trim() : ""; let main = b.textContent.trim(); if (subT) main = main.slice(0, main.lastIndexOf(subT)).trim(); return [main.replace(EMOJI_RE, "").trim(), subT]; };
-  return { resume, daily, first, resumeT:lines(resume), dailyT:lines(daily), firstT:first ? (lines(first)[0] || first.textContent.trim()) : "", done:safe(C.dailyDone, null), word:safe(C.word, document.title), l:lang() };
+/* SHELL.title() -> back to the title from the game's setup screen (not from a table) */
+SHELL.title = () => { if (mode === "game" || !vis(setup)) return false; mode = null; setMode("title"); return true; };
+const overlayUp = () => $$(".overlay").some(vis);
+/* one of the game's own entries, started from the title. It may deal a table, put
+   one of the game's overlays up over the title (closing it shows the title again),
+   or change the game's setup screen, in which case the title steps aside for it. */
+function act(x){
+  dropPending();
+  setup.inert = false;                                 // a game's own button is pressed for it
+  if (typeof x === "function") safe(x); else tap(x);
+  if (vis(game)) return checkMode();
+  if (overlayUp()){ setup.inert = mode === "title"; return; }
+  setMode("options"); window.scrollTo(0, 0); wentAway();
 }
+/* a step of the game's own setup screen reached straight from the title (its daily, its rooms): when the game
+   says it is back at its first step (atHome()), the title comes back instead of the old options page */
+let away = false;
+function wentAway(){ away = typeof C.atHome === "function" && mode === "options" && !safe(C.atHome, true); }
+function checkAway(){ if (!away) return; if (mode !== "options"){ away = false; return; } if (safe(C.atHome, false)){ away = false; mode = null; setMode("title"); } }
+/* a screen of the game's own, reached from a row: a hook when the game has one, else its setup screen */
+function screen(hook, tapSel, scrollSel){
+  away = false;
+  if (typeof hook !== "function"){ toOptions(tapSel, scrollSel); if (tapSel) wentAway(); return; }
+  dropPending(); setMode("options"); safe(hook); window.scrollTo(0, 0);
+}
+const btnLines = (b) => { if (!b) return ["", ""]; const sub = b.querySelector("span:last-child"); const subT = sub ? sub.textContent.trim() : ""; let main = b.textContent.trim(); if (subT) main = main.slice(0, main.lastIndexOf(subT)).trim(); return [main.replace(EMOJI_RE, "").trim(), subT]; };
+/* resume and daily: { label, sub, go } from the game (an object, or a function that returns one or null), or one of its buttons by selector */
+function entry(v){
+  if (typeof v === "function") v = safe(v, null);
+  if (!v) return null;
+  if (typeof v === "string"){ const b = $(v); if (!b || b.closest(".hidden")) return null; const t = btnLines(b); return { label:t[0], sub:t[1], go:() => tap(b) }; }
+  return { label:pick(v.label), sub:pick(v.sub), go:v.go };
+}
+/* quick start: the game's quick hook ({ sub, go, warn }), else its play() with playSub under it. It deals the setup
+   last played and is never a ladder game: those are started from the ladder sheet only. */
+function quick(){
+  const Q = C.quick || {};
+  return {
+    sub:pick(Q.sub != null ? Q.sub : C.playSub),
+    warn:Q.warn ? pick(Q.warn) : "",
+    go:() => { store.played = true; keep(); dropPending(); setup.inert = false; safe(Q.go || C.play); if (mode === "title" && !vis(game)) setup.inert = true; checkMode(); }
+  };
+}
+/* the tutorial row says "new here?" until the tutorial has been opened once, or the game's own first-visit prompt was answered */
+if (store.tut == null) store.tut = store.played || store.games ? 1 : 0;
+const tutSeen = () => { if (!store.tut){ store.tut = 1; keep(); titleSig = ""; } };
+let firstWas = false;
+function watchFirst(){ if (!C.first || store.tut) return; const up = vis($(C.first.wrap)); if (firstWas && !up) tutSeen(); firstWas = up; }
+/* where the ladder stands, for its row: "table 2 of 3" */
+function ladderLine(){
+  const rs = rungs(); if (!rs.length) return "";
+  const [pre] = splitNames(rs.map((r) => r.name)), head = pre ? pre + SEP : "";
+  if (rs.every((r) => r.beaten)) return head + w("cleared");
+  const u = pick(L.unit), n = nextRung().i + 1;
+  return head + (lang() === "zh" ? (u ? "第 " + n + " " + u + "，共 " + rs.length + " " + u : n + " / " + rs.length) : (u ? u + " " : "") + n + " of " + rs.length);
+}
+function titleState(){
+  const resume = entry(C.resume), daily = entry(C.daily), q = quick();
+  const tut = C.tutorial || (C.first && C.first.btn) || null, learn = C.howTo || C.learn || null;
+  return { resume, daily, q, tut, learn:learn && learn !== tut ? learn : tut ? null : learn, multi:!!(C.multi || C.online || C.onlineAt), done:safe(C.dailyDone, null), word:safe(C.word, document.title), l:lang() };
+}
+let newArmed = 0;
 function drawTitle(){
   const s = titleState();
-  const sig = JSON.stringify([s.resumeT, s.dailyT, s.firstT, s.done, s.word, s.l, !!s.resume, !!s.daily, store.beaten, !!store.played, rungs().map((r) => r.d + "=" + r.name)]);
+  const sig = JSON.stringify([s.resume && [s.resume.label, s.resume.sub], s.daily && [s.daily.label, s.daily.sub], s.q.sub, s.q.warn, s.done, s.word, s.l, !!s.tut, !!s.learn, s.multi, store.beaten, store.tut, L ? ladderLine() : ""]);
   if (sig === titleSig && title.firstChild) return;
-  titleSig = sig;
+  const had = document.activeElement && title.contains(document.activeElement) ? document.activeElement.dataset.act : null;
+  titleSig = sig; newArmed = 0;
   title.innerHTML = "";
+  const btn = (cls, html, actName, fn) => { const b = el("button", cls, html); b.type = "button"; b.dataset.act = actName; b.addEventListener("click", fn); return b; };
   const top = el("div", "sh-top"); title.appendChild(top);
   const home = el("a", "sh-home", ic("back") + "<span>" + w("home") + "</span>"); home.href = "/games/"; top.appendChild(home);
+  const tools = el("div", "sh-tools"); top.appendChild(tools);
+  const gear = btn("sh-gear", ic("gear"), "settings", () => screen(C.settings, null, C.settingsAt)); gear.setAttribute("aria-label", w("settings")); gear.title = w("settings"); tools.appendChild(gear);
   if (C.setLang){
     const to = s.l === "zh" ? "en" : "zh";
-    const lb = el("button", "sh-lang", to === "zh" ? "中文" : "English"); lb.type = "button"; lb.lang = to === "zh" ? "zh-Hans" : "en";
-    lb.addEventListener("click", () => { safe(() => C.setLang(to)); try { localStorage.setItem("sh-lang", to); } catch(e){} titleSig = ""; drawTitle(); });
-    top.appendChild(lb);
+    const lb = btn("sh-lang", to === "zh" ? "中文" : "English", "lang", () => { safe(() => C.setLang(to)); try { localStorage.setItem("sh-lang", to); } catch(e){} titleSig = ""; drawTitle(); const again = $(".sh-lang", title); if (again) again.focus({ preventScroll:true }); });
+    lb.lang = to === "zh" ? "zh-Hans" : "en";
+    tools.appendChild(lb);
   }
-  const hero = el("div", "sh-hero"); title.appendChild(hero);
+  const cols = el("div", "sh-cols"); title.appendChild(cols);
+  const lead = el("div", "sh-lead"); cols.appendChild(lead);
+  const hero = el("div", "sh-hero"); hero.setAttribute("aria-hidden", "true"); lead.appendChild(hero);
   for (const node of safe(C.hero, [])) hero.appendChild(node);
-  title.appendChild(el("h1", "sh-word", s.word));
-  title.appendChild(el("p", "sh-tag", esc(pick(C.tag))));
-  const main = el("div", "sh-main"); title.appendChild(main);
-  const big = (cls, label, sub, fn) => { const b = el("button", cls, "<b>" + esc(label) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "")); b.type = "button"; b.addEventListener("click", fn); main.appendChild(b); return b; };
-  const nr = L ? nextRung() : null, cleared = L && rungs().every((r) => r.beaten);
-  const playSub = nr ? (L.plain ? nr.name : w("vs") + " " + nr.name) : pick(C.playSub);
-  const play = () => { store.played = true; keep(); if (nr) startRung(nr); else safe(C.play); };
-  const firstUp = s.first && !store.played;
+  lead.appendChild(el("h1", "sh-word", s.word));
+  lead.appendChild(el("p", "sh-tag", esc(pick(C.tag))));
+  /* 1. quick start, the only big button: one tap deals. With a saved game it is "resume", and "new game" sits under it */
+  const main = el("div", "sh-main"); lead.appendChild(main);
+  const bigHtml = (label, sub) => "<b>" + esc(label) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "");
   if (s.resume){
-    big("sh-play", s.resumeT[0], s.resumeT[1], () => tap(s.resume));
-    big("sh-second", w("play"), playSub, play).dataset.act = "play";
-  } else if (firstUp){
-    big("sh-play", s.firstT, w("first") + " " + w("startHere"), () => { dropPending(); store.played = true; keep(); setMode("options"); tap(s.first); });
-    big("sh-second", w("play"), playSub, play).dataset.act = "play";
-  } else {
-    big("sh-play", w("play"), playSub, play).dataset.act = "play";
-  }
-  if (L){
-    const lad = el("div", "sh-ladder"); main.appendChild(lad);
-    const rs = rungs(), [pre, shortNames] = splitNames(rs.map((r) => r.name));
-    lad.appendChild(el("span", "sh-ladlbl", esc((cleared ? w("champion") : w("ladder")) + (pre ? SEP + pre : ""))));
-    for (const r of rs){
-      const open = r.beaten || r.i === nr.i;
-      const b = el("button", "sh-rung" + (r.beaten ? " beaten" : r.i === nr.i ? " next" : " locked"), (r.beaten ? ic("star") : "<i>" + (r.i + 1) + "</i>") + "<span>" + esc(shortNames[r.i]) + "</span>");
-      b.type = "button"; b.disabled = !open; b.setAttribute("aria-label", r.name + " — " + w(r.beaten ? "beaten" : open ? "next" : "locked"));
-      if (open) b.addEventListener("click", () => startRung(r));
-      lad.appendChild(b);
-    }
-  }
+    main.appendChild(btn("sh-play", bigHtml(w("resumeGame"), [s.resume.sub && s.resume.label.toLowerCase().indexOf(w("resumeGame")) === 0 ? "" : s.resume.label, s.resume.sub].filter(Boolean).join(SEP)), "resume", () => { safe(s.resume.go); checkMode(); }));
+    const ng = btn("sh-new", "<span>" + esc(w("newGame")) + "</span>" + (s.q.sub ? "<small>" + esc(s.q.sub) + "</small>" : ""), "play", () => {
+      if (Date.now() - newArmed > 5000){ newArmed = Date.now(); ng.classList.add("armed"); ng.innerHTML = "<span>" + esc(s.q.warn || w("newSure")) + "</span>"; setTimeout(() => { if (ng.isConnected && Date.now() - newArmed >= 4900){ titleSig = ""; drawTitle(); } }, 5000); return; }
+      s.q.go();
+    });
+    main.appendChild(ng);
+  } else main.appendChild(btn("sh-play", bigHtml(w("quick"), s.q.sub), "play", s.q.go));
+  /* 2 to 6. the rows */
+  const nav = el("nav", "sh-rows"); nav.setAttribute("aria-label", pick(C.mark) || w("menu")); cols.appendChild(nav);
+  const row = (actName, label, side, fn) => { const b = btn("sh-rowbtn", "<span class=\"sh-rl\">" + esc(label) + "</span>" + (side || "") + ic("go"), actName, fn); nav.appendChild(b); return b; };
+  row("setup", w("setupGame"), "", () => screen(C.setupGame));
+  if (s.multi) row("multi", w("multi"), "", () => screen(C.multi, C.online, C.onlineAt));
+  if (s.tut) row("tutorial", w("tutorial"), store.tut ? "" : '<i class="sh-pill sh-newhere">' + esc(w("newHere")) + "</i>", () => { tutSeen(); act(s.tut); });
+  if (L) row("ladder", w("ladder"), '<span class="sh-rs">' + esc(ladderLine()) + "</span>", showLadder);
   if (s.daily){
-    const d = big("sh-daily", s.dailyT[0], s.dailyT[1], () => { dropPending(); tap(s.daily); });
-    d.insertAdjacentHTML("afterbegin", ic("cal"));
-    if (s.done != null) d.insertAdjacentHTML("beforeend", '<i class="sh-pill' + (s.done ? " done" : "") + '">' + esc(w(s.done ? "done" : "isNew")) + "</i>");
-    if (s.done) d.insertAdjacentHTML("beforeend", '<small class="sh-nextin">' + esc(untilNext()) + "</small>");
+    const side = (s.done ? '<small class="sh-nextin">' + esc(untilNext()) + "</small>" : "") + (s.done != null ? '<i class="sh-pill' + (s.done ? " done" : "") + '">' + esc(w(s.done ? "done" : "isNew")) + "</i>" : "");
+    row("daily", s.daily.label, side, () => act(s.daily.go));
   }
-  if (s.first && !firstUp){ const f = el("button", "sh-first", "<span>" + esc(w("first")) + "</span> <b>" + esc(s.firstT) + "</b>" + ic("go")); f.type = "button"; f.addEventListener("click", () => { dropPending(); setMode("options"); tap(s.first); }); main.appendChild(f); }
-  const row = el("div", "sh-row"); title.appendChild(row);
-  const small = (icon, label, fn) => { const b = el("button", "sh-small", ic(icon) + "<span>" + esc(label) + "</span>"); b.type = "button"; b.addEventListener("click", fn); row.appendChild(b); };
-  if (C.online || C.onlineAt) small("globe", w("online"), () => toOptions(C.online, C.onlineAt));
-  if (C.learn) small("help", w("learn"), () => { dropPending(); setMode("options"); tap(C.learn); });
-  small("bars", w("stats"), showStats);
-  small("sliders", w("options"), () => toOptions(null));
+  /* quiet, at the bottom */
+  const foot = el("div", "sh-foot"); title.appendChild(foot);
+  if (s.learn) foot.appendChild(btn("sh-quiet", esc(w("learn")), "learn", () => act(s.learn)));
+  foot.appendChild(btn("sh-quiet", esc(w("stats")), "stats", showStats));
   const credit = C.credit && $(C.credit);
   if (credit) title.appendChild(el("p", "sh-credit", credit.innerHTML));
+  if (had){ const again = $('[data-act="' + had + '"]', title); if (again) again.focus({ preventScroll:true }); }
+}
+
+/* ---------- the ladder: its rungs, which is next, tap one to play it ----------
+   A game with one ladder per variant (ladder.groups()) gets a switch across the
+   top. Switching only changes which ladder is shown; nothing in the game changes
+   until a rung is played. */
+const ladBox = el("div", "sh-stats sh-ladview"); B.appendChild(ladBox);
+let ladFrom = null, ladAt = null;
+const hideLadder = () => { if (!ladBox.classList.contains("up")) return; ladBox.classList.remove("up"); ladBox.innerHTML = ""; if (!overlayUp()) title.inert = false; if (ladFrom && ladFrom.isConnected) ladFrom.focus({ preventScroll:true }); ladFrom = null; };
+ladBox.addEventListener("click", (e) => { if (e.target === ladBox || e.target.closest(".sh-statsclose")) hideLadder(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideLadder(); });
+function showLadder(){
+  if (!L) return;
+  const rs = rungs(), groups = ladderGroups();
+  const here = groups ? groups.findIndex((g) => g.rungs.length === rs.length && g.rungs.every((r, i) => r.d === rs[i].d)) : -1;
+  if (!ladBox.classList.contains("up")){ ladFrom = document.activeElement; ladAt = here < 0 ? 0 : here; }
+  const g = groups ? groups[Math.max(0, Math.min(groups.length - 1, ladAt))] : null;
+  const list = g ? g.rungs : rs, names = g ? list.map((r) => r.name) : splitNames(rs.map((r) => r.name))[1];
+  const nextI = list.findIndex((r) => !r.beaten), all = nextI < 0;
+  let h = '<div class="sh-statscard" role="dialog" aria-modal="true" aria-label="' + esc(w("ladder")) + '"><h2>' + esc(w("ladder")) + "</h2>";
+  if (groups) h += '<div class="sh-ladtabs" role="group" aria-label="' + esc(w("allLadders")) + '">' + groups.map((x, i) => '<button type="button" data-g="' + i + '" aria-pressed="' + (x === g) + '">' + esc(x.label) + (x.rungs.every((r) => r.beaten) ? ic("star") : "") + "</button>").join("") + "</div>";
+  h += '<p class="sh-ladline">' + esc(all ? w("cleared") : w("nextUp") + SEP + names[nextI]) + '</p><ol class="sh-ladlist">';
+  list.forEach((r, i) => {
+    const open = r.beaten || i === nextI, state = r.beaten ? "beaten" : open ? "next" : "locked";
+    h += '<li><button type="button" class="sh-ladrow ' + state + '" data-i="' + i + '"' + (open ? "" : " disabled") + ">" + (r.beaten ? ic("star") : "<i>" + (i + 1) + "</i>") + "<span>" + esc(names[i]) + "</span><em>" + esc(w(state)) + "</em>" + (open ? ic("go") : "") + "</button></li>";
+  });
+  h += '</ol><p class="sh-statsnote">' + esc(w("ladderHow")) + '</p><button type="button" class="sh-statsclose">' + esc(w("close")) + "</button></div>";
+  const keepFocus = ladBox.classList.contains("up") && document.activeElement && document.activeElement.dataset.g;
+  ladBox.innerHTML = h; ladBox.classList.add("up");
+  for (const b of $$(".sh-ladtabs button", ladBox)) b.addEventListener("click", () => { ladAt = +b.dataset.g; showLadder(); });
+  for (const b of $$(".sh-ladrow:not(:disabled)", ladBox)) b.addEventListener("click", () => { const r = list[+b.dataset.i]; ladFrom = null; hideLadder(); startRung(r); checkMode(); });
+  const to = keepFocus != null && keepFocus !== false ? $('.sh-ladtabs [data-g="' + keepFocus + '"]', ladBox) : $(".sh-ladrow.next", ladBox) || $(".sh-statsclose", ladBox);
+  if (to) to.focus({ preventScroll:true });
 }
 
 /* ---------- stats: ladder progress plus whatever the game itself keeps ---------- */
 const statsBox = el("div", "sh-stats"); B.appendChild(statsBox);
 let statsFrom = null;
-const hideStats = () => { if (!statsBox.classList.contains("up")) return; statsBox.classList.remove("up"); if (statsFrom && statsFrom.isConnected) statsFrom.focus({ preventScroll:true }); statsFrom = null; };
+const hideStats = () => { if (!statsBox.classList.contains("up")) return; statsBox.classList.remove("up"); if (!overlayUp()) title.inert = false; if (statsFrom && statsFrom.isConnected) statsFrom.focus({ preventScroll:true }); statsFrom = null; };
 statsBox.addEventListener("click", (e) => { if (e.target === statsBox || e.target.closest(".sh-statsclose")) hideStats(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideStats(); });
 function showStats(){
@@ -802,7 +884,9 @@ function pass(){
   if (busy) return; busy = true;
   try {
     checkMode();
+    watchFirst(); checkAway();
     if (mode === "title") drawTitle();
+    { const over = mode === "title" && (overlayUp() || statsBox.classList.contains("up") || ladBox.classList.contains("up")); if (title.inert !== over) title.inert = over; }   // an overlay or a sheet over the title: keep the keyboard in it
     if (B.dataset.shLang !== lang()){
       B.dataset.shLang = lang();
       if (resumeBtn) resumeBtn.innerHTML = ic("back") + "<span>" + esc(w("resume")) + "</span>";

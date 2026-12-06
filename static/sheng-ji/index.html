@@ -577,7 +577,7 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
 <meta name="apple-mobile-web-app-title" content="升级">
 <link rel="manifest" href="/shared/sheng-ji.webmanifest">
 <link rel="apple-touch-icon" href="/img/icon-sheng-ji-180.png">
-<link rel="stylesheet" href="/shared/shell.css?v=8">
+<link rel="stylesheet" href="/shared/shell.css?v=9">
 </head>
 <body>
 <!-- plain-HTML notice: iOS Messages previews render with JavaScript off.
@@ -5708,8 +5708,11 @@ window.SHELL_CFG = {
   tag:{ en:"80 points. two decks, two teams.", zh:"八十分。两副牌，两队。" },
   lang:() => LANG,
   setLang:(v) => { setLang(v); saveSettings(); refreshAll(); },
-  play:() => { document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
-  playSub:{ en:"you + 3 computers", zh:"你 + 三台电脑" },
+  play:() => { if (setupStep !== "home" && !G.online && !NET.role){ setupStep = "home"; renderSetup(); } document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
+  playSub:() => t("playSoloSub") + " · " + t(S.matchLen === "short" ? "matchShort" : S.matchLen === "one" ? "matchOne" : "matchFull"),      // quick start is the solo table last set up
+  tutorial:"#tutPromptBtn", howTo:"#tutBtnSetup", settingsAt:"#setLang",
+  atHome:() => setupStep === "home",
+  resetSetup:() => { if (setupStep === "solo" || setupStep === "daily" || setupStep === "past"){ setupStep = "home"; renderSetup(); } },
   daily:"#chDaily", resume:"#chResume", online:"#chOnline", learn:"#tutBtnSetup",
   first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },   // first visit: "start here" is the guided first hand; "how to play" is still the tutorial
   dailyDone:() => !!dailyLoad().results[todayStr()],
@@ -5759,6 +5762,6 @@ window.SHELL_CFG = {
   css:"@media (max-width:560px){.sh-sj.sh-is-game .teamchip .tiny{display:none}.sh-sj.sh-is-game .teamchip{padding-top:.35rem;padding-bottom:.35rem}}.sh-sj.sh-is-game #game{padding-top:calc(var(--sh-top) + 46px);min-height:100vh;min-height:100dvh}.sh-sj.sh-is-game #game .dock{margin-top:auto;padding-bottom:var(--sh-bot)}.sh-sj.sh-is-game #game .board{flex:1 1 auto;display:flex;flex-direction:column}.sh-sj.sh-is-game #felt{flex:1 1 auto;min-height:260px}"
 };
 </script>
-<script src="/shared/shell.js?v=8"></script>
+<script src="/shared/shell.js?v=9"></script>
 </body>
 </html>
