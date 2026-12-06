@@ -925,6 +925,137 @@
       html[data-theme="dark"] .boardlist li.me{background:rgba(217,183,106,.2);}
       html[data-theme="dark"] .floater{text-shadow:0 1px 3px rgba(0,0,0,.8);}
       html[data-theme="dark"] .stamp14{text-shadow:0 2px 0 #23281a,0 4px 10px rgba(0,0,0,.5);}
+      /* ================= SIDEWAYS: a phone on its side (landscape and short) =================
+         everything for the sideways table lives in this one block; upright, tablets and laptops never
+         match the query. left: the felt at the full height of the screen (a thin band for the "in play"
+         label, the final-round count and the shell's news line; the cards in play; along the bottom the
+         piles, the latest set and the deck). right: a column with the score chips beside the menu
+         button, whose turn it is, the buttons two by two, and the hand.
+         .dock stays one box; .inplay, #pilesSec and .deckrow dissolve (display:contents) so their
+         children sit straight on the felt's grid. #gameScreen carries data-n (players) and data-mean.
+         shell workarounds (shell.css is not ours): the "turn your phone upright" cover is switched
+         off, the wordmark is hidden, the chips leave a gutter for the menu button, and the news line
+         is moved into the felt's top band. */
+      @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+        body.sh.sh-p14.sh-is-game .sh-rotate{display:none !important;}
+        body.sh.sh-p14.sh-is-game .sh-mark{display:none;}
+        body.sh.sh-p14{
+          --sl:max(6px, env(safe-area-inset-left, 0px)); --sr:max(6px, env(safe-area-inset-right, 0px)); --sb:max(6px, env(safe-area-inset-bottom, 0px));
+          --st:6px;
+          --gut:max(0px, calc(56px - var(--sr)));            /* the menu button: 40px wide, 12px from the edge */
+          --col:clamp(252px, 35.5vw, 312px);                 /* the right column */
+          --hw:min(calc((var(--col) - 42px) / 4), 14.6vh);   /* a hand card: four across the column, and never too tall for the screen */
+        }
+        body.sh.sh-p14.sh-is-game #gameScreen{height:100vh !important;height:100dvh !important;}
+        body.sh.sh-p14.sh-is-game #gameScreen .wrap{
+          display:grid !important;max-width:none !important;margin:0 !important;height:100% !important;
+          grid-template-columns:minmax(0,1fr) var(--col);grid-template-rows:auto minmax(0,1fr);
+          column-gap:8px;row-gap:5px;
+          padding:var(--st) var(--sr) var(--sb) var(--sl) !important;
+        }
+        /* --- the news line: inside the felt's top band, on its right, one line --- */
+        body.sh.sh-p14.sh-is-game .sh-moments{left:calc(var(--sl) + 12px);right:calc(var(--sr) + var(--col) + 20px);top:calc(var(--st) + 6px);padding:0;justify-content:flex-end;}
+        body.sh.sh-p14.sh-is-game .sh-moment{max-width:56%;padding:3px 10px;border-radius:10px;font-size:.7rem;line-height:1.25;box-shadow:none;}
+        body.sh.sh-p14.sh-is-game .sh-moment span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        body.sh.sh-p14.sh-is-game:has(#orderPanel:not(.hidden)) .sh-moments,body.sh.sh-p14.sh-is-game:has(#helpTip:not(.hidden)) .sh-moments{display:none;}
+        /* what a computer says: the shell hangs the bubble under the speaker's face, which here is the line that says whose turn it is. lifted onto the speaker's own chip */
+        body.sh.sh-p14.sh-is-game .sh-say{translate:calc(50% - 6px) -31px;max-width:calc(var(--col) - var(--gut) - 40px);padding:4px 10px;font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        body.sh.sh-p14.sh-is-game .sh-say::before{display:none;}
+        /* --- left: the felt --- */
+        body.sh.sh-p14 #gameScreen .table-grid{grid-column:1;grid-row:1 / -1;display:block !important;min-height:0;height:100%;}
+        body.sh.sh-p14 #gameScreen .table-grid > div:not(.log){display:block;height:100%;min-height:0;}
+        body.sh.sh-p14 #gameScreen .table-grid .felt{
+          display:grid !important;height:100%;box-sizing:border-box;overflow-y:auto !important;
+          grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:20px 1fr auto;
+          gap:6px 10px;padding:5px 10px 8px;align-content:stretch;justify-content:stretch;
+        }
+        body.sh.sh-p14 #gameScreen .felt .inplay,body.sh.sh-p14 #gameScreen .felt #pilesSec:not(.hidden),body.sh.sh-p14 #gameScreen .felt .deckrow{display:contents;}
+        body.sh.sh-p14 #gameScreen .felt .zone-label,body.sh.sh-p14 #gameScreen .felt .inplay-sub{display:none !important;}
+        body.sh.sh-p14 #gameScreen .felt .inplay-head{display:block;grid-row:1;grid-column:1 / -1;align-self:center;margin:0;font-size:.64rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:20px;color:var(--felt-soft);white-space:nowrap;}
+        body.sh.sh-p14 #gameScreen .felt #field{grid-row:2;grid-column:1 / -1;align-content:flex-start;min-height:0;gap:6px;}
+        body.sh.sh-p14 #gameScreen .felt #field > .card{--w:clamp(40px, 12.4vh, 52px);}
+        body.sh.sh-p14 #gameScreen .felt #field .field-empty{padding:.2rem 0;color:var(--felt-soft);}
+        body.sh.sh-p14 #gameScreen .felt #pilesRow{grid-row:3;grid-column:1;align-self:end;flex-wrap:nowrap;align-items:stretch;gap:6px;min-height:0 !important;}
+        body.sh.sh-p14 #gameScreen .felt #lastSet{grid-row:3;grid-column:2;align-self:end;justify-self:center;min-width:0 !important;flex:none !important;max-width:100%;}
+        body.sh.sh-p14 #gameScreen .felt #deckPile{grid-row:3;grid-column:3;align-self:end;display:flex;align-items:center;gap:.4rem;width:auto;text-align:left;}
+        body.sh.sh-p14 #gameScreen .felt .deckimg{width:clamp(34px, 10.6vh, 44px);height:calc(clamp(34px, 10.6vh, 44px) * 1.34);flex:none;}
+        body.sh.sh-p14 #gameScreen .felt #deckPile .n{margin:0;font-size:.76rem;white-space:nowrap;}
+        body.sh.sh-p14 #gameScreen .felt #deckPile div.ph{width:auto;min-width:30px;max-width:4.2rem;height:auto;min-height:40px;font-size:.62rem;line-height:1.15;padding:.1rem .3rem;}
+        body.sh.sh-p14 #gameScreen .felt .pilewrap{min-width:50px;max-width:84px;}
+        body.sh.sh-p14 #gameScreen .felt .pilewrap .card{--w:clamp(34px, 10.6vh, 44px);}
+        body.sh.sh-p14 #gameScreen .felt .pilewrap.armed,body.sh.sh-p14 #gameScreen .felt .pilewrap.own{padding:.2rem .25rem .18rem;}
+        body.sh.sh-p14 #gameScreen .felt .piletag{font-size:.56rem;padding:.08rem .34rem;margin-bottom:.18rem;}
+        body.sh.sh-p14 #gameScreen .felt .pilewrap .who{font-size:.6rem;line-height:1.15;margin-top:.15rem;max-width:80px;overflow-wrap:anywhere;}
+        body.sh.sh-p14 #gameScreen .felt .pileempty{width:clamp(34px, 10.6vh, 44px);height:calc(clamp(34px, 10.6vh, 44px) * 1.34);font-size:.58rem;line-height:1.1;}
+        body.sh.sh-p14 #gameScreen .felt .lastset{display:flex;align-items:center;gap:.4rem;padding:.25rem .45rem;margin:0;border-radius:8px;}
+        body.sh.sh-p14 #gameScreen .felt .lastset .lbl{font-size:.62rem;line-height:1.2;min-width:0;}
+        body.sh.sh-p14 #gameScreen .felt .lastset .cards{flex:none;flex-wrap:nowrap;gap:.2rem;margin:0;}
+        body.sh.sh-p14 #gameScreen .felt .lastset .card.small{--w:24px;}
+        /* three or four players with mean mode on: a pile each along the bottom, so the latest set gets a line of its own above them */
+        body.sh.sh-p14 #gameScreen[data-mean="1"]:not([data-n="2"]) .felt{grid-template-rows:20px 1fr auto auto;}
+        body.sh.sh-p14 #gameScreen[data-mean="1"]:not([data-n="2"]) .felt #lastSet{grid-row:3;grid-column:1 / -1;justify-self:start;}
+        body.sh.sh-p14 #gameScreen[data-mean="1"]:not([data-n="2"]) .felt #pilesRow{grid-row:4;grid-column:1 / 3;}
+        body.sh.sh-p14 #gameScreen[data-mean="1"]:not([data-n="2"]) .felt #deckPile{grid-row:4;}
+        body.sh.sh-p14 #gameScreen[data-mean="0"] .felt #lastSet{grid-column:1 / 3;justify-self:start;}
+        /* the final-round count takes the label's place in the band; while a set is being stacked the band grows to hold the two lines that say how */
+        body.sh.sh-p14 #gameScreen #finalBanner{grid-column:1;grid-row:1;align-self:start;justify-self:start;z-index:3;margin:8px 0 0 12px;padding:.1rem .55rem;font-size:.66rem;line-height:1.5;letter-spacing:.02em;border-radius:99px;max-width:58%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        body.sh.sh-p14.sh-is-game:has(#finalBanner:not(.hidden)) .sh-moment{max-width:38%;}
+        body.sh.sh-p14 #gameScreen #finalBanner:not(.hidden) ~ .table-grid .inplay-head{visibility:hidden;}
+        body.sh.sh-p14 #gameScreen #orderPanel{grid-column:1;grid-row:1;align-self:start;position:static;z-index:4;margin:7px 9px 0;padding:.3rem .6rem .35rem;border-width:2px;border-radius:9px;box-shadow:none;}
+        body.sh.sh-p14 #gameScreen #orderPanel .order-cards,body.sh.sh-p14 #gameScreen #orderPanel .order-actions,body.sh.sh-p14 #gameScreen #orderPanel .order-sub{display:none;}
+        body.sh.sh-p14 #gameScreen #orderPanel .order-title{font-size:.84rem;line-height:1.2;}
+        body.sh.sh-p14 #gameScreen #orderPanel .order-math{font-size:.7rem;line-height:1.25;min-height:0;margin-top:.1rem;}
+        body.sh.sh-p14 #gameScreen #orderPanel:not(.hidden) ~ .table-grid .felt{grid-template-rows:62px 1fr auto;}
+        body.sh.sh-p14 #gameScreen #orderPanel:not(.hidden) ~ .table-grid .inplay-head{visibility:hidden;}
+        body.sh.sh-p14 #gameScreen #orderPanel:not(.hidden) ~ .table-grid .deckrow{display:contents;}
+        body.sh.sh-p14 #gameScreen #orderPanel:not(.hidden) ~ #finalBanner,body.sh.sh-p14 #gameScreen #finalBanner:has(~ #orderPanel:not(.hidden)){display:none !important;}
+        /* --- right: score chips, beside the menu button. two players: one per line. three or four: two per line --- */
+        body.sh.sh-p14 #gameScreen #scores{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) var(--gut);gap:4px;margin:0;}
+        body.sh.sh-p14 #gameScreen #scores .chip{grid-column:1;min-width:0;min-height:28px;box-sizing:border-box;padding:.12rem .5rem;font-size:.78rem;border-radius:10px;gap:.35rem;box-shadow:none;}
+        body.sh.sh-p14 #gameScreen #scores .chip .tag,body.sh.sh-p14 #gameScreen #scores .chip .ptop{display:none;}
+        body.sh.sh-p14 #gameScreen #scores .chip .nm{flex:1 1 auto;}
+        body.sh.sh-p14 #gameScreen #scores .chip .sc{flex:none;margin-left:auto;}
+        body.sh.sh-p14 #gameScreen[data-n="2"][data-mean="0"] #scores .chip .ptop{display:inline;flex:0 1 auto;font-size:.7rem;}
+        body.sh.sh-p14 #gameScreen:not([data-n="2"]) #scores{grid-template-columns:minmax(0,1fr) minmax(0,1fr) var(--gut);}
+        body.sh.sh-p14 #gameScreen:not([data-n="2"]) #scores .chip{padding:.16rem .4rem;font-size:.74rem;gap:.25rem;}
+        body.sh.sh-p14 #gameScreen:not([data-n="2"]) #scores .chip:nth-child(even){grid-column:2;}
+        body.sh.sh-p14 #gameScreen[data-n="3"] #scores .chip:nth-child(3){grid-column:1 / 3;}
+        /* --- right: whose turn, the running total, the buttons, the hand --- */
+        body.sh.sh-p14.sh-is-game #gameScreen .dock{grid-column:2;grid-row:2;display:flex !important;flex-direction:column;gap:5px;min-height:0;position:static;margin:0 !important;padding:0 !important;border:0;background:transparent;overflow-y:auto;overflow-x:hidden;}
+        body.sh.sh-p14 #gameScreen .dock .actionbar{flex:none;margin:0;padding:.3rem .4rem .38rem;border-radius:10px;}
+        body.sh.sh-p14 #gameScreen .dock .statusrow{flex-wrap:wrap;gap:.15rem .5rem;margin:-.3rem -.4rem .28rem;padding:.2rem .45rem;border-radius:8px 8px 0 0;}
+        body.sh.sh-p14 #gameScreen .dock .status{font-size:.82rem;min-width:0;flex:1 1 0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;}
+        body.sh.sh-p14 #gameScreen .dock #suggestNote,body.sh.sh-p14 #gameScreen .dock #netNote{order:3;flex:1 0 100%;text-align:left !important;margin:0 !important;font-size:.68rem;line-height:1.25;}
+        body.sh.sh-p14 #gameScreen .dock .helpbtn{width:26px;height:26px;font-size:.9rem;}
+        body.sh.sh-p14 #gameScreen .dock .tooltip{position:fixed;left:calc(var(--sl) + 14px);right:calc(var(--sr) + var(--col) + 22px);top:calc(var(--st) + 10px);bottom:auto;width:auto;max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);overflow:auto;z-index:60;font-size:.82rem;line-height:1.4;}
+        body.sh.sh-p14 #gameScreen .dock .math{font-size:.7rem;line-height:1.25;margin:0 0 .28rem;}
+        body.sh.sh-p14 #gameScreen .dock .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;}
+        body.sh.sh-p14 #gameScreen .dock .actions .btn{flex:none;min-height:40px;padding:.2rem .3rem;font-size:.84rem;line-height:1.12;white-space:normal;overflow:hidden;}
+        body.sh.sh-p14 #gameScreen .dock .actions .btn:only-child{grid-column:1 / -1;}
+        body.sh.sh-p14 #gameScreen .dock .actions .btn.stack-clear{font-size:.84rem;opacity:1;}
+        body.sh.sh-p14 #gameScreen .dock .handfelt{flex:0 1 auto;min-height:calc(var(--hw) * .95);overflow:hidden;margin:auto 0 0 !important;padding:.62rem .45rem .32rem;border-radius:10px;}   /* when a long note and the running total both show, the hand gives up its lower edge before anything scrolls */
+        body.sh.sh-p14 #gameScreen .dock .handfelt .zone-label{font-size:.68rem;margin:-.2rem 0 .3rem;}
+        body.sh.sh-p14 #gameScreen .dock .hand{min-height:0;gap:6px;flex-wrap:wrap;justify-content:flex-start;}
+        body.sh.sh-p14 #gameScreen .dock .hand-backs{gap:6px;flex-wrap:wrap;}
+        body.sh.sh-p14 #gameScreen .dock .hand .card,body.sh.sh-p14 #gameScreen .dock .hand .card.big{--w:var(--hw);}
+        body.sh.sh-p14 #gameScreen .dock .hand .field-empty{padding:.3rem 0;font-size:.8rem;}
+        body.sh.sh-p14 #gameScreen .card.sel{transform:translateY(-6px);}
+        body.sh.sh-p14 #gameScreen button.card.clickable:hover{transform:none;}
+        body.sh.sh-p14 #gameScreen button.card.clickable.sel:hover{transform:translateY(-6px);}
+        body.sh.sh-p14 #gameScreen .felt .pilewrap .card.sel,body.sh.sh-p14 #gameScreen .felt .pilewrap button.card.clickable.sel:hover{transform:none;}
+        /* --- the sheets over the table: clear of a notch and the home bar, tighter, each scrolling inside itself --- */
+        body.sh.sh-p14 .overlay{align-items:flex-start;padding:.6rem max(1rem, env(safe-area-inset-right, 0px)) max(.6rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));}
+        body.sh.sh-p14 .overlay h2{font-size:1.45rem;margin:.1rem 0 .25rem;}
+        body.sh.sh-p14 .overlay p{font-size:.92rem;line-height:1.4;margin:.25rem 0;}
+        body.sh.sh-p14 .overlay .passcard{max-height:17vh;width:auto;}
+        body.sh.sh-p14 #passOverlay .standings{padding:.4rem .8rem;margin:.3rem auto;font-size:.86rem;line-height:1.35;}
+        body.sh.sh-p14.sh-is-game.sh-paused .sh-sheet{padding-left:max(22px, env(safe-area-inset-left, 0px));padding-right:max(22px, env(safe-area-inset-right, 0px));}
+      }
+      /* sideways and narrow (an iPhone SE) with three or four at the table: the chips drop their faces so the names fit */
+      @media (orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:740px){
+        body.sh.sh-p14 #gameScreen:not([data-n="2"]) #scores .chip .sh-av{width:0 !important;min-width:0;margin:0 !important;overflow:hidden;}
+      }
+      /* ================= end of SIDEWAYS ================= */
     </style>
   <!-- shared game shell (static/shared): title screen, menu, icons, home-screen app -->
 <meta name="theme-color" content="#f3c6cf">
@@ -2260,6 +2391,7 @@
       }
       function renderScores(pulseIdx){
         const box = $("scores"); box.innerHTML = "";
+        { const gs = $("gameScreen"); gs.dataset.n = G.players.length; gs.dataset.mean = G.meanMode ? "1" : "0"; }   // read by the SIDEWAYS block in the stylesheet
         G.players.forEach((p, i) => {
           const chip = document.createElement("div");
           chip.className = "chip" + (i === G.current && G.phase !== "over" ? " turn" : "") + (i === pulseIdx ? " pulse" : "");
