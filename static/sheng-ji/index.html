@@ -448,6 +448,113 @@ html[data-theme="dark"] .rvaward, html[data-theme="dark"] .rvline.open, html[dat
 html[data-theme="dark"] .rvhandbox{background:rgba(0,0,0,.18);}
 html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
 
+/* ================= SIDEWAYS: a phone on its side (landscape and short) =================
+   everything for the sideways table lives in this one block; upright, tablets and laptops never
+   match the query. the same query is SIDE_MQ in the script (applySizing, renderHand).
+   left rail: levels, trump, round, attackers' bar. centre: the table. one line under it: the
+   prompt and its buttons. bottom: the whole hand in one fanned row.
+   .board and .dock dissolve (display:contents) so their children sit straight on #game's grid.
+   shell workarounds (shell.css is not ours): the "turn your phone upright" cover is switched
+   off, the wordmark is hidden, and the table leaves a gutter for the menu button. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px){
+  body.sh.sh-sj.sh-is-game .sh-rotate{display:none !important;}
+  body.sh.sh-sj.sh-is-game .sh-mark{display:none;}
+  body.sh.sh-sj{
+    --sl:max(6px, env(safe-area-inset-left, 0px)); --sr:max(6px, env(safe-area-inset-right, 0px)); --sb:max(6px, env(safe-area-inset-bottom, 0px));
+    --gut:max(0px, calc(56px - var(--sr)));   /* the menu button: 40px wide, 12px from the edge */
+    --rail:clamp(148px, 18vw, 164px);
+  }
+  /* the shell's news line would cover the partner's seat at the top of the table: sideways it sits at the
+     foot of the screen, over the lower half of the hand (rank corners stay in view; taps pass through it) */
+  body.sh.sh-sj.sh-is-game .sh-moments{top:auto;bottom:calc(var(--sb) + 2px);}
+  body.sh.sh-sj.sh-is-game.burying .sh-moments{top:calc(var(--sh-top) + 2px);bottom:auto;}
+  body.sh.sh-sj #game{
+    display:grid;max-width:none;margin:0;
+    grid-template-columns:var(--rail) minmax(0,1fr) auto var(--gut);
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    column-gap:8px;row-gap:0;
+    min-height:100vh;min-height:100dvh;
+    padding:6px var(--sr) var(--sb) var(--sl);
+  }
+  body.sh.sh-sj #game .board, body.sh.sh-sj #game .dock{display:contents;}
+  /* --- left rail --- */
+  body.sh.sh-sj #scorebar{grid-column:1;grid-row:1;grid-template-columns:minmax(0,1fr);gap:4px;margin:0 0 4px;}
+  /* a level box: the team on the left with its role tag on the right, the level under them */
+  body.sh.sh-sj #scorebar .teamchip{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.2rem;align-items:center;padding:.18rem .32rem;font-size:.74rem;line-height:1.2;}
+  body.sh.sh-sj #scorebar .teamchip .tn{display:contents;white-space:normal;overflow-wrap:anywhere;}
+  body.sh.sh-sj #scorebar .teamchip .tl{grid-column:1 / -1;font-size:.95rem;}
+  body.sh.sh-sj #scorebar .teamchip .tag{grid-column:2;grid-row:1;font-size:.54rem;letter-spacing:0;white-space:nowrap;margin-left:0;padding:.04rem .25rem;}
+  body.sh.sh-sj #scorebar .teamchip .tiny{display:none;}
+  body.sh.sh-sj #infobar{grid-column:1;grid-row:2 / 4;align-self:start;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:3px;margin:0;min-width:0;font-size:.72rem;line-height:1.2;}
+  body.sh.sh-sj #infobar .trumpbox{flex-wrap:wrap;gap:.2rem .35rem;padding:.16rem .4rem .2rem;border-radius:10px;}
+  body.sh.sh-sj #infobar .trumpbox .tbl{flex:1 1 0;min-width:min-content;max-width:100%;}
+  body.sh.sh-sj #infobar .trumpbox .k{font-size:.56rem;}
+  body.sh.sh-sj #infobar .trumpbox .v{font-size:.98rem;}
+  body.sh.sh-sj #infobar .trumpbox .w{font-size:.66rem;white-space:normal;overflow:visible;overflow-wrap:break-word;max-width:none;line-height:1.15;}
+  body.sh.sh-sj #infobar .trumpbox .tbc .card{--w:30px;}
+  body.sh.sh-sj #infobar .trumpbox .tbc .card.joker .w{font-size:6.5px;letter-spacing:0;white-space:nowrap;}
+  body.sh.sh-sj #infobar > span{padding:0 .15rem;overflow-wrap:anywhere;}
+  body.sh.sh-sj #infobar .race{flex:none;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  body.sh.sh-sj #infobar .racelbl{display:contents;font-size:.68rem;}
+  body.sh.sh-sj #infobar .racelbl span{font-size:.68rem;font-weight:800;color:var(--ink-soft);padding:0 .15rem;align-self:flex-start;transform-origin:left center;}
+  body.sh.sh-sj #infobar .racelbl span:first-child{order:0;color:var(--ink);}
+  body.sh.sh-sj #infobar .racebar{order:1;height:10px;}
+  body.sh.sh-sj #infobar .racelbl span:last-child{order:2;font-size:.62rem;color:var(--ink);}
+  /* --- the table --- */
+  body.sh.sh-sj #felt{grid-column:2 / 4;grid-row:1 / 3;height:auto !important;min-height:150px;min-width:0;}
+  /* the partner, across: name and count on one line, so the card backs and the played cards fit under them */
+  body.sh.sh-sj #felt .seatlbl.seat2{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .35em;width:max-content;max-width:40%;}
+  body.sh.sh-sj #felt .seatlbl.seat2 .nm{flex:0 1 auto;min-width:0;}
+  body.sh.sh-sj #felt .seatlbl.seat2 .ct{flex:none;}
+  body.sh.sh-sj #felt .seatlbl.seat2 .dtag{margin-top:0;flex:none;}
+  body.sh.sh-sj #felt .seatlbl.seat2 .minis{flex:0 0 100%;}
+  /* the two opponents, top corners: a long name takes a second line instead of being cut */
+  body.sh.sh-sj #felt .seatlbl.seat1, body.sh.sh-sj #felt .seatlbl.seat3{max-width:28%;}
+  body.sh.sh-sj #felt .seatlbl.seat1 .nm, body.sh.sh-sj #felt .seatlbl.seat3 .nm{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-clamp:2;}
+  body.sh.sh-sj #felt .slot.p2{top:50px !important;}
+  body.sh.sh-sj #felt .slot.p1{right:17% !important;}
+  body.sh.sh-sj #felt .slot.p3{left:17% !important;}
+  /* --- one line: prompt left, buttons right --- */
+  body.sh.sh-sj #status{grid-column:2;grid-row:3;align-self:center;padding:5px 0 4px;font-size:.78rem;line-height:1.25;min-width:0;}
+  body.sh.sh-sj #actions{grid-column:3 / 5;grid-row:3;align-self:center;justify-content:flex-end;flex-wrap:wrap;margin:0;padding:6px 0 5px;max-width:60vw;}
+  body.sh.sh-sj #actions .btn{white-space:nowrap;}
+  /* --- the hand: one row, edge to edge --- */
+  body.sh.sh-sj #hand{grid-column:1 / -1;grid-row:4;margin-top:calc(var(--cw)*.3);}
+  /* --- burying the kitty: the tray and the suit rows take the table's place --- */
+  body.sh.sh-sj.burying #hand{grid-column:2 / -1;grid-row:1 / 3;align-self:start;margin-top:0;}
+  body.sh.sh-sj.burying .kittray{display:flex;align-items:center;gap:.5rem;margin:0 var(--gut) 5px 0;padding:.25rem .4rem;}
+  body.sh.sh-sj.burying .kittray .kh{margin:0;flex:none;max-width:9rem;font-size:.74rem;line-height:1.2;}
+  body.sh.sh-sj.burying .kittray .krow{flex:1;}
+  body.sh.sh-sj.burying #infobar{grid-row:2 / 5;}
+  /* --- sheets over the table --- */
+  body.sh.sh-sj .peek{padding:.5rem max(.5rem, env(safe-area-inset-right, 0px)) .5rem max(.5rem, env(safe-area-inset-left, 0px));}
+  body.sh.sh-sj .peek .box{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem;max-width:640px;max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);overflow:auto;padding:.6rem .8rem;}
+  body.sh.sh-sj .peek .box h3, body.sh.sh-sj .peek .box > .btn{grid-column:1 / -1;justify-self:start;}
+  body.sh.sh-sj .peek .pl:nth-of-type(2){border-top:0;}
+  body.sh.sh-sj .talkmenu{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(92vw,560px);max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);overflow:auto;}
+  body.sh.sh-sj .talkmenu .tkp{grid-template-columns:repeat(4,1fr);}
+  body.sh.sh-sj .talkmenu .tke{justify-content:space-around;}
+  body.sh.sh-sj .toast{top:12%;}
+  /* round end: tightened so the next-round button is on screen without scrolling where it can be */
+  body.sh.sh-sj #roundOv{padding-top:.5rem;padding-bottom:max(.5rem, env(safe-area-inset-bottom, 0px));}
+  body.sh.sh-sj #roundOv .box{max-width:640px;}
+  body.sh.sh-sj #roundOv h2{font-size:1.5rem;margin:.1rem 0 .2rem;}
+  body.sh.sh-sj #roundOv p{margin:.25rem 0;}
+  body.sh.sh-sj #roundOv .bottomrow{margin:.3rem 0;}
+  body.sh.sh-sj #roundOv .restats{margin:.4rem 0;padding:.45rem .8rem;line-height:1.45;}
+  body.sh.sh-sj .overlay{padding-left:max(1rem, env(safe-area-inset-left, 0px));padding-right:max(1rem, env(safe-area-inset-right, 0px));padding-bottom:max(1rem, env(safe-area-inset-bottom, 0px));}
+  body.sh.sh-sj .tutbox{max-height:calc(100vh - 1.2rem);max-height:calc(100dvh - 1.2rem);}
+  body.sh.sh-sj #setup .wrap{padding-left:max(.75rem, env(safe-area-inset-left, 0px));padding-right:max(.75rem, env(safe-area-inset-right, 0px));padding-bottom:max(1.2rem, env(safe-area-inset-bottom, 0px));}
+}
+/* sideways and narrow (an iPhone SE). your own seat label moves to the table's bottom left, clear of the last-trick and chat chips */
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px) and (max-width:800px){
+  body.sh.sh-sj #felt .seatlbl.seat0{left:10px !important;transform:none !important;text-align:left;max-width:calc(100% - 150px);overflow:hidden;text-overflow:ellipsis;}
+  /* burying on a narrow screen: the prompt gets the full line and the buttons go under it, so the suit rows keep their size */
+  body.sh.sh-sj.burying #status{grid-column:2 / -1;}
+  body.sh.sh-sj.burying #actions{grid-column:2 / -1;grid-row:4;max-width:none;padding-top:2px;}
+}
+/* ================= end of SIDEWAYS ================= */
+
 </style>
 <link rel="icon" href="/shared/icon-sheng-ji.svg" type="image/svg+xml">
 <link rel="canonical" href="https://www.bryanzhang.fun/sheng-ji/">
@@ -3060,11 +3167,19 @@ function cardEl(c, o){
 const backEl = (cls) => { const d = document.createElement("div"); d.className = "card back" + (cls ? " " + cls : ""); return d; };
 
 /* ---------- layout sizing ---------- */
+/* a phone on its side: the same query as the SIDEWAYS block in the stylesheet. layout only:
+   the hand is one row, and the cards are sized from the screen's height */
+const SIDE_MQ = window.matchMedia ? window.matchMedia("(orientation:landscape) and (max-height:500px) and (min-width:480px)") : null;
+const sideways = () => !!SIDE_MQ && SIDE_MQ.matches && document.body.classList.contains("sh");
 function applySizing(){
   document.body.classList.toggle("full", !S.fit);
   document.body.classList.toggle("four", !!S.fourColor);
   document.body.classList.toggle("bigtext", !!S.bigText);
-  if (S.fit){
+  if (sideways()){
+    const cw = Math.max(42, Math.min(window.innerHeight * 0.14, 60));
+    document.documentElement.style.setProperty("--cw", cw.toFixed(1) + "px");
+    document.documentElement.style.setProperty("--tw", Math.min(cw * 0.72, 40).toFixed(1) + "px");
+  } else if (S.fit){
     const W = Math.min(document.documentElement.clientWidth || window.innerWidth, 760), H = window.innerHeight;
     const cw = Math.max(34, Math.min(W / 8.1, (H - (S.bigText ? 320 : 300)) / 5.6, 62));   // large text takes more of the screen
     document.documentElement.style.setProperty("--cw", cw.toFixed(1) + "px");
@@ -3143,7 +3258,7 @@ function renderFelt(){
   const curSeat = G.phase ? -1 : askingSeat >= 0 ? askingSeat : r.trick && r.trick.length < 4 && r.leader != null && !G.dealing && buriedDone(r) ? (r.leader + r.trick.length) % 4 : -1;
   for (let seat = 0; seat < 4; seat++){
     const pos = relPos(seat);
-    const lbl = document.createElement("div"); lbl.className = "seatlbl" + (seat === curSeat ? " turn" : "");
+    const lbl = document.createElement("div"); lbl.className = "seatlbl seat" + pos + (seat === curSeat ? " turn" : "");   // seatN: where it sits (0 you, 1 right, 2 across, 3 left), for the sideways table
     const n = r.counts ? (G.guest && NET.dealPhase ? Math.min(r.counts[seat], G.dealShown + 1) : r.counts[seat]) : r.hands[seat].length;
     const tags = (r.declarer === seat ? '<span class="dtag">' + esc(t("declarerIs")) + "</span>" : "") + (r.caller === seat ? '<span class="dtag ctag">' + esc(t("calledTag")) + "</span>" : "") + (G.M.players[seat].left ? '<span class="dtag ctag">' + esc(t("leftTag")) + "</span>" : "");
     if (pos === 0){ lbl.classList.add("me"); lbl.innerHTML = '<span class="nm">' + esc(nameOf(seat)) + '</span> <span class="ct">' + n + "</span> " + tags; }
@@ -3202,7 +3317,9 @@ function renderHand(){
   const arrived = dealtSoFar(r, seat);
   let hand = sortHand(arrived, ctx);
   const newest = (G.dealing || (G.guest && NET.dealPhase)) && arrived.length ? arrived[arrived.length - 1].id : -1;
-  const cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw")) || 52;
+  let cw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw")) || 52;
+  const side = sideways();
+  box.style.removeProperty("--cw");
   const W = box.clientWidth || 340;
   const visible = handVisible();
   const asking = G.asking && G.asking.seat === seat ? G.asking : null;
@@ -3216,9 +3333,16 @@ function renderHand(){
   if (asking && asking.kind === "anti") hl = new Set(r.hands[seat].filter(c => c.s === "J" || c.r === r.level).map(c => c.id));
   if (asking && ["reveal", "dealCheck", "forceCall"].includes(asking.kind)) hl = new Set(r.hands[seat].filter(c => c.s !== "J" && c.r === r.level).map(c => c.id));
   const n = hand.length; if (!n) return;
-  if (asking && asking.kind === "bury" && visible){ renderBury(box, r.hands[seat], ctx, cw, W); return; }
+  if (asking && asking.kind === "bury" && visible){
+    if (side){   // sideways: the tray and one row per suit share the screen's height
+      const k = suitOrder(r.hands[seat], ctx).length;
+      cw = Math.max(30, Math.min(cw, (window.innerHeight - 150) / (1.4 + 0.98 * Math.max(0, k - 1)), sideBuryCw || 99));
+      box.style.setProperty("--cw", cw.toFixed(1) + "px");
+    }
+    renderBury(box, r.hands[seat], ctx, cw, W); return;
+  }
   const oneRowStep = n > 1 ? (W - cw) / (n - 1) : cw;
-  const rows = oneRowStep >= cw * 0.46 || n <= 8 ? [hand] : [hand.slice(0, Math.ceil(n / 2)), hand.slice(Math.ceil(n / 2))];
+  const rows = side || oneRowStep >= cw * 0.46 || n <= 8 ? [hand] : [hand.slice(0, Math.ceil(n / 2)), hand.slice(Math.ceil(n / 2))];
   rows.forEach((rowCards, ri) => {
     const row = document.createElement("div"); row.className = "handrow"; row.style.zIndex = ri + 1;   // lower rows sit on top, so every rank corner shows
     const m = rowCards.length;
@@ -3236,6 +3360,21 @@ function renderHand(){
     box.appendChild(row);
   });
 }
+/* sideways, burying: once the prompt is written, if the page is taller than the screen the
+   suit rows are redrawn with smaller cards so the bury button stays on screen */
+let sideBuryCw = 0;
+function fitBury(){
+  const box = $("hand");
+  for (let pass = 0; pass < 3; pass++){
+    const over = document.documentElement.scrollHeight - window.innerHeight;
+    if (over <= 0) break;
+    const k = box.querySelectorAll(".buryrow").length, cw = parseFloat(box.style.getPropertyValue("--cw")) || 0;
+    if (!k || cw <= 30) break;
+    sideBuryCw = Math.max(30, cw - (over + 1) / (1.4 + 0.98 * (k - 1)));
+    renderHand();
+  }
+  sideBuryCw = 0;
+}
 /* burying: the 33 cards in one row per suit (trump first, colours
    alternating), and a kitty tray above that fills as cards are picked */
 function renderBury(box, hand, ctx, cw, W){
@@ -3245,7 +3384,7 @@ function renderBury(box, hand, ctx, cw, W){
   th.innerHTML = "<b>" + esc(t("kittyTray", { n:picked.length })) + "</b>" + (sumPts(picked) ? ' <span class="warn">· ' + esc(t("ptsShort", { p:sumPts(picked) })) + "</span>" : "");
   tray.appendChild(th);
   const tr = document.createElement("div"); tr.className = "krow";
-  const tw = Math.min(cw * 0.86, (W - 8) / 8 - 3);
+  const tw = Math.min(cw * 0.86, ((sideways() ? W - 216 : W) - 8) / 8 - 3);   // sideways the tray's label sits beside the slots, and the menu button's gutter is kept clear
   for (let i = 0; i < 8; i++){
     const c = picked[i];
     const el = c ? cardEl(c, { onClick:onCardTap, w:tw }) : document.createElement("div");
@@ -3378,6 +3517,7 @@ function renderDock(){
   if (!a && !G.guest && r && (G.dealing || (r.declarer != null && !G.roundOver)) && !G.skip)
     addBtn("⏩ " + t(G.dealing ? "skipDeal" : "skipTrick"), "ghost", () => { G.skip = true; sndPick(); renderAll(); }, false, "f");
   st.innerHTML = '<span class="msg">' + esc(text) + (coachTip ? '<br><span class="coachtip">💡 ' + esc(coachTip) + "</span>" : "") + (G.msg ? '<br><span class="' + (G.msgWarn ? "warn" : "") + '">' + esc(G.msg) + "</span>" : "") + "</span>";
+  if (sideways() && document.body.classList.contains("burying")) fitBury();
 }
 /* a big banner when someone else sets or changes trump: who (partner or
    opponent), what they showed, and what trump is now. tap to dismiss. */

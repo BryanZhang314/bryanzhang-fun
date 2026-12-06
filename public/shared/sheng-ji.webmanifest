@@ -4,7 +4,7 @@
   "start_url": "/sheng-ji/",
   "scope": "/sheng-ji/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#f3c6cf",
   "theme_color": "#f3c6cf",
   "icons": [
