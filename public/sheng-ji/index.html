@@ -4045,7 +4045,13 @@ async function runMatch(run, snap){
       const io = makeIO(run);
       let s;
       if (snap){ const sn = snap; snap = null; s = await resumeRound(G.M, sn, io); }
-      else s = await playRound(G.M, io);
+      else {
+        // a solo match is on file from its first deal, and again as every round's deal begins, so leaving
+        // during the deal, the declare or the kitty still leaves "resume" on the title. coming back to a
+        // save taken before the first trick deals that round afresh: same round, levels, hosts and history
+        if (!G.online) saveMatch();
+        s = await playRound(G.M, io);
+      }
       if (run !== G.run) return;
       G.roundOver = true;
       // one round (and the guided first hand): the round is the whole game. M.winner
