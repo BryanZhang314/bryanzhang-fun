@@ -55,7 +55,7 @@ h1.title{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;margin:.3rem 0 .1rem
 .seg button + button{border-left:2px solid var(--ink);}
 .seatrow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--bg-soft);border-radius:8px;padding:.5rem .6rem;margin:.4rem 0;}
 .seatrow .sn{font-weight:900;min-width:5.6rem;line-height:1.15;}
-.seatrow .sn small{display:block;font-size:.72rem;color:var(--ink-soft);font-weight:700;}
+.seatrow .sn small{display:block;font-size:.72rem;color:var(--ink);font-weight:700;}
 .teambox{border:2.5px solid var(--good);border-radius:12px;padding:.45rem .6rem .2rem;margin:.6rem 0;background:#f4f8ef;}
 .teambox.opp{border-color:var(--red);background:#fdf1ef;}
 .teamhd{font-weight:900;font-size:1rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap;}
@@ -80,6 +80,8 @@ h1.title{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;margin:.3rem 0 .1rem
 @media (max-height:700px){ .statusline{font-size:.84rem;} .actions{margin:.25rem 0;} .scorebar .tiny{display:none;} }
 @media (max-width:399px){ .topbar .logo{flex-basis:100%;} .topbar .tools{width:100%;} .topbar .wide{display:none;} .topbar .btn.small{padding:.26rem .45rem;font-size:.78rem;} }
 .setwrap{position:relative;}
+.sh-sheet .setwrap{align-self:stretch;}
+.sh-sheet .setwrap>.btn.small{padding:.8rem 1rem;font-size:1rem;}   /* the settings button is a row of the menu like the others */
 .settings{position:absolute;right:0;top:calc(100% + 6px);z-index:60;width:min(330px,92vw);background:var(--panel);border:2px solid var(--ink);border-radius:10px;box-shadow:var(--shadow-lg);padding:.7rem .8rem;}
 .settings .row .lbl{min-width:5.5rem;}
 .board{padding:0 .5rem;}
@@ -199,6 +201,9 @@ h1.title{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;margin:.3rem 0 .1rem
 .tutbox{max-width:720px !important;text-align:left !important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:var(--shadow-lg);max-height:94vh;overflow:auto;}
 .tuthead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
 .tuthead h2{margin:0;flex:1;font-size:clamp(1.3rem,4vw,1.8rem);}
+.learntabs{margin:.45rem 0 .1rem;}
+#setup.inner #tutPrompt{display:none !important;}
+#settingsView .row .lbl{min-width:6.2rem;}
 .tutmeta{font-size:.8rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;margin:.3rem 0 .6rem;}
 .tutbody p{line-height:1.55;font-weight:600;margin:.4rem 0;}
 .tutdemo{background:var(--felt);border-radius:12px;padding:.7rem;margin:.6rem 0;color:#f3efe2;}
@@ -595,7 +600,7 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
       <h1 class="title" id="setupTitle">升级 · 80 points</h1>
       <p class="tagline" id="setupTag"></p>
       <div class="tutprompt hidden" id="tutPrompt"><span class="grow"></span><button class="btn small" id="tutPromptBtn"></button><button class="linkbtn" id="tutPromptNo"></button></div>
-      <div class="row"><button class="btn ghost" id="tutBtnSetup"></button><button class="btn ghost" id="tipsBtnSetup"></button></div>
+      <div class="row" id="learnRow"><button class="btn ghost" id="tutBtnSetup"></button><button class="btn ghost" id="tipsBtnSetup"></button></div>
       <div id="setupBody"></div>
     </div>
   </section>
@@ -605,11 +610,11 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
       <span class="logo" id="logoTxt"></span>
       <div class="tools">
         <button class="btn ghost small" id="tutBtnGame"></button>
-        <button class="btn ghost small" id="tipsBtnGame"></button>
-        <button class="btn ghost small" id="glossBtnGame"></button>
-        <button class="btn ghost small" id="fitBtn"></button>
-        <button class="btn ghost small" id="musicBtn"></button>
-        <div class="setwrap"><button class="btn ghost small" id="gearBtn"></button><div class="settings hidden" id="settingsPanel"></div></div>
+        <button class="btn ghost small hidden" id="tipsBtnGame"></button>
+        <button class="btn ghost small hidden" id="glossBtnGame"></button>
+        <button class="btn ghost small hidden" id="fitBtn"></button>
+        <button class="btn ghost small hidden" id="musicBtn"></button>
+        <div class="setwrap"><button class="btn ghost small" id="gearBtn" aria-expanded="false"></button><div class="settings hidden" id="settingsPanel"></div></div>
         <button class="btn ghost small" id="quitBtn"></button>
       </div>
     </div>
@@ -640,6 +645,7 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
   <div class="peek hidden" id="peek"><div class="box" id="peekBox"></div></div>
   <div class="overlay hidden" id="tipsOv"><div class="box tutbox">
     <div class="tuthead"><h2 id="tipsTitle"></h2><button class="btn ghost small" id="tipsClose"></button></div>
+    <div class="learntabs" id="tipsTabs"></div>
     <div class="tutbody tipsbody" id="tipsBody"></div>
   </div></div>
   <div class="overlay hidden" id="histOv"><div class="box tutbox">
@@ -654,6 +660,7 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <div class="overlay hidden" id="tutOv"><div class="box tutbox">
     <div class="tuthead"><h2 id="tutTitle"></h2><button class="btn ghost small" id="tutClose"></button></div>
+    <div class="learntabs" id="tutTabs"></div>
     <div class="tutmeta" id="tutMeta"></div>
     <div class="tutbody" id="tutBody"></div>
     <div class="tutnav"><button class="btn ghost" id="tutBack"></button><button class="linkbtn hidden" id="tutSkip"></button><span class="sp"></span><button class="btn" id="tutNext"></button></div>
@@ -2542,6 +2549,8 @@ const STR = {
   needTwo:["pass-and-play needs at least 2 people.", "同屏多人至少需要2人。"],
   defaultYou:["Player", "玩家"],
   savedNote:["your settings and match are saved on this device.", "设置和比赛进度保存在这台设备上。"],
+  setupGame:["set up game", "设置对局"], multiTitle:["multiplayer", "多人联机"], howToPlay:["how to play", "怎么玩"], lrnRules:["rules", "规则"],
+  vsLv:["vs {x}", "对手：{x}"], roomOpen:["room {c}", "房间 {c}"], roomOpenSub:["the room is still open", "房间还开着"], qsRoom:["tap again: you leave room {c}", "再点一次：离开房间 {c}"],
   firstTime:["first time? the hands-on tutorial teaches declaring trump, chains, throws and the 80-point race in a few minutes.", "第一次玩？互动教程几分钟就能教会你亮主、拖拉机、甩牌和抢80分。"],
   tryTut:["try the tutorial", "看看教程"], noThanks:["no thanks", "不用了"],
   // scoreboard
@@ -2826,7 +2835,19 @@ function loadSettings(){
   } catch(e){}
   LANG = S.lang === "zh" ? "zh" : "en";
 }
-function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch(e){} }
+/* while the set-up screen is open, what goes on file for the match is still the setup last played (setupSnap,
+   taken when the screen opens): looking around there never changes what quick start deals */
+const MATCH_KEYS = ["cpuDiff", "cpuNames", "matchLen", "hrNoThrow", "hrKittyCap", "hrKittyPair"];
+let setupSnap = null;
+function saveSettings(){ try { localStorage.setItem(SKEY, JSON.stringify(setupSnap ? Object.assign({}, S, setupSnap) : S)); } catch(e){} }
+function setupSnapTake(){ if (!setupSnap) setupSnap = JSON.parse(JSON.stringify(Object.fromEntries(MATCH_KEYS.map(k => [k, S[k]])))); }
+function setupSnapDrop(back){ if (!setupSnap) return; if (back) Object.assign(S, setupSnap); setupSnap = null; saveSettings(); }
+/* the line under quick start: what one tap deals */
+function quickSub(){
+  const opp = S.cpuDiff[1] === S.cpuDiff[3] ? t(S.cpuDiff[1]) : t(S.cpuDiff[1]) + " + " + t(S.cpuDiff[3]);
+  const r = rulesFromSettings();
+  return [t("vsLv", { x:opp }), t(S.matchLen === "short" ? "matchShort" : S.matchLen === "one" ? "matchOne" : "matchFull")].concat(r ? [rulesText(r)] : []).join(" · ");
+}
 /* the house rules a new match starts with (null when none is on) */
 function rulesFromSettings(){ const r = {}; for (const k of RULE_KEYS) if (S["hr" + k[0].toUpperCase() + k.slice(1)]) r[k] = true; return rulesOn(r).length ? r : null; }
 const ruleName = (k) => t("hr" + k[0].toUpperCase() + k.slice(1));
@@ -3198,13 +3219,14 @@ function applyBack(){
 function renderAll(){ if (!G.M) return; renderTop(); renderScore(); renderFelt(); renderDock(); renderLog(); netDirty(); }
 function renderTop(){
   $("logoTxt").textContent = t("title");
-  $("tutBtnGame").textContent = t("tutorial");
+  $("tutBtnGame").textContent = t("howToPlay");
   $("tipsBtnGame").textContent = t("tips");
   $("glossBtnGame").textContent = t("glossary");
   $("fitBtn").textContent = S.fit ? t("fitOn") : t("fitOff");
   $("musicBtn").textContent = "♪ " + volLabel(S.musicVol);
   $("musicBtn").title = t("music");
-  $("gearBtn").innerHTML = "⚙<span class='wide'> " + esc(t("settings")) + "</span>";
+  $("gearBtn").textContent = "⚙ " + t("settings");
+  $("gearBtn").setAttribute("aria-expanded", String(!$("settingsPanel").classList.contains("hidden")));
   $("gearBtn").title = t("settings");
   if (!G.quitArmed) $("quitBtn").textContent = t("newMatch");
   renderSettingsPanel();
@@ -3747,8 +3769,8 @@ function showPeek(){
 }
 
 /* ---------- settings panel ---------- */
-function segHtml(id, opts, cur){ return '<div class="seg" id="' + id + '">' + opts.map(([v, l]) => '<button data-v="' + v + '"' + (String(cur) === String(v) ? ' class="on"' : "") + ">" + esc(l) + "</button>").join("") + "</div>"; }
-function backsHtml(){ return '<div class="backs">' + BACKS.map(b => '<button class="backpick' + (b.id === S.back ? " on" : "") + '" data-back="' + b.id + '" title="' + esc(b.label) + '"><img alt="' + esc(b.label) + '" src="' + b.src + '"></button>').join("") + "</div>"; }
+function segHtml(id, opts, cur){ return '<div class="seg" id="' + id + '">' + opts.map(([v, l]) => '<button data-v="' + v + '" aria-pressed="' + (String(cur) === String(v)) + '"' + (String(cur) === String(v) ? ' class="on"' : "") + ">" + esc(l) + "</button>").join("") + "</div>"; }
+function backsHtml(){ return '<div class="backs">' + BACKS.map(b => '<button class="backpick' + (b.id === S.back ? " on" : "") + '" aria-pressed="' + (b.id === S.back) + '" data-back="' + b.id + '" title="' + esc(b.label) + '"><img alt="' + esc(b.label) + '" src="' + b.src + '"></button>').join("") + "</div>"; }
 const volRows = () => '<div class="row"><span class="lbl">' + esc(t("sound")) + "</span>" + segHtml("setSound", [0, 1, 2].map(v => [v, volLabel(v)]), S.soundVol) + "</div>" +
   '<div class="row"><span class="lbl">' + esc(t("music")) + "</span>" + segHtml("setMusic", [0, 1, 2].map(v => [v, volLabel(v)]), S.musicVol) + "</div>";
 /* theme: auto / light / dark. the choice is shared with the other games and the site
@@ -3778,24 +3800,31 @@ function themeChanged(){ applyTheme(false); if (!$("setup").classList.contains("
 if (THEME_MQ){ const f = () => { if (themePref() === "auto"){ applyTheme(true); } }; if (THEME_MQ.addEventListener) THEME_MQ.addEventListener("change", f); else if (THEME_MQ.addListener) THEME_MQ.addListener(f); }
 window.addEventListener("sh-theme", () => applyTheme(false));   // someone else on the page changed it: keep the metas in step
 window.addEventListener("storage", (e) => { if (e.key === "sh-theme" || e.key === null) themeChanged(); });   // changed in another tab or on the site
+/* settings: how the game sounds, moves and looks, never what is being played. one panel, drawn on its own
+   screen (the cog on the title) and under the settings button of the in-game menu */
+function settingsHtml(){
+  const row = (k, seg) => '<div class="row"><span class="lbl">' + esc(t(k)) + "</span>" + seg + "</div>";
+  return volRows() +
+    row("tableTalk", segHtml("setTalk", [["1", t("on")], ["0", t("off")]], S.talk ? "1" : "0")) +
+    row("speed", segHtml("setSpeed", [["normal", t("normal")], ["fast", t("fast")]], S.speed)) +
+    row("dealSpeed", segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], dealSpeedNow())) +
+    row("textSize", segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0")) +
+    row("display", segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0")) +
+    row("deckColors", segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0")) +
+    row("cardBack", backsHtml()) + themeRow() +
+    row("language", segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang)) +
+    '<p class="tiny" style="margin:.3rem 0 0">' + esc(t("savedNote")) + "</p>";
+}
 function renderSettingsPanel(){
   const p = $("settingsPanel"); if (p.classList.contains("hidden")) return;
-  p.innerHTML =
-    '<div class="row"><span class="lbl">' + esc(t("cardBack")) + "</span>" + backsHtml() + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow() +
-    '<div class="row"><span class="lbl">' + esc(t("speed")) + "</span>" + segHtml("setSpeed", [["normal", t("normal")], ["fast", t("fast")]], S.speed) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], dealSpeedNow()) + "</div>" +
-    volRows() +
-    '<div class="row"><span class="lbl">' + esc(t("tableTalk")) + "</span>" + segHtml("setTalk", [["1", t("on")], ["0", t("off")]], S.talk ? "1" : "0") + "</div>" +
-    '<p class="tiny" style="margin:.3rem 0 0">' + esc(t("savedNote")) + "</p>";
+  p.innerHTML = settingsHtml();
   wireSettings(p);
 }
 function wireSettings(root){
-  root.querySelectorAll(".backpick").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.back = b.dataset.back; applyBack(); saveSettings(); sndPick(); refreshAll(); }));
-  const seg = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); fn(b.dataset.v); saveSettings(); refreshAll(); })); };
+  // the screen is redrawn after a change: the keyboard stays on the choice just made
+  const again = (sel) => { const b = (root.isConnected ? root : document).querySelector(sel); if (b) try { b.focus({ preventScroll:true }); } catch(e){} };
+  root.querySelectorAll(".backpick").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.back = b.dataset.back; applyBack(); saveSettings(); sndPick(); refreshAll(); again(".backpick.on"); }));
+  const seg = (id, fn) => { const el = root.querySelector("#" + id); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); fn(b.dataset.v); saveSettings(); refreshAll(); again("#" + id + " button.on"); })); };
   seg("setLang", v => { setLang(v); try { localStorage.setItem("sh-lang", LANG); } catch(e){} });
   seg("setFit", v => { S.fit = v === "1"; applySizing(); });
   seg("setFour", v => { S.fourColor = v === "1"; applySizing(); });
@@ -3817,23 +3846,41 @@ function refreshAll(){ applySizing(); if (!$("setup").classList.contains("hidden
 
 /* ---------- setup lobby ---------- */
 let setupStep = "home";
+let settingsView = false;   // the settings screen sits over whatever step is underneath (a lobby keeps running)
+/* back to the title (the shared shell's; without it, the plain list of the first step). set-up changes that were not started are put back */
+function goHome(){
+  settingsView = false; setupSnapDrop(true);
+  if (!NET.role) setupStep = "home";
+  renderSetup();
+  if (window.SHELL && typeof SHELL.title === "function") SHELL.title();
+}
+function openSetupGame(){ settingsView = false; if (!NET.role){ setupStep = "solo"; setupSnapTake(); } renderSetup(); }
+function openMulti(){ settingsView = false; if (!NET.role && setupStep !== "online"){ setupSnapDrop(true); setupStep = "online"; NET.notice = ""; } renderSetup(); }
+function openSettingsView(){ settingsView = true; renderSetup(); }
+function resumeLine(save){
+  const hs = save.players.findIndex(p => p.type === "human"); const myT = (hs < 0 ? 0 : hs) % 2;
+  return save.oneRound ? (save.R ? t("resumeOne", { k:save.R.tricks.length + 1 }) : t("matchOne")) : save.R ? t("resumeMid", { r:save.round, k:save.R.tricks.length + 1, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] }) : t("resumeSub", { r:save.round, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] });
+}
 function renderSetup(){
   const box = $("setupBody");
+  const lobbyish = setupStep === "online" || setupStep === "hostLobby" || setupStep === "guestLobby";
+  $("setup").classList.toggle("inner", settingsView || setupStep !== "home");
+  $("learnRow").classList.toggle("hidden", settingsView || !(setupStep === "home" || lobbyish));
   $("setupTitle").textContent = t("title");
   $("setupTag").textContent = t("tagline");
-  $("tutBtnSetup").textContent = "▶ " + t("tutorial");
-  $("tipsBtnSetup").textContent = "💡 " + t("tips");
+  $("tutBtnSetup").textContent = "▶ " + t("howToPlay");   // rules, tips and glossary are one place
+  $("tipsBtnSetup").classList.add("hidden");
   const tp = $("tutPrompt");
   tp.querySelector(".grow").textContent = t("guidedPrompt");
   $("tutPromptBtn").textContent = t("guidedBtn"); $("tutPromptNo").textContent = t("noThanks");
+  if (settingsView){
+    box.innerHTML = '<div class="panel" id="settingsView"><h2>' + esc(t("settings")) + "</h2>" + settingsHtml() + '<div class="row" style="margin-top:.6rem"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
+    $("backBtn").addEventListener("click", goHome);
+    wireSettings(box); return;
+  }
+  // only what is about the match: how it sounds and looks is on the settings screen
   const common =
-    '<div class="row"><span class="lbl">' + esc(t("matchLen")) + "</span>" + segHtml("setLen", [["full", t("matchFull")], ["short", t("matchShort")]].concat(setupStep === "solo" ? [["one", t("matchOne")]] : []), setupStep !== "solo" && S.matchLen === "one" ? "full" : S.matchLen) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setDealSpeed", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], S.dealSpeed) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("cardBack")) + "</span>" + backsHtml() + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow();
+    '<div class="row"><span class="lbl">' + esc(t("matchLen")) + "</span>" + segHtml("setLen", [["full", t("matchFull")], ["short", t("matchShort")]].concat(setupStep === "solo" ? [["one", t("matchOne")]] : []), setupStep !== "solo" && S.matchLen === "one" ? "full" : S.matchLen) + "</div>";
   const hrRow = (k) => { const key = "hr" + k[0].toUpperCase() + k.slice(1); return '<div class="row"><span class="lbl">' + esc(t(key)) + "</span>" + segHtml("set" + key[0].toUpperCase() + key.slice(1), [["0", t("off")], ["1", t("on")]], S[key] ? "1" : "0") + '</div><p class="tiny" style="margin:-.2rem 0 .35rem">' + esc(t(key + "Sub")) + "</p>"; };
   const house = (solo) => '<div class="housebox" id="houseRules"><div class="row"><span class="lbl"><b>' + esc(t("houseRules")) + "</b></span></div>" + RULE_KEYS.map(hrRow).join("") +
     '<p class="tiny" id="houseNote" style="margin:.1rem 0 0">' + esc(rulesFromSettings() ? (solo ? t("hrLadder") : t("hrLobby", { x:rulesText(rulesFromSettings()) })) : t("hrNote")) + "</p></div>";
@@ -3841,27 +3888,18 @@ function renderSetup(){
     const save = loadMatchSave();
     let html = '<div class="choices">';
     if (save){
-      const hs = save.players.findIndex(p => p.type === "human"); const myT = (hs < 0 ? 0 : hs) % 2;
-      const sub = save.oneRound ? (save.R ? t("resumeOne", { k:save.R.tricks.length + 1 }) : t("matchOne")) : save.R ? t("resumeMid", { r:save.round, k:save.R.tricks.length + 1, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] }) : t("resumeSub", { r:save.round, a:LEVEL_NAMES[save.levels[myT]], b:LEVEL_NAMES[save.levels[1 - myT]] });
+      const sub = resumeLine(save);
       html += '<button class="choice resume" id="chResume">' + esc(t("resume")) + "<span>" + esc(sub) + "</span></button>";
     }
-    const hs0 = loadHostSave();
-    if (hs0) html += '<button class="choice resume" id="chHostResume">' + esc(t("hostResume", { c:hs0.net.code })) + "<span>" + esc(t("hostResumeSub", { r:hs0.round })) + "</span></button>";
-    const rj = netSavedId();
-    if (rj) html += '<button class="choice resume" id="chRejoin">' + esc(t("rejoin", { c:rj.code })) + "<span>" + esc(t("rejoinSub")) + "</span></button>";
     html += '<button class="choice daily" id="chDaily">🧩 ' + esc(t("dailyBtn")) + "<span>" + esc(dailyHomeSub()) + "</span></button>";
-    html += '<button class="choice" id="chSolo">' + esc(t("playSolo")) + "<span>" + esc(t("playSoloSub")) + '</span></button><button class="choice" id="chGuided">' + esc(t("guidedBtn")) + "<span>" + esc(t("guidedSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("playOnline")) + "<span>" + esc(t("playOnlineSub")) + '</span></button></div>';
-    html += '<div class="panel" style="margin-top:.9rem">' + '<div class="row"><span class="lbl">' + esc(t("language")) + "</span>" + segHtml("setLang", [["en", "English"], ["zh", "中文"]], S.lang) + "</div>" + '<div class="row"><span class="lbl">' + esc(t("display")) + "</span>" + segHtml("setFit", [["1", t("fit")], ["0", t("full")]], S.fit ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("deckColors")) + "</span>" + segHtml("setFour", [["0", t("twoColor")], ["1", t("fourColor")]], S.fourColor ? "1" : "0") + "</div>" +
-    '<div class="row"><span class="lbl">' + esc(t("textSize")) + "</span>" + segHtml("setBig", [["0", t("normal")], ["1", t("large")]], S.bigText ? "1" : "0") + "</div>" + themeRow() + volRows() + "</div>";
+    html += '<button class="choice" id="chSolo">' + esc(t("setupGame")) + "<span>" + esc(quickSub()) + '</span></button><button class="choice" id="chGuided">' + esc(t("guidedBtn")) + "<span>" + esc(t("guidedSub")) + '</span></button><button class="choice" id="chOnline">' + esc(t("multiTitle")) + "<span>" + esc(t("playOnlineSub")) + '</span></button><button class="choice" id="chSettings">' + esc(t("settings")) + "</button></div>";
     box.innerHTML = html;
     if (save) $("chResume").addEventListener("click", () => resumeMatch(save));
-    if (hs0) $("chHostResume").addEventListener("click", (e) => { e.currentTarget.disabled = true; hostResume(hs0).catch((err) => { if (err.code === "noroom" || err.code === "auth") forgetHostSave(); NET.notice = t(err.code === "noroom" || err.code === "auth" ? "roomGone" : "netError"); setupStep = "online"; renderSetup(); }); });
-    $("chSolo").addEventListener("click", () => { setupStep = "solo"; renderSetup(); });
+    $("chSolo").addEventListener("click", openSetupGame);
     $("chDaily").addEventListener("click", () => openDaily());
     $("chGuided").addEventListener("click", startGuided);
-    $("chOnline").addEventListener("click", () => { setupStep = "online"; NET.notice = ""; renderSetup(); });
-    if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch((err) => { netForget(); NET.notice = t(err && err.kicked ? "kickedMsg" : "noRoom"); setupStep = "online"; renderSetup(); }); });
+    $("chOnline").addEventListener("click", openMulti);
+    $("chSettings").addEventListener("click", openSettingsView);
   } else if (setupStep === "daily"){
     renderDaily(box); return;
   } else if (setupStep === "past"){
@@ -3869,7 +3907,7 @@ function renderSetup(){
   } else if (setupStep === "online" || setupStep === "hostLobby" || setupStep === "guestLobby"){
     renderOnlineSetup(box, common, house); return;
   } else if (setupStep === "solo"){
-    let html = '<div class="panel"><h2>' + esc(t("playSolo")) + "</h2>";
+    let html = '<div class="panel" id="setupGameView"><h2>' + esc(t("setupGame")) + "</h2>";
     // teams spelled out: you + partner vs two opponents (partners sit opposite)
     const lbl = (role, seat) => '<span class="sn">' + esc(t(role)) + "<small>" + esc(t(SEATKEYS[seat])) + "</small></span>";
     html += '<div class="teambox mine"><div class="teamhd">' + esc(t("teamMine")) + '<span class="tiny">' + esc(t("teamMineSub")) + "</span></div>" +
@@ -3882,8 +3920,8 @@ function renderSetup(){
     box.innerHTML = html;
     $("soloName").addEventListener("input", (e) => { S.soloName = e.target.value; saveSettings(); });
     box.querySelectorAll("input[data-cpu]").forEach(inp => inp.addEventListener("input", () => { S.cpuNames[+inp.dataset.cpu] = inp.value; saveSettings(); }));
-    $("goBtn").addEventListener("click", startSolo);
-    $("backBtn").addEventListener("click", () => { setupStep = "home"; renderSetup(); });
+    $("goBtn").addEventListener("click", () => { setupSnapDrop(false); startSolo(); });      // starting from here is the new "last setup"
+    $("backBtn").addEventListener("click", goHome);
   }
   wireSettings(box);
 }
@@ -3905,9 +3943,13 @@ function wireLobbyName(typing){
 }
 function renderOnlineSetup(box, common, house){
   const typingName = document.activeElement && document.activeElement.id === "lobbyName" ? { v:document.activeElement.value, a:document.activeElement.selectionStart, b:document.activeElement.selectionEnd } : null;
-  let html = '<div class="panel"><h2>' + esc(t("playOnline")) + "</h2>";
+  let html = '<div class="panel" id="multiView"><h2>' + esc(t("multiTitle")) + "</h2>";
   if (setupStep === "online"){
     if (NET.notice) html += '<p class="err">' + esc(NET.notice) + "</p>";
+    const hs0 = loadHostSave(), rj = netSavedId();
+    if (hs0 || rj) html += '<div class="choices" style="margin-bottom:.7rem">' +
+      (hs0 ? '<button class="choice resume" id="chHostResume">' + esc(t("hostResume", { c:hs0.net.code })) + "<span>" + esc(t("hostResumeSub", { r:hs0.round })) + "</span></button>" : "") +
+      (rj ? '<button class="choice resume" id="chRejoin">' + esc(t("rejoin", { c:rj.code })) + "<span>" + esc(t("rejoinSub")) + "</span></button>" : "") + "</div>";
     html += '<div class="row"><span class="lbl">' + esc(t("yourName")) + '</span><input id="onName" maxlength="20" placeholder="' + esc(t("yourName")) + '" value="' + esc(S.soloName) + '"></div>';
     html += '<div class="onlinebox"><div><b>' + esc(t("hostRoom")) + '</b><p class="tiny">' + esc(t("hostRoomSub")) + '</p><button class="btn" id="hostBtn">' + esc(t("hostRoom")) + "</button></div>";
     html += '<div><b>' + esc(t("joinRoom")) + '</b><p class="tiny">' + esc(t("joinRoomSub")) + '</p><div class="row"><input id="joinCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="' + esc(NET.prefill || roomFromUrl()) + '" style="width:6.5em;text-transform:uppercase;letter-spacing:.2em;font-weight:900"><button class="btn" id="joinBtn">' + esc(t("joinBtn")) + "</button></div></div></div>";
@@ -3915,6 +3957,8 @@ function renderOnlineSetup(box, common, house){
     html += '<p class="err" id="setupErr"></p><div class="row"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
     box.innerHTML = html;
     $("onName").addEventListener("input", (e) => { S.soloName = e.target.value; saveSettings(); });
+    if (hs0) $("chHostResume").addEventListener("click", (e) => { e.currentTarget.disabled = true; hostResume(hs0).catch((err) => { if (err.code === "noroom" || err.code === "auth") forgetHostSave(); NET.notice = t(err.code === "noroom" || err.code === "auth" ? "roomGone" : "netError"); setupStep = "online"; renderSetup(); }); });
+    if (rj) $("chRejoin").addEventListener("click", () => { joinRoom(rj.code, "", rj).catch((err) => { netForget(); NET.notice = t(err && err.kicked ? "kickedMsg" : "noRoom"); setupStep = "online"; renderSetup(); }); });
     const busy = (b, on) => { b.disabled = on; };
     $("hostBtn").addEventListener("click", async (e) => { busy(e.target, true); $("setupErr").textContent = ""; try { await hostRoom(); } catch(err){ $("setupErr").textContent = t("netError"); busy(e.target, false); } });
     $("joinBtn").addEventListener("click", async (e) => {
@@ -3925,7 +3969,7 @@ function renderOnlineSetup(box, common, house){
       try { await joinRoom(code, S.soloName.trim()); }
       catch(err){ $("setupErr").textContent = err.code === "noroom" ? t("noRoom") : err.code === "game" ? t("wrongGame") : err.code === "full" ? t("roomFull") : t("netError"); busy(e.target, false); }
     });
-    $("backBtn").addEventListener("click", () => { setupStep = "home"; renderSetup(); });
+    $("backBtn").addEventListener("click", goHome);
   } else if (setupStep === "hostLobby"){
     const link = location.href.split("?")[0].split("#")[0] + "?room=" + NET.code;
     const kickBtn = (pid) => { const arm = NET.kickArm === pid; return ' <button class="btn small ghost' + (arm ? " danger" : "") + '" data-kick="' + pid + '">' + esc(arm ? t("removeSure", { n:(NET.guests[pid] || {}).name || "…" }) : t("removeGuest")) + "</button>"; };
@@ -3947,7 +3991,7 @@ function renderOnlineSetup(box, common, house){
     }
     for (const k of Object.keys(NET.watchers || {})) html += '<div class="seatrow"><span class="sn">' + esc(t("watcherTag")) + "</span><b>" + esc((NET.guests[k] || {}).name || "…") + "</b>" + kickBtn(+k) + "</div>";
     html += '<div class="row"><span class="lbl">' + esc(t("dealSpeed")) + "</span>" + segHtml("setNetDeal", [["slow", t("slow")], ["normal", t("normal")], ["fast", t("fast")]], S.netDealSpeed) + "</div>";
-    html += common.replace(/<div class="row"><span class="lbl">[^<]*<\/span><div class="seg" id="setDealSpeed">[\s\S]*?<\/div><\/div>/, "") + house(false) + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
+    html += common + house(false) + '<p class="err" id="setupErr"></p><div class="row"><button class="btn" id="goBtn">' + esc(t("start")) + '</button><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
     $("copyLink").addEventListener("click", async () => {
       try { if (navigator.share) await navigator.share({ title:t("title"), text:t("joinMe", { c:NET.code }), url:link }); else { await navigator.clipboard.writeText(link); $("copyLink").textContent = t("copied"); } }
@@ -3959,7 +4003,7 @@ function renderOnlineSetup(box, common, house){
     try { const q = window.SHELL && typeof SHELL.qr === "function" ? SHELL.qr(link, 160) : null; if (q && q.nodeType === 1){ const w = document.createElement("div"); w.className = "roomqr"; w.appendChild(q); box.querySelector(".roomcode").appendChild(w); } } catch(e){}
     for (const i of [1, 2, 3]){ const el = box.querySelector("#onDiff" + i); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { NET.seats[i].diff = b.dataset.v; S.cpuDiff[i] = b.dataset.v; saveSettings(); renderSetup(); pushLobby(); })); }
     $("goBtn").addEventListener("click", startOnline);
-    $("backBtn").addEventListener("click", () => { netClose(); setupStep = "home"; renderSetup(); });
+    $("backBtn").addEventListener("click", () => { netClose(); goHome(); });
     wireLobbyName(typingName);
   } else {
     const L = NET.lobby;
@@ -3978,7 +4022,7 @@ function renderOnlineSetup(box, common, house){
     if (L && L.watching && L.watching.length) html += '<p class="tiny">' + esc(t("watchersAre", { n:L.watching.join(", ") })) + (L.youWatch ? " · <b>" + esc(t("youWatch")) + "</b>" : "") + "</p>";
     html += '<div class="row"><button class="btn ghost" id="backBtn">' + esc(t("leaveRoom")) + "</button></div></div>";
     box.innerHTML = html;
-    $("backBtn").addEventListener("click", () => { netClose(); setupStep = "home"; renderSetup(); });
+    $("backBtn").addEventListener("click", () => { netClose(); goHome(); });
     wireLobbyName(typingName);
   }
   wireSettings(box);
@@ -4399,7 +4443,7 @@ function toSetup(){
   G.run++; G.M = null; G.asking = null; stopMusic();
   ["passOv", "roundOv", "peek", "histOv", "revOv", "toast"].forEach(id => $(id).classList.add("hidden"));
   $("game").classList.add("hidden"); $("setup").classList.remove("hidden");
-  setupStep = "home"; renderSetup();
+  settingsView = false; setupStep = "home"; renderSetup();
 }
 
 /* ---------- match history ---------- */
@@ -4464,8 +4508,9 @@ function wireStatic(){
   $("passBtn").addEventListener("click", () => { $("passOv").classList.add("hidden"); const w = G.passWait; G.passWait = null; if (w && w.run === G.run) w.resolve(); });
   $("fitBtn").addEventListener("click", () => { S.fit = !S.fit; saveSettings(); refreshAll(); });
   $("musicBtn").addEventListener("click", () => { setVolume("music", (S.musicVol + 2) % 3); saveSettings(); renderTop(); });   // full → low → off → full
-  $("gearBtn").addEventListener("click", (e) => { e.stopPropagation(); $("settingsPanel").classList.toggle("hidden"); renderSettingsPanel(); });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".setwrap")) $("settingsPanel").classList.add("hidden"); });
+  const gearSay = () => $("gearBtn").setAttribute("aria-expanded", String(!$("settingsPanel").classList.contains("hidden")));
+  $("gearBtn").addEventListener("click", (e) => { e.stopPropagation(); $("settingsPanel").classList.toggle("hidden"); gearSay(); renderSettingsPanel(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".setwrap")){ $("settingsPanel").classList.add("hidden"); gearSay(); } });
   let armT = null;
   $("quitBtn").addEventListener("click", () => {
     if (!G.quitArmed){ G.quitArmed = true; $("quitBtn").textContent = t("sureQuit"); $("quitBtn").classList.add("danger"); armT = setTimeout(() => { G.quitArmed = false; $("quitBtn").classList.remove("danger"); renderTop(); }, 3500); return; }
@@ -4474,8 +4519,8 @@ function wireStatic(){
   });
   $("logToggle").addEventListener("click", () => { $("logPanel").classList.toggle("collapsed"); renderLog(); });
   $("peek").addEventListener("click", (e) => { if (e.target.id === "peek") $("peek").classList.add("hidden"); });
-  $("tutBtnSetup").addEventListener("click", () => openTut(0));
-  $("tutBtnGame").addEventListener("click", () => openTut(0));
+  $("tutBtnSetup").addEventListener("click", () => openLearn());
+  $("tutBtnGame").addEventListener("click", () => openLearn());
   $("tipsBtnSetup").addEventListener("click", openTips);
   $("tipsBtnGame").addEventListener("click", openTips);
   $("tipsClose").addEventListener("click", closeTips);
@@ -4525,7 +4570,21 @@ const TP = (codes) => codes.split(" ").map(x => { const [c, cp] = x.split("#"); 
 let tutStep = 0, tutSolved = {}, tutSkipped = new Set(), TS = {};
 const TUT_N = 10;
 function tutOpen(){ return !$("tutOv").classList.contains("hidden"); }
-function openTut(step){ tutStep = step || 0; tutSolved = {}; tutSkipped = new Set(); TS = {}; $("tutOv").classList.remove("hidden"); renderTut(); }
+function openTut(step){ tutStep = step || 0; tutSolved = {}; tutSkipped = new Set(); TS = {}; tutBegun = true; $("tutOv").classList.remove("hidden"); renderTut(); }
+/* how to play = the rules walk-through, the tip book and the glossary, with one switch across the top of each.
+   coming back to the rules from the other two keeps the step you were on */
+let tutBegun = false;
+function openLearn(){ closeTips(); openTut(0); }
+function learnTabs(host, cur){
+  host.innerHTML = '<div class="seg" role="group" aria-label="' + esc(t("howToPlay")) + '">' + [["rules", "lrnRules"], ["tips", "tips"], ["gloss", "glossary"]].map(([v, k]) =>
+    '<button type="button" data-v="' + v + '" aria-pressed="' + (v === cur) + '"' + (v === cur ? ' class="on"' : "") + ">" + esc(t(k)) + "</button>").join("") + "</div>";
+  host.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const v = b.dataset.v; if (v === cur) return;
+    if (v === "rules"){ closeTips(); if (tutBegun){ $("tutOv").classList.remove("hidden"); renderTut(); } else openTut(0); }
+    else { closeTut(); openTips(v); }
+    const on = $(v === "rules" ? "tutTabs" : "tipsTabs").querySelector("button.on"); if (on) try { on.focus({ preventScroll:true }); } catch(e){}
+  }));
+}
 function closeTut(){ $("tutOv").classList.add("hidden"); }
 const tutInteractive = (s) => [0, 2, 3, 4, 5, 6, 7, 8].includes(s);
 function tutTitle(s){
@@ -4545,6 +4604,7 @@ function tutTitle(s){
 function renderTut(){
   $("tutTitle").textContent = t("tutTitle");
   $("tutClose").textContent = t("tutClose");
+  learnTabs($("tutTabs"), "rules");
   $("tutMeta").textContent = t("tutStep", { a:tutStep + 1, b:TUT_N }) + " · " + tutTitle(tutStep);
   $("tutPauseNote").textContent = t("tutPause");
   const body = $("tutBody"); body.innerHTML = "";
@@ -4809,12 +4869,12 @@ function openTips(mode){
   $("tipsTitle").textContent = t(tipsMode === "gloss" ? "glossary" : "tipsTitle");
   $("tipsClose").textContent = t("tutClose");
   const i = LANG === "zh" ? 1 : 0;
-  const swap = '<p style="margin:0 0 .6rem"><button class="btn ghost small" id="tipsSwap">' + esc(t(tipsMode === "gloss" ? "glossBack" : "glossary")) + "</button></p>";
+  learnTabs($("tipsTabs"), tipsMode);
+  const swap = "";
   if (tipsMode === "gloss") $("tipsBody").innerHTML = swap + "<ul>" + GLOSS.map(g => "<li><b>" + esc(i ? g[1] + "（" + g[0] + "）" : g[0] + " " + g[1]) + "</b><br>" + esc(g[2 + i]) + "</li>").join("") + "</ul>" +
     '<p class="tiny">' + esc(t("tutPause")) + "</p>";
   else $("tipsBody").innerHTML = swap + TIPS.map(sec => "<h3>" + esc(sec.h[i]) + "</h3><ul>" + sec.items.map(x => "<li>" + esc(x[i]) + "</li>").join("") + "</ul>").join("") +
     '<p class="tiny">' + esc(t("tutPause")) + "</p>";
-  $("tipsSwap").addEventListener("click", () => openTips(tipsMode === "gloss" ? "tips" : "gloss"));
   $("tipsBody").scrollTop = 0;
   $("tipsOv").classList.remove("hidden");
 }
@@ -5579,7 +5639,7 @@ function pzCard(c, ctx, o){
   return cardEl(c, Object.assign({ ctx, plain:true, cls:((isTrump(c, ctx) ? "trump " : "") + (o.cls || "")).trim() }, o.w ? { w:o.w } : {}, o.onClick ? { onClick:o.onClick } : {}));
 }
 function renderDaily(box){
-  const leave = () => { if (DP.practice){ setupStep = "past"; renderSetup(); } else { setupStep = "home"; renderSetup(); } };
+  const leave = () => { if (DP.practice){ setupStep = "past"; renderSetup(); } else goHome(); };
   let html = '<div class="panel daily"><h2>🧩 ' + esc(t(DP.practice ? "pzPracticeTitle" : "dailyTitle", { d:prettyDate(DP.date || todayStr()) })) + "</h2>";
   if (DP.busy || !DP.P){
     html += "<p>" + esc(DP.busy ? t("dailyDealing") : t("dailyFail")) + '</p><div class="row"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
@@ -5714,18 +5774,33 @@ window.SHELL_CFG = {
   tag:{ en:"80 points. two decks, two teams.", zh:"八十分。两副牌，两队。" },
   lang:() => LANG,
   setLang:(v) => { setLang(v); saveSettings(); refreshAll(); },
-  play:() => { if (setupStep !== "home" && !G.online && !NET.role){ setupStep = "home"; renderSetup(); } document.getElementById("chSolo").click(); document.getElementById("goBtn").click(); },
-  playSub:() => t("playSoloSub") + " · " + t(S.matchLen === "short" ? "matchShort" : S.matchLen === "one" ? "matchOne" : "matchFull"),      // quick start is the solo table last set up
-  tutorial:"#tutPromptBtn", howTo:"#tutBtnSetup", settingsAt:"#setLang",
-  atHome:() => setupStep === "home",
-  resetSetup:() => { if (setupStep === "solo" || setupStep === "daily" || setupStep === "past"){ setupStep = "home"; renderSetup(); } },
-  daily:"#chDaily", resume:"#chResume", online:"#chOnline", learn:"#tutBtnSetup",
-  first:{ wrap:"#tutPrompt", btn:"#tutPromptBtn" },   // first visit: "start here" is the guided first hand; "how to play" is still the tutorial
+  /* quick start deals the solo setup last played (S on file): the computers' levels and names, the length, the house rules */
+  quick:{
+    sub:() => quickSub(),
+    warn:() => NET.role ? t("qsRoom", { c:NET.code }) : "",
+    go:() => { if (NET.role || G.online) netClose(); settingsView = false; setupSnapDrop(true); setupStep = "solo"; startSolo(); }
+  },
+  /* a room that is open comes first; else the solo match on file */
+  resume:() => {
+    if (NET.role && !G.M && (setupStep === "hostLobby" || setupStep === "guestLobby")) return { label:t("roomOpen", { c:NET.code }), sub:t("roomOpenSub"), go:() => { settingsView = false; renderSetup(); window.SHELL.options(); } };
+    const save = loadMatchSave(); if (!save) return null;
+    return { label:t("resume"), sub:resumeLine(save), go:() => resumeMatch(save) };
+  },
+  daily:() => ({ label:t("dailyBtn"), sub:"", go:() => openDaily() }),
+  setupGame:() => openSetupGame(),
+  multi:() => openMulti(),
+  settings:() => openSettingsView(),
+  tutorial:() => { document.getElementById("tutPrompt").classList.add("hidden"); startGuided(); },      // the guided first hand
+  howTo:() => openLearn(),                                                                               // rules, tips and glossary
+  atHome:() => setupStep === "home" && !settingsView,
+  resetSetup:() => { settingsView = false; setupSnapDrop(true); if (!NET.role) setupStep = "home"; renderSetup(); },      // "menu": what was changed on the set-up screen and not started is put back
   dailyDone:() => !!dailyLoad().results[todayStr()],
   hero:() => [backEl(), cardEl(CARDS.find(c => c.s === "S" && c.r === 14), { w:88, ctx:{} }), cardEl(CARDS.find(c => c.s === "H" && c.r === 2), { w:88, ctx:{} })].map((e, i) => { if (!i) e.style.setProperty("--w", "88px"); return e; }),
   ladder:{
     rungs:["easy", "medium", "hard", "veryhard"].map((d) => ({ d, name:() => CPU_NAMES[d] })),
-    start:(d) => { S.cpuDiff[1] = d; S.cpuDiff[3] = d; saveSettings(); document.getElementById("chSolo").click(); G.ladderStart = true; document.getElementById("goBtn").click(); G.ladderStart = false; },
+    // a rung is the two opponents at one level; the partner, length and names are the setup's. it is dealt without
+    // going on file, so quick start stays the setup last played and is never a ladder game
+    start:(d) => { if (NET.role || G.online) netClose(); settingsView = false; setupSnapDrop(true); const keep = S.cpuDiff.slice(); S.cpuDiff[1] = d; S.cpuDiff[3] = d; setupStep = "solo"; G.ladderStart = true; try { startSolo(); } finally { G.ladderStart = false; S.cpuDiff = keep; } },
     // a rung is beaten by winning a match (M.winner, set only at A). a one-round game and the
     // guided first hand finish with M.over and no winner, so they never credit or cost a rung
     result:() => G.online || !G.M || G.M.guided || G.M.oneRound || rulesOn(G.M.rules).length || G.M.winner == null ? null : (G.M.winner === meSeat() % 2 ? "win" : "loss")
