@@ -1649,17 +1649,17 @@ function targetsMCR(c, melds, ctx){
     goal("mcr_all_pungs", a + 2 * (r - a) + (pairs > a || trips > t ? 0 : 1) - 1, 6 + side);
   }
   // one suit, with or without honors
-  let half = 99, full = 99;
+  let half = 99, full = 99, halfS = null, fullS = null;
   for (let s = 0; s < 3; s++){
     if (melds.some(x => x.kind < 27 && suitOf(x.kind) !== s)) continue;
     const a = c.slice(); for (let k = 0; k < 27; k++) if (suitOf(k) !== s) a[k] = 0;
-    half = Math.min(half, shantenRegular(a, m));
+    const h = shantenRegular(a, m); if (h < half){ half = h; halfS = s; }
     if (melds.some(x => x.kind >= 27)) continue;
     for (let k = 27; k < KINDS; k++) a[k] = 0;
-    full = Math.min(full, shantenRegular(a, m));
+    const f = shantenRegular(a, m); if (f < full){ full = f; fullS = s; }
   }
-  goal("mcr_half_flush", half, 6 + Math.min(cheap, 3));
-  goal("mcr_full_flush", full, 24 + (closed ? 2 : 0));
+  goal("mcr_half_flush", half, 6 + Math.min(cheap, 3)); if (half < 90) out[out.length - 1].suit = halfS;
+  goal("mcr_full_flush", full, 24 + (closed ? 2 : 0)); if (full < 90) out[out.length - 1].suit = fullS;
   if (!m) goal("mcr_seven_pairs", shantenPairs(c), 24);
   // all types: one block in each of the three suits, the winds and the dragons
   {
@@ -1748,7 +1748,7 @@ RULESETS.mcr = { id:"mcr", start:0, riichi:false, furiten:false, abort:false, ku
     afterKong:!!how.rinshan && !R.flowerOnly, robKong:!!how.chankan, lastTile:liveLeft(R) === 0, lastOfKind:!how.chankan && visibleCount(R, k) === (how.tsumo ? 3 : 4), min:8 }); },
   complete(c, fixed){ return mcrComplete(c, fixed); }, waits(c, fixed){ return mcrWaits(c, fixed); },
   pay(res, winner, dealer, selfDraw, from){ return payMCR(res, winner, dealer, selfDraw, from); },
-  targets(c, melds, st){ return targetsMCR(c, melds, { seatWind:st.seatWind, roundWind:st.roundWind, flowers:((st.flowers || [])[st.seat] || []).length, min:8 }).map(g => ({ key:g.key, sh:g.shanten, v:g.points })); },
+  targets(c, melds, st){ return targetsMCR(c, melds, { seatWind:st.seatWind, roundWind:st.roundWind, flowers:((st.flowers || [])[st.seat] || []).length, min:8 }).map(g => ({ key:g.key, sh:g.shanten, v:g.points, suit:g.suit })); },
   goalName(g){ return g.key && g.key.startsWith("mcr_") ? g.key : null; } };
 const GAMES = ["riichi", "race", "hk", "mcr", "sichuan"];          // the ones on the setup screen, in order
 const ruleOf = (M) => RULESETS[(M && M.rule) || "riichi"] || RULESETS.riichi;
@@ -1794,15 +1794,29 @@ const AI = (() => {
   const meldShape = (st) => myMelds(st).map(m => ({ type:m.type, kind:m.kind }));
   const closedHand = (st) => myMelds(st).every(m => m.type === "ankan");
   const isValueHonor = (st, k) => isDragon(k) || k === st.seatWind || k === st.roundWind;
+  /* sichuan: the missing suit can never be part of a winning hand, so the distance is counted without it (and its seven
+     pairs may hold four of a kind). each missing-suit tile still has to be thrown before the hand can be ready, so the hand is
+     never closer than that. outside sichuan this is the plain count */
+  const voidOf = (st) => st.voidSuit && st.voidSuit[st.seat] != null ? st.voidSuit[st.seat] : null;
+  function shFn(st){
+    const vs = voidOf(st); if (vs == null) return shanten;
+    return (c, fixed) => {
+      const a = c.slice(); let nv = 0, tot = 0;
+      for (let k = 0; k < KINDS; k++){ tot += c[k]; if (k < 27 && suitOf(k) === vs){ nv += c[k]; a[k] = 0; } }
+      const r = fixed ? shantenRegular(a, fixed) : shantenSichuan(a, fixed);
+      return Math.max(r, nv - (tot % 3 === 2 ? 1 : 0));
+    };
+  }
+  const drawable = (st, t) => { const vs = voidOf(st); return vs == null || t >= 27 || suitOf(t) !== vs; };
   /* for each discard kind: shanten after, how many unseen tiles improve it, and which */
   function rate(st, ids, uns){
-    const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, seen = new Map(), out = [];
+    const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, seen = new Map(), out = [], sh_ = shFn(st);
     for (const id of ids){
       const k = kindOf(id);
       if (!seen.has(k)){
         c[k]--;
-        const sh = shanten(c, fixed); let uke = 0; const good = [];
-        for (let t = 0; t < KINDS; t++){ if (!uns[t] || c[t] >= 4) continue; c[t]++; if (shanten(c, fixed) < sh){ uke += uns[t]; good.push(t); } c[t]--; }
+        const sh = sh_(c, fixed); let uke = 0; const good = [];
+        for (let t = 0; t < KINDS; t++){ if (!uns[t] || c[t] >= 4 || !drawable(st, t)) continue; c[t]++; if (sh_(c, fixed) < sh){ uke += uns[t]; good.push(t); } c[t]--; }
         c[k]++;
         seen.set(k, { sh, uke, good });
       }
@@ -1841,29 +1855,45 @@ const AI = (() => {
     return fan;
   }
   const fanPoints = (fan, dealer) => (fan <= 1 ? 1300 : fan === 2 ? 2600 : fan === 3 ? 5200 : fan <= 5 ? 8000 : fan <= 7 ? 12000 : fan <= 10 ? 16000 : 24000) * (dealer ? 1.5 : 1);
-  /* can this hand still make a scoring pattern once it is open? */
-  function openYaku(st, extraKinds){
-    const kinds = allKinds(st).concat(extraKinds || []), c = countsOf(kinds);
+  /* can this hand still make a scoring pattern once it is open? hand: the concealed tiles, extra: tiles about to join the
+     melds (a call's whole set). slack: stray tiles allowed beyond what the pattern needs (1 when a discard is still to come) */
+  function patternOf(st, hand, extra, slack){
+    const ms = myMelds(st), kinds = hand.concat(extra, ms.flatMap(m => m.tiles.map(kindOf))), c = countsOf(kinds);
     for (let k = 27; k < 34; k++) if (c[k] >= 3 && isValueHonor(st, k)) return "honor";
-    // one stray tile is fine: it is the next discard
-    const fixedYao = myMelds(st).some(m => m.type === "chi" ? numOf(m.kind) === 1 || numOf(m.kind) === 7 : isYaochu(m.kind)) || (extraKinds || []).some(isYaochu);
-    if (!fixedYao && st.hand.map(kindOf).filter(isYaochu).length <= 1) return "simples";
-    const bySuit = [0, 1, 2].map(s => kinds.filter(k => suitOf(k) === s).length);
-    if (Math.max(...bySuit) + kinds.filter(isHonor).length >= kinds.length - 2) return "flush";
+    const fixedYao = ms.some(m => m.tiles.some(id => isYaochu(kindOf(id)))) || extra.some(isYaochu);
+    if (!fixedYao && hand.filter(isYaochu).length <= slack) return "simples";
+    const bySuit = [0, 1, 2].map(s => kinds.filter(k => suitOf(k) === s && k < 27).length);
+    if (Math.max(...bySuit) + kinds.filter(isHonor).length >= kinds.length - 1 - slack) return "flush";
     return null;
   }
-  /* a ready hand after discarding kind k: its waits, how many are left, and what it would score */
+  /* a call of tile k using `use` from the hand: the pattern checked with the whole called set, and one stray left for the discard */
+  function openYaku(st, k, use){
+    const hand = st.hand.map(kindOf); for (const u of use){ const i = hand.indexOf(u); if (i >= 0) hand.splice(i, 1); }
+    return patternOf(st, hand, use.concat([k]), 1);
+  }
+  /* an open hand after discarding kind k: is a scoring pattern still in sight? */
+  function openYakuAfter(st, k){
+    const hand = st.hand.map(kindOf); hand.splice(hand.indexOf(k), 1);
+    return patternOf(st, hand, [], 0);
+  }
+  /* a ready hand after discarding kind k: its waits, how many are left, and what it would score.
+     a wait already in your own pond (or the tile you throw now) is zhenting: it can only win by zimo, so it counts for less */
+  const ZIMO_SHARE = 0.3;
   function readyInfo(st, k, uns, riichi){
     const kinds = st.hand.map(kindOf); kinds.splice(kinds.indexOf(k), 1);
     const c = countsOf(kinds), waits = waitsOf(c, myMelds(st).length);
-    let left = 0, sum = 0, min = 1e9, yakuLeft = 0;
+    const pond = new Set(st.ponds[st.seat].map(d => kindOf(d.id))); pond.add(k);
+    const furiten = (!st.rule || st.rule === "riichi") && waits.some(w => pond.has(w));
+    let left = 0, sum = 0, min = 1e9, yakuLeft = 0, ronLeft = 0;
     for (const w of waits){
-      const n = Math.max(0, uns[w] + (w === k ? 0 : 0)); if (!n) continue;
-      const r = scoreHand(kinds.concat([w]), meldShape(st), w, { tsumo:false, riichi:!!riichi, roundWind:st.roundWind, seatWind:st.seatWind, dora:st.dora, ura:[] });
+      const n = Math.max(0, uns[w]); if (!n) continue;
+      const r = scoreHand(kinds.concat([w]), meldShape(st), w, { tsumo:furiten, riichi:!!riichi, roundWind:st.roundWind, seatWind:st.seatWind, dora:st.dora, ura:[] });
       left += n;
-      if (r){ const pts = r.base * (st.dealer === st.seat ? 6 : 4); sum += n * pts; min = Math.min(min, pts); yakuLeft += n; }
+      if (r){ const pts = r.base * (st.dealer === st.seat ? 6 : 4), wt = furiten ? n * ZIMO_SHARE : n; sum += wt * pts; min = Math.min(min, pts); yakuLeft += wt; if (!furiten) ronLeft += n; }
     }
-    return { waits, left, yakuLeft, avg:yakuLeft ? sum / yakuLeft : 0, min:min === 1e9 ? 0 : min, good:waits.filter(w => uns[w] > 0).length >= 2 && left >= 5 };
+    // zimo: an open hand may still have a pattern there that a discard doesn't give (closed hands always do)
+    const zimo = !furiten && !yakuLeft && waits.some(w => scoreHand(kinds.concat([w]), meldShape(st), w, { tsumo:true, riichi:!!riichi, roundWind:st.roundWind, seatWind:st.seatWind, dora:st.dora, ura:[] }));
+    return { waits, left, yakuLeft, ronLeft, furiten, zimo, avg:yakuLeft ? sum / yakuLeft : 0, min:min === 1e9 ? 0 : min, good:waits.filter(w => uns[w] > 0).length >= 2 && left >= 5 };
   }
 
   /* ---------- defence ---------- */
@@ -1910,7 +1940,7 @@ const AI = (() => {
       if (o.ankan.length && Math.random() < 0.7) return { type:"ankan", kind:o.ankan[0] };
       if (o.kakan.length && Math.random() < 0.7) return { type:"kakan", kind:o.kakan[0] };
     }
-    const uns = unseen(st), vis = uns.map(x => 4 - x);
+    const uns = unseen(st), vis = uns.map(x => 4 - x), sh_ = shFn(st);
     const rated = rate(st, o.discards, uns);
     const plain = !!st.rule && st.rule !== "riichi";                    // a game without lizhi or scoring patterns: speed is all there is
     const ths = lv.fold && !plain ? threats(st, lv) : [];
@@ -1918,8 +1948,9 @@ const AI = (() => {
     const dealer = st.dealer === st.seat;
     if (o.kyuushu && minSh >= 3 && shantenOrphans(countsOf(st.hand.map(kindOf))) > 3){ WHY = { k:"kyuushu" }; return { type:"kyuushu" }; }
     for (const r of rated){
-      // what throwing this tile costs beyond speed: dora, and tiles that are useful to keep
-      r.keep = (lv.judge ? doraCount(st, [r.k]) * 3 : 0) + (isHonor(r.k) ? (isValueHonor(st, r.k) ? 0.4 : 0) : [0, 0.3, 0.6, 0.8, 0.9][Math.min(numOf(r.k), 10 - numOf(r.k)) - 1]);
+      // what throwing this tile costs beyond speed: dora, and tiles that are useful to keep. in race a dragon or wind is worth
+      // nothing on its own and can never make a run, so it goes before any number tile
+      r.keep = (lv.judge ? doraCount(st, [r.k]) * 3 : 0) + (isHonor(r.k) ? (st.rule === "race" ? -0.1 : isValueHonor(st, r.k) ? 0.4 : 0) : [0, 0.3, 0.6, 0.8, 0.9][Math.min(numOf(r.k), 10 - numOf(r.k)) - 1]);
       r.dz = ths.length ? dangerAll(st, r.k, ths, vis, lv) : 0;
     }
     const RS = st.rule && RULESETS[st.rule];
@@ -1930,11 +1961,19 @@ const AI = (() => {
         if (!seenK.has(r.k)){ c0[r.k]--; seenK.set(r.k, bestGoal(RS, c0, ms, st)); c0[r.k]++; }
         const g = seenK.get(r.k); r.gsh = g.sh; r.gv = g.v; r.goal = g;
       }
-      rated.sort((a, b) => a.gsh - b.gsh || a.sh - b.sh || b.uke - a.uke || b.gv - a.gv || a.keep - b.keep);
+      const order = (a, b) => a.sh - b.sh || b.uke - a.uke || b.gv - a.gv || a.keep - b.keep;
+      rated.sort((a, b) => a.gsh - b.gsh || order(a, b));
+      // heading for a flush: among discards that keep it as close, the other suits go first (and the honors too for a full
+      // flush), before plain speed
+      const fl = rated[0].goal;
+      if (fl.suit != null){ const off = (r) => isHonor(r.k) ? (fl.full ? 1 : 0) : suitOf(r.k) !== fl.suit ? 1 : 0; rated.sort((a, b) => a.gsh - b.gsh || off(b) - off(a) || order(a, b)); }
       let pk = rated[0];
       if (lv.slip && Math.random() < lv.slip){ const alt = rated.filter(r => r.gsh <= pk.gsh + 1); pk = alt[Math.floor(Math.random() * alt.length)]; }
       WHY = { k:"goal", sh:pk.gsh, goal:pk.goal.key, suit:pk.goal.suit, v:pk.gv, short:!pk.goal.ok };
-      for (const k of o.ankan){ WHY = { k:"gang" }; return { type:"ankan", kind:k }; }
+      for (const k of o.ankan){
+        const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = sh_(c, fixed); c[k] -= 4;
+        WHY = { k:"gang", free:sh_(c, fixed + 1) <= sh0 }; return { type:"ankan", kind:k };
+      }
       return { type:"discard", id:pk.id, riichi:false };
     }
     const cmp = (a, b) => a.sh - b.sh || b.uke - a.uke || a.keep - b.keep || a.dz - b.dz;
@@ -1947,42 +1986,77 @@ const AI = (() => {
       near.sort((a, b) => b.two - a.two); pick = near[0];
     }
     if (lv.slip && Math.random() < lv.slip){ const alt = rated.filter(r => r.sh <= minSh + 1); pick = alt[Math.floor(Math.random() * alt.length)]; }
-    // other discards that are exactly as fast: the choice between them is a tie-break, and suggest says so
-    const same = [...new Set(rated.filter(r => r.k !== pick.k && r.sh === pick.sh && r.uke === pick.uke).map(r => r.k))];
-    WHY = { k:"eff", sh:pick.sh, uke:pick.uke, good:pick.good, same, tie:same.length ? (same.some(k2 => doraCount(st, [k2]) > doraCount(st, [pick.k])) ? "dora" : "edge") : null };
+    // an open riichi hand can only win with a scoring pattern: keep one in sight (throw the terminals and honors of an
+    // all simples hand, the other suits of a flush) when that costs no speed, or one step when the fastest tile would lose it
+    const openPat = !plain && lv.judge && !closedHand(st);
+    const pat = (r) => r.pat != null ? r.pat : (r.pat = !!openYakuAfter(st, r.k));
+    if (openPat && !pat(pick)){
+      const alt = rated.find(r => r.sh === pick.sh && pat(r)) || (pick.sh >= 1 && !ths.length ? rated.find(r => r.sh === pick.sh + 1 && pat(r)) : null);
+      if (alt) pick = alt;
+    }
+    // why this tile and not one that is exactly as fast: only the reason that is true here
+    const effWhy = (p) => {
+      const vs = voidOf(st);
+      if (vs != null && suitOf(p.k) === vs) return { k:"void", s:vs, sh:p.sh, uke:p.uke, only:new Set(rated.map(r => r.k)).size === 1 };
+      const same = [...new Set(rated.filter(r => r.k !== p.k && r.sh === p.sh && r.uke === p.uke).map(r => r.k))];
+      let tie = null, named = same.slice(0, 4);
+      if (same.length){
+        const edge = (x) => Math.min(numOf(x), 10 - numOf(x)), dp = doraCount(st, [p.k]);
+        const doras = same.filter(x => doraCount(st, [x]) > dp), lose = openPat && pat(p) ? same.filter(x => !rated.find(r => r.k === x && pat(r))) : [];
+        if (doras.length){ tie = "dora"; named = doras.slice(0, 4); }
+        else if (lose.length){ tie = "pattern"; named = lose.slice(0, 4); }
+        else if (!isHonor(p.k) && same.every(x => !isHonor(x) && edge(x) > edge(p.k))) tie = "edge";
+        else if (isHonor(p.k) && same.every(x => !isHonor(x))) tie = "honor";
+        else if (isHonor(p.k) && !isValueHonor(st, p.k) && st.rule !== "race" && same.every(x => isHonor(x) && isValueHonor(st, x))) tie = "value";
+        else tie = "equal";
+      }
+      return { k:"eff", sh:p.sh, uke:p.uke, good:p.good, same, tie, named };
+    };
+    const readyWhy = (p, info) => {
+      let was = false;
+      if (st.drawn != null){ const c = countsOf(st.hand.map(kindOf)); c[kindOf(st.drawn)]--; was = sh_(c, myMelds(st).length) === 0; }
+      return { k:"ready", waits:info.waits, left:info.left, was, furiten:info.furiten, noYaku:!info.yakuLeft, zimo:info.zimo, closed:closedHand(st) };
+    };
     // ---- a ready hand: which wait, and lizhi or not ----
-    let ready = null;
+    let ready = null, cands = null;
     if (minSh === 0 && lv.judge && !plain){
-      const cands = rated.filter(r => r.sh === 0).map(r => Object.assign(r, { info:readyInfo(st, r.k, uns, o.riichi.includes(r.k)) }));
+      cands = rated.filter(r => r.sh === 0).map(r => Object.assign(r, { info:readyInfo(st, r.k, uns, o.riichi.includes(r.k)) }));
       // under 5,200 points the score matters more than the wait; from 5,200 the wait matters more (ch. 7)
-      cands.sort((a, b) => (b.info.yakuLeft * (b.info.min < 5200 ? b.info.avg : 5200 + b.info.avg * 0.25)) - (a.info.yakuLeft * (a.info.min < 5200 ? a.info.avg : 5200 + a.info.avg * 0.25)) || a.dz - b.dz);
+      const worth = (r) => r.info.yakuLeft * (r.info.min < 5200 ? r.info.avg : 5200 + r.info.avg * 0.25);
+      cands.sort((a, b) => worth(b) - worth(a) || a.dz - b.dz);
       pick = cands[0]; ready = pick.info;
-      WHY = { k:"ready", waits:ready.waits, left:ready.left };
+      // an open hand whose every wait lacks a pattern can't win: one step back with a pattern is worth more
+      if (openPat && !ready.yakuLeft && !ready.zimo && !ths.length){ const alt = rated.find(r => r.sh === 1 && pat(r)); if (alt){ pick = alt; ready = null; } }
     }
     // ---- someone looks ready: push or fold ----
+    let pushed = false;
     if (ths.length){
       const fan = roughFan(st), value = ready ? ready.avg : fanPoints(fan, dealer);
-      const isReady = pick.sh === 0, big = value >= 7700, goodWait = ready ? ready.good : pick.uke >= 16;
+      // a good wait means something only for a hand that is ready or one away: from further out, every hand has lots of useful tiles
+      const isReady = pick.sh === 0, big = value >= 7700, goodWait = ready ? ready.good : pick.sh <= 1 && pick.uke >= 16;
       const conds = (isReady ? 1 : 0) + (big ? 1 : 0) + (goodWait ? 1 : 0);
       let push = lv.fold >= 2 ? conds >= (lv.style === "bold" ? 1 : 2) : pick.sh <= (lv.style === "bold" ? 2 : lv.style === "careful" ? 0 : 1);
       if (lv.style === "careful" && lv.fold >= 2 && !isReady && !(big && goodWait)) push = false;
       const limit = (isReady ? 99 : pick.sh === 1 ? (big ? 99 : 9) : 7) + (lv.style === "bold" ? 2 : lv.style === "careful" ? -2 : 0);      // how risky a tile a hand this far away may throw
+      let foldWhy = null;
       if (push){
-        const ok = rated.filter(r => r.dz <= limit && r.sh === pick.sh);
-        if (ok.length){ if (pick.dz > limit) pick = ok[0]; WHY = Object.assign(WHY || {}, { push:true, vs:ths.map(t => t.seat) }); }
-        else push = false;
+        const ok = (ready ? cands : rated).filter(r => r.dz <= limit && r.sh === pick.sh);
+        if (ok.length){ if (pick.dz > limit){ pick = ok[0]; if (ready) ready = pick.info; } pushed = true; }
+        else { push = false; foldWhy = "danger"; }
       }
       if (!push){
         const safe = rated.slice().sort((a, b) => a.dz - b.dz || cmp(a, b))[0];
-        WHY = { k:"fold", vs:ths.map(t => t.seat), dz:safe.dz };
+        WHY = { k:"fold", vs:ths.map(t => t.seat), dz:safe.dz, sh:pick.sh, why:foldWhy || (isReady ? "cheap" : pick.sh === 1 ? (big ? "one_slow" : goodWait ? "one_cheap" : "one_both") : "far") };
         return { type:"discard", id:safe.id, riichi:false };
       }
     }
+    WHY = ready ? readyWhy(pick, ready) : effWhy(pick);
+    if (pushed) Object.assign(WHY, { push:true, vs:ths.map(t => t.seat), psh:pick.sh });
     // ---- kongs: only when the hand is close and nobody is threatening (ch. 9) ----
     if (!ths.length && diff !== "wild"){
-      const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = shanten(c, fixed);
-      for (const k of o.ankan){ c[k] -= 4; const s2 = shanten(c, fixed + 1); c[k] += 4; if (s2 <= sh0 && sh0 <= 2){ WHY = { k:"gang" }; return { type:"ankan", kind:k }; } }
-      for (const k of o.kakan){ c[k]--; const s2 = shanten(c, fixed); c[k]++; if (s2 <= sh0 && sh0 <= 1){ WHY = { k:"gang" }; return { type:"kakan", kind:k }; } }
+      const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = sh_(c, fixed);
+      for (const k of o.ankan){ c[k] -= 4; const s2 = sh_(c, fixed + 1); c[k] += 4; if (s2 <= sh0 && sh0 <= 2){ WHY = { k:"gang", free:true }; return { type:"ankan", kind:k }; } }
+      for (const k of o.kakan){ c[k]--; const s2 = sh_(c, fixed); c[k]++; if (s2 <= sh0 && sh0 <= 1){ WHY = { k:"gang", free:true }; return { type:"kakan", kind:k }; } }
     }
     // ---- lizhi ----
     let riichi = o.riichi.includes(pick.k);
@@ -1992,13 +2066,15 @@ const AI = (() => {
       const lead = st.handNo >= st.lastHand && st.scores[st.seat] === Math.max(...st.scores) && st.scores[st.seat] - Math.max(...st.scores.filter((x, i) => i !== st.seat)) > 8000;
       const behind = Math.max(...st.scores) - st.scores[st.seat] > 16000;
       let why = null;
+      // staying quiet is for winning off someone's discard: with a zhenting wait only zimo wins, so it never pays
       if (!ready.left) why = "dead";
+      else if (ready.furiten) why = null;
       else if (hasYaku && dama.min >= 12000 * (dealer ? 1.5 : 1)) why = "big";                                   // already a tiaoman: don't announce it
       else if (hasYaku && dama.min >= 7700 && !behind && !(turnNo <= 6 && ready.good) && !(turnNo <= 10 && ready.waits.length >= 3)) why = "big";
       else if (hasYaku && ready.left <= 2 && simpleWaits) why = "thin";                                           // one or two middle tiles left
       else if (hasYaku && lead) why = "lead";
       if (why){ riichi = false; WHY = { k:"dama", why, waits:ready.waits, left:ready.left }; }
-      else WHY = { k:"lizhi", waits:ready.waits, left:ready.left, good:ready.good };
+      else WHY = { k:"lizhi", waits:ready.waits, left:ready.left, good:ready.good, furiten:ready.furiten };
     }
     return { type:"discard", id:pick.id, riichi };
   }
@@ -2007,15 +2083,16 @@ const AI = (() => {
   function bestGoal(RS, c, melds, st){
     const gs = RS.targets(c, melds, st), ok = gs.filter(g => g.v >= RS.min), pool = ok.length ? ok : gs;
     let best = null; for (const g of pool) if (!best || g.sh < best.sh || (g.sh === best.sh && g.v > best.v)) best = g;
-    return best ? { key:best.key, suit:best.suit, sh:best.sh + (ok.length ? 0 : 3), v:best.v, ok:!!ok.length } : { key:"any", sh:9, v:0, ok:false };
+    return best ? { key:best.key, suit:best.suit, full:/^full|full_flush/.test(best.key), sh:best.sh + (ok.length ? 0 : 3), v:best.v, ok:!!ok.length } : { key:"any", sh:9, v:0, ok:false };
   }
   /* ---------- someone else's discard ---------- */
+  /* a pass carries its real reason too (WHY = { k:"pass", why }) so the suggestion never gives one that isn't true */
   function call(diff, st, o, tileId, from){
     WHY = null;
     const lv = levelOf(diff); diff = lv.base;
     if (diff === "dummy") return null;
     if (o.ron){ WHY = { k:"hu" }; return { type:"ron" }; }
-    const k = kindOf(tileId);
+    const k = kindOf(tileId), sh_ = shFn(st);
     if (diff === "wild"){
       const r = Math.random();
       if (o.kan && r < 0.5) return { type:"kan" };
@@ -2025,77 +2102,90 @@ const AI = (() => {
     }
     const RS = st.rule && RULESETS[st.rule];
     if (RS && RS.targets){
-      const c = countsOf(st.hand.map(kindOf)), ms = meldShape(st), cur = bestGoal(RS, c, ms, st), tries = []; let best = null;
+      const c = countsOf(st.hand.map(kindOf)), ms = meldShape(st), cur = bestGoal(RS, c, ms, st), tries = []; let best = null, closer = false;
+      // hong kong: a peng of a value tile is a faan locked in, worth taking even when the hand only stays as close (the tips say so)
+      const valueOk = st.rule === "hk" && o.pon && isValueHonor(st, k);
       if (o.pon) tries.push({ type:"pon", use:[k, k], meld:{ type:"pon", kind:k } });
       for (const pair of o.chi) tries.push({ type:"chi", pair, use:pair, meld:{ type:"chi", kind:Math.min(k, pair[0], pair[1]) } });
+      const fixed = ms.length, sh0 = shanten(c, fixed);
       for (const tr of tries){
         for (const u of tr.use) c[u]--;
-        let g = null; for (let d = 0; d < KINDS; d++){ if (!c[d]) continue; c[d]--; const x = bestGoal(RS, c, ms.concat([tr.meld]), st); c[d]++; if (!g || x.sh < g.sh) g = x; }
+        let g = null, ps = 9; for (let d = 0; d < KINDS; d++){ if (!c[d]) continue; c[d]--; const x = bestGoal(RS, c, ms.concat([tr.meld]), st); ps = Math.min(ps, shanten(c, fixed + 1)); c[d]++; if (!g || x.sh < g.sh) g = x; }
         for (const u of tr.use) c[u]++;
-        if (g && g.sh < cur.sh && !(lv.style === "careful" && cur.sh >= 3) && (!best || g.sh < best.sh)) best = Object.assign({ sh:g.sh }, tr);
+        if (ps < sh0) closer = true;
+        const val = valueOk && tr.type === "pon";
+        if (g && (g.sh < cur.sh || (val && g.sh <= cur.sh)) && !(lv.style === "careful" && cur.sh >= 3) && (!best || g.sh < best.sh || (g.sh === best.sh && val))) best = Object.assign({ sh:g.sh, ok:g.ok, value:val && g.sh === cur.sh }, tr);
       }
-      if (!best) return null;
-      WHY = { k:best.type === "pon" ? "peng" : "chi", sh:best.sh, plain:true };
+      if (!best){ WHY = { k:"pass", why:closer ? "min" : "slow", plain:true }; return null; }
+      WHY = { k:best.type === "pon" ? "peng" : "chi", sh:best.sh - (best.ok ? 0 : 3), plain:true, value:best.value };
       return best.type === "pon" ? { type:"pon" } : { type:"chi", pair:best.pair };
     }
-    if (st.rule === "sichuan" && o.kan) return { type:"kan" };            // a gang is paid on the spot
+    if (st.rule === "sichuan" && o.kan){                                  // a gang is paid on the spot
+      const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = sh_(c, fixed); c[k] -= 3;
+      WHY = { k:"gang", free:sh_(c, fixed + 1) <= sh0 }; return { type:"kan" };
+    }
     if (st.rule === "race" || st.rule === "sichuan"){
       // any complete hand wins, so take whatever brings the hand closer
-      const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = shanten(c, fixed); let best = null;
+      const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = sh_(c, fixed); let best = null;
       const tries = []; if (o.pon) tries.push({ type:"pon", use:[k, k] }); for (const pair of o.chi) tries.push({ type:"chi", pair, use:pair });
       for (const tr of tries){
         for (const u of tr.use) c[u]--;
-        let sh = 9; for (let d = 0; d < KINDS; d++){ if (!c[d]) continue; c[d]--; sh = Math.min(sh, shanten(c, fixed + 1)); c[d]++; }
+        let sh = 9; for (let d = 0; d < KINDS; d++){ if (!c[d]) continue; c[d]--; sh = Math.min(sh, sh_(c, fixed + 1)); c[d]++; }
         for (const u of tr.use) c[u]++;
         if (sh < sh0 && (!best || sh < best.sh) && !(lv.style === "careful" && sh0 >= 3)) best = Object.assign({ sh }, tr);
       }
-      if (!best) return null;
+      if (!best){ WHY = { k:"pass", why:"slow", plain:true }; return null; }
       WHY = { k:best.type === "pon" ? "peng" : "chi", sh:best.sh, plain:true };
       return best.type === "pon" ? { type:"pon" } : { type:"chi", pair:best.pair };
     }
     if (lv.call < 2){ if (o.pon && isValueHonor(st, k)){ WHY = { k:"pengHonor" }; return { type:"pon" }; } return null; }
-    if (threats(st, lv).length) return null;                             // not while someone looks ready
+    const ths = threats(st, lv);
+    if (ths.length){ WHY = { k:"pass", why:"threat", vs:ths.map(t => t.seat) }; return null; }      // not while someone looks ready
     const c = countsOf(st.hand.map(kindOf)), fixed = myMelds(st).length, sh0 = shanten(c, fixed), closed = closedHand(st);
     const fan = roughFan(st) - (closed ? 1 : 0), dealer = st.dealer === st.seat;
     const tries = [];
     if (o.pon) tries.push({ type:"pon", use:[k, k] });
     for (const pair of o.chi) tries.push({ type:"chi", pair, use:pair });
-    let best = null;
+    let best = null, fail = null;
+    const note = (why, sh) => { if (!fail || sh < fail.sh) fail = { why, sh }; };
     for (const tr of tries){
       for (const u of tr.use) c[u]--;
       // after the call I must discard: the best shanten I can reach
       let sh = 9;
       for (let d = 0; d < KINDS; d++){ if (!c[d]) continue; c[d]--; sh = Math.min(sh, shanten(c, fixed + 1)); c[d]++; }
       for (const u of tr.use) c[u]++;
-      if (sh >= sh0) continue;
-      const yaku = openYaku(st, [k]);
-      if (!yaku) continue;                                               // no scoring pattern in sight once open
+      // a value tile is a scoring pattern on its own (the tips: "peng value tiles"): worth it even when the hand only stays as
+      // close, except for a closed hand that is already ready (lizhi is there for it)
+      const value = tr.type === "pon" && isValueHonor(st, k);
+      if (sh > sh0 || (sh === sh0 && !(value && (sh0 >= 1 || !closed)))){ note("slow", sh); continue; }
+      const yaku = openYaku(st, k, tr.use);
+      if (!yaku){ note("noyaku", sh); continue; }                       // no scoring pattern in sight once open
       const cheap = fan <= 1, slow = sh >= 2;
       const haveSet = st.hand.map(kindOf).some((x, i, a) => isValueHonor(st, x) && a.filter(y => y === x).length >= 3) || myMelds(st).some(m => m.type !== "chi" && isValueHonor(st, m.kind));
-      if (lv.style === "careful" && closed && !(tr.type === "pon" && isValueHonor(st, k))) continue;                     // careful keeps its hand closed
-      if (cheap && slow && !(lv.style === "bold" && sh <= 2) && !haveSet && !(tr.type === "pon" && isValueHonor(st, k) && sh <= 2 && st.ponds[st.seat].length >= 6)) continue;   // cheap and slow: don't (ch. 9)
+      if (lv.style === "careful" && closed && !value){ note("closed", sh); continue; }                     // careful keeps its hand closed
+      if (cheap && slow && !value && !(lv.style === "bold" && sh <= 2) && !haveSet){ note("cheap", sh); continue; }   // cheap and slow: don't (ch. 9)
       // a closed hand that is already one away with decent shape is usually worth more with lizhi
-      if (closed && sh0 <= 1 && fan < 3 && lv.style !== "bold" && !(tr.type === "pon" && isValueHonor(st, k))) continue;
-      if (closed && yaku === "simples" && fan < 2 && st.ponds[st.seat].length < 8) continue;
-      if (!best || sh < best.sh) best = Object.assign({ sh }, tr);
+      if (closed && sh0 <= 1 && fan < 3 && lv.style !== "bold" && !value){ note("closed", sh); continue; }
+      if (closed && yaku === "simples" && fan < 2 && st.ponds[st.seat].length < 8){ note("early", sh); continue; }
+      if (!best || sh < best.sh || (sh === best.sh && value && best.type !== "pon")) best = Object.assign({ sh, value:value && sh === sh0 }, tr);
     }
-    if (!best) return null;
-    WHY = { k:best.type === "pon" ? "peng" : "chi", sh:best.sh };
+    if (!best){ WHY = { k:"pass", why:fail ? fail.why : "kan", sh:fail ? fail.sh : sh0 }; return null; }
+    WHY = { k:best.type === "pon" ? "peng" : "chi", sh:best.sh, value:best.value };
     return best.type === "pon" ? { type:"pon" } : { type:"chi", pair:best.pair };
   }
   /* one likely way the hand finishes after discarding kind k (Bryan, Nov 28: "show what the end winning hand would
      look like"): keep drawing whichever useful tile has the most copies left, throwing the least useful tile each time.
      returns { kinds: the finished concealed tiles, need: the tiles still to come, win: the last one, res: its score } */
   function finishLine(st, k){
-    const uns = unseen(st), kinds = st.hand.map(kindOf), fixed = myMelds(st).length;
+    const uns = unseen(st), kinds = st.hand.map(kindOf), fixed = myMelds(st).length, sh_ = shFn(st), vs = voidOf(st);
     if (k != null) kinds.splice(kinds.indexOf(k), 1);
     const c = countsOf(kinds), need = [];
-    const useful = () => { let u = 0; const sh = shanten(c, fixed); for (let t = 0; t < KINDS; t++){ if (uns[t] <= 0 || c[t] >= 4) continue; c[t]++; if (shanten(c, fixed) < sh) u += uns[t]; c[t]--; } return u; };
+    const useful = () => { let u = 0; const sh = sh_(c, fixed); for (let t = 0; t < KINDS; t++){ if (uns[t] <= 0 || c[t] >= 4 || !drawable(st, t)) continue; c[t]++; if (sh_(c, fixed) < sh) u += uns[t]; c[t]--; } return u; };
     for (let step = 0; step < 8; step++){
-      const sh = shanten(c, fixed); let best = -1, bestN = 0;
+      const sh = sh_(c, fixed); let best = -1, bestN = 0;
       for (let t = 0; t < KINDS; t++){
-        if (uns[t] <= 0 || c[t] >= 4) continue;
-        c[t]++; const ok = shanten(c, fixed) < sh; c[t]--;
+        if (uns[t] <= 0 || c[t] >= 4 || !drawable(st, t)) continue;
+        c[t]++; const ok = sh_(c, fixed) < sh; c[t]--;
         // prefer the tile with the most copies left; among equals, one that keeps the hand worth more
         const score = uns[t] + (st.dora.some(ind => doraOf(ind) === t) ? 0.5 : 0) + (isYaochu(t) ? 0 : 0.2);
         if (ok && score > bestN){ bestN = score; best = t; }
@@ -2104,14 +2194,17 @@ const AI = (() => {
       c[best]++; uns[best]--; need.push(best);
       if (sh === 0){
         const all = []; for (let t = 0; t < KINDS; t++) for (let i = 0; i < c[t]; i++) all.push(t);
+        if (vs != null && all.some(t => t < 27 && suitOf(t) === vs)) return null;
         const res = scoreHand(all, meldShape(st), best, { tsumo:false, riichi:closedHand(st), roundWind:st.roundWind, seatWind:st.seatWind, dora:st.dora, ura:[] });
         return { kinds:all, need, win:best, res, riichi:closedHand(st), dealer:st.dealer === st.seat };
       }
-      // throw the tile that keeps the hand closest, then the one that leaves the most useful draws
+      // throw the tile that keeps the hand closest, then the one that leaves the most useful draws (the missing suit first of all)
+      const mustV = vs != null && c.some((x, t) => x && t < 27 && suitOf(t) === vs);
       let dBest = -1, dSh = 99, dU = -1;
       for (let d = 0; d < KINDS; d++){
         if (!c[d] || need.includes(d) && c[d] === 1) continue;
-        c[d]--; const s2 = shanten(c, fixed); if (s2 <= dSh){ const u = s2 < dSh ? useful() : (dU >= 0 ? useful() : 0); if (s2 < dSh || u > dU){ dSh = s2; dU = u; dBest = d; } } c[d]++;
+        if (mustV && !(d < 27 && suitOf(d) === vs)) continue;
+        c[d]--; const s2 = sh_(c, fixed); if (s2 <= dSh){ const u = s2 < dSh ? useful() : (dU >= 0 ? useful() : 0); if (s2 < dSh || u > dU){ dSh = s2; dU = u; dBest = d; } } c[d]++;
       }
       if (dBest < 0) return null;
       c[dBest]--;
@@ -2706,7 +2799,7 @@ const STR = {
   rvDraws:["Luck: {u} of your {d} draws helped (about {e} expected).", "运气：{d}次摸牌中{u}次有用（预期约{e}次）。"], rvLuck_good:["The wall was kind.", "牌运不错。"], rvLuck_bad:["The wall was cold.", "牌运不好。"], rvLuck_even:["About average.", "基本正常。"],
   rvNothing:["Nothing to review: you had no choices to make this hand.", "这局你没有需要选择的地方。"], rvClean:["Nothing to flag. Every choice was the suggestion or as good.", "没有问题：每次选择都与提示一致或同样好。"], rvNoHands:["No hands recorded for this game.", "这场没有记录到牌局。"],
   rvTurn:["Turn {n}", "第{n}巡"], rvKey:["gold = what you discarded, red = the suggestion", "金框＝你打的牌，红框＝提示"], rvMore:["{n} smaller ones not shown.", "还有{n}处小问题未显示。"],
-  rvMissWin:["You could have won here.", "这里可以和牌。"], rvMissTing:["{a} left you one away. {s} would have made you tingpai.", "打{a}还差一张。打{s}就听牌了。"],
+  rvMissWin:["You could have won here.", "这里可以和牌。"], rvMissTing:["{a} left you 1 away from tingpai. {s} would have made you tingpai.", "打{a}变成1向听。打{s}就听牌了。"],
   rvSlower:["{a} put you {x} away. {s} kept you {y} away.", "打{a}变成{x}向听。打{s}保持{y}向听。"], rvFewer:["{a} leaves {x} useful tiles. {s} leaves {y}.", "打{a}有{x}张进张。打{s}有{y}张。"],
   rvRisky:["{a} was a risky tile against {n}. {s} was much safer.", "对{n}打{a}很危险。{s}安全得多。"], rvNoLizhi:["You stayed quiet. The suggestion was to call lizhi.", "你没有立直。提示是立直。"], rvLizhiQuiet:["You called lizhi. The suggestion was to stay quiet.", "你立直了。提示是不立直。"],
   rvPassCall:["You passed. The suggestion was to {c} the {t}.", "你没有鸣牌。提示是{c}{t}。"], rvOverCall:["You called {c} on the {t}. The suggestion was to pass.", "你{c}了{t}。提示是过。"], rvOther:["The suggestion was a different move here.", "这里提示是另一种打法。"],
@@ -2770,7 +2863,7 @@ const STR = {
   pzRight:["Correct", "正确"], pzWrong:["Not this time", "这次不对"], pzA_lizhi:["The answer: lizhi.", "答案：立直。"], pzA_quiet:["The answer: stay quiet.", "答案：默听。"], pzA_tile:["The answer: {t}.", "答案：{t}。"],
   pzFinish:["finish", "完成"], pzDone:["{k} of {n} today", "今天{n}题对{k}题"], pzBack:["New hands tomorrow.", "明天有新题。"], pzLook:["look again", "再看一遍"], pzCopy:["copy result", "复制结果"],
   unseen:["{n} unseen", "未见{n}张"],
-  pthLabel:["ways to win:", "和牌路线："], pthDrop:["drop {n}", "还要打掉{n}张"], pthOneMore:["one more", "差一张"], pthNone:["open hand with no scoring pattern in sight.", "已副露，还看不到役。"],
+  pthLabel:["ways to win:", "和牌路线："], pthNoneLeft:["none left", "已经没了"], pthDrop:["drop {n}", "还要打掉{n}张"], pthOneMore:["one more", "差一张"], pthNone:["open hand with no scoring pattern in sight.", "已副露，还看不到役。"],
   lsTitle:["learn mahjong", "学麻将"], lsStepN:["step {n} of {m}", "第 {n}/{m} 步"], lsSkip:["skip, I know mahjong", "跳过，我会打"], lsBack:["back", "上一步"], lsNext:["next", "下一步"],
   lsPlay:["play a coached hand", "打一局教学牌"], lsToGame:["back to your game", "回到牌局"], lsFrom:["learn step by step", "一步一步学"], lsPick:["the coached hand at the end:", "最后的教学牌局："],
   lsYou:["you", "你"], lsLeft:["on your left", "上家"], lsThrew:["threw", "打出"], lsDrawn:["drawn", "摸到"], lsPond:["your discards", "你打出的牌"],
@@ -2817,6 +2910,8 @@ const STR = {
   ls8q_race:["can this hand win?", "这手牌能和吗？"], ls8ok_race:["yes. four sets and a pair is all race asks.", "能。竞速只要四组加一对。"], ls8no_race:["it can: four sets and a pair is all race asks.", "能和：竞速只要四组加一对。"],
   ls8yes:["yes", "能"], ls8no:["no", "不能"],
   coFirst:["Throw the tile that fits with nothing. Tap the marked tile twice.", "打跟什么都搭不上的牌。把标出的牌点两下。"], coSecond:["Again: the marked tile fits with nothing.", "还是一样：标出的牌搭不上。"], coMore:["Keep your runs and pairs. Throw the marked tile.", "留顺子和对子，打标出的牌。"],
+  coMoreBreak:["This time the marked tile is part of a pair or run, but throwing it still keeps your hand closest to a win.", "这次标出的牌在对子或顺子里，但打它手牌还是离和牌最近。"],
+  coAfterAny:["Your call made a set. Throw the marked tile.", "鸣出来的是一组。打标出的牌。"],
   coLizhi:["You're one away. Tap lizhi: it gives your hand its scoring pattern.", "听牌了。点立直，这就是你的役。"], coLizhiOn:["Now throw the marked tile: tap it twice.", "现在把标出的牌点两下打出。"],
   coLizhiFirst:["Tap lizhi first, then throw. That is what this hand teaches.", "先点立直，再打牌。这一局就是教这个的。"],
   coFirst_race:["Any complete hand wins here. Throw the tile that fits with nothing: tap it twice.", "这里凑齐就能和。打搭不上的牌：点两下。"],
@@ -2840,6 +2935,7 @@ const STR = {
   coEndChoice:["You won. {c} came from your choice; the other lines came with the hand.", "和了。{c}是你自己选的，其他几行是牌本来就有的。"],
   coEndBig:["This hand is much bigger than most: a usual win is 1 to 3 fan.", "这手牌比平常大得多：一般和牌是1到3番。"],
   coEndRace:["You won. Any complete hand wins, so there is one line: {n} threw your tile and pays 3.", "和了。凑齐就能和，所以只有一行：{n}打出了你的牌，付3分。"],
+  coEndRaceZimo:["You won by zimo. Any complete hand wins, so there is one line: each of the others pays 2.", "自摸和了。凑齐就能和，所以只有一行：其他三家各付2分。"],
   coEndSichuan:["You won first and were paid at once. The lines under your hand are what the others did after.", "你先和了，分当场到手。你的牌下面几行是其余三家之后的结果。"],
   coEndDraw:["Nobody won this one. That happens a lot.", "这局没人和，这很常见。"], coEndLost:["Someone else got there first. That happens a lot.", "别人先和了，这很常见。"], coDone:["what just happened?", "刚才发生了什么？"],
   coWhyHead:["your score, line by line", "你的得分，一行一行看"], coWhyChoice:["your choice", "你选的"], coWhyDora:["Each baopai in the hand adds 1 fan. Luck, not a pattern.", "手里每张宝牌加1番。靠运气，不算役。"],
@@ -2862,9 +2958,9 @@ const STR = {
   scSwapLog1:["Everyone passed three tiles to the next player.", "换三张：传给下家。"], scSwapLog3:["Everyone passed three tiles to the previous player.", "换三张：传给上家。"], scSwapLog2:["Everyone passed three tiles across the table.", "换三张：传给对家。"],
   scVoidLog:["Giving up: {l}", "定缺：{l}"], scGangLog:["{n} gang: +{p}", "{n}杠：+{p}"], scHandOver:["The hand is over.", "这一局结束。"],
   scEndTitle:["{n} won this hand", "这一局{n}家和牌"], scLeft:["Still in at the end", "最后还没和的"],
-  whyGoal:["heads for {g}: {n}. This game needs {m} to win, so the shape matters as much as the speed.", "朝{g}走：{n}。这个玩法要够{m}才能和，牌型和速度一样重要。"],
-  whyGoalShort:["nothing here is worth the minimum of {m} yet. This keeps the most options open ({g}, {n}).", "现在还凑不够{m}的起和。这样打留的路最多（{g}，{n}）。"], whyGoalAny:["bonuses on any shape", "靠番种凑数"],
-  stBelowMin:["complete shape, but under the {n} minimum", "牌型齐了，但不够{n}的起和"], limitHand:["limit hand", "满和"], ptsWon:["+{n}", "+{n}"],
+  whyGoal:["heads for {g}: {n}. A win needs {m} {u} here, so the shape matters as much as the speed.", "朝{g}走：{n}。这里要够{m}{u}才能和，牌型和速度一样重要。"],
+  whyGoalShort:["nothing here is worth the minimum of {m} {u} yet. This keeps the most options open ({g}, {n}).", "现在还凑不够{m}{u}的起和。这样打留的路最多（{g}，{n}）。"], whyGoalAny:["bonuses on any shape", "靠番种凑数"],
+  stBelowMin:["complete shape, but under the minimum of {n} {u}", "牌型齐了，但不够{n}{u}的起和"], stBelowMinZimo:["complete shape: only zimo reaches the minimum of {n} {u}", "牌型齐了：只有自摸才够{n}{u}的起和"], limitHand:["limit hand", "满和"], ptsWon:["+{n}", "+{n}"],
   aimLabel:["worth {n}+:", "够{n}的路线："], aimNone:["no route to the {n} minimum yet", "还没有够{n}的路线"],
   lnPatIntroPlain:["What a winning hand can score in this game. The values add together unless one pattern already includes another.", "这个玩法里和牌可以算的番种。除非一个番种已经包含另一个，否则相加。"],
   faan:["{n} faan", "{n}番"],
@@ -2885,14 +2981,16 @@ const STR = {
   endDraw:["drawn hand", "流局"], d_exhaustive:["the wall ran out", "荒牌流局"], d_kyuushu:["{n} had nine different terminals and honors", "{n}九种九牌"],
   d_fourRiichi:["all four players declared lizhi", "四家立直"], d_fourWinds:["four of the same wind discarded first", "四风连打"], d_fourKans:["four gangs by different players", "四杠散了"], d_tripleRon:["three players won on one discard", "三家和"],
   stNoFan:["no scoring pattern yet: you can't hu on a discard. Zimo still wins, or declare lizhi", "还没有役：不能荣和。自摸可以和，或者立直"],
+  stNoFanZimo:["no scoring pattern yet: you can't hu on a discard. Zimo still wins", "还没有役：不能荣和。自摸可以和"],
+  stNoFanOpen:["no scoring pattern: this hand can't win on a discard or by zimo", "没有役：荣和、自摸都和不了"],
   stSomeFan:["only {t} gives a scoring pattern on a discard", "只有{t}荣和有役"],
   aSuggest:["suggest", "提示"], logTitle:["what happened", "牌局记录"], logLizhiD:["{n} declares lizhi, discarding {t}", "{n}立直，打{t}"],
   whyPass:["pass: calling here would slow the hand or leave it without a scoring pattern.", "过：这里鸣牌会拖慢手牌，或者没有役。"],
   whyZimo:["zimo: you drew your winning tile.", "自摸：你摸到了和牌。"], whyHu:["hu: this discard completes your hand.", "和：这张牌让你和牌。"],
   whyJiuzhong:["nine different terminals and honors, and the hand is far from anything: take the redeal.", "九种九牌，手牌很远：选择流局。"],
   whyGang:["gang: it costs the hand nothing, adds a baopai indicator and gives you an extra draw.", "杠：不影响手牌，多翻一张宝牌指示牌，还多摸一张。"],
-  whyFold:["{n} looks ready, and your hand isn't close enough or big enough to fight (push only with two of: tingpai, 7,700+, a good wait). This is your safest tile.", "{n}看起来已经听牌，你的手牌不够近也不够大（听牌、7700点以上、好型，三者占二才进攻）。这是最安全的牌。"],
-  whyFoldSafe:["{n} looks ready, and your hand isn't close enough or big enough to fight. This tile can't deal in: they discarded it themselves or let it pass.", "{n}看起来已经听牌，你的手牌不值得进攻。这张是现物，不会放铳。"],
+  whyFold:["{n} {v} ready, and your hand isn't close enough or big enough to fight (push only with two of: tingpai, 7,700+, a good wait). This is your safest tile.", "{n}看起来已经听牌，你的手牌不够近也不够大（听牌、7700点以上、好型，三者占二才进攻）。这是最安全的牌。"],
+  whyFoldSafe:["{n} {v} ready, and your hand isn't close enough or big enough to fight. This tile can't deal in: they discarded it themselves or let it pass.", "{n}看起来已经听牌，你的手牌不值得进攻。这张是现物，不会放铳。"],
   whyReady:["this makes you tingpai, waiting on {t} ({n} left).", "打这张听牌，等{t}（还剩{n}张）。"],
   whyLizhi:["declare lizhi: you're waiting on {t} ({n} left). Lizhi gives the hand a scoring pattern and a shot at the under-baopai.", "立直：等{t}（还剩{n}张）。立直本身就是一番，还能翻里宝牌。"],
   whyLizhiGood:["declare lizhi: a good wait on {t} ({n} left).", "立直：好型听牌，等{t}（还剩{n}张）。"],
@@ -2904,9 +3002,42 @@ const STR = {
   whyTing:["tingpai", "听牌"], whyAway:["{n} away from tingpai", "{n}向听"],
   whyEff:["keeps you {s} away from tingpai with the most useful draws: {n} tiles help ({t}).", "保持{s}向听，进张最多：{n}张有效牌（{t}）。"],
   whyEffTing:["keeps you tingpai.", "保持听牌。"],
-  whyPush:["{n} looks ready, but your hand is worth pushing.", "{n}看起来已经听牌，但你的手牌值得进攻。"],
+  whyPush:["{n} {v} ready, but your hand is worth pushing.", "{n}看起来已经听牌，但你的手牌值得进攻。"],
   whyTieEdge:["Discarding {t} is exactly as fast. Between equals, throw the tile nearer the edge of its suit: it helps less later and is usually safer.", "打{t}速度完全一样。同样快的时候，先打靠边的牌：以后用处小，通常也更安全。"],
   whyTieDora:["Discarding {t} is exactly as fast, but that would throw away baopai.", "打{t}速度完全一样，但那样会打掉宝牌。"],
+  whyTieEqual:["Discarding {t} is just as good.", "打{t}也一样好。"],
+  whyTieHonor:["Discarding {t} is just as fast, but an honor tile can only become a pair or three of a kind, while a number tile can still make a run.", "打{t}一样快，但字牌只能凑对子或刻子，数牌还能连成顺子。"],
+  whyTieValue:["Discarding {t} is just as fast, but a value tile is a scoring pattern if you get three.", "打{t}一样快，但役牌凑成三张就是役。"],
+  whyTiePattern:["Discarding {t} is just as fast, but it would lose your scoring pattern.", "打{t}一样快，但会丢掉役。"],
+  whyVoid:["your void suit ({s}) has to go first.", "缺门（{s}）要先打掉。"],
+  whyVoidOnly:["the only discard you may make: your void suit ({s}) has to go first.", "只能打这张：缺门（{s}）要先打掉。"],
+  whyFoldFar:["{n} {v} ready, and your hand is {s} away from tingpai: too far to fight.", "{n}看起来已经听牌，你还是{s}向听，离听牌太远，不值得对攻。"],
+  whyFoldOne_cheap:["{n} {v} ready. You're 1 away from tingpai, but the hand is cheap, so it isn't worth the risk.", "{n}看起来已经听牌。你是1向听，但手牌太小，不值得冒险。"],
+  whyFoldOne_slow:["{n} {v} ready. You're 1 away from tingpai, but few tiles help, so it isn't worth the risk.", "{n}看起来已经听牌。你是1向听，但进张太少，不值得冒险。"],
+  whyFoldOne_both:["{n} {v} ready. You're 1 away from tingpai, but the hand is cheap and few tiles help, so it isn't worth the risk.", "{n}看起来已经听牌。你是1向听，但手牌小、进张也少，不值得冒险。"],
+  whyFoldCheap:["{n} {v} ready. You're tingpai, but the hand is cheap and the wait is poor, so it isn't worth the risk.", "{n}看起来已经听牌。你听牌了，但手牌小、听得也差，不值得冒险。"],
+  whyFoldDanger:["{n} {v} ready. Your hand is worth a fight, but every tile that keeps it moving is too dangerous.", "{n}看起来已经听牌。你的手牌值得进攻，但能保持进度的牌都太危险。"],
+  whyFoldTail:["This is your safest tile.", "这是最安全的牌。"],
+  whyFoldTailSafe:["This tile can't deal in: they discarded it themselves or let it pass.", "这张是现物，不会放铳。"],
+  whyReadyKeep:["keeps you tingpai, waiting on {t} ({n} left).", "保持听牌，等{t}（还剩{n}张）。"],
+  whyNoYakuZimo:["No scoring pattern on a discard: only zimo wins.", "荣和没有役：只能自摸。"],
+  whyNoYaku:["No scoring pattern yet: this hand can't win.", "还没有役：这手牌和不了。"],
+  whyZhenting:["Zhenting: one of these tiles is in your own discards, so only zimo wins.", "振听：你自己打过其中一张，只能自摸。"],
+  whyPengValue:["peng: a value tile is a scoring pattern on its own, and the hand stays {n}.", "碰：役牌本身就是役，手牌仍然{n}。"],
+  whyPengValuePlain:["peng: a value tile is 1 faan locked in, and the hand stays {n}.", "碰：番牌就是1番到手，手牌仍然{n}。"],
+  whyPass_threat:["pass: {n} {v} ready, so this is no time to open your hand.", "过：{n}看起来已经听牌，这时不要鸣牌。"],
+  whyPass_slow:["pass: calling doesn't bring the hand closer.", "过：鸣了也不会更接近听牌。"],
+  whyPass_noyaku:["pass: once open, the hand would have no scoring pattern in sight.", "过：鸣了以后看不到役。"],
+  whyPass_cheap:["pass: the hand would stay cheap and {n}, so it isn't worth opening.", "过：鸣了手牌还是小，而且{n}，不值得。"],
+  whyPass_closed:["pass: the closed hand is close to tingpai, and lizhi is worth more.", "过：门清已经很接近听牌，立直更值钱。"],
+  whyPass_early:["pass: it's early, and a closed all simples hand is worth more with lizhi.", "过：还早，门清断幺九加立直更值钱。"],
+  whyPass_kan:["pass: a gang here opens your hand without bringing it closer.", "过：这里杠只会副露，不会更接近听牌。"],
+  whyPassMin:["pass: it doesn't bring a hand worth {m} {u} closer.", "过：鸣了也不会更接近够{m}{u}的牌。"],
+  whyGangPlain:["gang: it costs the hand nothing and gives you an extra draw.", "杠：不影响手牌，还多摸一张。"],
+  whyGangDraw:["gang: it gives you an extra draw.", "杠：可以多摸一张。"],
+  whyGangSc:["gang: it is paid on the spot, costs the hand nothing and gives you an extra draw.", "杠：当场收分，不影响手牌，还多摸一张。"],
+  whyGangScPaid:["gang: it is paid on the spot and gives you an extra draw.", "杠：当场收分，还多摸一张。"],
+  uFaan:["faan", "番"], uPts:["points", "番"],
   goalCap:["one way this hand finishes:", "这手牌可能这样和："], goalPts:["about {n} points with lizhi, before under-baopai", "立直约{n}点（未计里宝牌）"],
   goalNoFan:["(no scoring pattern on this line yet)", "（这样和还没有役）"], goalKey:["outlined tiles are the {n} you still need to draw", "加框的是还需要摸到的{n}张"],
   tingList:["tingpai: {l}", "听牌：{l}"], noTing:["nobody was tingpai", "无人听牌"], nagashi:["{n}: all terminal and honor discards, paid as manguan", "{n}：流局满贯"],
@@ -5095,7 +5226,9 @@ function winPaths(R, M, seat){
 }
 function pathsHtml(R, M, seat){
   const p = winPaths(R, M, seat), sure = p.list.filter(x => x.ok && x.k !== "lizhi");
-  const word = (x) => x.k === "lizhi" ? t("y_riichi") : x.k === "simples" ? t("y_tanyao") + (x.ok ? "" : " (" + t("pthDrop", { n:x.n }) + ")") : x.k === "value" ? tileName(x.t) + (x.ok ? " ✓" : " (" + t("pthOneMore") + ")") : x.k === "pairs" ? t("y_chiitoitsu") + " (" + x.n + "/7)" : x.k === "triplets" ? t("y_toitoi") : t(x.k === "flush" ? "y_chinitsu" : "y_honitsu");
+  let uns = null; try { uns = AI.unseen(viewOf(R, M, seat)); } catch(e){ uns = null; }
+  const more = (k) => uns && uns[k] <= 0 ? t("pthNoneLeft") : t("pthOneMore");
+  const word = (x) => x.k === "lizhi" ? t("y_riichi") : x.k === "simples" ? t("y_tanyao") + (x.ok ? "" : " (" + t("pthDrop", { n:x.n }) + ")") : x.k === "value" ? tileName(x.t) + (x.ok ? " ✓" : " (" + more(x.t) + ")") : x.k === "pairs" ? t("y_chiitoitsu") + " (" + x.n + "/7)" : x.k === "triplets" ? t("y_toitoi") : t(x.k === "flush" ? "y_chinitsu" : "y_honitsu");
   if (!p.list.length || (!p.closed && !sure.length && !p.list.some(x => x.k === "value" || x.k === "triplets" || x.k === "halfflush" || x.k === "flush")))
     return p.closed ? "" : '<span class="warn">' + esc(t("pthNone")) + "</span>" + (p.list.length ? " " + esc(p.list.map(word).join(" · ")) : "");
   return esc(t("pthLabel")) + " " + esc(p.list.slice(0, 4).map(word).join(" · "));
@@ -5149,11 +5282,22 @@ function coachLine(q){
   if (q.kind === "void") return t("coScVoid");
   if (q.kind === "call") return t(o.ron ? "coHu" : g === "riichi" ? "coCall" : q.lesson ? "coCall_" + g : "coCallAny");
   if (o.tsumo) return t("coZimo");
-  if (g !== "riichi") return t(st.melds[st.seat].length && st.drawn == null ? "coAfter_" + g : st.ponds[st.seat].length === 0 ? "coFirst_" + g : "coMore");
+  // the lines that say what the marked tile is ("fits with nothing", "keep your runs and pairs") only when that is so
+  const ha = G.hint && G.hint.action, mk = ha && ha.type === "discard" ? kindOf(ha.id) : null, c = countsOf(st.hand.map(kindOf));
+  const near = (k, d) => k < 27 && numOf(k) + d >= 1 && numOf(k) + d <= 9 && c[k + d] > 0;
+  const alone = mk == null || (c[mk] === 1 && ![-2, -1, 1, 2].some(d => near(mk, d)));
+  const inSet = mk != null && (c[mk] >= 2 || (near(mk, -2) && near(mk, -1)) || (near(mk, -1) && near(mk, 1)) || (near(mk, 1) && near(mk, 2)));
+  const more = inSet ? "coMoreBreak" : "coMore";
+  if (g !== "riichi"){
+    const L = LESSON[g], ms = st.melds[st.seat];
+    if (ms.length && st.drawn == null) return t(L && ms[ms.length - 1].tiles.some(id => kindOf(id) === L.call) ? "coAfter_" + g : "coAfterAny");
+    if (st.ponds[st.seat].length === 0) return t(g === "race" && !alone ? "coFirst_sichuan" : "coFirst_" + g);
+    return t(more);
+  }
   if (G.lizhiMode) return t("coLizhiOn");
   if (o.riichi.length) return t("coLizhi");
   const n = st.ponds[st.seat].length;
-  return t(n === 0 ? "coFirst" : n === 1 ? "coSecond" : "coMore");
+  return t(n === 0 ? (alone ? "coFirst" : "coFirst_sichuan") : n === 1 ? (alone ? "coSecond" : more) : more);
 }
 async function startGuided(pick){
   const run = ++G.run, cn = t("cpuNames").split(","), game = GAMES.includes(pick) ? pick : "riichi", L = LESSON[game] || null;
@@ -5419,10 +5563,10 @@ function coachWhy(sum){
 function coachEndLine(sum){
   const me = (sum.wins || []).find(x => x.seat === G.me);
   if (sum.type === "draw") return t("coEndDraw");
-  if (sum.type === "sichuan") return sum.wins.some(x => x.seat === G.me) ? t("coEndSichuan") : t("coEndLost");
+  if (sum.type === "sichuan") return sum.wins.some(x => x.seat === G.me) ? t("coEndSichuan") : sum.wins.length ? t("coEndLost") : t("coEndDraw");
   if (!me) return t("coEndLost");
   const rule = ruleOf(G.M).id;
-  if (rule === "race") return t("coEndRace", { n:nameOf(sum.from != null ? sum.from : G.me) });
+  if (rule === "race") return sum.type === "tsumo" || sum.from == null || sum.from === G.me ? t("coEndRaceZimo") : t("coEndRace", { n:nameOf(sum.from) });
   const pick = CO_CHOICE[rule] && me.res.yaku.find(y => CO_CHOICE[rule].test(y[0]));
   let s = pick ? t("coEndChoice", { c:t("y_" + pick[0]) }) : t("coEndWin");
   if (rule === "riichi" && me.res.han >= 4) s += " " + t("coEndBig");
@@ -5858,24 +6002,45 @@ function announceLog(line, kind){ if (kind === "discard" && S.speed === "fast") 
 function logAdd(line, kind){ announceLog(line, kind); G.log.push(line); if (G.log.length > 80) G.log.shift(); }
 /* ---------- suggest: what the strongest computer would do here, and why ---------- */
 function whyText(w, a){
-  if (!w) return a ? "" : t(ruleOf(G.M).riichi ? "whyPass" : "whyPassPlain");
-  const names = (ks) => ks.map(tileName).join(", "), who = (ss) => ss.map(nameOf).join(", ");
+  const RS = ruleOf(G.M), unit = () => t(RS.id === "mcr" ? "uPts" : "uFaan");
+  if (!w) return a ? "" : t(RS.riichi ? "whyPass" : "whyPassPlain");
+  const names = (ks) => ks.map(tileName).join(", "), who = (ss) => ss.map(nameOf).join(", "), look = (ss) => ss.length > 1 ? "look" : "looks";
+  const sp = LANG === "zh" ? "" : " ";                                  // sentences run on without a space in chinese
+  const away = (n) => n === 0 ? t("whyTing") : t("whyAway", { n });
   let s;
   switch (w.k){
     case "zimo": s = t("whyZimo"); break;
     case "hu": s = t("whyHu"); break;
     case "kyuushu": s = t("whyJiuzhong"); break;
-    case "gang": s = t("whyGang"); break;
-    case "fold": return t(w.dz === 0 ? "whyFoldSafe" : "whyFold", { n:who(w.vs) });
-    case "ready": s = t("whyReady", { t:names(w.waits), n:w.left }); break;
-    case "lizhi": s = t(w.good ? "whyLizhiGood" : "whyLizhi", { t:names(w.waits), n:w.left }); break;
+    case "gang": s = t(RS.dora ? "whyGang" : RS.id === "sichuan" ? (w.free === false ? "whyGangScPaid" : "whyGangSc") : w.free === false ? "whyGangDraw" : "whyGangPlain"); break;
+    case "void": return t(w.only ? "whyVoidOnly" : "whyVoid", { s:t("scSuit" + w.s) });
+    case "pass":
+      if (w.plain) return w.why === "min" && RS.min ? t("whyPassMin", { m:RS.min, u:unit() }) : t("whyPassPlain");
+      return t("whyPass_" + w.why, { n:w.why === "threat" ? who(w.vs) : away(w.sh), v:w.vs ? look(w.vs) : "" });
+    case "fold":
+      if (!w.why) return t(w.dz === 0 ? "whyFoldSafe" : "whyFold", { n:who(w.vs), v:look(w.vs) });          // a puzzle saved before the reasons were split
+      return t(w.why === "far" ? "whyFoldFar" : w.why === "cheap" ? "whyFoldCheap" : w.why === "danger" ? "whyFoldDanger" : "whyFoldOne_" + w.why.slice(4), { n:who(w.vs), v:look(w.vs), s:w.sh })
+        + sp + t(w.dz === 0 ? "whyFoldTailSafe" : "whyFoldTail");
+    case "ready":
+      s = t(w.was ? "whyReadyKeep" : "whyReady", { t:names(w.waits), n:w.left });
+      if (w.furiten) s += sp + t("whyZhenting");
+      else if (w.noYaku) s += sp + t(w.zimo || w.closed ? "whyNoYakuZimo" : "whyNoYaku");
+      break;
+    case "lizhi": s = t(w.good ? "whyLizhiGood" : "whyLizhi", { t:names(w.waits), n:w.left }) + (w.furiten ? sp + t("whyZhenting") : ""); break;
     case "dama": s = t("whyDama_" + w.why, { t:names(w.waits), n:w.left }); break;
-    case "peng": case "chi": case "pengHonor": s = t((w.k === "chi" ? "whyChi" : "whyPeng") + (w.plain ? "Plain" : ""), { n:w.sh === 0 ? t("whyTing") : t("whyAway", { n:w.sh }) }); break;
-    case "goal": { const RS = ruleOf(G.M), nm = RS.goalName && RS.goalName({ key:w.goal }); s = t(!RS.min ? "whyGoalFree" : w.short ? "whyGoalShort" : "whyGoal", { g:nm ? t("y_" + nm) + (w.suit != null ? " (" + t("scSuit" + w.suit) + ")" : "") : t("whyGoalAny"), n:w.sh === 0 ? t("whyTing") : t("whyAway", { n:w.short ? w.sh - 3 : w.sh }), m:RS.min }); break; }
+    case "peng": case "chi": case "pengHonor":
+      s = w.value ? t(w.plain ? "whyPengValuePlain" : "whyPengValue", { n:away(w.sh) }) : t((w.k === "chi" ? "whyChi" : "whyPeng") + (w.plain ? "Plain" : ""), { n:away(w.sh) }); break;
+    case "goal": {
+      const nm = RS.goalName && RS.goalName({ key:w.goal }), suit = w.suit != null ? (LANG === "zh" ? "（" + t("scSuit" + w.suit) + "）" : " (" + t("scSuit" + w.suit) + ")") : "";
+      s = t(!RS.min ? "whyGoalFree" : w.short ? "whyGoalShort" : "whyGoal", { g:nm ? t("y_" + nm) + suit : t("whyGoalAny"), n:away(w.short ? w.sh - 3 : w.sh), m:RS.min, u:unit() }); break; }
     default: s = w.sh === 0 ? t("whyEffTing", { n:w.uke }) : t("whyEff", { s:w.sh, n:w.uke, t:names((w.good || []).slice(0, 8)) + ((w.good || []).length > 8 ? "…" : "") });
   }
-  if (w.k === "eff" && w.same && w.same.length) s += " " + t(w.tie === "dora" ? "whyTieDora" : "whyTieEdge", { t:names(w.same.slice(0, 4)) });
-  if (w.push) s += " " + t("whyPush", { n:who(w.vs) });
+  if (w.k === "eff" && w.same && w.same.length){
+    // a tie line names only the tiles its reason is true of (a puzzle saved before this has no list: it gets the plain line)
+    const tie = w.named ? w.tie : "equal", ks = w.named || w.same.slice(0, 4);
+    s += sp + t(tie === "dora" ? "whyTieDora" : tie === "edge" ? "whyTieEdge" : tie === "honor" ? "whyTieHonor" : tie === "pattern" ? "whyTiePattern" : tie === "value" ? "whyTieValue" : "whyTieEqual", { t:names(ks) });
+  }
+  if (w.push && !(w.psh > 1)) s += sp + t("whyPush", { n:who(w.vs), v:look(w.vs) });
   return s;
 }
 function suggest(){
@@ -5954,6 +6119,14 @@ function renderAll(){
   renderDock(); renderChat(); fitSide(); fxAfter(prevRects);
   if (G.online && NET.role === "host") netDirty();
 }
+/* a ready hand that can't hu on a discard: what can it still do? (zimo, lizhi, or nothing yet) */
+function noWinLine(R, M, me, w){
+  const RS = ruleOf(M);
+  const zimoWins = w.some(k => { R.hands[me].push(k * 4); try { return !!winResult(R, M, me, k, { tsumo:true }); } catch(e){ return false; } finally { R.hands[me].pop(); } });
+  if (RS.min) return t(zimoWins ? "stBelowMinZimo" : "stBelowMin", { n:RS.min, u:t(RS.id === "mcr" ? "uPts" : "uFaan") });
+  const canLizhi = RS.riichi && isClosed(R, me) && !R.riichi[me] && M.scores[me] >= 1000 && liveLeft(R) >= 4;
+  return t(zimoWins && canLizhi ? "stNoFan" : zimoWins ? "stNoFanZimo" : "stNoFanOpen");
+}
 function renderDock(){
   const M = G.M, R = M.R, me = G.me, q = G.asking;
   const mm = $("mymelds"); mm.innerHTML = ""; for (const m of R.melds[me]) mm.appendChild(meldEl(m));
@@ -6003,12 +6176,16 @@ function renderDock(){
   if (q && q.until) msg += ' · <span class="tmr" id="tmr">' + Math.max(0, Math.ceil((q.until - Date.now()) / 1000)) + "</span>";
   if (G.guest && G.hostAway) msg = '<span class="warn">' + esc(t("onHostAway")) + "</span>";
   if (!G.spectator && R.hands[me].length % 3 === 1){
-    const w = seatWaits(R, me);
-    if (w.length){ msg += (msg ? " · " : "") + esc(t("stTing", { t:w.map(tileName).join(", ") })); if (isFuriten(R, me, w)) msg += ' · <span class="warn">' + esc(t("stZhenting")) + "</span>";
+    // sichuan: holding a void-suit tile, the hand can't be ready, and a void-suit tile never wins
+    const vsM = R.voidSuit && R.voidSuit[me] != null ? R.voidSuit[me] : null, w0 = seatWaits(R, me);
+    const w = vsM == null ? w0 : R.hands[me].some(id => suitOf(kindOf(id)) === vsM) ? [] : w0.filter(k => suitOf(k) !== vsM);
+    if (w.length){ msg += (msg ? " · " : "") + esc(t("stTing", { t:w.map(tileName).join(", ") }));
+      // zhenting is a riichi rule: the other games let you hu on any discard
+      if (ruleOf(M).furiten && isFuriten(R, me, w)) msg += ' · <span class="warn">' + esc(t("stZhenting")) + "</span>";
       else {
         // a complete shape still needs one scoring pattern: say so before the player wonders why there's no hu button
         const ok = ruleOf(M).noWinds ? w : w.filter(k => winResult(R, M, me, k, {}));
-        if (!ok.length) msg += ' · <span class="warn">' + esc(ruleOf(M).min ? t("stBelowMin", { n:ruleOf(M).min }) : t("stNoFan")) + "</span>";
+        if (!ok.length) msg += ' · <span class="warn">' + esc(noWinLine(R, M, me, w)) + "</span>";
         else if (ok.length < w.length) msg += ' · <span class="warn">' + esc(t("stSomeFan", { t:ok.map(tileName).join(", ") })) + "</span>";
       } }
   }
