@@ -673,11 +673,14 @@ html[data-theme="dark"] .card.hl{outline-color:var(--eu-acc-ink);}
   body.sh.sh-eu #scorebar .teamchip.tricks{display:none;}
   body.sh.sh-eu #infobar .handno{font-size:.68rem;padding:0 .15rem;}
   body.sh.sh-eu #infobar .tricksline{display:block;font-weight:900;font-size:.74rem;padding:0 .15rem;}
-  body.sh.sh-eu #felt .seatlbl.seat1, body.sh.sh-eu #felt .seatlbl.seat3{top:calc(50% - 30px);}
-  body.sh.sh-eu #felt .slot.p0{bottom:24px;}
-  body.sh.sh-eu #felt .slot.p2{top:calc(var(--tw)*.35 + 26px);}
-  body.sh.sh-eu #felt .slot.p1{left:24%;}
-  body.sh.sh-eu #felt .slot.p3{right:24%;}
+  /* the opponents sit in the top corners, as in Sheng Ji's sideways table; their cards land between the corners and the middle */
+  body.sh.sh-eu #felt .seatlbl.seat1, body.sh.sh-eu #felt .seatlbl.seat3{top:6px;}
+  body.sh.sh-eu #felt .slot.p0{bottom:34px;}
+  body.sh.sh-eu #felt .slot.p2{top:calc(var(--tw)*.2 + 48px);}
+  body.sh.sh-eu #felt .slot.p1{left:20%;top:calc(50% - var(--tw)*.55);}
+  body.sh.sh-eu #felt .slot.p3{right:20%;top:calc(50% - var(--tw)*.55);}
+  body.sh.sh-eu .talkbub.p1, body.sh.sh-eu .talkbub.p3{top:58px;}
+  body.sh.sh-eu #felt .kitty{top:58%;}
   body.sh.sh-eu #felt .seatlbl.seat2 .ct{display:none;}
   body.sh.sh-eu #infobar{grid-row:2;}
   body.sh.sh-eu .coach{grid-column:1;grid-row:3;align-self:end;font-size:.66rem;line-height:1.25;padding:.2rem .35rem;margin:0 0 4px;max-height:40vh;overflow:auto;}
