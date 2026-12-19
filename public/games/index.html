@@ -8,11 +8,11 @@
 <meta name="theme-color" content="#F3C6CF">
 <script>(function(){if(document.documentElement.dataset.theme!=="dark")return;document.querySelector('meta[name="color-scheme"]').content="dark";document.querySelector('meta[name="theme-color"]').content="#23281A";})();</script>
 <title>Games · Bryan&#x27;s Cyber-Physiognomy</title>
-<meta name="description" content="14 Points, Sheng Ji and Mahjong, playable in the browser.">
+<meta name="description" content="14 Points, Sheng Ji, Mahjong and Euchre, playable in the browser.">
 <link rel="canonical" href="https://www.bryanzhang.fun/games/">
 <meta property="og:site_name" content="Bryan&#x27;s Cyber-Physiognomy">
 <meta property="og:title" content="Games · Bryan&#x27;s Cyber-Physiognomy">
-<meta property="og:description" content="14 Points, Sheng Ji and Mahjong, playable in the browser.">
+<meta property="og:description" content="14 Points, Sheng Ji, Mahjong and Euchre, playable in the browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.bryanzhang.fun/games/">
 <meta property="og:image" content="https://www.bryanzhang.fun/img/og/games.png">
@@ -68,6 +68,16 @@
     <div class="acts"><a class="btn" href="/mahjong/">Play Mahjong</a><a class="quiet" href="/mahjong/?daily=1">Today's puzzle</a></div>
     </div>
   </div>
+  <div class="game g-eu">
+    <img class="art" src="/img/hub/euchre.webp" width="1200" height="800" alt="The two bowers, the jack of spades and the jack of clubs, beside the ace of hearts turned up on the kitty, on green baize." loading="lazy" decoding="async">
+    <div class="body">
+    <div class="meta"><span class="eyebrow">4 players &middot; solo or online</span><span class="dstate pill" data-daily="euchre" data-pre="daily: " hidden></span></div>
+    <h2>Euchre <span lang="zh-Hans">尤克牌</span></h2>
+    <p>The Midwest trick-taker: call trump, take three of five, or go alone for four. Play the computers or open a room. Stick the dealer is on unless you turn it off.</p>
+    <p class="yday" id="liveEuRow" hidden><span class="k">Yesterday</span> <span id="liveEu"></span></p>
+    <div class="acts"><a class="btn" href="/euchre/">Play Euchre</a><a class="quiet" href="/euchre/?daily=1">Today's deal</a></div>
+    </div>
+  </div>
 </div>
 <script>
 (function(){
@@ -92,6 +102,7 @@
   board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
   board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
   board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
+  board("eu","liveEu",function(top){return top.name+" took "+top.score+" of 20 on the Euchre daily"+run(top)+".";});
 })();
 </script><script>
 (function(){
@@ -101,7 +112,8 @@
   var done={
     "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
     "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
-    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;}
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;},
+    "euchre":function(){var o=read("euchre-daily-v1");return o?(o.last===num||o.last===day||!!(o.results&&o.results[day])):null;}
   };
   function mark(){
     var els=document.querySelectorAll("[data-daily]");

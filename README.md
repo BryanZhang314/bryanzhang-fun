@@ -38,12 +38,13 @@ inside its file. Only `preview.html` still asks Google Fonts, because it can't l
 To add a weight or a subset, copy the file from the package and add a rule in both places.
 
 ## Games
-14 Points, Sheng Ji and Mahjong are single files: `static/14-points/index.html`,
-`static/sheng-ji/index.html` and `static/mahjong/index.html`. These are now the copies to edit. The older
+14 Points, Sheng Ji, Mahjong and Euchre are single files: `static/14-points/index.html`,
+`static/sheng-ji/index.html`, `static/mahjong/index.html` and `static/euchre/index.html`. These are now the copies to edit.
+Euchre (Dec 2026) never had a PythonAnywhere copy. The older
 copies on PythonAnywhere are no longer what the site serves.
 
 ### The shared game shell
-`static/shared/shell.js` and `shell.css` give all three games the same title
+`static/shared/shell.js` and `shell.css` give every game the same title
 screen, in-game menu, table moments, seat faces, icons and buttons. Each game
 file ends with a small `window.SHELL_CFG` block that tells the shell which of
 the game's own buttons and elements to use. The shell only clicks and reads
@@ -53,7 +54,7 @@ and stats sheet (kept on the device under `sh-<game>-v1`), and handles
 swipe-to-play. The
 `*.webmanifest` files there let each game be added to a phone's home screen.
 
-The title screen is the same in all three games: "all games", a settings gear and
+The title screen is the same in every game: "all games", a settings gear and
 the language switch across the top; the game's art and name; one big button; five
 rows (set up game, multiplayer, tutorial, ladder, the daily); and how to play and
 stats at the bottom. The big button is quick start: one tap deals the setup last
@@ -120,7 +121,7 @@ call: `window.SHELL && SHELL.qr(...)`):
   title's "options" button does. Returns `false` during a game.
 
 ### Light and dark ("olive night")
-One setting for the three games and the site pages.
+One setting for the games and the site pages.
 
 - **The setting** is the `localStorage` key `sh-theme`: `"auto"` (also when
   missing), `"light"` or `"dark"`. On auto the device decides.
@@ -148,9 +149,14 @@ One setting for the three games and the site pages.
   (card sign-up, Drink Diary) are other sites and stay light.
 - **A colour per game** on the title screen (main button, the "next" ladder
   mark, the "new today" pill): 14 Points gilt `#76541D`, Sheng Ji red `#A3322A`,
-  Mahjong jade `#2C5C3B`, set as `--sh-acc` on `body.sh-p14` / `.sh-sj` /
+  Mahjong jade `#2C5C3B`, Euchre bower navy `#2F4B7C`, set as `--sh-acc` on `body.sh-p14` / `.sh-sj` /
   `.sh-mj` in `shell.css`. In the dark theme the main button is pink for all
   three and only the ladder mark keeps the colour.
+- **Euchre's colour** on the site is one constant, `EUCHRE_ACCENT` in `build.py`;
+  the hub card's button edge and its dark-theme label tint are worked out from
+  it. Its icon is `static/shared/icon-euchre.svg` (two crossed bowers). To
+  change the look: edit the constant, replace the SVG, run `python3 build.py art`
+  and `python3 build.py`. The game file sets its own title accent.
 
 ### Art: icons, the hub pictures and the share images
 `python3 build.py art` makes these again (it needs Playwright with Chromium,
@@ -166,12 +172,15 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   each game page and builds the scene from the game's own elements, so the
   pictures change when the cards or tiles do: 14 Points `cardEl` cards on its
   felt, a Sheng Ji trick drawn by the game's `renderFelt`, Mahjong `tileEl`
-  tiles on the club baize. It screenshots a 375x250 box at 3.2x. The scenes are
+  tiles on the club baize, and Euchre's two bowers beside the ace of hearts
+  turned up on the kitty, made with Sheng Ji's `cardEl` and `backEl` on the
+  Sheng Ji page (Euchre uses the same card faces; `ART_PAGE` says which page a
+  game's picture is made on). It screenshots a 375x250 box at 3.2x. The scenes are
   `ART_SCENES` in `build.py`; the alt text is `HUB_ART`.
-- **Share images.** `static/img/og/<page>.png`, the nine link-preview pictures,
+- **Share images.** `static/img/og/<page>.png`, the ten link-preview pictures,
   1200x630. Each is a small page drawn with the site's own `site.css` (its
   colours, its Poppins) and photographed. The words are `OG_CARDS` in
-  `build.py` and the layout is `OG_CSS`; the three game cards carry that game's
+  `build.py` and the layout is `OG_CSS`; the four game cards carry that game's
   hub picture, so they are made after it. They are saved with a small fixed
   palette (32 colours, 96 with a picture) to stay under 60 KB. The command
   stops if a card's words don't fit. `python3 build.py art og` makes only these.
@@ -179,25 +188,26 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
-keeps only the three game pages, `/games/`, `site.css`, the files in `/shared/`,
-the hub's three pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
+keeps only the four game pages, `/games/`, `site.css`, the files in `/shared/`,
+the hub's four pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.
 
 ## What still lives elsewhere
-- Card sign-up form, and the online-room relay all three games share (`/sj`): bryanzhang.pythonanywhere.com
+- Card sign-up form, and the online-room relay all four games share (`/sj`): bryanzhang.pythonanywhere.com
 - Drink Diary: beverage-journal.onrender.com
 
 ## Daily board and the home page's "Today" rows
 - `server/shengji_relay.py` is the file that runs on PythonAnywhere at `/sj`. It
-  passes messages for online rooms and keeps the three daily boards
+  passes messages for online rooms and keeps the four daily boards
   (`/sj/board/post`, `/sj/board/top`). This repo holds the copy to edit;
   nothing deploys it automatically (see "Deploying the relay").
-- The boards. Every call names its board with `g`, one of three game tags:
+- The boards. Every call names its board with `g`, one of four game tags:
   `14p` (14 Points, score is the game's points, 0 to 999), `sj` (the Sheng Ji
   daily puzzle, 1 solved or 0) and `mj` (the Mahjong daily, hands right out of
-  three, 0 to 3). The same tags mark which game a room is for.
+  three, 0 to 3) and `eu` (the Euchre daily, your team's points over five
+  hands, 0 to 20). The same tags mark which game a room is for.
   - `GET /sj/board/top?g=<tag>&day=<n>` returns
     `{"rows":[{"name","score","won","steals","streak"}]}`, at most 50, already
     in order: score, then streak, then who posted first.
@@ -243,14 +253,15 @@ machine, serve `public/` on localhost and open a game with `?sw=1`.
     answered 400 `{"error":"bad"}`.
 - The home page and `/games` mark each daily "done today" or "new" from what the
   games keep on the device (`14points-daily-v1`, `shengji-daily-v1`,
-  `riichi-daily-v1`). If a game renames its key, change `DAILY_STATE` in
+  `riichi-daily-v1`, `euchre-daily-v1`; Euchre's counts as done when its
+  `last` is today's deal number or date, or its `results` has today's date). If a game renames its key, change `DAILY_STATE` in
   `build.py` too.
 - Only the standard daily deal (you against one medium computer) posts to the
   board. A name is typed once and kept on that device. There are no accounts,
   so anyone can post under any name.
 - The home page fills in the deal number, one "Yesterday" line for each board
   that has a row (the 14 Points top score, who solved the Sheng Ji daily, the
-  best Mahjong daily) and the newest drink (from the journal's
+  best Mahjong daily, the best Euchre daily) and the newest drink (from the journal's
   `/public/latest.json`). A row whose source is empty or can't be reached
   stays hidden.
 

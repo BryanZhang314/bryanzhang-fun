@@ -23,6 +23,7 @@ ROUTES = {
     "14-points": ("/14-points/", "fourteen-points"),
     "sheng-ji": ("/sheng-ji/", "sheng-ji"),
     "mahjong": ("/mahjong/", "mahjong"),
+    "euchre": ("/euchre/", "euchre"),
     "drink-diary": ("/drink-diary/", "drink-diary"),
     "cards": ("/bryan-xingjia-holiday-card/", "cards"),
     "about": ("/about/", "about"),
@@ -31,7 +32,7 @@ ROUTES = {
 
 # These two pages are the game files themselves (static/<name>/index.html), not a
 # shell around a frame, so they load fast and their invite links stay short.
-GAME_FILES = {"14-points", "sheng-ji", "mahjong"}
+GAME_FILES = {"14-points", "sheng-ji", "mahjong", "euchre"}
 
 EMBEDS = {
     "14-points": "https://bryanzhang.pythonanywhere.com/14-points/14-points.html",
@@ -40,6 +41,7 @@ EMBEDS = {
     # the page. This URL is only used by the preview stand-in ("open in a new
     # tab") and by game_page's embed fallback; the live site never frames it.
     "mahjong": "https://www.bryanzhang.fun/mahjong/",
+    "euchre": "https://www.bryanzhang.fun/euchre/",   # the game file is the page, as for Mahjong
     "drink-diary": "https://beverage-journal.onrender.com/public/",
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
@@ -53,6 +55,23 @@ FONT_RANGE = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+
 FONT_FACES = "".join(
     f'@font-face{{font-family:"Poppins";font-style:normal;font-weight:{w};font-display:swap;'
     f'src:url(/shared/fonts/poppins-latin-{w}-normal.woff2) format("woff2");unicode-range:{FONT_RANGE}}}\n' for w in (400, 500, 600))
+
+# Euchre's colour, "bower navy" (Bryan's pick from the Dec sketch, option A). This is the only place
+# the site names it: the hub card's label, pill, button and daily link, the darker button edge and the
+# light tint the dark theme uses are all worked out from it below. The icon is its own file,
+# static/shared/icon-euchre.svg (it carries the same colour). To change Euchre's look: edit this
+# constant, replace that SVG, then run `python3 build.py art` and `python3 build.py`.
+EUCHRE_ACCENT = "#2F4B7C"
+
+
+def _mix(hex_colour, toward, amount):
+    """hex_colour moved `amount` (0 to 1) of the way toward 0 (black) or 255 (white), as #RRGGBB."""
+    rgb = [int(hex_colour.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(c + (toward - c) * amount):02X}" for c in rgb)
+
+
+EUCHRE_EDGE = _mix(EUCHRE_ACCENT, 0, .45)      # the button's hard bottom edge, as dark as the other games' edges
+EUCHRE_TINT = _mix(EUCHRE_ACCENT, 255, .6)     # the small label in the dark theme, like the other games' tints
 
 CSS = r"""
 :root{
@@ -182,10 +201,12 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game.g-p14{--acc:#76541D;--acc-edge:#3A2C18}
 .game.g-sj{--acc:#A3322A;--acc-edge:#5E1C17}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
+.game.g-eu{--acc:__EU_ACC__;--acc-edge:__EU_EDGE__}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
-@media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* four games: two by two on anything wider than a phone (three across left the fourth alone on a row) */
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}
 .aside{margin-top:36px;font-size:.92rem}
 
 /* cards */
@@ -230,6 +251,7 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 html[data-theme="dark"] .game.g-p14{--acc:#D9B76A}
 html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
+html[data-theme="dark"] .game.g-eu{--acc:__EU_TINT__}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
@@ -270,7 +292,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .nav{column-gap:8px}
   .nav a{font-size:.84rem}
 }
-"""
+""".replace("__EU_ACC__", EUCHRE_ACCENT).replace("__EU_EDGE__", EUCHRE_EDGE).replace("__EU_TINT__", EUCHRE_TINT)
 
 # The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
 # whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
@@ -352,6 +374,7 @@ YESTERDAY = """  /* 15 seconds, then give up: a line that can't be fetched stays
   board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
   board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
   board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
+  board("eu","liveEu",function(top){return top.name+" took "+top.score+" of 20 on the Euchre daily"+run(top)+".";});
 """ % BOARD
 
 # The games hub shows the same lines, one under each game. A line that can't be fetched stays hidden.
@@ -370,7 +393,7 @@ LIVE = """<script>
   var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
   document.getElementById("liveDeal").textContent=" #"+num;
   /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
-  var ROWS=["liveWin","liveSj","liveMj"];
+  var ROWS=["liveWin","liveSj","liveMj","liveEu"];
   function show(id,text){
     document.getElementById(id).textContent=text;
     document.getElementById(id+"Row").hidden=false;
@@ -394,7 +417,8 @@ LIVE = """<script>
 # "done today" / "new" beside each daily, on the home page and the games hub.
 # Each game keeps its own daily record on the device; this reads the same keys
 # the games write (14 Points: DAILY_KEY .last is the deal number; Sheng Ji:
-# DKEY .results[date]; Mahjong: PZ_KEY .last is the date). Nothing is sent
+# DKEY .results[date]; Mahjong: PZ_KEY .last is the date; Euchre: euchre-daily-v1, read
+# as done when .last is today's deal number or date, or .results has today's date). Nothing is sent
 # anywhere. If storage can't be read the markers stay hidden.
 DAILY_STATE = """<script>
 (function(){
@@ -404,7 +428,8 @@ DAILY_STATE = """<script>
   var done={
     "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
     "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
-    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;}
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;},
+    "euchre":function(){var o=read("euchre-daily-v1");return o?(o.last===num||o.last===day||!!(o.results&&o.results[day])):null;}
   };
   function mark(){
     var els=document.querySelectorAll("[data-daily]");
@@ -507,6 +532,10 @@ WELCOME = """<div class="row"><button class="btn ghost" type="button" id="welcom
 MAHJONG_BLURB = ('Five kinds of mahjong: riichi, race, Hong Kong, Chinese Official and Sichuan. In English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.')
 
 
+# Euchre's line, on the home page and the games hub.
+EUCHRE_BLURB = "The Midwest trick-taker: call trump, take three of five, or go alone for four. Play the computers or open a room."
+
+
 def home(c):
     past = "#past-cards" if c.preview else ROUTES["cards"][0] + "#past-cards"
     welcome = "" if c.preview else WELCOME
@@ -520,7 +549,7 @@ def home(c):
 <div class="hero">
   <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
-    <p class="lede">It got out of hand. Now it has three games and a drink diary.</p>
+    <p class="lede">It got out of hand. Now it has four games and a drink diary.</p>
   </div>
   <div class="today">
     <span class="eyebrow">{list_eyebrow}</span>
@@ -545,11 +574,12 @@ def home(c):
     <h2>Today</h2>
     <div class="lately">
     <ul>
-      <li><span class="k">Daily deal</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &middot; ')}. The same shuffle for everyone, with a board for the day.</span></li>
+      <li><span class="k">Daily deals</span><span><a href="{c.daily('14-points')}">14 Points<span id="liveDeal"></span></a>{dstate('14-points', ' &middot; ')}. <a href="{c.daily('euchre')}">Euchre</a>, five hands{dstate('euchre', ' &middot; ')}. The same shuffle for everyone, with a board for the day.</span></li>
       <li><span class="k">Daily puzzles</span><span><a href="{c.daily('sheng-ji')}">Sheng Ji</a>, one hand{dstate('sheng-ji', ' &middot; ')}. <a href="{c.daily('mahjong')}">Mahjong</a>, three hands{dstate('mahjong', ' &middot; ')}. Same for everyone, new at midnight.</span></li>
       <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
       <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
       <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
+      <li id="liveEuRow" hidden><span class="k"></span><span id="liveEu"></span></li>
       <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="{c.link('drink-diary')}" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
     </ul>
     </div>
@@ -560,6 +590,7 @@ def home(c):
       <div class="door"><h3><a href="{c.link('14-points')}">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="{c.link('mahjong')}">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>{MAHJONG_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('euchre')}">Euchre</a></h3><p>{EUCHRE_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
@@ -579,6 +610,7 @@ HUB_ART = {
     "14-points": "A 9 of spades and a 5 of hearts on green baize, making 14.",
     "sheng-ji": "A Sheng Ji trick on green baize: a king of clubs, a 10 of diamonds and a 5 of spades, taken by the big joker.",
     "mahjong": "Mahjong tiles on green baize: east, south, red dragon and green dragon, with one tile face down.",
+    "euchre": "The two bowers, the jack of spades and the jack of clubs, beside the ace of hearts turned up on the kitty, on green baize.",
 }
 
 
@@ -624,6 +656,16 @@ def games(c):
     <p>{MAHJONG_BLURB}</p>
     <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
     <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
+    </div>
+  </div>
+  <div class="game g-eu">
+    {hub_art(c, 'euchre')}
+    <div class="body">
+    <div class="meta"><span class="eyebrow">4 players &middot; solo or online</span>{dstate('euchre', 'daily: ', 'pill')}</div>
+    <h2>Euchre <span lang="zh-Hans">尤克牌</span></h2>
+    <p>{EUCHRE_BLURB} Stick the dealer is on unless you turn it off.</p>
+    <p class="yday" id="liveEuRow" hidden><span class="k">Yesterday</span> <span id="liveEu"></span></p>
+    <div class="acts"><a class="btn" href="{c.link('euchre')}">Play Euchre</a><a class="quiet" href="{c.daily('euchre')}">Today's deal</a></div>
     </div>
   </div>
 </div>
@@ -796,11 +838,12 @@ def privacy(c):
 
 
 PAGES = {
-    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, three games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points, Sheng Ji and Mahjong, playable in the browser.", body=games),
+    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, four games and a drink diary.", body=home),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji, Mahjong and Euchre, playable in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
     "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
+    "euchre": dict(title="Euchre 尤克牌", desc="Euchre in the browser: call trump, take three of five, or go alone. Play solo against three computers, online with friends, or try the daily deal.", embed_title="Euchre"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc=f"Get on Bryan and Xingjia's holiday card list, and see every card since {FIRST_CARD_YEAR}.", body=cards),
     "about": dict(title="About", desc="Bryan Zhang's personal site: who runs it and why.", body=about),
@@ -808,6 +851,7 @@ PAGES = {
 }
 PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that add up to 14. Today's deal is the same shuffle for everyone.")
 PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh-Hans">升级</span>', "80 points. Two to four players, or solo against the computers.")
+PAGES["euchre"]["body"] = game_page("euchre", 'Euchre <span lang="zh-Hans">尤克牌</span>', "Standard American Euchre, stick the dealer on. Solo against the computers, or online with friends.")
 PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh-Hans">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
 
 
@@ -1004,11 +1048,16 @@ section[hidden]{{display:none}}
 #          the two Chinese characters (fc-list | grep -i cjk).
 #   hub:   opens each game, builds the scene out of the game's own elements
 #          (14 Points cardEl on its felt; a Sheng Ji trick drawn by renderFelt;
-#          Mahjong tileEl on the club baize) and saves a 375x250 crop at 3.2x,
+#          Mahjong tileEl on the club baize; Euchre's bowers and turned-up card
+#          made by Sheng Ji's cardEl and backEl, see ART_PAGE) and saves a 375x250 crop at 3.2x,
 #          i.e. 1200x800, as static/img/hub/<game>.webp. Needs Pillow for WebP.
 #          It reaches into the games by name (cardEl, CARDS, R, G, renderFelt,
 #          tileEl): if a game renames one, change it here.
-ART_GAMES = ["14-points", "sheng-ji", "mahjong"]
+ART_GAMES = ["14-points", "sheng-ji", "mahjong", "euchre"]
+# The page a game's hub picture is made on, when it is not the game's own. Euchre's table uses the same
+# club baize and card faces as Sheng Ji (the Dec sketch), so its picture is built from Sheng Ji's cardEl
+# and backEl: the same white faces, Georgia ranks and card back the game shows.
+ART_PAGE = {"euchre": "sheng-ji"}
 ART_BAIZE = "background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;border-radius:22px;box-shadow:inset 0 0 0 2px #d9b76a;"
 ART_STAGE = """(parent, cls, css)=>{
   document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
@@ -1056,19 +1105,32 @@ ART_SCENES = {
   const st=(%s)(null,'',%r+'display:flex;align-items:center;justify-content:center;gap:5px');
   [27,28,33,32,null].forEach((k)=>{const e=tileEl(k);e.style.setProperty('--tw','52px');if(k==null){e.style.marginLeft='12px';e.style.transform='translateY(-10px)';}st.appendChild(e);});
 }""" % (ART_STAGE, ART_BAIZE), 900, False),
+    # the two bowers crossed, and the ace of hearts turned up on the kitty (three cards face down under it)
+    "euchre": ("""()=>{
+  window.SH_PAUSED=true;
+  const st=(%s)(null,'',%r);
+  const find=(s,k)=>CARDS.find(c=>c.s===s&&c.r===k);
+  const put=(e,l,t,r)=>{e.style.cssText+=';--w:76px;position:absolute;left:'+l+'px;top:'+t+'px;transform:rotate('+r+'deg);margin:0';st.appendChild(e);};
+  put(cardEl(find('S',11),{plain:true,noTrump:true}),58,62,-13);
+  put(cardEl(find('C',11),{plain:true,noTrump:true}),112,52,9);
+  [0,1,2].forEach(i=>put(backEl(),236+i*3,70-i*3,0));
+  put(cardEl(find('H',14),{plain:true,noTrump:true}),222,58,-4);
+  if(st.querySelectorAll('.card').length!==6||st.querySelector('.pts,.trump')) throw new Error('the euchre scene did not draw as expected');
+}""" % (ART_STAGE, ART_BAIZE), 375, True),
 }
 
 
-# Share images: the nine link-preview pictures, static/img/og/<page>.png, 1200x630. Each is a
+# Share images: the ten link-preview pictures, static/img/og/<page>.png, 1200x630. Each is a
 # small page (OG_PAGE) drawn with the site's own stylesheet, so the colours and Poppins are the
-# site's, and photographed by the art step. The three game cards carry that game's hub picture.
+# site's, and photographed by the art step. The four game cards carry that game's hub picture.
 # (title, line under it); a "\n" in a title is a line break.
 OG_CARDS = {
     "home": ("Cards, games,\nand a drink diary", "bryanzhang.fun"),
-    "games": ("Games", "14 Points, Sheng Ji and Mahjong"),
+    "games": ("Games", "14 Points, Sheng Ji, Mahjong and Euchre"),
     "14-points": ("14 Points", "Play today's deal. Same shuffle for everyone."),
     "sheng-ji": ("Sheng Ji ·\n80 points", "Play solo, or send a friend the link."),
     "mahjong": ("Mahjong ·\nfive games", "Play solo, or send friends the link."),
+    "euchre": ("Euchre", "Call trump, take three of five, or go alone."),
     "drink-diary": ("Drink Diary", "What we've been drinking"),
     "cards": ("Holiday Card", "Get on the list"),
     "about": ("About", "One website, and a holiday card habit"),
@@ -1133,7 +1195,7 @@ def build_art(only_og=False):
                 await ctx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
                 await ctx.add_init_script('try{localStorage.setItem("sh-theme","light");localStorage.setItem("sh-sj-v1",\'{"played":true}\')}catch(e){}')
                 p = await ctx.new_page()
-                await p.goto(f"{base}/{g}/")
+                await p.goto(f"{base}/{ART_PAGE.get(g, g)}/")
                 await p.wait_for_timeout(900)
                 if play:
                     await p.click("[data-act=play]")
