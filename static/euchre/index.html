@@ -663,7 +663,7 @@ html[data-theme="dark"] .card.hl{outline-color:var(--eu-acc-ink);}
 .gloss dt{font-weight:900;margin-top:.5rem;}
 .gloss dd{margin:.1rem 0 0 0;font-weight:600;line-height:1.45;}
 .tutdemo .tutrow .card{--w:38px;}
-.daily .pzstars{font-size:1.3rem;font-weight:900;}
+.daily .pzstars{font-size:1.3rem;font-weight:900;letter-spacing:0;}
 
 /* ================= SIDEWAYS, Euchre's part (the shared block above does the grid: rail, table, one line, hand) ================= */
 @media (orientation:landscape) and (max-height:500px) and (min-width:480px){
@@ -1333,7 +1333,7 @@ const STR = {
   netLost:["connection lost. trying again…", "连接断了，正在重试…"], hostAway:["the host has gone quiet…", "房主没有动静了…"], hostRules:["the host's rules: {r}", "房主的规则：{r}"],
   // daily
   dailyBtn:["today's deal", "今日牌局"], dailyTitle:["today's deal · {d}", "今日牌局 · {d}"],
-  dailyAbout:["five hands, the same cards for everyone today. you and {p} against two of {o}. score: your side's points over the five hands, 20 at most.", "五手牌，今天大家的牌都一样。你和 {p} 对两位 {o}。得分：五手里你方拿到的总分，最多 20。"],
+  dailyAbout:["five hands, the same cards for everyone today. you and {p} against two Dr. Wangs, on hard. score: your side's points over the five hands, 20 at most.", "五手牌，今天大家的牌都一样。你和 {p} 对两位困难级的 Dr. Wang。得分：五手里你方拿到的总分，最多 20。"],
   dailyGo:["deal today's hands", "开始今日牌局"], dailyGoOn:["carry on: hand {h} of 5", "继续：第 {h}/5 手"], dailyHand:["daily · hand {h} of 5", "每日 · 第 {h}/5 手"],
   dailyScore:["today: {p} points", "今日：{p} 分"], dailyDone:["done today: {p} of 20 · streak {n}", "今日已完成：{p}/20 · 连续 {n} 天"],
   dailyEnd:["today's five hands", "今日五手完成"], dailyEndSub:["your side scored {p} of 20.", "你方得了 {p}/20 分。"], dailyToBoard:["see today's board", "看今日排行"],
@@ -1412,7 +1412,7 @@ const WHY = {
   wDiscardVoid:["discard the {c}: it leaves you with no {s}.", "扣掉 {c}：这样你就缺 {s}。"], wDiscardLow:["discard the {c}, your weakest card.", "扣掉 {c}，你最弱的牌。"], wDiscardT:["every card is trump: discard the lowest.", "全是主：扣最小的。"],
   wJoker:["name {s}: with the Joker it gives you the most.", "指定 {s}：加上大王对你最有利。"], wRedeal:["a hand with no ace and no face rarely takes a trick: redeal.", "无 A 无人头的牌很难拿墩：重发。"],
   rightIs:["if {s} are trump, your {c} is the right bower, the top trump.", "如果 {s} 做主，你的 {c} 是右钩，最大的主。"], leftIs:["your {c} is the left bower: it counts as {s}, second only to the right bower.", "你的 {c} 是左钩：它算 {s}，仅次于右钩。"],
-  leftFollow:["your {c} is a {s} now, not its own suit.", "你的 {c} 现在算 {s}，不算原来的花色。"],
+  leftFollow:["your {c} counts as a {s} now, not a {o}.", "你的 {c} 现在算 {s}，不算{o}。"],
   aloneNote:["going alone: your partner sits out and all five tricks score 4. only with a hand that takes every trick.", "单干：队友旁观，拿满五墩得 4 分。只有能包揽每一墩时才单干。"],
   coachOrder:["order it up", "叫他拿起"], coachPick:["pick it up", "拿起"],
 };
@@ -1424,6 +1424,8 @@ function t(k, p){
 function why(k, p){ const row = WHY[k]; if (!row) return ""; let s = row[LANG === "zh" ? 1 : 0]; if (p) s = s.replace(/\{(\w+)\}/g, (m, x) => p[x] != null ? p[x] : m); return s; }
 const SUIT_SYM = { S:"♠", H:"♥", D:"♦", C:"♣" };
 const suitName = (s) => t(s);
+const SING = { S:["spade", "黑桃"], H:["heart", "红心"], D:["diamond", "方块"], C:["club", "梅花"] };
+const suitOne = (s) => SING[s] ? SING[s][LANG === "zh" ? 1 : 0] : "";
 function cardText(id){ const c = EU.C(id); if (c.s === "X") return LANG === "zh" ? "大王" : "the Joker"; return EU.RANK_TXT[c.r] + SUIT_SYM[c.s]; }
 /* ================= UI ================= */
 const $ = (id) => document.getElementById(id);
@@ -1847,7 +1849,7 @@ function coachText(a, h){
   else if (a.kind === "play"){
     const led = r.trick.length ? EU.effSuit(C(r.trick[0].id), r.trump) : null, c = C(h.id);
     const lb = hand.find(id => EU.isLeft(C(id), r.trump));
-    if (lb != null && led && (led === r.trump || led === EU.SAME[r.trump])) parts.push(why("leftFollow", { c:cardText(lb), s:suitName(r.trump) }));
+    if (lb != null && led && (led === r.trump || led === EU.SAME[r.trump])) parts.push(why("leftFollow", { c:cardText(lb), s:suitOne(r.trump), o:suitOne(C(lb).s) }));
     parts.push(why(h.why, { c:cardText(h.id), l:led ? suitName(led) : "", s:suitName(c.s === "X" ? r.trump : c.s) }));
   } else if (a.kind === "jokerSuit") parts.push(why("wJoker", { s:suitName(h.suit) }));
   else if (a.kind === "redeal") parts.push(why("wRedeal"));
@@ -2285,7 +2287,7 @@ function startDaily(){
   if (cur) Object.assign(M, { hand:cur.hand, scores:cur.scores, dealer:cur.dealer, history:cur.history || [] });
   beginMatch(M, cur ? cur.log || [] : []);
 }
-function dailyFinished(){ G.run++; G.M = null; G.asking = null; stopMusic(); $("game").classList.add("hidden"); $("setup").classList.remove("hidden"); openDaily(); }
+function dailyFinished(){ G.run++; G.M = null; G.asking = null; stopMusic(); $("game").classList.add("hidden"); $("setup").classList.remove("hidden"); openDaily(); setTimeout(() => { if (window.SHELL && SHELL.options) SHELL.options(); window.scrollTo(0, 0); }, 0); }
 function renderDaily(box){
   const date = todayStr(), o = dailyLoad(), res = o.results[date], cur = o.cur && o.cur.date === date ? o.cur : null;
   const P = dailyPlayers();
