@@ -1514,33 +1514,95 @@ const sndWinTrick = () => { tone(660, 0.08, 0, 0.05); tone(880, 0.12, 0.07, 0.05
 const sndBad = () => tone(150, 0.12, 0, 0.08, "square");
 const sndThud = () => { tone(90, 0.16, 0, 0.12, "sine"); tone(140, 0.08, 0, 0.06, "triangle"); };
 const sndTalk = () => { tone(990, 0.04, 0, 0.03, "sine"); tone(1320, 0.05, 0.05, 0.025, "sine"); };
-/* music: a slow fiddle-tune shape in D major, plucked. generated live */
-const NOTE = { A3:220.00, D4:293.66, E4:329.63, Fs4:369.99, G4:392.00, A4:440.00, B4:493.88, D5:587.33 };
-const PHRASES = [
-  [[["D4", 0, 2], ["Fs4", 2, 1], ["A4", 3, 1], ["B4", 4, 2], ["A4", 6, 2]], [["Fs4", 0, 2], ["E4", 2, 2], ["D4", 4, 4]]],
-  [[["A4", 0, 2], ["B4", 2, 1], ["A4", 3, 1], ["Fs4", 4, 2], ["D4", 6, 2]], [["E4", 0, 3], ["Fs4", 3, 1], ["E4", 4, 4]]],
-  [[["Fs4", 0, 1], ["G4", 1, 1], ["A4", 2, 2], ["D5", 4, 2], ["B4", 6, 2]], [["A4", 0, 2], ["Fs4", 2, 2], ["E4", 4, 4]]],
-  [[["D5", 0, 2], ["B4", 2, 1], ["A4", 3, 1], ["Fs4", 4, 2], ["E4", 6, 2]], [["D4", 0, 2], ["A3", 2, 2], ["D4", 4, 4]]],
+/* music: a Midwest country two-step in G, generated live: upright bass on 1 and 3
+   (root, then fifth), a brushed guitar "chick" on 2 and 4, and a fiddle melody with
+   slides, swung eighths. Every other time round the tune moves to a plucked banjo. */
+const BEAT = 0.6;                                   // 100 bpm
+const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const swing = (e) => Math.floor(e / 2) * BEAT + (e % 2 ? BEAT * 0.62 : 0);
+const CHORD = { G:{ bass:[43, 50], chick:[55, 59, 62] }, C:{ bass:[48, 43], chick:[55, 60, 64] }, D:{ bass:[50, 45], chick:[54, 57, 62] } };
+// [chord, [[midi, eighth, length in eighths, slide?], ...]]
+const TUNE = [
+  ["G", [[71,0,2,1],[74,2,1],[71,3,1],[69,4,2],[67,6,2]]],
+  ["C", [[64,0,1],[67,1,1],[72,2,2,1],[71,4,1],[69,5,1],[67,6,2]]],
+  ["G", [[71,0,1],[74,1,1],[76,2,2],[74,4,2],[71,6,2]]],
+  ["D", [[69,0,3,1],[66,3,1],[69,4,2],[62,6,2]]],
+  ["G", [[67,0,1],[69,1,1],[71,2,1],[74,3,1],[79,4,3,1],[76,7,1]]],
+  ["C", [[76,0,2],[74,2,1],[72,3,1],[76,4,2],[72,6,2]]],
+  ["D", [[74,0,2],[72,2,1],[71,3,1],[69,4,2],[66,6,2]]],
+  ["G", [[67,0,4,1],[62,6,1],[64,7,1]]],
+  ["C", [[67,0,2],[72,2,2,1],[76,4,2],[72,6,2]]],
+  ["C", [[74,0,1],[72,1,1],[69,2,2],[67,4,4]]],
+  ["G", [[71,0,2,1],[74,2,2],[79,4,2],[76,6,2]]],
+  ["G", [[74,0,3],[71,3,1],[67,4,4]]],
+  ["D", [[69,0,2],[66,2,1],[69,3,1],[74,4,2,1],[72,6,2]]],
+  ["D", [[71,0,1],[69,1,1],[66,2,2],[62,4,4]]],
+  ["G", [[67,0,1],[71,1,1],[74,2,2],[71,4,1],[69,5,1],[67,6,2]]],
+  ["G", [[67,0,6,1]]],
 ];
-const BASS = [[73.42, 110.00], [110.00, 82.41], [98.00, 146.83], [110.00, 73.42]];
-const EIGHTH = 0.34;
 let musicTimer = null, musicBar = 0;
-function pluck(f, delay, len, vol, sfx){ const d = Math.max(0.5, len * EIGHTH * 1.6); tone(f, d, delay, vol, "triangle", !sfx); tone(f * 2, d * 0.5, delay, vol * 0.25, "sine", !sfx); }
+function mctx(){
+  if (!S.music) return null;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "closed") actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state !== "running") actx.resume().catch(() => {});
+    return actx;
+  } catch(e){ return null; }
+}
+function env(g, t0, peak, attack, dur){ g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + attack); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); }
+function upright(m, at){                            // round, thumpy bass
+  const c = mctx(); if (!c) return; const t0 = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(mf(m) * 1.02, t0); o.frequency.exponentialRampToValueAtTime(mf(m), t0 + 0.05);
+  env(g, t0, 0.07, 0.01, BEAT * 0.9); o.connect(g); g.connect(audioBus(true)); o.start(t0); o.stop(t0 + BEAT);
+}
+function chick(notes, at){                          // a short brushed strum, low to high
+  const c = mctx(); if (!c) return;
+  notes.forEach((m, i) => {
+    const t0 = c.currentTime + at + i * 0.012, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = "sawtooth"; o.frequency.value = mf(m); f.type = "lowpass"; f.frequency.value = 1400;
+    env(g, t0, 0.012, 0.004, 0.16); o.connect(f); f.connect(g); g.connect(audioBus(true)); o.start(t0); o.stop(t0 + 0.2);
+  });
+}
+function fiddle(m, at, len, slide){                 // bowed: soft attack, slide up into the note, late vibrato
+  const c = mctx(); if (!c) return; const t0 = c.currentTime + at, dur = Math.max(0.22, len * BEAT * 0.5 * 0.95);
+  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), depth = c.createGain();
+  o.type = "sawtooth"; f.type = "lowpass"; f.frequency.value = 1900; f.Q.value = 0.7;
+  if (slide){ o.frequency.setValueAtTime(mf(m - 2), t0); o.frequency.exponentialRampToValueAtTime(mf(m), t0 + 0.09); } else o.frequency.setValueAtTime(mf(m), t0);
+  lfo.frequency.value = 5.6; depth.gain.setValueAtTime(0, t0); depth.gain.linearRampToValueAtTime(mf(m) * 0.007, t0 + Math.min(0.25, dur * 0.6));
+  lfo.connect(depth); depth.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.06); g.gain.setValueAtTime(0.022, t0 + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur + 0.08);
+  o.connect(f); f.connect(g); g.connect(audioBus(true)); o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.12); lfo.stop(t0 + dur + 0.12);
+}
+function banjo(m, at, len, slide){                  // plucked and bright, quick decay
+  const c = mctx(); if (!c) return; const t0 = c.currentTime + at, dur = Math.min(0.5, 0.18 + len * 0.06);
+  [[1, 0.026, "triangle"], [2, 0.009, "square"]].forEach(([mult, vol, type]) => {
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = type; f.type = "lowpass"; f.frequency.value = 3200;
+    if (slide){ o.frequency.setValueAtTime(mf(m - 2) * mult, t0); o.frequency.exponentialRampToValueAtTime(mf(m) * mult, t0 + 0.05); } else o.frequency.setValueAtTime(mf(m) * mult, t0);
+    env(g, t0, vol, 0.003, dur); o.connect(f); f.connect(g); g.connect(audioBus(true)); o.start(t0); o.stop(t0 + dur + 0.05);
+  });
+}
+/* sound effects in the tune's key (G): short banjo licks for a hand won, lost or even */
+const NOTE = { G4:392.00, A4:440.00, B4:493.88, D5:587.33, E5:659.25, G5:783.99 };
+function pluck(f, delay, len, vol, sfx){ const d = Math.max(0.4, len * 0.22); tone(f, d, delay, vol, "triangle", !sfx); tone(f * 2, d * 0.45, delay, vol * 0.25, "square", !sfx); }
 function musicTick(){
-  const phrase = PHRASES[Math.floor(musicBar / 2) % PHRASES.length], bar = phrase[musicBar % 2], bass = BASS[Math.floor(musicBar / 2) % BASS.length];
-  tone(bass[0], 2.6, 0, 0.03, "sine", true); tone(bass[1], 1.6, 4 * EIGHTH, 0.022, "sine", true);
-  for (const [n, at, len] of bar) pluck(NOTE[n], at * EIGHTH, len, 0.028);
+  const i = musicBar % TUNE.length, pass = Math.floor(musicBar / TUNE.length), [ch, line] = TUNE[i], C = CHORD[ch];
+  upright(C.bass[0], 0); upright(C.bass[1], 2 * BEAT);
+  chick(C.chick, BEAT); chick(C.chick, 3 * BEAT);
+  const voice = pass % 2 ? banjo : fiddle;
+  for (const [m, e, len, slide] of line) voice(m, swing(e), len, !!slide);
   musicBar++;
 }
-function startMusic(){ if (!S.music || musicTimer) return; musicTick(); musicTimer = setInterval(musicTick, 8 * EIGHTH * 1000); }
+function startMusic(){ if (!S.music || musicTimer) return; musicTick(); musicTimer = setInterval(musicTick, 4 * BEAT * 1000); }
 function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
 function wakeAudio(){
   try { if (actx && actx.state === "closed") actx = null; if (actx && actx.state !== "running") actx.resume().catch(() => { actx = null; }); } catch(e){ actx = null; }
   if (S.music && G.M && !document.hidden){ stopMusic(); startMusic(); }
 }
-const jingleUp = () => { ["D4", "Fs4", "A4", "B4", "D5"].forEach((n, i) => pluck(NOTE[n], i * 0.12, 1, 0.07, true)); };
-const jingleDown = () => { ["A4", "Fs4", "E4", "D4"].forEach((n, i) => pluck(NOTE[n], i * 0.17, 1, 0.065, true)); };
-const jingleFlat = () => { pluck(NOTE.A4, 0, 2, 0.06, true); pluck(NOTE.A4, 0.24, 3, 0.06, true); };
+const jingleUp = () => { ["G4", "B4", "D5", "E5", "G5"].forEach((n, i) => pluck(NOTE[n], i * 0.12, 1, 0.07, true)); };
+const jingleDown = () => { ["D5", "B4", "A4", "G4"].forEach((n, i) => pluck(NOTE[n], i * 0.17, 1, 0.065, true)); };
+const jingleFlat = () => { pluck(NOTE.D5, 0, 2, 0.06, true); pluck(NOTE.D5, 0.24, 3, 0.06, true); };
 
 /* ---------- game state ---------- */
 const G = { M:null, run:0, viewer:0, asking:null, sel:null, msg:"", msgWarn:false, hint:null, skip:false, online:false, guest:false, spectator:false, log:[], lastTrick:null, feltMsg:"", dealing:false, flyIds:null, endInfo:null };
