@@ -36,6 +36,10 @@ Boards, round 5 (Nov 29). Also optional:
     back with a later post for the same game, day and name replaces the row's
     score and streak. Only a hash of it is stored. Without it the first post
     for a name still stands, as before.
+
+Euchre, Dec 19: a fourth board, "eu" (the Euchre daily: your team's points over five
+hands, 0 to 20, 4 a hand at most). Euchre rooms are tagged "eu" like the others;
+rooms needed no change, clean_game already takes any short tag.
 """
 import hashlib
 import hmac
@@ -58,8 +62,9 @@ ROOM_TTL = 12 * 3600
 MAX_GUESTS = 7          # 3 players + up to 4 watchers (Nov 21)
 MAX_BODY = 96 * 1024
 SWEEP_ONE_IN = 500      # how often a poll also sweeps old rooms
-BOARD_GAMES = {"14p": 999, "sj": 1, "mj": 3}   # game -> highest score accepted
+BOARD_GAMES = {"14p": 999, "sj": 1, "mj": 3, "eu": 20}   # game -> highest score accepted
 # 14p: the game's points. sj: the daily puzzle, 1 right or 0. mj: hands right out of three.
+# eu: the team's points over the five daily hands (a loner march is 4, so 4 x 5 = 20).
 # The puzzle boards are mostly ties, so a row also carries the player's daily streak:
 # the order is score, then streak, then who posted first.
 BOARD_MAX_STREAK = 3650      # and never more than the days since BOARD_DAY_ZERO (see board_streak)
