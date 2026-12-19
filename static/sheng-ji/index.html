@@ -1503,12 +1503,23 @@ const AI = (() => {
         const km = keepMap(hand, ctx), keepCost = (p) => p.reduce((a, c) => a + km.get(c.id), 0);
         const win = opts.filter(p => beats(strOf(p), bestStr));
         let quiet = opts.filter(p => !beats(strOf(p), bestStr) && !sumPts(p)).sort((x, y) => keepCost(x) - keepCost(y))[0] || null;
-        if (req.all && !req.hs.some(c => cardPts(c))){      // out of (or short in) the led suit: fill with the cheapest pointless cards
+        if (req.all){      // out of (or short in) the led suit: fill with the cheapest pointless cards (the led-suit cards you must play may hold points; the fill never does)
           const need = lead.n - req.hs.length, spare = hand.filter(c => effSuit(c, ctx) !== lead.eff && !cardPts(c)).sort(byKeep(km));
           if (spare.length >= need){ const p = [...req.hs, ...spare.slice(0, need)]; if (!followProblem(p, hand, lead, ctx) && (!quiet || keepCost(p) < keepCost(quiet))) quiet = p; }
         }
         if (quiet || win.length) opts = uniqPlays([...win, ...(quiet ? [quiet] : [])]);
         if (opts.length === 1){ const only = opts[0]; why(beats(strOf(only), bestStr) ? winWhy(only) : lowWhy()); return only; }
+      }
+      // advice for a person (Bryan, Dec 19): partner is winning but an opponent still to play has shown
+      // out of the suit and can trump it: keep the points home unless your own play can't be beaten
+      if (st.advice && partnerWinning){
+        const ps = playerSafe(st, lead, bestStr);
+        if (!ps.safe && ps.definite){
+          let kept = opts.filter(p => !sumPts(p) || (beats(strOf(p), bestStr) && playerSafe(st, lead, strOf(p)).safe));
+          if (!kept.length) kept = uniqPlays([low, low0]).filter(p => !sumPts(p) && !followProblem(p, hand, lead, ctx));
+          if (kept.length) opts = kept;
+          if (kept.length && opts.length === 1){ const only = opts[0]; why(beats(strOf(only), bestStr) ? winWhy(only) : "whyKeepPts"); return only; }
+        }
       }
       if (opts.length > 1){
         // deep: more deals when the hands are small (cheap to simulate, and endgame calls are close)
@@ -1775,6 +1786,14 @@ const AI = (() => {
         const lowPair = tpairs.filter(o => !o.part.cards.some(c => c.s === "J")).sort((a, b) => a.part.v - b.part.v)[0];
         pickT = bossPair || lowPair || tb[0] || tp[0];
       }
+      // advice for a person (Bryan, Dec 19): keep the jokers out of a trump pull when another
+      // trump pair or a small trump single does the job. the computers keep their own pick.
+      if (st.advice && pickT && pickT.part.cards.some(c => c.s === "J")){
+        const nj = options.filter(o => o.e === "T" && o.kind !== "single" && !o.part.cards.some(c => c.s === "J")).sort((a, b) => a.part.v - b.part.v)[0];
+        const lt = lowTrumpSingle() || trumps.filter(c => c.s !== "J" && !cardPts(c)).sort(byVal(ctx))[0];
+        if (nj){ why("whyDrawTrump"); return nj.part.cards; }
+        if (lt){ why("whyDrawTrump"); return [lt]; }
+      }
       if (fish & 128){
         // 钓主: long in trump, lead a small one. partner may take it; if the other team spends a joker on it,
         // that's their control gone and ours gets stronger
@@ -1848,7 +1867,52 @@ const AI = (() => {
     for (const c of st.hand) mix(c.id + 1); for (const p of st.trick) for (const c of p.cards) mix(c.id + 1000); mix(st.playedIds.length); mix(st.seat);
     let a = h; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const saved = Math.random; Math.random = rng;
-    try { return st.trick.length ? follow("hard", s2) : leadByRules("hard", s2); } finally { Math.random = saved; }
+    try { return st.trick.length ? adviceFollow(follow("hard", s2), s2) : adviceLead(leadByRules("hard", s2), s2); } finally { Math.random = saved; }
+  }
+  /* advice for a person (Bryan, Dec 19): partner is winning, but an opponent still to play has shown out of
+     the suit and can trump it. points go in only with a play of your own that can't be beaten; otherwise
+     the cheapest pointless play (covers every path through follow, including a failed look-ahead) */
+  function adviceFollow(cards, st){
+    const ctx = st.ctx, lead = classifyLead(st.trick[0].cards, ctx), plays = st.trick, wi = trickWinner(plays, ctx);
+    const bs = playStrength(plays[wi].cards, lead, ctx, wi === 0);
+    const km = keepMap(st.hand, ctx), kc = (p) => p.reduce((a, c) => a + km.get(c.id), 0);
+    const pool = () => uniqPlays([...followCandidates(st.hand, lead, ctx), legalFollow(st.hand, lead, ctx, "low"), discardFollow(st.hand, lead, ctx)]).filter(p => p && !followProblem(p, st.hand, lead, ctx));
+    if (plays[wi].seat % 2 !== st.seat % 2){
+      // the other team is winning: points go on only with a play that beats them (Nov 29 rule, now on every path)
+      if (!sumPts(cards) || beats(playStrength(cards, lead, ctx, false), bs)) return cards;
+      const fewer = pool().filter(p => sumPts(p) < sumPts(cards) && !beats(playStrength(p, lead, ctx, false), bs)).sort((a, b) => sumPts(a) - sumPts(b) || kc(a) - kc(b));
+      return fewer.length ? fewer[0] : cards;
+    }
+    const ps = playerSafe(st, lead, bs);
+    // partner already has it for sure: don't spend a card overtaking them for nothing
+    if (ps.safe && !sumPts(cards) && beats(playStrength(cards, lead, ctx, false), bs)){
+      const cheaper = pool().filter(p => !sumPts(p) && kc(p) < kc(cards)).sort((a, b) => kc(a) - kc(b));
+      return cheaper.length ? cheaper[0] : cards;
+    }
+    if (!sumPts(cards)) return cards;
+    if (ps.safe || !ps.definite) return cards;
+    const str = playStrength(cards, lead, ctx, false);
+    if (beats(str, bs) && playerSafe(st, lead, str).safe) return cards;
+    const alts = pool().filter(p => !sumPts(p)).sort((a, b) => kc(a) - kc(b));
+    if (alts.length){ WHY = "whyKeepPts"; return alts[0]; }
+    return cards;
+  }
+  /* advice for a person (Bryan, Dec 19): don't lead points into a suit an opponent has shown out of
+     while they still have trump. lead a pointless card from another side suit instead, else a small
+     pointless trump; the reason follows the new card. */
+  function adviceLead(cards, st){
+    const ctx = st.ctx, l = classifyLead(cards, ctx);
+    if (!l || l.eff === "T" || !sumPts(cards)) return cards;
+    const trLeft = unseen(st).some(c => isTrump(c, ctx));
+    const opps = [(st.seat + 1) % 4, (st.seat + 3) % 4];
+    const kills = (e) => trLeft && opps.some(p => voidIn(st, p, e) && !voidIn(st, p, "T"));
+    if (!kills(l.eff)) return cards;
+    const km = keepMap(st.hand, ctx);
+    const side = st.hand.filter(c => !isTrump(c, ctx) && !cardPts(c) && !kills(effSuit(c, ctx))).sort(byKeep(km));
+    if (side.length){ WHY = "whyLowLead"; return [side[0]]; }
+    const tr = st.hand.filter(c => isTrump(c, ctx) && !cardPts(c) && c.s !== "J").sort(byVal(ctx));
+    if (tr.length){ WHY = "whyLowTrump"; return [tr[0]]; }
+    return cards;
   }
   /* house rules: a lead that would be a throw becomes its best part (and the reason follows) */
   function leadByRules(diff, st){
@@ -2359,9 +2423,26 @@ const REVIEW = (() => {
     return res;
   }
 
+  /* what "suggest" would have picked at this decision, rebuilt from the log as the player saw it */
+  function suggestedFor(d, R){
+    const st = { seat:d.seat, hand:d.hand, ctx:d.ctx, trick:d.trick, playedIds:d.playedIds, buried:d.seat === R.declarer ? R.buried : null,
+      declarer:R.declarer, declTeam:R.declTeam, voids:d.voids, round:R.round, tricks:(R.tricks || []).slice(0, d.t), trumpCards:R.trumpCards || [], caller:R.caller,
+      counts:d.counts, oppPts:d.oppBefore || 0, rules:d.rules };
+    try { return AI.suggest(st); } catch(e){ return null; }
+  }
   /* ---------- turn scores into awards, coaching and a play-by-play ---------- */
   function finish(R, s, D, S){
     const declTeam = R.declTeam;
+    // a person who played what "suggest" picks gets no note or mistake for it (Bryan, Dec 19).
+    // only people's seats are checked (suggest is slow), and only for plays that would get a note.
+    const person = (seat) => !(typeof G !== "undefined" && G.M && G.M.players && G.M.players[seat] && G.M.players[seat].type === "cpu");
+    const sugCache = new Map();
+    const matchedSuggest = (it) => {
+      if (!person(it.d.seat)) return false;
+      const k = it.d.t + ":" + it.d.k;
+      if (!sugCache.has(k)){ const sg = suggestedFor(it.d, R); sugCache.set(k, !!sg && key(sg) === key(it.d.chosen)); }
+      return sugCache.get(k);
+    };
     const cards = (o) => o.map(c => c.id);
     const items = D.map((d, i) => {
       const r = S[i], ch = r[0];
@@ -2407,7 +2488,7 @@ const REVIEW = (() => {
     }
     // 🤦 mistake (wrong at the time) and 😬 unlucky (right at the time, cost in hindsight)
     for (const it of items){
-      if (it.regT >= 8 && it.regH >= 5) cand.push({ type:"mistake", rel:it.regT, t:it.d.t, seat:it.d.seat, ids:cards(it.ch.o), better:cards(it.bestT.o), cost:Math.round(it.regT) });
+      if (it.regT >= 8 && it.regH >= 5 && !matchedSuggest(it)) cand.push({ type:"mistake", rel:it.regT, t:it.d.t, seat:it.d.seat, ids:cards(it.ch.o), better:cards(it.bestT.o), cost:Math.round(it.regT) });
       else if (it.regT <= 2 && it.regH >= 12) cand.push({ type:"unlucky", rel:it.regH * 0.7, t:it.d.t, seat:it.d.seat, ids:cards(it.ch.o), alt:cards(it.bestH.o), cost:Math.round(it.regH) });
     }
     // 💥 turning point: the trick that settled which side of the line the round landed on (or the biggest swing)
@@ -2467,7 +2548,7 @@ const REVIEW = (() => {
     // coaching: each person's 2–3 costliest plays, with the better option and why
     const coach = { 0:[], 1:[], 2:[], 3:[] };
     for (let p = 0; p < 4; p++){
-      const mine = items.filter(it => it.d.seat === p && it.regT >= 5 && it.regH >= 0).sort((a, b) => b.regT - a.regT).slice(0, 3);
+      const mine = items.filter(it => it.d.seat === p && it.regT >= 5 && it.regH >= 0).sort((a, b) => b.regT - a.regT).slice(0, 3).filter(it => !matchedSuggest(it));
       // "X would have won this trick" makes no sense when your team did win it
       // a play that won the trick for your team only gets a note when the note can say why the other was better;
       // "X was stronger" with no reason, on a trick you won, is the sampling talking (Bryan, Nov 21)
@@ -2477,7 +2558,7 @@ const REVIEW = (() => {
     const marks = {};
     for (const it of items){
       const k = it.d.t + ":" + it.d.k;
-      if (it.regT >= 10 && it.regH >= 5) marks[k] = { m:"mistake", cost:Math.round(it.regT), better:cards(it.bestT.o) };
+      if (it.regT >= 10 && it.regH >= 5 && !matchedSuggest(it)) marks[k] = { m:"mistake", cost:Math.round(it.regT), better:cards(it.bestT.o) };
       else if (it.regT <= 2 && it.regH >= 12) marks[k] = { m:"unlucky", better:cards(it.bestH.o) };
       else if (it.ch.thr != null) marks[k] = { m:it.d.threwFailed ? "throwFail" : "throwOk", pct:Math.round(it.ch.thr * 100) };
       else if (it.d.k > 0 && it.ch.pWin < 0.5 && it.ch.pWin >= 0.1 && it.d.winner === it.d.seat && it.d.pts >= 10) marks[k] = { m:"brave", pct:Math.round(it.ch.pWin * 100) };
@@ -2501,7 +2582,7 @@ const REVIEW = (() => {
     const chPts = sumPts(ch.o), bPts = sumPts(b.o);
     if (ch.thr != null && ch.thr < 0.5) return Object.assign(base, { why:"cThrow", pct:Math.round(ch.thr * 100) });
     if (b.pWin >= 0.6 && ch.pWin < 0.35) return Object.assign(base, { why:"cWin", p:Math.max(0, Math.round(b.hPts || d.pts)) });
-    if (partnerWinning && bPts > chPts) return Object.assign(base, { why:"cFeed", p:bPts - chPts });
+    if (partnerWinning && bPts > chPts && d.winner === (d.seat + 2) % 4) return Object.assign(base, { why:"cFeed", p:bPts - chPts });
     if (ch.pWin < 0.5 && chPts > bPts) return Object.assign(base, { why:"cGift", p:chPts - bPts });
     if (AI.rv.futureCost(ch.o, ctx) - AI.rv.futureCost(b.o, ctx) >= 3 && ch.pWin >= b.pWin - 0.1) return Object.assign(base, { why:"cWaste" });
     const cnt = {}; for (const c of ch.o) cnt[keyOf(c)] = (cnt[keyOf(c)] || 0) + 1;
@@ -2645,7 +2726,7 @@ const STR = {
   buryAsk:["you took the kitty. bury 8 cards face down.", "你拿了底牌，扣8张牌回去。"], buryCount:["{n} of 8 picked", "已选 {n} / 8"], buryBtn:["bury these 8", "扣这8张"],
   buryPts:["careful: that buries {p} points — the attackers get them (multiplied) if they win the last trick.", "小心：这样会扣{p}分在底——闲家若赢最后一轮会拿到（还要翻倍）。"],
   leadAsk:["your lead. play a single, pair, chain, or a throw.", "你先出：单张、对子、拖拉机或甩牌。"],
-  followAsk:["follow: play {n} card(s).", "跟牌：出{n}张。"], followSuit:["follow {s} if you can.", "有{s}必须跟。"],
+  followAsk:["follow: play {nc}.", "跟牌：出{n}张。"], followSuit:["follow {s} if you can.", "有{s}必须跟。"],
   play:["play", "出牌"], suggest:["suggest", "提示"], clear:["clear", "清除"],
   waitFor:["{n} is thinking…", "{n}思考中…"], wins:["{n} wins the trick", "{n}赢了这一轮"],
   passTo:["pass the device to", "请把设备交给"], thatsMe:["that's me — show my cards", "是我，显示手牌"], hidden:["cards hidden until it's you.", "轮到你之前手牌是隐藏的。"],
@@ -2654,7 +2735,7 @@ const STR = {
   pThrow:["that throw fails: someone can beat your {k} — in a game, only that part is played.", "甩牌失败：有人能管住你的{k}——实战中只能出这一部分。"], throwFailShort:["{n}'s throw failed — only {c} is played", "{n}甩牌失败——只能出{c}"], lgThrowFail:["{n} tried to throw {a}, but it can be beaten — only {c} is played.", "{n}想甩{a}，但能被管住——只出{c}。"],
   matchLen:["match length", "比赛长度"], matchFull:["full (from 2)", "完整（从2打起）"], matchShort:["short (from 10)", "短局（从10打起）"],
   kSingle:["single", "单张"], kPair:["pair", "对子"], kTractor:["chain", "拖拉机"], kThrow:["throw", "甩牌"],
-  pCount:["play exactly {n} card(s).", "要出{n}张牌。"], pMustSuitAll:["you're short in {s}: play every {s} card you hold, then fill.", "{s}不够：先把所有{s}出完，再垫其他牌。"],
+  pCount:["play exactly {nc}.", "要出{n}张牌。"], pMustSuitAll:["you're short in {s}: play every {s} card you hold, then fill.", "{s}不够：先把所有{s}出完，再垫其他牌。"],
   pMustSuit:["you still have {s} — you must follow it.", "你还有{s}，必须跟。"], pMustPairs:["you hold a pair in {s} — pairs must be followed with pairs.", "你有{s}对子，必须跟对子。"],
   pMustTractor:["you hold a chain in {s} — you must play it.", "你有{s}拖拉机，必须跟拖拉机。"],
   // log
@@ -2716,6 +2797,7 @@ const STR = {
   coDealAsk:["you hold a {l}, this round's level card. showing it (declaring) makes its suit trump.", "你有{l}，这局的级牌。亮出来（亮主），它的花色就是主。"],
   coLastAsk:["the deal is done. last chance to declare a {l} and name trump.", "牌发完了。这是亮{l}定主的最后机会。"],
   coDeclareYes:["declare {c}: {n} of your {m} cards are {s}, plenty for a trump suit.", "亮{c}：{m}张牌里有{n}张{s}，做主够多了。"],
+  coDeclareFew:["declare {c}: {s} is your best suit to call ({n} of your {m} cards), and this is the last chance to name trump.", "亮{c}：{s}是你能亮的最好的一门（{m}张里有{n}张），这是最后的定主机会。"],
   coDeclareNo:["keep dealing: you have {mc} so far, and only {n} in {s}. you can still declare later.", "继续发牌：{m}张里只有{n}张{s}。之后还能亮。"],
   coLastNo:["pass: you have only {n} in {s}, out of {mc}. let someone else name trump.", "不亮：{m}张里只有{n}张{s}，让别人定主。"],
   coForceAsk:["nobody declared, so you must name trump with a level card.", "没人亮主，你必须用级牌定主。"],
@@ -2727,12 +2809,13 @@ const STR = {
   ckLeadAsk:["your lead: pick {nc} yourself, then tap play.", "你先出：自己选{nc}，再点出牌。"],
   ckFollowAsk:["{s} were led and you hold {s}: pick {nc} from {s}, then tap play.", "首出的是{s}，你有{s}：选{nc}{s}，再点出牌。"],
   ckFreeAsk:["you have no {s}: pick any {nc}, then tap play.", "你没有{s}：随便选{nc}，再点出牌。"],
-  ckBoss:["{c} is the highest card left in {s}, so it wins.", "{c}是剩下最大的{s}，能赢。"],
+  ckBoss:["{c} is the highest card left in {s}: only a trump can beat it.", "{c}是剩下最大的{s}，只有主能毙。"],
   ckLow:["{c} is a low card that gives away no points.", "{c}是小牌，不送分。"],
   ckPair:["lead the pair {c}: tap one and its twin comes too. the others must answer with a pair if they can.", "出对子{c}：点一张，另一张会一起选上。别人有对子就必须跟对子。"],
   ckChain:["lead the chain {c}: the others must answer with a chain or pairs if they can.", "出拖拉机{c}：别人有拖拉机或对子就必须跟。"],
   ckFollowWin:["{c} beats {b}, so it can win.", "{c}比{b}大，能赢。"],
   ckFollowLow:["you can't beat {b}, so play {c} and give away no points.", "你管不住{b}，出{c}，别送分。"],
+  ckFollowLowPts:["you can't beat {b}: {c} gives away the fewest points you can.", "你管不住{b}：出{c}送分最少。"],
   ckTrumpIn:["{c} is trump, and any trump beats {s}.", "{c}是主，主牌比{s}大。"],
   ckDiscard:["{c} is a low card you won't miss.", "{c}是用不上的小牌。"],
   ckAgain:["that is allowed, but play {c} this time: tap clear, then pick it.", "可以出，但这次出{c}：点清除，再选它。"],
@@ -2768,7 +2851,7 @@ const STR = {
   // glossary, first-turn hints
   glossary:["glossary", "词汇表"], glossBack:["tip book", "技巧手册"],
   leadHint:["tap a card, then play. not sure? tap suggest.", "点一张牌，再点出牌。拿不准就点提示。"],
-  followHint:["tap your card(s), then play. not sure? tap suggest.", "点要出的牌，再点出牌。拿不准就点提示。"],
+  followHint:["tap the cards, then play. not sure? tap suggest.", "点要出的牌，再点出牌。拿不准就点提示。"],
   tk_nice:["nice!", "好牌！"], tk_sorry:["sorry partner", "对不起队友"], tk_really:["betrayal!", "队友背叛了我"], tk_oops:["oops", "哎呀"],
   tk_hmm:["hmm…", "嗯……"], tk_lucky:["lucky!", "运气真好！"], tk_hurry:["your turn~", "快点~"], tk_gg:["good game", "打得好"],
   rvTabHi:["highlights", "精彩"], rvTabPbp:["play-by-play", "逐轮回放"], rvTabHands:["hands", "手牌"],
@@ -2791,7 +2874,7 @@ const STR = {
   rvCoach:["coaching for {n}", "给{n}的建议"], rvCoachYou:["coaching for you", "给你的建议"], rvCoachNone:["nothing costly from you this round — nice.", "这局你没有吃亏的出法——不错。"],
   rvYouPlayed:["trick {t}: you played {c}", "第{t}轮：你出了{c}"], rvTheyPlayed:["trick {t}: {n} played {c}", "第{t}轮：{n}出了{c}"],
   cWin:["{b} would most likely have taken this trick ({p} points).", "{b}很可能赢下这一轮（{p}分）。"],
-  cFeed:["your partner had it — {b} would have added {p} more points.", "搭档稳赢——{b}能多送{p}分。"],
+  cFeed:["your partner won this trick: {b} would have added {p} more points.", "搭档赢了这一轮：{b}能多送{p}分。"],
   cGift:["that gave {p} points to the other team; {b} keeps them.", "这样送了对方{p}分；{b}能留住。"],
   cWaste:["that spends big cards on this trick; {b} does the same job cheaper.", "这样在这轮浪费了大牌；{b}一样能做到，更省。"],
   cPair:["{b} keeps your pair together.", "{b}能保住你的对子。"], cThrow:["that throw only held {pct}% of the time — {b} was safer.", "这个甩牌只有{pct}%能成——{b}更稳。"],
@@ -2817,36 +2900,64 @@ const STR = {
   hUp:["{t} +{d}", "{t} 升{d}"], hTake:["{t} take over", "{t} 上台"], hWin:["{t} win the match", "{t} 赢得比赛"],
   tips:["tips", "技巧"], tipsTitle:["tip book", "技巧手册"],
   resumeMid:["round {r}, trick {k} · your team {a} · them {b}", "第{r}局第{k}轮 · 我方 {a} · 对方 {b}"],
-  whyBoss:["{c} can't be beaten — it's the top {k} left in {s}.", "{c}管不住——这是{s}里剩下最大的{k}。"],
+  whyBoss:["{c} is the top {k} left in {s}: only a trump can beat it.", "{c}是{s}里剩下最大的{k}，只有主能毙。"],
+  whyBossT:["{c} is the top {k} left in trump: nothing can beat it.", "{c}是剩下最大的主牌{k}，没人管得住。"],
   whyThrow:["every part of {c} is the top one left in {s}, so throw them together.", "{c}每一部分都是{s}里剩下最大的，可以一起甩。"],
-  whyFeed:["{n} has this trick won — add {p} points.", "{n}稳赢这一轮——送{p}分。"],
-  whyPartnerLow:["{n} has this trick — nothing worth adding, so play low.", "{n}赢这一轮——没什么分可送，出小牌。"],
-  whyKeepPts:["{n} is winning but could still be beaten — hold your points.", "{n}暂时最大但还可能被管——先别送分。"],
-  whyProtect:["{n} could lose this, and it holds {p} points — take it with a sure winner.", "{n}可能被管，这轮有{p}分——用稳赢的牌接过来。"],
+  whyFeed:["nobody left can beat {n}: add {p} points.", "后面没人管得住{n}：送{p}分。"],
+  whyFeedRisk:["{n} is winning, but {o} still plays and could beat it. adding {p} points is a gamble.", "{n}暂时最大，但{o}还没出，可能管上，送{p}分有风险。"],
+  whyPartnerLow:["nobody left can beat {n}, and you have no points you can add here. play low.", "后面没人管得住{n}，你这轮没有能送的分，出小牌。"],
+  whyPartnerKeep:["nobody left can beat {n}; this keeps your points for a later trick.", "后面没人管得住{n}；分先留到后面。"],
+  whyPartnerRisk:["{n} is winning for now, and you have no points you can add. play low.", "{n}暂时最大，你也没有能送的分，出小牌。"],
+  whyTeamHas:["nobody left can beat your team on this trick.", "这一轮后面没人管得住你们。"],
+  whyKeepPts:["{o} could still beat {n}, so hold your points.", "{o}还可能管住{n}，先别送分。"],
+  whyProtect:["{n} could still lose these {p} points. {c} can't be beaten, so take it.", "{n}可能丢掉这{p}分，{c}没人管得住，接过来。"],
+  whyProtect0:["{c} can't be beaten, so your team keeps this trick and the lead.", "{c}没人管得住，这轮和出牌权都归你们。"],
+  whyWinRisk:["{c} is winning for now, but {o} still plays and could beat it.", "{c}暂时最大，但{o}还没出，可能管上。"],
   whyFishSmall:["钓主: you're long in trump, so lead a small one ({c}). {n} may take it; if the other team spends a joker or a big trump on it, your big trumps take over.", "钓主：你主多，先出小主（{c}）。{n}可能拿下；对方要是用王或大主来拿，你的大主就成了最大的。"],
   whyFishPartner:["钓主: a small trump ({c}) so {n}, who's strong in trump, can take it with a big one — and the other team has to spend trump following.", "钓主：出小主（{c}），让主多的{n}用大主拿下，对方也得跟主消耗主牌。"],
   whyReturnSuit:["{n} led {s} earlier — they're likely strong there, so lead it back to them.", "{n}之前出过{s}，说明他这门强，回给他。"],
-  whyForce:["the other team is out of {s}, but so is {n}: they trump it, and {n} can trump higher.", "对方没有{s}了，{n}也没有：他们毙，{n}可以盖毙。"],
+  whyForce:["an opponent is out of {s}, and so is {n}: if they trump it, {n} may trump higher.", "对方有人没有{s}了，{n}也没有：他们毙的话，{n}可能盖毙。"],
   whyRideAlong:["you can't beat {c}, but {n} plays after you and could still take it with a higher card that's still out — so your {p} points go along. It's a gamble: if the other team wins, they get them.", "你管不住{c}，但{n}在你后面出，外面还有更大的牌，他可能拿下这轮——所以带上{p}分。这是赌：对方赢了，分就归他们。"],
   whyCantWin:["nothing you hold beats {c} — play low and keep your points.", "你管不住{c}——出小牌，别送分。"],
+  whyCantWinPts:["nothing you hold beats {b}. {c} gives away the fewest points you can.", "你管不住{b}，出{c}送分最少。"],
   whyNotWorth:["you could win this, but it's only worth {p} points — save your big cards.", "能赢但只有{p}分——大牌留着。"],
+  whyNotWorth0:["you could win this, but there are no points in it. save your big cards.", "能赢但这轮没分，大牌留着。"],
   whyMust:["you have to play all your {s} — these are the cheapest cards to fill with.", "{s}必须全跟——其余用最小的牌垫。"],
   whyDiscard:["you're out of {s} — throw away a low card you won't miss.", "{s}没了——垫一张没用的小牌。"],
-  whyWin:["the cheapest play that takes this trick{x}.", "最省的赢法{x}。"], whyWinPts:[" and its {p} points", "，拿下{p}分"],
+  whyDiscardBest:["you're out of {s}: {c} is the suggested fill.", "{s}没了：建议垫{c}。"],
+  whyOnly:["{c} is your only legal play.", "{c}是你唯一能出的牌。"],
+  whyOnlyPair:["you must follow with a pair, and {c} is your lowest.", "必须跟对子，{c}是你最小的一对。"],
+  whyWin:["the cheapest play that takes this trick{x}.", "最省的赢法{x}。"], whyWinNow:["the cheapest play that's winning for now{x}.", "目前最省的赢法{x}。"],
+  whyWinSafe:["{c} can't be beaten, so it takes this trick{x}.", "{c}没人管得住，能拿下这一轮{x}。"],
+  whyBank:["{c} can't be beaten, so it takes this trick and banks your {p} points.", "{c}没人管得住，拿下这一轮，把你的{p}分收进来。"],
+  whyKeepOut:["{c} can't be beaten, and it keeps your {p}-point card out of the trick.", "{c}没人管得住，也不用把{p}分的牌垫进去。"], whyWinPts:[" and its {p} points", "，拿下{p}分"],
   whyRuff:["you're out of {s} — trump in to take {p} points.", "{s}没了——用主牌毙掉，拿{p}分。"],
-  whySureWin:["{c} wins even if {n}, who plays after you, has something higher than a cheaper card.", "{c}稳赢——就算后面的{n}有比小牌更大的牌也管不住。"],
+  whyRuff0:["you're out of {s}: a trump takes the trick and the lead.", "{s}没了：出主拿下这轮和出牌权。"],
+  whyRuffRisk:["you're out of {s}. your trump is winning for now, but {o} could still overtrump.", "{s}没了，你的主暂时最大，但{o}还可能盖毙。"],
+  whySureWin:["{c} can't be beaten by {n}, who plays after you; a cheaper card could be.", "后面的{n}管不住{c}；小一点的牌可能被管。"],
   whyLaterTrump:["{n} plays after you and is out of {s} — they'd trump it, so don't waste a big card.", "{n}在你后面出，而且没有{s}——会毙掉，别浪费大牌。"],
   whyLaterBeat:["{n} plays after you and could still beat anything you'd win with — play low.", "{n}在你后面出，还可能管住你——出小牌。"],
   whySecondLow:["second seat plays low: {n} still plays last.", "二家出小：{n}最后出。"],
   whyVoid:["{s} is your shortest suit — lead low from it so you can trump it later.", "{s}是你最短的一门——先出小牌，出完就能毙。"],
-  whyLowLead:["{c} is a safe low lead that gives away no points.", "{c}是安全的小牌，不送分。"],
+  whyLowLead:["{c} is a low card with no points.", "{c}是小牌，不带分。"],
+  whyLowTrump:["{c} is a trump with no points, so your point cards stay out of reach.", "{c}是不带分的主牌，分牌先不出。"],
+  whyLeadPts:["your side cards all hold points, and {c} is the smallest.", "你的副牌都带分，{c}最小。"],
+  whyLeadAny:["{c} is the suggested lead here.", "建议出{c}。"],
+  whyVoidAny:["{s} is your shortest suit: playing it out lets you trump it later.", "{s}是你最短的一门，出完了以后就能毙。"],
+  whyPlayAny:["{c} is the suggested play here.", "建议出{c}。"],
+  whyFeedFewest:["{o} could still beat {n}, but every play you have holds points. {c} gives the fewest.", "{o}还可能管住{n}，但你能出的牌都带分，出{c}送分最少。"],
   whyLowPair:["a low pair — it pulls pairs out of the other hands.", "出一对小对子——逼别人拆对子。"],
-  whyDrawTrump:["your team has lots of trump — lead {c} to pull the other team's.", "你们主多——出{c}调主。"],
+  whyPair:["a pair: anyone with a pair in {s} has to play it.", "出对子：有{s}对子的人必须跟对子。"],
+  whyDrawTrump:["you hold {k} trump of your {m} cards: lead {c} to pull out the other team's trump.", "你{m}张牌里有{k}张主：出{c}调对方的主。"],
   whyPartnerVoid:["{n} is out of {s} and can trump it.", "{n}没有{s}，可以毙牌。"],
-  whyBuryVoid:["this empties your {s} so you can trump them, and keeps your points, pairs and aces.", "扣光{s}做缺门，保留分牌、对子和A。"],
-  whyBuryLow:["this buries your lowest loose side cards and keeps your points, pairs and aces.", "扣最小的零散副牌，保留分牌、对子和A。"],
+  whyBuryVoid:["this empties your {s} so you can trump them", "扣光{s}做缺门"],
+  whyBuryLow:["this buries side cards you can spare", "扣用不上的副牌"],
+  whyBuryKeep:[" and keeps your {x}.", "，保留{x}。"], whyBuryEnd:[".", "。"],
+  kwPts:["points", "分牌"], kwPairs:["pairs", "对子"], kwAces:["aces", "A"],
+  whyBuryPtsVoid:[" it buries {p} points to finish the void.", "为了做缺门扣了{p}分。"], whyBuryPtsAny:[" it buries {p} points.", "扣了{p}分。"],
   whyBuryPts:[" it has to bury {p} points — there weren't enough other cards.", "不得不扣{p}分——其他牌不够。"],
-  whyOnlyTrump:["you only have trump left — {c} is the cheapest lead.", "只剩主牌了——{c}是最小的出法。"],
+  whyOnlyTrump:["you only have trump left, and {c} is your lowest.", "只剩主牌了，{c}最小。"],
+  whyOnlyTrumpPair:["you only have trump left, and {c} is your lowest pair.", "只剩主牌了，{c}是你最小的一对。"],
   toastDeclare:["{n} ({r}) declared", "{n}（{r}）亮主"], toastAnti:["{n} ({r}) overtrumped!", "{n}（{r}）反主！"], toastFlip:["nobody declared — the kitty was flipped", "没人亮主——翻底牌定主"],
   toastTrump:["trump is now {s}", "现在{s}是主"], toastNT:["now it's no-trump", "现在是无主"],
   kSingleW:["card", "单张"], kPairW:["pair", "对子"], kTractorW:["chain", "拖拉机"],
@@ -2882,15 +2993,15 @@ const STR = {
   // the coached hand: the same reasons in the lesson's words
   gwhyCantWin:["you can't beat {c}, so play low and keep your points.", "你管不住{c}，出小牌，别送分。"],
   gwhyWin:["this is the lowest play that wins the trick{x}.", "这是能赢这一轮的最小出法{x}。"],
-  gwhyDrawTrump:["lead your trump {c}: the other team has to play trump too, and soon has none left.", "出主{c}：对方也得跟主，很快就没主了。"],
+  gwhyDrawTrump:["lead your trump {c}: the other team has to play trump too, so their trump gets used up.", "出主{c}：对方也得跟主，主牌越打越少。"],
   gwhyLowPair:["a low pair: anyone holding a pair in that suit must give it up.", "出小对子：那门有对子的人必须跟出对子。"],
-  gwhyBoss:["nothing can beat {c}: it is the highest {k} left in {s}.", "{c}没人管得住：这是{s}里剩下最大的{k}。"],
+  gwhyBoss:["{c} is the highest {k} left in {s}: only a trump can beat it.", "{c}是{s}里剩下最大的{k}：只有主能毙。"],
   gwhyVoid:["lead low from {s}, your shortest suit: once it is gone, you can trump it.", "从最短的{s}出小牌：出完了就能用主毙。"],
   gwhySureWin:["{c} wins even if {n}, who plays after you, holds a high card.", "{c}稳赢，就算后面的{n}有大牌也管不住。"],
-  gwhyPartnerLow:["{n} is winning this trick and you have no points to add, so play low.", "{n}赢这一轮，你没分可送，出小牌。"],
+  gwhyPartnerLow:["nobody left can beat {n}, and you have no points you can add, so play low.", "后面没人管得住{n}，你也没有能送的分，出小牌。"],
   gwhyProtect:["{n} could still lose this trick and its {p} points, so take it with a card that surely wins.", "{n}还可能输掉这一轮和{p}分，用稳赢的牌拿下。"],
   gwhyOnlyTrump:["you have only trump left, so lead the lowest, {c}.", "你只剩主了，出最小的{c}。"],
-  gwhyFeed:["{n} has this trick won: add your {p} points.", "{n}稳赢这一轮：送{p}分。"],
+  gwhyFeed:["nobody left can beat {n}: add your {p} points.", "后面没人管得住{n}：送{p}分。"],
   gwhyRuff:["you have no {s}: a trump wins it, with {p} points.", "你没有{s}：出主就能赢，拿{p}分。"],
   gwhyDiscard:["you have no {s}: play a low card you won't miss.", "你没有{s}：出一张用不上的小牌。"],
   gwhyMust:["you must play all your {s}, and fill up with your lowest cards.", "{s}必须全出，剩下的用最小的牌补。"],
@@ -2899,7 +3010,7 @@ const STR = {
   gwhyLaterBeat:["{n} plays after you and could still beat you, so play low.", "{n}在你后面出，还可能管住你，出小牌。"],
   gwhyLaterTrump:["{n} plays after you and has no {s}, so they would trump it: play low.", "{n}在你后面出，而且没有{s}，会用主毙：出小牌。"],
   gwhySecondLow:["{n} plays last, so play low for now.", "{n}最后出，你先出小牌。"],
-  gwhyKeepPts:["{n} is winning but could still lose, so keep your points.", "{n}暂时最大，但还可能输，先别送分。"],
+  gwhyKeepPts:["{o} could still beat {n}, so keep your points.", "{o}还可能管住{n}，先别送分。"],
   gwhyPartnerVoid:["{n} has no {s}, so they can trump it.", "{n}没有{s}，可以用主毙。"],
   goHostYou:["you were the trump host. trump: {s}.", "你是庄家。主：{s}。"],
   // learn Sheng Ji: the lesson before the coached hand
@@ -3688,13 +3799,13 @@ function renderDock(){
       text = t("buryAsk") + " " + t("kittyHint");
       if (p){ G.msg = t("buryPts", { p }); G.msgWarn = true; } else if (G.msgWarn){ G.msg = ""; G.msgWarn = false; }
       addBtn(t("buryBtn"), "good", () => { if (picked.length === 8){ sndPick(); a.resolve(picked); } }, picked.length !== 8, "enter");
-      addBtn(t("suggest"), "ghost", () => { const bc = AI.bury("medium", r.hands[seat], ctxNow()); G.sel = new Set(bc.map(c => c.id)); G.msg = "💡 " + explainBury(bc, r.hands[seat], ctxNow()); G.msgWarn = false; sndPick(); renderDock(); }, false, "s");
+      addBtn(t("suggest"), "ghost", () => { const bc = AI.bury("hard", r.hands[seat], ctxNow()); G.sel = new Set(bc.map(c => c.id)); G.msg = "💡 " + explainBury(bc, r.hands[seat], ctxNow()); G.msgWarn = false; sndPick(); renderDock(); }, false, "s");
       addBtn(t("clear"), "ghost", () => { G.sel = new Set(); G.msg = ""; renderDock(); }, !picked.length, "c");
     } else if (a.kind === "lead" || a.kind === "follow"){
       const lead = a.kind === "follow" ? a.data.lead : null;
       if (lead){
         const req = followReq(r.hands[seat], lead, ctxNow());
-        text = t("followAsk", { n:lead.n }) + (req.hs.length ? " " + t("followSuit", { s:suitName(lead.eff === "T" ? "T" : lead.eff) }) : "");
+        text = t("followAsk", { n:lead.n, nc:nCards(lead.n) }) + (req.hs.length ? " " + t("followSuit", { s:suitName(lead.eff === "T" ? "T" : lead.eff) }) : "");
         if (S.nFollow < 3) text += " " + t("followHint");
       } else text = t("leadAsk") + (S.nLead < 3 ? " " + t("leadHint") : "");
       const picked = r.hands[seat].filter(c => G.sel.has(c.id));
@@ -3799,7 +3910,7 @@ function coachPrep(a){
       a.coach = lv && have > theirs + 1 ? { pick:lv, mode:"yes", a:have, b:theirs, best:lv.suit } : { pick:null, mode:"no" };
     }
   } else if (a.kind === "bury"){
-    const cards = AI.bury("medium", hand, ctx);
+    const cards = AI.bury("medium", hand, ctx);   // the lesson's fixed deal is built around this bury; the suggest button uses Hard
     a.coach = { pick:null, cards }; G.sel = new Set(cards.map(c => c.id));
   } else if (a.kind === "lead" || a.kind === "follow"){
     const cards = AI.suggest(d.st);
@@ -3813,7 +3924,8 @@ function coachText(a){
   let ask = "", tip = "";
   if (a.kind === "dealCheck" || a.kind === "reveal"){
     ask = t(a.kind === "reveal" ? "coLastAsk" : "coDealAsk", { l:lv });
-    tip = t(co.pick ? "coDeclareYes" : a.kind === "reveal" ? "coLastNo" : "coDeclareNo", { c:cs(co.best), n:co.n, m:co.m, mc:nCards(co.m), s:suitName(co.best) });
+    // "plenty for a trump suit" only when it's true (30% or more of the hand); the last call can be thinner
+    tip = t(co.pick ? (co.n >= Math.ceil(co.m * 0.3) ? "coDeclareYes" : "coDeclareFew") : a.kind === "reveal" ? "coLastNo" : "coDeclareNo", { c:cs(co.best), n:co.n, m:co.m, mc:nCards(co.m), s:suitName(co.best) });
   } else if (a.kind === "forceCall"){
     ask = t("coForceAsk"); tip = t("coForce", { c:cs(co.best), n:co.n, s:suitName(co.best) });
   } else if (a.kind === "anti"){
@@ -3834,7 +3946,7 @@ function coachText(a){
 }
 /* the first three tricks of the coached hand: what to pick and why, in the lesson's words, one idea each */
 function coachCheckText(a){
-  const co = a.coach, ctx = ctxNow(), cards = co.cards, c = cards.map(cardText).join(" "), nc = nCards(cards.length);
+  const co = a.coach, ctx = ctxNow(), cards = co.cards, c = cardsText(cards), nc = nCards(cards.length);
   if (a.kind === "lead"){
     const lead = classifyLead(cards, ctx), s = suitName(lead.eff);
     const tip = lead.type === "tractor" ? t("ckChain", { c }) : lead.type === "pair" ? t("ckPair", { c }) : co.why === "whyBoss" ? t("ckBoss", { c, s }) : t("ckLow", { c });
@@ -3847,7 +3959,7 @@ function coachCheckText(a){
   const ask = t(req.hs.length ? "ckFollowAsk" : "ckFreeAsk", { nc, s });
   let tip;
   if (!req.hs.length) tip = wins && cards.every(x => isTrump(x, ctx)) ? t("ckTrumpIn", { c, s }) : t("ckDiscard", { c });
-  else tip = wins ? t("ckFollowWin", { c, b:best.cards.map(cardText).join(" ") }) : t("ckFollowLow", { c, b:best.cards.map(cardText).join(" ") });
+  else tip = wins ? t("ckFollowWin", { c, b:cardsText(best.cards) }) : t(sumPts(cards) ? "ckFollowLowPts" : "ckFollowLow", { c, b:cardsText(best.cards) });
   return { ask, tip };
 }
 /* after each of the first three tricks: why the winning card won, in one line */
@@ -3863,86 +3975,231 @@ function coachWhyWon(tr){
   }
   return t(lead.n > 1 ? "cwPair" : "cwHigh", { c, n, s });
 }
+/* can anyone still to play on the other team beat a play of strength `str`?
+   judged only from what this player can know: the cards they haven't seen (the
+   kitty counts as unseen unless they buried it) and the suits players have shown
+   out of, never the hidden hands. a later opponent might be out of the led suit
+   unless the other unknown holders couldn't absorb every unseen card of it.
+   every "won / sure / can't be beaten / nobody left" line goes through this, so the
+   words are true when they fire (Bryan, Dec 19). { safe, threat:seat, definite } */
+function playerSafe(st, lead, str){
+  const ctx = st.ctx, me = st.seat;
+  if (!str) return { safe:false, threat:null, definite:false };
+  const after = [1, 2, 3].slice(0, 3 - st.trick.length).map(k => (me + k) % 4).filter(q => q % 2 !== me % 2);
+  if (!after.length) return { safe:true, threat:null, definite:false };
+  const U = AI.unseen(st), vd = (q, e) => !!(st.voids && st.voids[q] && st.voids[q].has(e));
+  const kitty = st.seat !== st.declarer ? 8 : 0;
+  const shapeBeats = (pool, v) => lead.maxTr >= 2 ? runsOf(pairInfo(pool, ctx).pairs.map(x => x.v)).some(r => r.len >= lead.maxTr && r.top > v)
+    : lead.pairs ? pairInfo(pool, ctx).pairs.some(x => x.v > v) : pool.some(c => cardVal(c, ctx) > v);
+  const trumpShape = (pool) => pool.length >= lead.n && pairCount(pool, ctx) >= lead.pairs && (lead.maxTr < 2 || maxTractor(pool, ctx) >= lead.maxTr);
+  const UT = U.filter(c => isTrump(c, ctx)), UL = U.filter(c => effSuit(c, ctx) === lead.eff);
+  const counts = st.counts || [];
+  const out = [];
+  for (const o of after){
+    if (!(str.t && lead.eff !== "T") && !vd(o, lead.eff) && lead.type !== "throw" && shapeBeats(UL, str.v)){ out.push({ o, definite:false }); continue; }
+    if (lead.eff !== "T" && !vd(o, "T") && (str.t ? shapeBeats(UT, str.v) && trumpShape(UT) : trumpShape(UT))){
+      const known = vd(o, lead.eff);
+      let cap = kitty; for (let q = 0; q < 4; q++) if (q !== me && q !== o) cap += counts[q] || 0;
+      if (known || UL.length <= cap) out.push({ o, definite:known });
+    }
+  }
+  if (!out.length) return { safe:true, threat:null, definite:false };
+  const d = out.find(x => x.definite) || out[0];
+  return { safe:false, threat:d.o, definite:!!d.definite };
+}
+/* the only legal follow, or null when there's a choice */
+function onlyFollow(hand, lead, ctx){
+  if (hand.length === lead.n) return hand.slice();
+  const req = followReq(hand, lead, ctx);
+  if (req.all){
+    const rest = hand.filter(c => !req.hs.includes(c)), need = lead.n - req.hs.length;
+    if (!need) return req.hs.slice();
+    if (rest.length === need || new Set(rest.map(keyOf)).size === 1) return [...req.hs, ...rest.slice(0, need)];
+    return null;
+  }
+  const hs = req.hs, n = lead.n;
+  let combos = 1; for (let i = 0; i < n; i++) combos = combos * (hs.length - i) / (i + 1);
+  if (combos > 6000) return null;
+  let found = null; const seen = new Set();
+  const pick = [];
+  const rec = (i) => {
+    if (seen.size > 1) return;
+    if (pick.length === n){
+      if (followProblem(pick, hand, lead, ctx)) return;
+      const k = pick.map(keyOf).sort().join();
+      if (!seen.has(k)){ seen.add(k); found = pick.slice(); }
+      return;
+    }
+    for (let j = i; j < hs.length; j++){ pick.push(hs[j]); rec(j + 1); pick.pop(); if (seen.size > 1) return; }
+  };
+  rec(0);
+  return seen.size === 1 ? found : null;
+}
+/* card names for a play; two identical jokers read "two big jokers" */
+function cardsText(cards){
+  const out = [], used = new Set();
+  for (const c of cards){
+    if (used.has(c.id)) continue;
+    used.add(c.id);
+    if (c.s === "J"){
+      const tw = cards.find(x => !used.has(x.id) && x.s === "J" && x.r === c.r);
+      if (tw){ used.add(tw.id); out.push(t(c.r === 16 ? "bjPair" : "sjPair")); continue; }
+    }
+    out.push(cardText(c));
+  }
+  return out.join(" ");
+}
 /* the reason shown after "suggest", worked out from the actual play, so it
-   always describes this hand (the AI's own key is only a hint) */
+   always describes this hand (the AI's own key is only a hint). every claim of
+   certainty is checked against what the player could know (playerSafe), and a
+   forced play says it's forced (Bryan, Dec 19) */
 function explainPlay(key, cards, st){
   const tw = (k, p) => t(guidedOn() && STR["g" + k] ? "g" + k : k, p);   // the coached hand speaks the lesson's words
   const ctx = st.ctx, hand = st.hand, partner = (st.seat + 2) % 4;
-  const cardsTxt = cards.map(cardText).join(" ");
+  const cardsTxt = cardsText(cards);
   const myPts = sumPts(cards);
+  const sideLow = (cs) => cs.every(c => !isTrump(c, ctx) && !cardPts(c) && c.r < 12);
   if (!st.trick.length){
+    if (hand.length === 1) return tw("whyOnly", { c:cardsTxt });
     const lead = classifyLead(cards, ctx);
     const sName = suitName(lead.eff);
     const k = t(lead.type === "tractor" ? "kTractorW" : lead.type === "pair" ? "kPairW" : "kSingleW");
-    if (key === "whyThrow" && lead.type === "throw") return tw("whyThrow", { c:cardsTxt, s:sName });
-    if (key === "whyBoss") return tw("whyBoss", { c:cardsTxt, k, s:sName });
-    if (key === "whyDrawTrump") return tw("whyDrawTrump", { c:cardsTxt });
-    if (key === "whyPartnerVoid") return tw("whyPartnerVoid", { n:nameOf(partner), s:sName });
-    if (key === "whyLowPair") return tw("whyLowPair");
-    if (key === "whyFishSmall") return tw("whyFishSmall", { c:cardsTxt, n:nameOf(partner) });
-    if (key === "whyFishPartner") return tw("whyFishPartner", { c:cardsTxt, n:nameOf(partner) });
+    const uns = AI.unseen(st);
+    const d = lead.parts;
+    const allBoss = [...d.tractors.map(x => ["tractor", x]), ...d.pairs.map(x => ["pair", x]), ...d.singles.map(x => ["single", x])].every(([kd, part]) => AI.isBossPart(kd, part, lead.eff, uns, ctx));
+    if (key === "whyThrow" && lead.type === "throw" && allBoss) return tw("whyThrow", { c:cardsTxt, s:sName });
+    if ((key === "whyBoss" || key === "whyThrow") && lead.type !== "throw" && allBoss) return lead.eff === "T" ? tw("whyBossT", { c:cardsTxt, k }) : tw("whyBoss", { c:cardsTxt, k, s:sName });
+    if (key === "whyDrawTrump" && lead.eff === "T") return tw("whyDrawTrump", { c:cardsTxt, k:hand.filter(c => isTrump(c, ctx)).length, m:hand.length });
+    if (key === "whyPartnerVoid" && st.voids && st.voids[partner] && st.voids[partner].has(lead.eff) && !st.voids[partner].has("T")) return tw("whyPartnerVoid", { n:nameOf(partner), s:sName });
+    if ((key === "whyLowPair" || key === "whyVoid") && lead.type === "pair"){
+      if (lead.eff !== "T" && cards[0].r <= 9 && !sumPts(cards)) return tw("whyLowPair");
+      return tw("whyPair", { s:sName });
+    }
+    if (key === "whyFishSmall" && lead.eff === "T") return tw("whyFishSmall", { c:cardsTxt, n:nameOf(partner) });
+    if (key === "whyFishPartner" && lead.eff === "T") return tw("whyFishPartner", { c:cardsTxt, n:nameOf(partner) });
     if (key === "whyReturnSuit") return tw("whyReturnSuit", { n:nameOf(partner), s:sName });
     if (key === "whyForce") return tw("whyForce", { s:sName, n:nameOf(partner) });
-    if (key === "whyVoid" && lead.eff !== "T"){
+    if (key === "whyLowTrump" && lead.eff === "T" && lead.n === 1 && !myPts && cards[0].s !== "J") return tw("whyLowTrump", { c:cardsTxt });
+    if (key === "whyVoid" && lead.eff !== "T" && lead.n === 1){
       const lens = {}; for (const c of hand){ const e = effSuit(c, ctx); if (e !== "T") lens[e] = (lens[e] || 0) + 1; }
       const shortest = Math.min(...Object.values(lens));
-      if (lens[lead.eff] === shortest) return tw("whyVoid", { s:sName });
+      if (lens[lead.eff] === shortest) return sideLow(cards) ? tw("whyVoid", { s:sName }) : tw("whyVoidAny", { s:sName });
     }
-    if (hand.every(c => isTrump(c, ctx))) return tw("whyOnlyTrump", { c:cardsTxt });
-    return tw("whyLowLead", { c:cardsTxt });
+    if (hand.every(c => isTrump(c, ctx))){
+      if (lead.n === 1 && hand.every(c => cardVal(c, ctx) >= cardVal(cards[0], ctx))) return tw("whyOnlyTrump", { c:cardsTxt });
+      if (lead.type === "pair" && pairInfo(hand, ctx).pairs.every(x => x.v >= cardVal(cards[0], ctx))) return tw("whyOnlyTrumpPair", { c:cardsTxt });
+    }
+    if (sideLow(cards)) return tw("whyLowLead", { c:cardsTxt });
+    const side = hand.filter(c => !isTrump(c, ctx));
+    if (lead.n === 1 && lead.eff !== "T" && myPts && side.every(c => cardPts(c)) && side.every(c => cardVal(c, ctx) >= cardVal(cards[0], ctx))) return tw("whyLeadPts", { c:cardsTxt });
+    return tw("whyLeadAny", { c:cardsTxt });
   }
   const lead = classifyLead(st.trick[0].cards, ctx);
   const plays = st.trick.map(p => ({ seat:p.seat, cards:p.cards }));
   const wi = trickWinner(plays, ctx), winSeat = plays[wi].seat;
   const bestStr = playStrength(plays[wi].cards, lead, ctx, wi === 0);
-  const wins = beats(playStrength(cards, lead, ctx, false), bestStr);
+  const myStr = playStrength(cards, lead, ctx, false);
+  const wins = beats(myStr, bestStr);
   const trickPts = plays.reduce((a, p) => a + sumPts(p.cards), 0);
   const req = followReq(hand, lead, ctx);
   const sName = suitName(lead.eff);
   const partnerWinning = winSeat % 2 === st.seat % 2;
-  // who still plays after me, and what they might do
   const after = [1, 2, 3].slice(0, 3 - st.trick.length).map(k => (st.seat + k) % 4);
   const oppsAfter = after.filter(p => p % 2 !== st.seat % 2);
   const uns = AI.unseen(st);
   const voidOpp = oppsAfter.find(p => st.voids && st.voids[p] && st.voids[p].has(lead.eff) && !st.voids[p].has("T"));
   const higherOut = (str) => str && uns.some(c => effSuit(c, ctx) === (str.t ? "T" : lead.eff) && cardVal(c, ctx) > str.v);
+  const bestTxt = cardsText(plays[wi].cards);
+  // one legal play: say so, not a made-up reason
+  const only = onlyFollow(hand, lead, ctx);
+  if (only) return tw("whyOnly", { c:cardsTxt });
+  const cands = AI.followCandidates(hand, lead, ctx);
+  const valSum = (p) => p.reduce((x, c) => x + cardVal(c, ctx), 0);
+  const sameKeys = (p, q) => p.map(keyOf).sort().join() === q.map(keyOf).sort().join();
+  const canAddPts = cands.some(p => sumPts(p) > 0);
+  const pSafe = partnerWinning ? playerSafe(st, lead, bestStr) : null;
+  const mine = wins ? playerSafe(st, lead, myStr) : null;
+  // a pair (or more) is required and this is the lowest legal one, and it doesn't take the trick
+  if (!wins && !req.all && req.reqPairs > 0 && lead.n === 2 && cards.length === 2 && cards[0].r === cards[1].r && cards[0].s === cards[1].s){
+    const pairs = pairInfo(req.hs, ctx).pairs.sort((x, y) => x.v - y.v);
+    if (pairs.length > 1 && keyOf(pairs[0].cards[0]) === keyOf(cards[0]) && !partnerWinning) return tw("whyOnlyPair", { c:cardsTxt });
+  }
   if (wins){
-    // nobody plays after me: partner already has it, so this only adds my points
-    if (partnerWinning && !after.length) return myPts ? tw("whyFeed", { n:nameOf(winSeat), p:myPts }) : tw("whyPartnerLow", { n:nameOf(winSeat) });
-    if (partnerWinning) return tw("whyProtect", { n:nameOf(winSeat), p:trickPts + myPts });
-    // a bigger winner than needed, because someone after me could beat the cheap one
-    const cheapest = AI.followCandidates(hand, lead, ctx).filter(p => beats(playStrength(p, lead, ctx, false), bestStr)).sort((a, b) => a.reduce((x, c) => x + cardVal(c, ctx), 0) - b.reduce((x, c) => x + cardVal(c, ctx), 0))[0];
-    if (oppsAfter.length && cheapest && cheapest.map(c => c.id).sort().join() !== cards.map(c => c.id).sort().join() && cards.reduce((x, c) => x + cardVal(c, ctx), 0) > cheapest.reduce((x, c) => x + cardVal(c, ctx), 0))
-      return tw("whySureWin", { c:cardsTxt, n:nameOf(oppsAfter[0]) });
-    if (lead.eff !== "T" && cards.every(c => isTrump(c, ctx)) && !req.hs.length) return tw("whyRuff", { s:sName, p:trickPts + myPts });
-    return tw("whyWin", { x:trickPts + myPts ? tw("whyWinPts", { p:trickPts + myPts }) : "" });
+    const tot = trickPts + myPts;
+    if (partnerWinning){
+      if (pSafe.safe) return myPts ? tw("whyFeed", { n:nameOf(winSeat), p:myPts }) : tw("whyTeamHas");
+      if (mine.safe) return tot ? tw("whyProtect", { n:nameOf(winSeat), p:tot, c:cardsTxt }) : tw("whyProtect0", { c:cardsTxt });
+      return tw("whyWinRisk", { c:cardsTxt, o:nameOf(mine.threat) });
+    }
+    const winners = cands.filter(p => beats(playStrength(p, lead, ctx, false), bestStr)).sort((x, y) => valSum(x) - valSum(y));
+    const cheapest = winners[0];
+    const isCheapest = !cheapest || sameKeys(cheapest, cards) || valSum(cards) <= valSum(cheapest);
+    const ruff = lead.eff !== "T" && cards.every(c => isTrump(c, ctx)) && !req.hs.length;
+    if (!mine.safe){
+      if (ruff) return tw("whyRuffRisk", { s:sName, o:nameOf(mine.threat) });
+      if (isCheapest) return tw("whyWinNow", { x:tot ? tw("whyWinPts", { p:tot }) : "" });
+      return tw("whyWinRisk", { c:cardsTxt, o:nameOf(mine.threat) });
+    }
+    if (ruff && isCheapest) return tot ? tw("whyRuff", { s:sName, p:tot }) : tw("whyRuff0", { s:sName });
+    if (isCheapest) return tw("whyWin", { x:tot ? tw("whyWinPts", { p:tot }) : "" });
+    // a dearer winner than the cheapest: say the real reason
+    const cheapSafe = playerSafe(st, lead, playStrength(cheapest, lead, ctx, false)).safe;
+    if (!cheapSafe && oppsAfter.length) return tw("whySureWin", { c:cardsTxt, n:nameOf(oppsAfter[0]) });
+    if (myPts > sumPts(cheapest)) return tw("whyBank", { c:cardsTxt, p:myPts });
+    if (myPts < sumPts(cheapest)) return tw("whyKeepOut", { c:cardsTxt, p:sumPts(cheapest) - myPts });
+    return tw("whyWinSafe", { c:cardsTxt, x:tot ? tw("whyWinPts", { p:tot }) : "" });
   }
   if (partnerWinning){
-    if (myPts && key === "whyFeed") return tw("whyFeed", { n:nameOf(winSeat), p:myPts });
-    if (key === "whyKeepPts" && hand.some(c => cardPts(c))) return tw("whyKeepPts", { n:nameOf(winSeat) });
-    return tw("whyPartnerLow", { n:nameOf(winSeat) });
+    if (myPts && !pSafe.safe && cands.every(p => sumPts(p) >= myPts)) return tw("whyFeedFewest", { n:nameOf(winSeat), o:nameOf(pSafe.threat), c:cardsTxt });
+    if (myPts) return pSafe.safe ? tw("whyFeed", { n:nameOf(winSeat), p:myPts }) : tw("whyFeedRisk", { n:nameOf(winSeat), o:nameOf(pSafe.threat), p:myPts });
+    if (pSafe.safe) return canAddPts ? tw("whyPartnerKeep", { n:nameOf(winSeat) }) : tw("whyPartnerLow", { n:nameOf(winSeat) });
+    return canAddPts ? tw("whyKeepPts", { n:nameOf(winSeat), o:nameOf(pSafe.threat) }) : tw("whyPartnerRisk", { n:nameOf(winSeat) });
   }
-  if (req.all && req.hs.length && req.hs.length < lead.n) return tw("whyMust", { s:sName });
-  if (req.all && !req.hs.length && !cards.some(c => isTrump(c, ctx))) return tw("whyDiscard", { s:sName });
-  const canWin = AI.followCandidates(hand, lead, ctx).some(p => beats(playStrength(p, lead, ctx, false), bestStr));
+  if (req.all && req.hs.length && req.hs.length < lead.n){
+    const fill = cards.filter(c => effSuit(c, ctx) !== lead.eff);
+    const pointless = hand.filter(c => effSuit(c, ctx) !== lead.eff && !cardPts(c)).length;
+    return fill.some(c => cardPts(c)) && pointless >= fill.length ? tw("whyPlayAny", { c:cardsTxt }) : tw("whyMust", { s:sName });
+  }
+  if (req.all && !req.hs.length && !cards.some(c => isTrump(c, ctx))){
+    if (cards.some(c => cardPts(c) || c.r === 14)) return tw("whyDiscardBest", { s:sName, c:cardsTxt });
+    return tw("whyDiscard", { s:sName });
+  }
+  const canWin = cands.some(p => beats(playStrength(p, lead, ctx, false), bestStr));
   if (!canWin){
     // a point card on a trick I can't win: only because my partner, still to play, might take it
-    const cheaper = AI.followCandidates(hand, lead, ctx).some(p => sumPts(p) < myPts);
-    if (myPts && cheaper && after.includes(partner) && higherOut(bestStr)) return tw("whyRideAlong", { c:plays[wi].cards.map(cardText).join(" "), n:nameOf(partner), p:myPts });
-    return tw("whyCantWin", { c:plays[wi].cards.map(cardText).join(" ") });
+    const cheaper = cands.some(p => sumPts(p) < myPts);
+    if (myPts && cheaper && after.includes(partner) && higherOut(bestStr)) return tw("whyRideAlong", { c:bestTxt, n:nameOf(partner), p:myPts });
+    if (myPts) return cheaper ? tw("whyPlayAny", { c:cardsTxt }) : tw("whyCantWinPts", { b:bestTxt, c:cardsTxt });
+    return tw("whyCantWin", { c:bestTxt });
   }
-  if (key === "whySecondLow" && st.trick.length === 1) return tw("whySecondLow", { n:nameOf(partner) });
+  if (key === "whySecondLow" && st.trick.length === 1 && after.includes(partner)) return tw("whySecondLow", { n:nameOf(partner) });
   // I could take it now, but someone after me would take it back
   if (voidOpp != null) return tw("whyLaterTrump", { n:nameOf(voidOpp), s:sName });
-  const myBest = AI.followCandidates(hand, lead, ctx).map(p => playStrength(p, lead, ctx, false)).filter(x => beats(x, bestStr)).sort((a, b) => (b.t - a.t) || b.v - a.v)[0];
+  const myBest = cands.map(p => playStrength(p, lead, ctx, false)).filter(x => beats(x, bestStr)).sort((a, b) => (b.t - a.t) || b.v - a.v)[0];
   if (oppsAfter.length && higherOut(myBest)) return tw("whyLaterBeat", { n:nameOf(oppsAfter[0]) });
-  return tw("whyNotWorth", { p:trickPts });
+  if (myPts) return tw("whyPlayAny", { c:cardsTxt });
+  return trickPts ? tw("whyNotWorth", { p:trickPts }) : tw("whyNotWorth0");
 }
 function explainBury(buried, hand, ctx){
   const ids = new Set(buried.map(c => c.id));
   const voided = SUITS.filter(s => s !== ctx.trump && hand.some(c => effSuit(c, ctx) === s) && hand.filter(c => effSuit(c, ctx) === s).every(c => ids.has(c.id)));
   let m = voided.length ? t("whyBuryVoid", { s:voided.map(suitName).join(LANG === "zh" ? "、" : " and ") }) : t("whyBuryLow");
-  const p = sumPts(buried); if (p) m += t("whyBuryPts", { p });
+  // say only what's true of these 8 cards: points, pairs and aces that stay in the hand
+  const pairIds = new Set();
+  for (const e of ["S", "H", "C", "D", "T"]) for (const pr of pairInfo(hand.filter(c => effSuit(c, ctx) === e), ctx).pairs) for (const c of pr.cards) pairIds.add(c.id);
+  const sideAce = (c) => !isTrump(c, ctx) && c.r === 14;
+  const keep = [];
+  if (hand.some(c => cardPts(c)) && !buried.some(c => cardPts(c))) keep.push(t("kwPts"));
+  if (pairIds.size && !buried.some(c => pairIds.has(c.id))) keep.push(t("kwPairs"));
+  if (hand.some(sideAce) && !buried.some(sideAce)) keep.push(t("kwAces"));
+  const list = keep.length < 2 ? keep.join("") : LANG === "zh" ? keep.slice(0, -1).join("、") + "和" + keep[keep.length - 1] : keep.slice(0, -1).join(", ") + " and " + keep[keep.length - 1];
+  m += keep.length ? t("whyBuryKeep", { x:list }) : t("whyBuryEnd");
+  const p = sumPts(buried);
+  if (p){
+    const inVoid = buried.filter(c => cardPts(c)).every(c => voided.includes(effSuit(c, ctx)));
+    const forced = hand.filter(c => !cardPts(c)).length < 8;
+    m += (LANG === "zh" ? "" : "") + (inVoid ? t("whyBuryPtsVoid", { p }) : forced ? t("whyBuryPts", { p }) : t("whyBuryPtsAny", { p }));
+  }
   return m;
 }
 function onCardTap(c){
@@ -3975,7 +4232,7 @@ function tryPlay(){
     const prob = followProblem(picked, r.hands[seat], lead, ctx);
     if (prob){
       const s = suitName(lead.eff === "T" ? "T" : lead.eff);
-      G.msg = t({ count:"pCount", mustSuitAll:"pMustSuitAll", mustSuit:"pMustSuit", mustPairs:"pMustPairs", mustTractor:"pMustTractor" }[prob] || "pCount", { n:lead.n, s });
+      G.msg = t({ count:"pCount", mustSuitAll:"pMustSuitAll", mustSuit:"pMustSuit", mustPairs:"pMustPairs", mustTractor:"pMustTractor" }[prob] || "pCount", { n:lead.n, nc:nCards(lead.n), s });
       G.msgWarn = true; sndBad(); renderDock(); return;
     }
   }
@@ -4472,7 +4729,7 @@ function showReview(dealt, s){
   const tb = $("toast"); if (tb && /\btoast\b/.test(tb.className)) tb.classList.add("hidden");   // a leftover trump notice shouldn't sit on the review
   refreshReview();
 }
-const cardsTxt = (ids) => (ids || []).map(id => cardText(CARDS[id])).join(" ");
+const cardsTxt = (ids) => cardsText((ids || []).map(id => CARDS[id]));
 function miniCards(ids, ctx, w){
   const row = document.createElement("span"); row.className = "rvcards";
   for (const id of ids) row.appendChild(cardEl(CARDS[id], { w:w || 26, ctx, plain:true }));
@@ -4944,7 +5201,7 @@ function tut3(b){
     const lead = classifyLead(TP("7S 7S#1"), ctx);
     const play = hand.filter(c => st.sel.has(c.id));
     const pr = followProblem(play, hand, lead, ctx);
-    st.msg = pr ? "<span class='bad'>" + t({ mustPairs:"pMustPairs", mustSuit:"pMustSuit" }[pr] || "pCount", { s:suitName("S"), n:2 }) + "</span>"
+    st.msg = pr ? "<span class='bad'>" + t({ mustPairs:"pMustPairs", mustSuit:"pMustSuit" }[pr] || "pCount", { s:suitName("S"), n:2, nc:nCards(2) }) + "</span>"
       : "<span class='ok'>" + L("✓ legal — and 9♠ 9♠ beats their 7♠ 7♠.", "✓ 合法，而且9♠ 9♠ 管住了7♠ 7♠。") + "</span>";
     if (!pr) solve(tutStep); renderTut();
   });
@@ -6154,7 +6411,7 @@ function dailySubmit(picked){
   const P = DP.P, D = P.d, ctx = D.ctx, err = $("pzErr");
   if (D.trick.length){
     const why = followProblem(picked, D.hand, classifyLead(D.trick[0].cards, ctx), ctx);
-    if (why){ const lead = classifyLead(D.trick[0].cards, ctx); err.textContent = t({ count:"pCount", mustSuitAll:"pMustSuitAll", mustSuit:"pMustSuit", mustPairs:"pMustPairs", mustTractor:"pMustTractor" }[why] || "pCount", { n:lead.n, s:suitName(lead.eff) }); sndBad(); return; }
+    if (why){ const lead = classifyLead(D.trick[0].cards, ctx); err.textContent = t({ count:"pCount", mustSuitAll:"pMustSuitAll", mustSuit:"pMustSuit", mustPairs:"pMustPairs", mustTractor:"pMustTractor" }[why] || "pCount", { n:lead.n, nc:nCards(lead.n), s:suitName(lead.eff) }); sndBad(); return; }
   } else if (!classifyLead(picked, ctx)){ err.textContent = t("pzBadLead"); sndBad(); return; }
   DP.res = REVIEW.gradePuzzle(P, picked);
   if (!DP.practice){ const o = dailyLoad(); o.results[DP.date] = { stars:DP.res.stars, ids:picked.map(c => c.id) }; dailySave(o); }
