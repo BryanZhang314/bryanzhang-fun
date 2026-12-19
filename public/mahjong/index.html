@@ -237,6 +237,82 @@ body.kb .actions .btn[data-key]::after{content:attr(data-key);font-size:.72em;fo
 #settingsOv{z-index:940;}   /* over the in-game menu, which stays up (and the table stays held) behind it */
 #settingsBox .panel{border:0;padding:0;background:none;}
 .tips{margin:.2rem 0 .4rem;padding-left:1.1rem;} .tips li{font-size:.9rem;font-weight:500;line-height:1.4;margin:.3rem 0;}
+/* learn mahjong: the lesson before the coached hand (the club baize and the game's own tiles) */
+.overlay.lessonov{padding:.5rem;z-index:56;}
+html body .overlay.lessonov .box.lsbox{max-width:560px;max-height:none;text-align:left;border-radius:14px;padding:.6rem .75rem .55rem;display:flex;flex-direction:column;align-self:center;margin:0 auto;min-height:min(100%, 760px);overflow:visible;}
+.lessonov{overflow:auto;align-items:flex-start;}
+.lshead{display:flex;align-items:center;gap:.5rem;}
+.lshead .lsstep{flex:1;font-size:.74rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.lsgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"intro" "pick" "felt" "ask" "nav";gap:.35rem;margin-top:.1rem;}
+.lsintro{grid-area:intro;} .lspick{grid-area:pick;} .lsfeltwrap{grid-area:felt;} .lsask{grid-area:ask;}
+.lsbox h2{font-size:1.3rem;margin:0 0 .15rem;outline:none;}
+.lsbox p{margin:.15rem 0;font-size:.9rem;line-height:1.38;font-weight:500;}
+.lsbox p.lsq{color:var(--ink);font-weight:800;margin-top:.25rem;}
+.lspick{margin:0;} .lspick .lbl{font-size:.76rem;font-weight:800;color:var(--ink-soft);margin-bottom:.15rem;}
+.lschips{display:flex;flex-wrap:wrap;gap:.25rem;}
+.lschip{font:inherit;font-size:.8rem;font-weight:800;line-height:1.1;padding:.3rem .6rem;min-height:32px;border:1.5px solid var(--edge);border-radius:99px;background:transparent;color:var(--ink);}
+.lschip.on{background:var(--btn);color:var(--btn-text);border-color:var(--btn-edge);}
+.lschip:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+.lsfelt{background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;box-shadow:inset 0 0 0 2px #d9b76a,0 4px 0 #4a2e18;border-radius:22px;padding:.45rem .4rem;color:#f3efe2;}
+body.nonum .lsfelt .tile svg text.tnum,body.nonum .lsopts .tile svg text.tnum{display:inline;}
+.lsfelt .lbl{font-size:.76rem;font-weight:800;text-align:center;margin:.05rem 0 .25rem;}
+.lsrow{display:flex;justify-content:center;align-items:flex-end;flex-wrap:nowrap;gap:1px;--tw:min(30px, calc((100vw - 124px) / 9.4));}
+.lsrow .gap{width:5px;flex:none;}
+.lsrow.small{--tw:min(22px, calc((100vw - 104px) / 15.6));}
+.lsrow.mid{--tw:min(28px, calc((100vw - 104px) / 14.2));}
+.lsrow.lshand{--tw:min(36px, calc((100vw - 100px) / 8.6));flex-wrap:wrap;row-gap:4px;padding-top:9px;}
+.lsrow .brk{flex-basis:100%;height:0;}
+.lsgridt .lbl.lside{margin:.1rem 0 .05rem;text-align:left;font-size:.72rem;padding-left:.15rem;}
+.lsgridt .lsrow{justify-content:flex-start;--tw:min(32px, calc((100vw - 104px) / 9.3));}
+.lstile{font:inherit;background:none;border:0;padding:0;margin:0;line-height:0;border-radius:calc(var(--tw,30px) * .15);cursor:pointer;flex:none;transition:transform .12s;}
+.lstile.on{transform:translateY(-7px);outline:2.5px solid #ffd76a;outline-offset:1px;}
+.lstile.hl{outline:3px solid #ffd76a;outline-offset:2px;}
+.lsopts .lstile.on,.lsopts .lstile.hl{outline-color:var(--gold);}
+.lstile:focus-visible{outline:3px solid #ffd76a;outline-offset:2px;}
+.lsopts .lstile:focus-visible{outline-color:var(--ink);}
+.lspond{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:40px;--tw:28px;margin-bottom:.15rem;}
+.lspond .lbl{margin:0;opacity:.85;}
+.lstable{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"t t" "l r" "b b";gap:.25rem .4rem;align-items:center;justify-items:center;--tw:34px;}
+.lstable.two{grid-template-areas:"r r" "b b";}
+.lsseat{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.74rem;font-weight:800;line-height:1.15;text-align:center;min-width:0;}
+.lsseat .who{display:block;} .lsseat .ro{display:block;font-weight:700;opacity:.9;}
+.lss2{grid-area:t;} .lss3{grid-area:l;} .lss1{grid-area:r;} .lss0{grid-area:b;width:100%;}
+.lsseat .ltag{font-size:.6rem;font-weight:900;background:#f3efe2;color:#1d4a33;border-radius:99px;padding:0 .35rem;}
+.lsline{margin:.35rem auto .05rem;text-align:center;font-size:.8rem;font-weight:800;background:rgba(13,36,24,.6);border-radius:8px;padding:.2rem .5rem;width:fit-content;max-width:100%;}
+.lsfelt .lsnote{color:#f3efe2;font-size:.76rem;font-weight:700;margin:.35rem .3rem .05rem;padding-top:.3rem;border-top:1px dashed rgba(255,255,255,.35);line-height:1.3;}
+.lsopts{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:.3rem 0 .1rem;padding-top:9px;--tw:44px;}
+.lsopts .btn{padding:.42rem .9rem;font-size:.95rem;min-height:44px;}
+.lsopts .btn.hl{outline:3px solid var(--gold);outline-offset:2px;}
+.lsbox p.lsfb{min-height:2.5em;font-weight:800;color:var(--ink);margin:.2rem 0 0;}
+.lsbox p.lsfb.ok{border-left:4px solid var(--good);padding-left:.45rem;}
+.lsnav{grid-area:nav;align-self:end;display:flex;gap:.4rem;align-items:center;border-top:1px dashed var(--line);padding-top:.45rem;}
+.lsnav .sp{flex:1;display:flex;justify-content:center;}
+.lsnav .btn{min-height:44px;}
+.lsskip{font:inherit;font-size:.85rem;font-weight:800;color:var(--ink-soft);background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 .3rem;}
+.lsfrom{margin:.1rem 0 .5rem;}
+@media (prefers-reduced-motion:reduce){.lstile{transition:none;}}
+.cowhy .rvline b{font-weight:800;} .cowhy #coRules{margin-top:.35rem;}
+@media (orientation:landscape) and (max-height:500px){
+  .overlay.lessonov{padding:.35rem max(.5rem, env(safe-area-inset-right, 0px)) .35rem max(.5rem, env(safe-area-inset-left, 0px));}
+  html body .overlay.lessonov .box.lsbox{max-width:880px;padding:.45rem .7rem .4rem;}
+  .lsgrid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"felt intro" "pick ask" "pick nav";align-items:start;column-gap:.8rem;row-gap:.2rem;}
+  .lsgrid:has(.lspick.hidden){grid-template-areas:"felt intro" "felt ask" "felt nav";}
+  .lsfelt{border-width:7px;padding:.3rem .35rem;}
+  .lsrow{--tw:min(26px, calc((50vw - 110px) / 9.4));}
+  .lsrow.small{--tw:min(20px, calc((50vw - 70px) / 15.6));}
+  .lsrow.mid{--tw:min(26px, calc((50vw - 70px) / 14.2));}
+  .lsrow.lshand{--tw:min(26px, calc((50vw - 70px) / 15.2));flex-wrap:nowrap;}
+  .lsrow.lshand .brk{flex-basis:auto;width:5px;flex:none;}
+  .lsgridt .lsrow{--tw:min(26px, calc((50vw - 74px) / 9.3));}
+  .lstable{--tw:28px;}
+  .lsopts{--tw:36px;}
+  .lsbox h2{font-size:1.12rem;}
+  .lsbox p{font-size:.84rem;}
+  .lsnav{margin-top:.15rem;padding-top:.3rem;}
+}
+/* how to play: the four tabs stay on one line on a phone */
+#learnBox .lhead .seg{flex-wrap:nowrap;max-width:100%;}
+#learnBox .lhead .seg button{padding:.4rem clamp(.4rem, 2.2vw, .75rem);font-size:clamp(.8rem, 3.6vw, .9rem);white-space:nowrap;}
 
 /* table talk */
 .table{position:relative;}
@@ -459,6 +535,16 @@ p.coach{display:block;margin:.5rem 0;}
   </section>
   <div class="overlay hidden" id="endOv"><div class="box" id="endBox"></div></div>
   <div class="overlay hidden" id="learnOv"><div class="box learn" id="learnBox"></div></div>
+  <div class="overlay lessonov hidden" id="lessonOv"><div class="box lsbox" id="lsBox" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
+    <div class="lshead"><span class="lsstep" id="lsStep"></span><button type="button" class="btn ghost small" id="lsClose"></button></div>
+    <div class="lsgrid">
+      <div class="lsintro"><h2 id="lsTitle" tabindex="-1"></h2><p id="lsText"></p></div>
+      <div class="lspick hidden" id="lsPick"></div>
+      <div class="lsfeltwrap"><div class="lsfelt" id="lsFelt"></div></div>
+      <div class="lsask"><p class="lsq" id="lsQ"></p><div class="lsopts" id="lsOpts"></div><p class="lsfb" id="lsFb" role="status" aria-live="polite"></p></div>
+      <div class="lsnav"><button type="button" class="btn ghost" id="lsBack"></button><span class="sp"><button type="button" class="lsskip" id="lsSkip"></button></span><button type="button" class="btn" id="lsNext"></button></div>
+    </div>
+  </div></div>
   <div class="overlay hidden" id="settingsOv"><div class="box" id="settingsBox" role="dialog" aria-modal="true" aria-labelledby="settingsTtl"></div></div>
 </div>
 <script>
@@ -2685,27 +2771,82 @@ const STR = {
   pzFinish:["finish", "完成"], pzDone:["{k} of {n} today", "今天{n}题对{k}题"], pzBack:["New hands tomorrow.", "明天有新题。"], pzLook:["look again", "再看一遍"], pzCopy:["copy result", "复制结果"],
   unseen:["{n} unseen", "未见{n}张"],
   pthLabel:["ways to win:", "和牌路线："], pthDrop:["drop {n}", "还要打掉{n}张"], pthOneMore:["one more", "差一张"], pthNone:["open hand with no scoring pattern in sight.", "已副露，还看不到役。"],
-  coCard:["learn by playing", "边打边学"], coCardSub:["a guided first hand, about two minutes", "带你打第一局，约两分钟"],
-  coFirst:["Start by throwing what connects to nothing. Tap the marked tile twice.", "先打跟别的牌搭不上的。把标出的牌点两下。"], coSecond:["Same again: the marked tile helps least.", "一样：标出的牌用处最小。"], coMore:["Keep the runs, throw the marked tile.", "留顺子，打标出的牌。"],
-  coLizhi:["You're one tile from winning. Tap lizhi.", "只差一张就和了。点立直。"], coLizhiOn:["Now tap the marked tile twice to declare it.", "现在把标出的牌点两下，宣告立直。"],
-  coFirst_race:["Race: four sets and a pair wins, in any shape. Throw what connects to nothing: tap the marked tile twice.", "竞速：四组加一对就和，什么牌型都行。先打搭不上的牌：把标出的牌点两下。"],
-  coCall_race:["That tile finishes a set. In race a call costs nothing: tap peng.", "这张能凑成一组。竞速里鸣牌没有任何损失：点碰。"],
-  coAfter_race:["Your peng is a finished set. Throw the marked tile.", "碰出来的就是一组。打标出的牌。"],
-  coFirst_hk:["Hong Kong needs 3 faan to win. One suit plus honors is Half Flush, 3 faan. Throw the marked tile.", "香港麻将要三番才能和。一门数牌加字牌是混一色，3番。打标出的牌。"],
-  coCall_hk:["A dragon peng is 1 faan. Calling only gives up Concealed Hand, 1 faan: tap peng.", "三元牌的碰是1番。鸣牌只少了门前清的1番：点碰。"],
-  coAfter_hk:["Half Flush 3 and the dragon 1: over the minimum. Throw the marked tile.", "混一色3番加白板1番，够三番了。打标出的牌。"],
-  coFirst_mcr:["Chinese Official needs 8 points to win. The same run in all three suits is Mixed Triple Chow, 8 points. Throw the marked tile.", "国标要8番才能和。三门同样的顺子是三色三同顺，8番。打标出的牌。"],
-  coCall_mcr:["This makes 2-3-4 in the third suit. Calling gives up Concealed Hand, 2 points, and the pattern alone is 8: tap chi.", "这张凑成第三门的二三四。鸣牌少了门前清的2番，三色三同顺本身就有8番：点吃。"],
-  coAfter_mcr:["Mixed Triple Chow is made: 8 points. Throw the marked tile.", "三色三同顺成了，8番。打标出的牌。"],
-  coScSwap:["Swap three: everyone passes three tiles of one suit. Your weakest three are picked. Tap pass.", "换三张：每家传出同一门的三张。最没用的三张已经选好，点确认。"],
-  coScVoid:["Void a suit: you can't win while you hold any of it. Give up the one you have fewest of.", "定缺：手里有缺门的牌就不能和。缺掉张数最少的那一门。"],
-  coFirst_sichuan:["Any complete hand without your void suit wins. Throw the marked tile.", "不含缺门的任何和牌型都能和。打标出的牌。"],
-  coCall_sichuan:["Sichuan has no chi, only peng and gang, and a call costs nothing: tap peng.", "四川麻将不能吃，只有碰和杠，鸣牌没有损失：点碰。"],
-  coAfter_sichuan:["Your peng is a finished set. Throw the marked tile.", "碰出来的就是一组。打标出的牌。"],
-  coScOut:["You won and were paid at once. Bloody battle: the other three play on until the wall is gone.", "你和了，分当场到手。血战到底：其余三家继续打，直到牌墙摸完。"],
+  lsTitle:["learn mahjong", "学麻将"], lsStepN:["step {n} of {m}", "第 {n}/{m} 步"], lsSkip:["skip, I know mahjong", "跳过，我会打"], lsBack:["back", "上一步"], lsNext:["next", "下一步"],
+  lsPlay:["play a coached hand", "打一局教学牌"], lsToGame:["back to your game", "回到牌局"], lsFrom:["learn step by step", "一步一步学"], lsPick:["the coached hand at the end:", "最后的教学牌局："],
+  lsYou:["you", "你"], lsLeft:["on your left", "上家"], lsThrew:["threw", "打出"], lsDrawn:["drawn", "摸到"], lsPond:["your discards", "你打出的牌"],
+  ls1h:["the goal", "目标"], ls1:["win by making four sets and a pair. a set is three in a row in one suit, or three the same.", "凑成四组加一对就和。一组是同一门连着的三张，或者三张一样的牌。"],
+  ls1ex:["a winning hand: four sets and a pair", "一手和牌：四组加一对"], ls1q:["tap the three tiles that make a set.", "点出能凑成一组的三张牌。"],
+  ls1more:["good. {n} of 3.", "对。已选{n}张，共3张。"], ls1ok:["3, 4, 5 wan: three in a row in one suit. that's a set.", "三四五万：同一门连着三张，这就是一组。"],
+  ls1noSuit:["the {t} is another suit. three in a row stays in one suit.", "{t}是另一门。连着的三张必须是同一门。"], ls1noHonor:["winds never go in a row. three 東 would be a set, though.", "风牌不能连成顺子。不过三张東也是一组。"],
+  ls2h:["reading the tiles", "认牌"], ls2:["three suits, numbered 1 to 9: the number is in the corner. winds and dragons only go in threes or pairs.", "三门数牌，各从1到9，数字在角上。风牌和三元牌只能凑三张一样或一对。"],
+  ls2_sichuan:["three suits, numbered 1 to 9: the number is in the corner. Sichuan uses only the three suits, 108 tiles.", "三门数牌，各从1到9，数字在角上。四川麻将只用这三门，共108张。"],
+  ls2hon:["winds · dragons", "风 · 三元"], ls2q:["tap the 5 tong.", "点五筒。"], ls2ok:["yes, the 5 tong. tong are the circles.", "对，五筒。筒是圆饼。"], ls2no:["that's the {t}. tong are the circles: find the 5 in the corner.", "这是{t}。筒是圆饼，看角上的5。"],
+  ls3h:["your turn", "轮到你"], ls3:["you hold 13 tiles. on your turn you draw one, then throw one. tap a tile to lift it, tap again to throw it.", "手里13张。轮到你时先摸一张，再打一张。点一下拿起，再点一下打出。"],
+  ls3q:["you drew the {t}. throw it.", "你摸到了{t}。把它打出去。"], ls3lift:["that lifts the {t}. a second tap would throw it. throw the {d} instead.", "这样拿起了{t}，再点一下就打出去了。打{d}吧。"],
+  ls3keep:["keep that one: it fits your hand. throw the {d}.", "这张留着，它跟你的牌搭得上。打{d}。"], ls3up:["lifted. tap it again to throw it.", "拿起来了。再点一下打出。"], ls3ok:["thrown. now the next player draws.", "打出去了。现在轮到下家摸牌。"],
+  ls3sh:["Sichuan first: pass three, give up a suit", "四川先要：换三张，定缺"], ls3s:["before play, everyone passes three tiles of one suit. then you pick one suit to give up for the whole hand.", "开打前每家传出同一门的三张。然后选一门整局都不要。"],
+  ls3sq:["which suit do you give up?", "缺哪一门？"], ls3sok:["tiao it is. every tiao you hold has to go before you can win.", "那就缺条。手里的条都打掉之后才能和。"], ls3sno:["you'd have to throw all {n} of those. give up the suit you hold fewest of.", "那样要打掉{n}张。缺手里最少的那一门。"],
+  ls4h:["what to throw", "打哪张"], ls4:["keep pairs and two in a row, like 4-5. throw the tile that fits with nothing.", "留对子和四五这样连着的两张。打跟什么都搭不上的那张。"],
+  ls4q:["which do you throw?", "打哪一张？"], ls4ok:["yes. the 9 tong fits with nothing, so it goes first.", "对。九筒跟什么都搭不上，先打它。"], ls4no:["the 5 wan sits next to the 4 wan: a 3 or a 6 would make three in a row. keep it.", "五万挨着四万，来个三万或六万就连成三张了。留着。"],
+  ls5h:["taking a discard", "鸣牌"], ls5:["peng takes anyone's thrown tile to make three the same. chi takes the tile from the player on your left to finish a run.", "碰：拿任何人打出的牌，凑成三张一样。吃：拿上家打出的牌，凑成连着的三张。"],
+  ls5_riichi:["peng takes anyone's thrown tile to make three the same. chi takes the tile from the player on your left to finish a run. in riichi, calling stops you declaring lizhi.", "碰：拿任何人打出的牌，凑成三张一样。吃：拿上家打出的牌，凑成连着的三张。立直麻将里鸣了牌就不能立直。"],
+  ls5_sichuan:["peng takes anyone's thrown tile to make three the same. Sichuan has no chi: you can't take a tile to finish a run.", "碰：拿任何人打出的牌，凑成三张一样。四川麻将不能吃，不能拿别人的牌凑顺子。"],
+  ls5q:["which thrown tile could you peng?", "哪张打出的牌你可以碰？"], ls5ok:["yes: your two 7 tong and this one make three the same.", "对：你的两张七筒加这张，三张一样。"],
+  ls5noChi:["the 5 wan would finish 3-4-5: that's chi, and it's from the player on your left. peng needs two of it in your hand.", "五万能凑成三四五，那是吃，而且正好是上家打的。碰要手里有两张一样的。"],
+  ls5noChi_sichuan:["the 5 wan would finish 3-4-5, but Sichuan has no chi. peng needs two of it in your hand.", "五万能凑成三四五，但四川麻将不能吃。碰要手里有两张一样的。"],
+  ls5no9:["you hold no 9 tiao, so there's nothing to make three the same with.", "你手里没有九条，凑不成三张一样。"],
+  ls6h:["one away", "听牌"], ls6:["when one tile would finish your hand, you're one away. the game calls it tingpai, and the line under your hand says which tiles you're waiting for.", "差一张就能和，叫听牌。手牌下面那行会写你在等哪几张。"],
+  ls6q:["tap a tile you're waiting for.", "点一张你在等的牌。"], ls6ok:["yes. the 9 tiao makes 7-8-9, and your 6-6 is the pair.", "对。九条凑成七八九，六六是一对。"], ls6no:["the {t} doesn't finish anything. the line names your tiles.", "{t}凑不成什么。那行字写着你等的牌。"],
+  ls7h:["winning", "和牌"], ls7:["hu wins on someone's thrown tile, and they pay. zimo wins on your own draw, and everyone pays.", "和别人打出的牌叫和，打出的人付。自己摸到叫自摸，大家都付。"],
+  ls7q:["{n} threw the 9 tiao, your tile. tap the button that wins.", "{n}打出了九条，正是你等的牌。点能和的按钮。"],
+  ls7ok:["hu. {n} threw it, so {n} pays. draw it yourself and it's zimo: all three pay.", "和了。{n}打的，{n}付。自己摸到就是自摸，三家都付。"],
+  ls7noZimo:["zimo is for a tile you draw yourself. {n} threw this one.", "自摸是自己摸到的牌。这张是{n}打的。"], ls7noPass:["that lets your winning tile go by. take it.", "这样就把和牌放过去了。拿下它。"],
+  ls8h:["what else a win needs", "和牌还要什么"],
+  ls8_riichi:["riichi needs one scoring pattern too. the easiest is lizhi: when your hand is closed (no peng or chi) and one away, tap lizhi.", "立直麻将还要至少一个役。最容易的是立直：手牌门清（没碰没吃）而且听牌时，点立直。"],
+  ls8note_riichi:["three of a dragon, your seat wind (the wind on your name) or the round wind (東 in the first round) is a pattern too.", "三张一样的三元牌、自风（你名字旁边的风）或场风（第一圈是東）也是役。"],
+  ls8q_riichi:["your closed hand is one away. what do you tap?", "你的门清手牌听牌了。点什么？"], ls8just:["just throw", "直接打牌"],
+  ls8ok_riichi:["lizhi. now the hand has its pattern. from here you throw whatever you draw until you win.", "立直。这手牌有役了。之后摸什么打什么，直到和牌。"],
+  ls8no_riichi:["you could, but then this hand has no pattern and can't win. lizhi gives it one.", "可以，但这样这手牌没有役，和不了。立直就是它的役。"],
+  ls8_hk:["Hong Kong needs 3 faan from scoring patterns before a hand can win.", "香港麻将要凑够3番才能和。"], ls8cap_hk:["one peng, mixed suits: 1 faan", "碰了一组，各门混着：1番"],
+  ls8q_hk:["this complete hand is worth 1 faan. can it win?", "这手牌凑齐了，但只有1番。能和吗？"], ls8ok_hk:["right: 1 faan is short of 3. the coached hand shows a way to 3.", "对：1番不够3番。教学牌局会教你怎么凑够3番。"], ls8no_hk:["it's complete, but 1 faan is short of the 3 you need.", "牌是凑齐了，但1番不够，要3番。"],
+  ls8_mcr:["Chinese Official needs 8 points from scoring patterns before a hand can win.", "国标麻将要凑够8番才能和。"], ls8cap_mcr:["Mixed Straight 8 + All Chows 2 + Concealed Hand 2 = 12", "花龙8 + 平和2 + 门前清2 = 12番"],
+  ls8q_mcr:["this hand is worth 12 points. can it win?", "这手牌12番。能和吗？"], ls8ok_mcr:["yes: 12 is more than the 8 you need.", "能：12番超过了8番。"], ls8no_mcr:["it can: 12 points is more than the 8 you need.", "能和：12番超过了要的8番。"],
+  ls8_sichuan:["Sichuan needs no pattern, but a winning hand can't hold any tile of your void suit.", "四川麻将不要番，但和牌时手里不能有缺门的牌。"], ls8cap_sichuan:["your void suit: tiao", "你缺条"],
+  ls8q_sichuan:["you gave up tiao. can this hand win?", "你缺的是条。这手牌能和吗？"], ls8ok_sichuan:["right: it still holds tiao. throw every tiao first.", "对：手里还有条。先把条都打掉。"], ls8no_sichuan:["the 6-7-8 tiao are your void suit. a win can't hold any of them.", "六七八条是你缺的那门，和牌时一张都不能有。"],
+  ls8_race:["race needs nothing else: any complete hand wins.", "竞速什么都不用加：凑齐就能和。"], ls8cap_race:["four sets and a pair", "四组加一对"],
+  ls8q_race:["can this hand win?", "这手牌能和吗？"], ls8ok_race:["yes. four sets and a pair is all race asks.", "能。竞速只要四组加一对。"], ls8no_race:["it can: four sets and a pair is all race asks.", "能和：竞速只要四组加一对。"],
+  ls8yes:["yes", "能"], ls8no:["no", "不能"],
+  coFirst:["Throw the tile that fits with nothing. Tap the marked tile twice.", "打跟什么都搭不上的牌。把标出的牌点两下。"], coSecond:["Again: the marked tile fits with nothing.", "还是一样：标出的牌搭不上。"], coMore:["Keep your runs and pairs. Throw the marked tile.", "留顺子和对子，打标出的牌。"],
+  coLizhi:["You're one away. Tap lizhi: it gives your hand its scoring pattern.", "听牌了。点立直，这就是你的役。"], coLizhiOn:["Now throw the marked tile: tap it twice.", "现在把标出的牌点两下打出。"],
+  coLizhiFirst:["Tap lizhi first, then throw. That is what this hand teaches.", "先点立直，再打牌。这一局就是教这个的。"],
+  coFirst_race:["Any complete hand wins here. Throw the tile that fits with nothing: tap it twice.", "这里凑齐就能和。打搭不上的牌：点两下。"],
+  coCall_race:["That tile and your pair make three the same. Tap peng.", "这张加上你的一对，就是三张一样。点碰。"],
+  coAfter_race:["Your peng is a set. Throw the marked tile.", "碰出来的是一组。打标出的牌。"],
+  coFirst_hk:["Hong Kong needs 3 faan to win. Throw the marked tile: tap it twice.", "香港麻将要3番才能和。把标出的牌点两下打出。"],
+  coCall_hk:["Three white dragons is 1 faan toward your 3. Tap peng.", "三张白板是1番，离3番又近了。点碰。"],
+  coAfter_hk:["Wan with winds and dragons is Half Flush, 3 faan more: enough. Throw the marked tile.", "万子加字牌是混一色，再加3番，够了。打标出的牌。"],
+  coFirst_mcr:["Chinese Official needs 8 points to win. Throw the marked tile: tap it twice.", "国标要8番才能和。把标出的牌点两下打出。"],
+  coCall_mcr:["Chi the 4 tiao: 2-3-4 in all three suits is Mixed Triple Chow, 8 points.", "吃四条：三门都有二三四，就是三色三同顺，8番。"],
+  coAfter_mcr:["That's your 8 points. Throw the marked tile.", "8番有了。打标出的牌。"],
+  coScSwap:["Pass three tiles of one suit. The three lifted are your weakest. Tap pass.", "传出同一门的三张。拿起来的三张最没用。点确认。"],
+  coScVoid:["Pick the suit to give up: the one you hold fewest of.", "选一门不要：手里最少的那门。"],
+  coFirst_sichuan:["Throw the marked tile: tap it twice.", "把标出的牌点两下打出。"],
+  coCall_sichuan:["Peng the 4 tong: three the same. Sichuan has no chi.", "碰四筒，三张一样。四川麻将不能吃。"],
+  coAfter_sichuan:["Your peng is a set. Throw the marked tile.", "碰出来的是一组。打标出的牌。"],
+  coScOut:["You won. In Sichuan the other three play on until the wall is gone.", "你和了。四川麻将里其余三家继续打，直到牌摸完。"],
   coCallAny:["Another tile you could take. The marked button is the usual choice.", "这张也可以鸣。标出的按钮是通常的选择。"],
-  coHu:["That's your tile. Tap hu!", "这就是你要的牌。点和！"], coZimo:["You drew it yourself. Tap zimo!", "自己摸到了。点自摸！"], coCall:["You could take this tile. Here, pass.", "这张可以鸣，这里先过。"],
-  coEndWin:["That's a win. Each line above is a scoring pattern or a bonus, and they add up to the points.", "和了。上面每一行是一个役或宝牌，加起来就是点数。"], coEndDraw:["Nobody won this one. That happens a lot.", "这局没人和，这很常见。"], coEndLost:["Someone else got there first. That happens a lot.", "别人先和了，这很常见。"], coDone:["what just happened?", "刚才发生了什么？"],
+  coHu:["That's your tile. Tap hu.", "这就是你等的牌。点和。"], coZimo:["You drew your tile. Tap zimo.", "自己摸到了。点自摸。"], coCall:["You could take this tile, but calling would stop lizhi. Tap pass.", "这张可以鸣，但鸣了就不能立直。点过。"],
+  coEndWin:["You won. Each line is a scoring pattern or a bonus, and they add up to the points.", "和了。每一行是一个役或加番，加起来就是点数。"],
+  coEndChoice:["You won. {c} came from your choice; the other lines came with the hand.", "和了。{c}是你自己选的，其他几行是牌本来就有的。"],
+  coEndBig:["This hand is much bigger than most: a usual win is 1 to 3 fan.", "这手牌比平常大得多：一般和牌是1到3番。"],
+  coEndRace:["You won. Any complete hand wins, so there is one line: {n} threw your tile and pays 3.", "和了。凑齐就能和，所以只有一行：{n}打出了你的牌，付3分。"],
+  coEndSichuan:["You won first and were paid at once. The lines under your hand are what the others did after.", "你先和了，分当场到手。你的牌下面几行是其余三家之后的结果。"],
+  coEndDraw:["Nobody won this one. That happens a lot.", "这局没人和，这很常见。"], coEndLost:["Someone else got there first. That happens a lot.", "别人先和了，这很常见。"], coDone:["what just happened?", "刚才发生了什么？"],
+  coWhyHead:["your score, line by line", "你的得分，一行一行看"], coWhyChoice:["your choice", "你选的"], coWhyDora:["Each baopai in the hand adds 1 fan. Luck, not a pattern.", "手里每张宝牌加1番。靠运气，不算役。"],
+  coWhyNone:["Nothing scored for you this time. The rules explain what a win needs.", "这次你没有得分。规则里有和牌要什么。"], coRules:["read the rules", "看规则"], coMenu:["menu", "菜单"], coPlay:["play {g}", "开一局{g}"],
+  lnBackGame:["back to your game", "回到牌局"], lnStartGame:["start a game", "开一局"],
+  w_set:["Set", "一组（面子）"], w_run:["Run", "顺子"], w_pair:["Pair", "对子（雀头）"], w_suit:["Suit", "门"], w_honors:["Honors: winds and dragons", "字牌：风牌和三元牌"], w_seat:["Seat wind", "自风"], w_round:["Round wind", "场风"],
+  w_ting:["Tingpai (waiting)", "听牌"], w_dealin:["Deal in", "放铳"], w_zhenting:["Zhenting", "振听"], w_fan:["Fan", "番"], w_fu:["Fu", "符"], glWords:["words at the table", "牌桌用语"],
   tk_lizhi_c1:["Lizhi. Negation begins.|Lizhi. Thesis stated.|Lizhi. History moves.", "立直。否定开始了。|立直。正题已立。|立直。历史在前进。"], tk_win_c1:["The whole is the true.|Synthesis.|Reason prevails.", "真理是整体。|合题。|理性胜出。"], tk_winbig_c1:["The absolute, in tiles.|Spirit arrives.|World-historical.", "绝对者，以牌显现。|精神到场。|世界历史性的。"], tk_dealin_c1:["My own negation.|A necessary moment.|Your antithesis.", "我自己的否定。|必要的环节。|你的反题。"], tk_wow_c1:["The rational is actual.|A fine moment.|Well reasoned.", "合理的即现实的。|漂亮的一环。|推得好。"], tk_draw_c1:["No synthesis yet.|The dialectic continues.|Unresolved.", "还没有合题。|辩证继续。|尚未扬弃。"], tk_uhoh_c1:["A contradiction appears.|The negative is at work.|Hm. An antithesis.", "矛盾出现了。|否定在起作用。|嗯，反题。"], tk_call_c1:["Sublated.|Into the whole.|Mine, by necessity.", "扬弃了。|归入整体。|必然归我。"],
   tk_lizhi_c2:["Lizhi. Booked.|Lizhi, on schedule.|Lizhi. Accrued.", "立直。入账。|立直，按计划表。|立直。已计提。"], tk_win_c2:["That reconciles.|Booked.|Debits equal credits.", "对上账了。|入账。|借贷相等。"], tk_winbig_c2:["Material.|Recognized in full.|See the notes.", "金额重大。|全额确认。|见附注。"], tk_dealin_c2:["A restatement.|I'll accrue that.|Written off.", "要重述了。|先计提。|核销了。"], tk_wow_c2:["Clean books.|No exceptions noted.|An unqualified opinion.", "账很干净。|未见例外。|无保留意见。"], tk_draw_c2:["Immaterial.|Carried forward.|Nothing to book.", "金额不重大。|结转下期。|无账可入。"], tk_uhoh_c2:["A contingent liability.|Noted. Adjusting.|Risk disclosed.", "或有负债。|收到，调整中。|风险已披露。"], tk_call_c2:["Received.|Booked that.|Matched to the ledger.", "已收到。|这张入账。|与账相符。"],
   tk_lizhi_c3:["Lizhi. Significant.|Lizhi. The priors agree.|Lizhi. n is enough.", "立直。显著。|立直。先验支持。|立直。n 够了。"], tk_win_c3:["p < 0.05.|As the model predicted.|Within the interval.", "p 小于 0.05。|模型早有预测。|在置信区间内。"], tk_winbig_c3:["An outlier. Mine.|Three sigma.|Off the chart.", "离群值，我的。|三个标准差。|超出图表了。"], tk_dealin_c3:["Regression to the mean.|An outlier.|Updating my priors.", "均值回归。|离群值。|更新先验。"], tk_wow_c3:["Significant.|A strong result.|Well sampled.", "显著。|结果很强。|样本取得好。"], tk_draw_c3:["Not significant.|Sample size too small.|The null holds.", "不显著。|样本量太小。|零假设成立。"], tk_uhoh_c3:["My priors just moved.|A signal.|Variance ahead.", "先验刚变了。|有信号。|前方方差大。"], tk_call_c3:["A data point.|Adds to the sample.|As expected.", "一个数据点。|加入样本。|符合预期。"],
@@ -3783,6 +3924,10 @@ const LEARN_RACE = {
   steps:[
     { t:["The race", "竞速"], p:[["Be the first to complete a hand: four sets and a pair, 14 tiles. A set is three in a row in one suit, or three of a kind. Seven pairs counts too.", "最先凑成一手牌：四组加一对，共14张。一组是同门三张顺子，或三张相同的牌。七对也算。"],
       ["Any complete hand wins. There are no scoring patterns to learn, no lizhi and no baopai.", "任何和牌型都能和。没有役，没有立直，也没有宝牌。"]], ex:[{ tiles:"123m 456p 789s 111z 55p", cap:["three runs, a triplet and a pair", "三组顺子、一组刻子，加一对"] }] },
+    { t:["The tiles and your turn", "牌和出牌"],
+      p:[["Three suits run 1 to 9: wan, tong and tiao. The number is in the corner. Then four winds and three dragons, which only go in threes or pairs.", "三门数牌各从1到9：万、筒、条，数字在角上。还有四种风牌和三种三元牌，只能凑三张一样或一对。"],
+         ["You hold 13 tiles. On your turn you draw one, then throw one: tap a tile to lift it, tap again to throw it. Play goes 東 → 南 → 西 → 北.", "手里13张。轮到你时先摸一张，再打一张：点一下拿起，再点一下打出。顺序是東→南→西→北。"]],
+      ex:[{ tiles:"1239m 1239p 1239s", cap:["wan · tong · tiao", "万 · 筒 · 条"] }, { tiles:"1234z 567z", cap:["東 南 西 北 · white, green, red", "東 南 西 北 · 白 发 中"] }] },
     { t:["Call freely", "放心鸣牌"], p:[["Take a discard to finish a set whenever it brings you closer. Chi: a run, from the player on your left. Peng: a triplet, from anyone. Gang: four of a kind.", "只要能更接近和牌，就可以鸣牌。吃：凑顺子，只能吃上家。碰：凑刻子，谁的都行。杠：四张相同。"],
       ["Nothing is lost by opening your hand in this game.", "这个玩法里副露没有任何损失。"]] },
     { t:["Points", "计分"], p:[["Win on someone's discard: 3 points from that player. Draw the winning tile yourself: 2 points from each of the other three.", "荣和：放铳的人付3分。自摸：其他三家各付2分。"],
@@ -3966,6 +4111,20 @@ const GL_RULES = {
     { id:"pay", n:["Points by fan", "番数和分数"], v:() => ["cap " + SC_CAP_FAN + " fan", SC_CAP_FAN + "番封顶"], d:() => { const l = []; for (let f = 0; f <= SC_CAP_FAN; f++) l.push(f + ": " + Math.pow(2, f)); return ["Each fan doubles the points: " + l.join(" · ") + ". The discarder pays that. On zimo everyone still in pays it plus 1.", "每多1番分数翻倍：" + l.join(" · ") + "。点炮的人付这个数。自摸时还没胡的每家付这个数再加1。"]; }, h:["Shapes multiply together with extras, so one suit plus one extra is already big.", "牌型和加番会叠加，清一色再加一个番就很大了。"] },
     { id:"gang", n:["Gang money", "杠钱"], v:() => [SC_GANG.kakan + " to " + SC_GANG.ankan + " each", "每家" + SC_GANG.kakan + "到" + SC_GANG.ankan + "分"], d:() => ["Paid at once. Concealed gang: " + SC_GANG.ankan + " from everyone still in. Gang off a discard: " + SC_GANG.minkan + " from the discarder. Fourth tile added to a peng: " + SC_GANG.kakan + " from everyone still in.", "当场结算。暗杠：还没胡的每家付" + SC_GANG.ankan + "分。明杠：点杠的人付" + SC_GANG.minkan + "分。加杠：还没胡的每家付" + SC_GANG.kakan + "分。"], h:["Gang early. The money is yours unless you end the hand not ready.", "早点杠。只要最后听牌，杠钱就是你的。"] },
     { id:"void", n:["Void suit", "定缺"], v:["", ""], d:["Before play, everyone gives up one suit. You can't win while you hold a tile of it.", "开局前每人选一门不要。手里还有这门牌就不能和。"], h:["Give up the suit you hold fewest of.", "缺手里张数最少的那门。"] } ] };
+/* the table words a newcomer meets in the lesson and on the status line, the same in every game */
+const GL_WORDS = [
+  { k:"set", d:["Three tiles that belong together: three in a row in one suit (a run), or three the same. A winning hand is four sets and a pair.", "三张一起的牌：同一门连着的三张（顺子），或三张一样（刻子）。和牌是四组加一对。"], ex:"345m 777p" },
+  { k:"run", d:["Three in a row in one suit, like 3-4-5 wan. Winds and dragons never make runs.", "同一门连着的三张，比如三四五万。风牌和三元牌不能组顺子。"], ex:"345m" },
+  { k:"pair", d:["Two of the same tile. A winning hand has exactly one.", "两张一样的牌。和牌时正好有一对。"], ex:"55p" },
+  { k:"suit", d:["Wan, tong and tiao: three suits numbered 1 to 9. The number is in the corner of each tile.", "万、筒、条三门数牌，各从1到9。数字在每张牌的角上。"], ex:"5m 5p 5s" },
+  { k:"honors", d:["The four winds 東 南 西 北 and the three dragons: white, green, red. They only go in threes or pairs. Sichuan plays without them.", "四种风牌東南西北，加三种三元牌白、发、中。只能凑三张一样或一对。四川麻将不用字牌。"], ex:"1234z 567z" },
+  { k:"seat", d:["The wind beside your name: 東 for the zhuang, then 南, 西, 北. Three of your seat wind scores in riichi, Hong Kong and Chinese Official.", "你名字旁边的风：庄家是東，然后南、西、北。立直麻将、香港麻将和国标里，三张自风都算分。"] },
+  { k:"round", d:["The wind of the round: 東 for the first round, then 南. Three of it scores the same way as your seat wind.", "这一圈的风：第一圈是東，然后是南。三张场风跟自风一样算分。"] },
+  { k:"ting", d:["One tile from winning. The line under your hand says which tiles you are waiting for.", "差一张就和。手牌下面那行会写你在等哪几张。"] },
+  { k:"dealin", d:["Throwing the tile someone else wins on. You pay for their win.", "打出别人和的那张牌。他的和由你来付。"] },
+  { k:"zhenting", d:["Riichi only: if a tile you are waiting for is in your own discards, you can't hu on anyone's discard. You can still zimo.", "只限立直麻将：你等的牌里有一张在自己打出的牌里，就不能和别人打出的牌，但还可以自摸。"] },
+  { k:"fan", d:["The unit scoring patterns add up to. More fan, more points. Hong Kong writes it faan; Chinese Official counts points.", "役和加分加起来的单位。番越多分越多。香港麻将和国标也用番来算。"] },
+  { k:"fu", d:["Riichi only: small points for the shape of the hand and the wait. Fan and fu together set the score, and fan matter far more.", "只限立直麻将：按牌型和听法加的小分。番和符一起决定点数，番重要得多。"] } ];
 const GLOSS = { rule:null, key:null };
 const glRuleNow = () => G.M ? ruleOf(G.M).id : S.game;
 function openGloss(rule, key){ GLOSS.rule = GAMES.includes(rule) ? rule : glRuleNow(); GLOSS.key = key || null; LEARN.tab = "gloss"; $("learnOv").classList.remove("hidden"); renderLearn(); }
@@ -4011,6 +4170,8 @@ function renderGloss(body){
   }
   el("div", t("glRulesT"), "lbl2").id = "glRules";
   for (const r of GL_RULES[rule] || []) card("x_" + r.id, Lx(r.n), pair(r.v), pair(r.d), pair(r.h), null);
+  el("div", t("glWords"), "lbl2").id = "glWords";
+  for (const w of GL_WORDS) card("w_" + w.k, t("w_" + w.k), "", Lx(w.d), "", w.ex || null);
 }
 const learnSet = () => { const g = G.M ? G.M.rule : S.game;
   return g === "race" ? LEARN_RACE : g === "hk" && typeof LEARN_HK !== "undefined" ? LEARN_HK : g === "mcr" && typeof LEARN_MCR !== "undefined" ? LEARN_MCR : g === "sichuan" && typeof LEARN_SICHUAN !== "undefined" ? LEARN_SICHUAN : LEARN_RIICHI; };
@@ -4038,14 +4199,15 @@ function renderLearn(){
   }
   if (LEARN.tab === "how"){
     const s = TUT[LEARN.step];
+    { const go = document.createElement("div"); go.className = "lsfrom"; const b = document.createElement("button"); b.type = "button"; b.className = "btn small"; b.id = "lsFromLearn"; b.textContent = t("lsFrom"); b.addEventListener("click", openLesson); go.appendChild(b); body.appendChild(go); }
     el("div", t("lnStep", { n:LEARN.step + 1, m:TUT.length }), "tiny");
     el("h2", Lx(s.t));
     for (const p of s.p) el("p", Lx(p));
     for (const e of s.ex || []){ body.appendChild(exRow(e.tiles)); el("div", Lx(e.cap), "goalkey"); }
     const row = document.createElement("div"); row.className = "row end";
     const bk = document.createElement("button"); bk.className = "btn ghost"; bk.textContent = t("back"); bk.disabled = LEARN.step === 0; bk.addEventListener("click", () => { LEARN.step--; renderLearn(); });
-    const nx = document.createElement("button"); nx.className = "btn"; nx.id = "learnNext"; const last = LEARN.step === TUT.length - 1; nx.textContent = t(last ? "lnDone" : "lnNext");
-    nx.addEventListener("click", () => { if (last){ LEARN.step = 0; closeLearn(); } else { LEARN.step++; renderLearn(); } });
+    const nx = document.createElement("button"); nx.className = "btn"; nx.id = "learnNext"; const last = LEARN.step === TUT.length - 1; nx.textContent = t(last ? (G.M ? "lnBackGame" : "lnStartGame") : "lnNext");
+    nx.addEventListener("click", () => { if (last){ LEARN.step = 0; closeLearn(); if (!G.M) startVariant(S.game); } else { LEARN.step++; renderLearn(); } });
     row.append(bk, nx); body.appendChild(row);
   } else if (LEARN.tab === "pat"){
     el("p", t(SET.riichi ? "lnPatIntro" : "lnPatIntroPlain"), "tiny");
@@ -4080,11 +4242,15 @@ const LEARN_HK = {
          ["That is not enough on its own. The hand must also be worth at least 3 faan. Faan come from scoring patterns and from bonus tiles.", "但这还不够。这手牌还要至少有3番。番来自牌型和花牌。"],
          ["Everyone starts at 0. Points move between players after each win. Most points at the end wins.", "每人从0分开始。每次和牌后分数在玩家之间转移。结束时分数最高的人获胜。"]],
       ex:[{ tiles:"123m 456m 789m 555z 22z", cap:["wan and honors only: Half Flush 3 + White Dragon Peng 1", "只有万子和字牌：混一色3番 + 白板1番"] }] },
-    { t:["What is different from riichi", "和立直麻将的区别"],
-      p:[["No lizhi. You never declare anything or lock your hand. When your hand is complete and worth 3 faan, you win.", "没有立直。不用宣告，手牌也不会锁定。牌凑齐并且够3番，就可以和。"],
-         ["No zhenting. You can hu on a discard even if you threw that same tile earlier.", "没有振听。就算自己打过同一张牌，也可以和别人打出的这张。"],
-         ["No baopai. There is no indicator tile, and all 144 tiles are played. Eight bonus tiles take its place: they are set aside when drawn and can add faan.", "没有宝牌。没有指示牌，144张牌全部摸完。取而代之的是八张花牌：摸到就放到一边，可以加番。"],
-         ["One faan is not enough to win here. You need 3.", "这里1番不能和，要3番。"]] },
+    { t:["The tiles and your turn", "牌和出牌"],
+      p:[["Three suits run 1 to 9: wan, tong and tiao. The number is in the corner. Then four winds and three dragons, which only go in threes or pairs.", "三门数牌各从1到9：万、筒、条，数字在角上。还有四种风牌和三种三元牌，只能凑三张一样或一对。"],
+         ["You hold 13 tiles. On your turn you draw one, then throw one: tap a tile to lift it, tap again to throw it. Play goes 東 → 南 → 西 → 北.", "手里13张。轮到你时先摸一张，再打一张：点一下拿起，再点一下打出。顺序是東→南→西→北。"]],
+      ex:[{ tiles:"1239m 1239p 1239s", cap:["wan · tong · tiao", "万 · 筒 · 条"] }, { tiles:"1234z 567z", cap:["東 南 西 北 · white, green, red", "東 南 西 北 · 白 发 中"] }] },
+    { t:["What a win needs here", "这里和牌要什么"],
+      p:[["A complete hand of four sets and a pair, worth at least 3 faan. Faan come from scoring patterns and bonus tiles.", "四组加一对凑齐，而且至少3番。番来自牌型和花牌。"],
+         ["You never declare anything first. When your hand is complete and worth 3 faan, the hu or zimo button appears.", "不用先宣告什么。牌凑齐又够3番时，就会出现和或自摸的按钮。"],
+         ["You can hu on any thrown tile that completes your hand, even one you threw earlier yourself.", "别人打出的牌能让你和就可以和，哪怕这张你自己打过。"],
+         ["There is no baopai indicator. All 144 tiles are played, and eight bonus tiles can add faan.", "没有宝牌指示牌。144张牌全部摸完，八张花牌可以加番。"]] },
     { t:["Calling tiles", "鸣牌"],
       p:[["You can take another player's discard to finish a set. Chi: a run, only from the player on your left. Peng: a triplet, from anyone. Gang: four of a kind.", "可以拿别人打出的牌来凑成一组。吃：凑顺子，只能吃上家的牌。碰：凑刻子，谁的都行。杠：四张相同。"],
          ["Calling costs little here. You only lose Concealed Hand (1 faan). Half Flush, Full Flush and All Peng score the same open or closed.", "这里鸣牌损失很小，只少了门前清的1番。混一色、清一色、对对和，鸣不鸣牌番数都一样。"],
@@ -4203,12 +4369,15 @@ const LEARN_MCR = {
          ["A complete hand is not enough. It must also be worth at least 8 points from scoring patterns.", "光凑齐还不够。牌里的番种加起来至少要有8番才能和。"],
          ["A few special hands skip the four sets: Seven Pairs, Thirteen Orphans, and the knitted hands in the pattern list.", "有几种特殊牌型不用四组：七对、十三幺，还有番种表里的全不靠一类。"]],
       ex:[{ tiles:"123m 456p 789s 234m 55p", cap:["four runs and a pair: Mixed Straight 8 + All Chows 2 + Concealed Hand 2 = 12", "四组顺子加一对：花龙8 + 平和2 + 门前清2 = 12番"], chk:{ win:"4m", total:12 } }] },
-    { t:["What is different from riichi", "和立直麻将的区别"],
-      p:[["No lizhi. You never declare anything or lock your hand. When you can win, the hu or zimo button appears.", "没有立直。不用宣告，手牌也不会锁定。能和的时候会出现和或自摸的按钮。"],
-         ["No zhenting. You can hu on any discard that completes your hand, even a tile you threw away earlier.", "没有振听。只要别人打出的牌能让你和，就可以和，哪怕这张牌你自己打过。"],
-         ["No baopai. In their place are eight bonus tiles, worth 1 point each.", "没有宝牌。取而代之的是八张花牌，每张1番。"],
-         ["One scoring pattern is not enough: the hand needs 8 points. There are 81 patterns, worth 1 to 88 points, and every one in the hand adds up.", "有一个番种还不够：要够8番。一共81个番种，从1番到88番，牌里有的都加在一起。"],
-         ["Scores start at 0 and are small numbers. The zhuang wins and pays the same as everyone else.", "每人从0分开始，分数都不大。庄家和牌、付分都和其他人一样。"]] },
+    { t:["The tiles and your turn", "牌和出牌"],
+      p:[["Three suits run 1 to 9: wan, tong and tiao. The number is in the corner. Then four winds and three dragons, which only go in threes or pairs.", "三门数牌各从1到9：万、筒、条，数字在角上。还有四种风牌和三种三元牌，只能凑三张一样或一对。"],
+         ["You hold 13 tiles. On your turn you draw one, then throw one: tap a tile to lift it, tap again to throw it. Play goes 東 → 南 → 西 → 北.", "手里13张。轮到你时先摸一张，再打一张：点一下拿起，再点一下打出。顺序是東→南→西→北。"]],
+      ex:[{ tiles:"1239m 1239p 1239s", cap:["wan · tong · tiao", "万 · 筒 · 条"] }, { tiles:"1234z 567z", cap:["東 南 西 北 · white, green, red", "東 南 西 北 · 白 发 中"] }] },
+    { t:["What a win needs here", "这里和牌要什么"],
+      p:[["A complete hand worth at least 8 points from scoring patterns. There are 81 patterns, worth 1 to 88 points, and every one in the hand adds up.", "牌凑齐，而且番种加起来至少8番。一共81个番种，从1番到88番，牌里有的都加在一起。"],
+         ["You never declare anything first. When you can win, the hu or zimo button appears.", "不用先宣告什么。能和的时候会出现和或自摸的按钮。"],
+         ["You can hu on any thrown tile that completes your hand, even one you threw earlier.", "别人打出的牌能让你和就可以和，哪怕这张你自己打过。"],
+         ["Bonus tiles add a point each once the hand has its 8. Scores start at 0 and stay small; the zhuang wins and pays the same as everyone else.", "牌够8番之后，每张花牌再加1番。每人从0分开始，分数都不大；庄家和牌、付分都和其他人一样。"]] },
     { t:["Bonus tiles", "花牌"],
       p:[["Eight extra tiles make 144. Four icons: pizza slice, bagel, hot dog cart, yellow cab. Four seasons: Statue of Liberty, Empire State Building, Chrysler Building, Brooklyn Bridge.", "多了八张，一共144张。四张图标：披萨、贝果、热狗车、黄色出租车。四张季节：自由女神像、帝国大厦、克莱斯勒大厦、布鲁克林大桥。"],
          ["They never stay in your hand. When you draw one it is set aside and you draw a replacement from the far end of the wall.", "花牌不留在手里。摸到就亮在一边，再从牌墙的另一头补一张。"],
@@ -4986,11 +5155,11 @@ function coachLine(q){
   const n = st.ponds[st.seat].length;
   return t(n === 0 ? "coFirst" : n === 1 ? "coSecond" : "coMore");
 }
-async function startGuided(){
-  const run = ++G.run, cn = t("cpuNames").split(","), game = GAMES.includes(S.game) ? S.game : "riichi", L = LESSON[game] || null;
+async function startGuided(pick){
+  const run = ++G.run, cn = t("cpuNames").split(","), game = GAMES.includes(pick) ? pick : "riichi", L = LESSON[game] || null;
   const M = newMatch([{ name:S.name || t("you"), type:"human" }, ...cn.map(n => ({ name:n, type:"cpu", diff:"dummy" }))], { length:"east", firstDealer:0, rule:game });
   M.id = Date.now(); M.stats = newStats(); recReset(M.id);
-  Object.assign(G, { M, me:0, asking:null, sel:null, lizhiMode:false, lastDiscard:null, online:false, guest:false, spectator:false, endSum:null, setupStep:null, setupMsg:"", log:[], guided:true, session:null });
+  Object.assign(G, { M, me:0, asking:null, sel:null, lizhiMode:false, lastDiscard:null, online:false, guest:false, spectator:false, endSum:null, setupStep:null, setupMsg:"", log:[], guided:true, session:null, afterGuided:null });
   $("setup").classList.add("hidden"); $("game").classList.remove("hidden"); syncMusic();
   const io = {
     ev(name, d){ if (run !== G.run) return;
@@ -5005,7 +5174,6 @@ async function startGuided(){
     humanSeat(s){ return s === 0; },
     ask(seat, kind, data){
       if (run !== G.run) return new Promise(() => {});
-      if (kind === "call" && !data.options.ron && !L) return Promise.resolve(null);      // the riichi lesson is a closed hand: calls are passed for you
       return new Promise(resolve => {
         G.asking = { seat, kind, data, resolve }; G.sel = null; G.lizhiMode = false; G.hint = null; G.swapSel = [];
         const o = data.options;
@@ -5016,6 +5184,8 @@ async function startGuided(){
         const r = kind === "turn" ? AI.suggestTurn(data.st, o) : AI.suggestCall(data.st, o, data.tile, data.from);
         // the lesson's own call: the tile the hand was dealt to take
         if (kind === "call" && L && !o.ron && kindOf(data.tile) === L.call && (o.pon || o.chi.length)){ r.action = o.pon ? { type:"pon" } : { type:"chi", pair:o.chi[0] }; r.why = null; G.asking.lesson = true; }
+        // the riichi hand stays closed for lizhi: at a call the marked button is pass, and the coach says why
+        if (kind === "call" && !L && !o.ron){ r.action = null; r.why = null; }
         G.hint = { action:r.action, text:whyText(r.why, r.action), goal:null, coach:true };
         if (kind === "turn" && r.action && r.action.type === "discard" && !(o.riichi.length && r.action.riichi)) G.sel = null;
         renderAll();
@@ -5027,9 +5197,238 @@ async function startGuided(){
   sndEnd(sum);
   await showHandEnd(sum);
   if (run !== G.run) return;
+  const next = G.afterGuided;
   G.run++; G.M = null; G.guided = false; MUSIC.stop();
-  G.setupMsg = ""; renderSetup(); openLearn("how"); LEARN.step = game === "riichi" ? 4 : 0; renderLearn();
+  G.setupMsg = ""; renderSetup();
+  if (next === "play") startVariant(game);
 }
+
+/* ================= LEARN MAHJONG: a short lesson before the coached hand =================
+   eight steps, one idea each, on the baize with the game's own tiles, each with something to tap. one lesson for all
+   five games: the first step picks which game the coached hand at the end deals (riichi for a newcomer), and the steps
+   that differ say so for that game. "skip, I know mahjong" goes straight to the coached hand. the step and the pick
+   are kept for this visit only (sessionStorage), never in the set-up: leaving mid-lesson and coming back opens the
+   same step; finishing or skipping goes back to step 1 next time but keeps the pick. */
+const LKEY = "mahjong-lesson-v1", LSTEPS = 8;
+const LS = { step:0, sub:0, game:"riichi", inGame:false, sel:[], lift:null, thrown:false };
+function lessonSaved(){ try { const o = JSON.parse(sessionStorage.getItem(LKEY) || "null"); return o && typeof o === "object" ? o : {}; } catch(e){ return {}; } }
+function lessonKeep(step){ try { sessionStorage.setItem(LKEY, JSON.stringify({ step:step == null ? LS.step : step, game:LS.game })); } catch(e){} }
+const lessonOpen = () => !$("lessonOv").classList.contains("hidden");
+function openLesson(){
+  closeLearn();
+  // opened from how to play during a game: the lesson teaches that game and ends back at the table
+  LS.inGame = !!(G.M && G.M.R && !G.guided && !G.spectator && !$("game").classList.contains("hidden") && !G.M.over);
+  const sv = lessonSaved();
+  LS.game = LS.inGame ? ruleOf(G.M).id : GAMES.includes(sv.game) ? sv.game : "riichi";
+  LS.step = sv.step >= 0 && sv.step < LSTEPS ? sv.step : 0; LS.sub = 0; lsReset(); lessonKeep();
+  $("lessonOv").classList.remove("hidden"); renderLesson();
+}
+function closeLesson(){ $("lessonOv").classList.add("hidden"); }
+function lsReset(){ LS.sel = []; LS.lift = null; LS.thrown = false; }
+function lessonGo(n){ LS.step = Math.max(0, Math.min(LSTEPS - 1, n)); LS.sub = 0; lsReset(); lessonKeep(); renderLesson(); }
+function lessonToHand(){ lessonKeep(0); closeLesson(); if (!LS.inGame) startGuided(LS.game); }
+function lsSay(txt, cls){ const f = $("lsFb"); f.className = "lsfb" + (cls ? " " + cls : ""); f.textContent = txt; }
+/* the game's own word for a step where it differs: ls5_sichuan before ls5 */
+const lt = (key, vars) => t(STR[key + "_" + LS.game] ? key + "_" + LS.game : key, vars);
+const lsNames = () => t("cpuNames").split(",");          // seats 1 南 (right), 2 西 (across), 3 北 (left), as in the coached hand
+function lsDiv(cls, html){ const d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; return d; }
+/* a row of tiles on the baize, groups apart: "123m 45p" */
+function lsRow(str, cls, brk){
+  const row = lsDiv("lsrow" + (cls ? " " + cls : ""));
+  str.split(" ").forEach((grp, i) => { if (i) row.appendChild(lsDiv(i === brk ? "brk" : "gap")); for (const k of parseKinds(grp)) row.appendChild(lsImg(k)); });
+  return row;
+}
+/* a tile that is only shown: a picture with its name */
+function lsImg(k, cls){ const e = tileEl(k, cls); e.setAttribute("role", "img"); return e; }
+/* a tile to tap: a button named for the tile (hidden text: the corner digit is not in a Chinese name); the face inside is the game's own */
+function lsTile(k, onTap, cls){
+  const b = document.createElement("button"); b.type = "button"; b.className = "lstile" + (cls ? " " + cls : "");
+  const tl = tileEl(k); tl.removeAttribute("aria-label"); tl.setAttribute("aria-hidden", "true"); b.appendChild(tl);
+  const nm = document.createElement("span"); nm.className = "sr"; nm.textContent = tileName(k); b.appendChild(nm); b.addEventListener("click", () => onTap(k, b)); return b;
+}
+function lsButton(label, cls, fn){ const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; }
+function lsOpts(){ return lsDiv("lsopts"); }
+/* a choice of buttons: the right one is outlined in gold, a wrong one is explained and you can try again */
+function lsChoice(row, items){ for (const [label, cls, ok, msg] of items) row.appendChild(lsButton(label, cls, (e) => { if (ok) e.currentTarget.classList.add("hl"); lsSay(msg, ok ? "ok" : ""); })); return row; }
+/* a seat at the lesson table with the tile it threw */
+function lsSeat(s, k, onTap, tag){
+  const nm = s === 0 ? t("lsYou") : lsNames()[s - 1], w = lsDiv("lsseat lss" + s);
+  w.innerHTML = '<span class="who">' + esc(nm) + (s === 3 ? '<span class="ro">' + esc(t("lsLeft")) + "</span>" : "") + "</span>";
+  if (k != null){ const tl = onTap ? lsTile(k, onTap) : lsImg(k); w.appendChild(tl); if (tag) w.insertAdjacentHTML("beforeend", '<span class="ltag">' + esc(tag) + "</span>"); }
+  return w;
+}
+const K1 = (s) => parseKinds(s)[0];
+const LSTEP = [
+  // 1. the goal: four sets and a pair; tap the three that make a set
+  () => {
+    const sc = LS.game === "sichuan", f = lsDiv("lsfeltin");
+    f.appendChild(lsDiv("lbl", esc(t("ls1ex")))); f.appendChild(lsRow(sc ? "123m 456p 789s 222m 55p" : "123m 456p 789s 111z 55p", "small"));
+    const good = [K1("3m"), K1("4m"), K1("5m")], row = lsOpts();
+    for (const k of [K1("3m"), K1("7p"), K1("4m"), sc ? K1("9s") : K1("1z"), K1("5m")]){
+      row.appendChild(lsTile(k, (kk, b) => {
+        if (!good.includes(kk)){ lsSay(kk >= 27 ? t("ls1noHonor") : t("ls1noSuit", { t:tileName(kk) }), ""); return; }
+        const i = LS.sel.indexOf(kk); if (i >= 0) LS.sel.splice(i, 1); else LS.sel.push(kk);
+        b.classList.toggle("on", i < 0); b.setAttribute("aria-pressed", i < 0 ? "true" : "false");
+        if (LS.sel.length === 3){ row.querySelectorAll(".lstile.on").forEach(x => x.classList.add("hl")); lsSay(t("ls1ok"), "ok"); }
+        else lsSay(LS.sel.length ? t("ls1more", { n:LS.sel.length }) : "", "");
+      }));
+    }
+    row.querySelectorAll(".lstile").forEach(b => b.setAttribute("aria-pressed", "false"));
+    return { h:"ls1h", p:t("ls1"), q:"ls1q", felt:f, opts:row, pick:true };
+  },
+  // 2. reading the tiles: three suits 1 to 9, then winds and dragons; tap the 5 tong
+  () => {
+    const f = lsDiv("lsfeltin lsgridt"), five = K1("5p");
+    const tap = (k, b) => { if (k === five){ b.classList.add("hl"); lsSay(t("ls2ok"), "ok"); } else lsSay(t("ls2no", { t:tileName(k) }), ""); };
+    const line = (label, str) => { f.appendChild(lsDiv("lbl lside", esc(label))); const r = lsDiv("lsrow"); for (const k of parseKinds(str)) r.appendChild(lsTile(k, tap)); f.appendChild(r); };
+    line(t("scSuit0"), "123456789m"); line(t("scSuit1"), "123456789p"); line(t("scSuit2"), "123456789s");
+    if (LS.game !== "sichuan") line(t("ls2hon"), "1234z 567z");
+    return { h:"ls2h", p:lt("ls2"), q:"ls2q", felt:f };
+  },
+  // 3. your turn: draw one, throw one (Sichuan first passes three and picks a void suit)
+  () => {
+    const sc = LS.game === "sichuan";
+    if (sc && LS.sub === 0){
+      const f = lsDiv("lsfeltin"); f.appendChild(lsRow("12569m 245789p 13s", "lshand", 1));
+      const row = lsOpts(), n3 = [5, 6, 2];
+      [0, 1, 2].forEach(s => row.appendChild(lsButton(t("scSuit" + s) + " (" + n3[s] + ")", "ghost", () => {
+        if (s !== 2){ lsSay(t("ls3sno", { n:n3[s] }), ""); return; }
+        LS.sub = 1; lsReset(); renderLesson(true); lsSay(t("ls3sok"), "ok"); })));
+      return { h:"ls3sh", p:t("ls3s"), q:"ls3sq", felt:f, opts:row };
+    }
+    const hand = sc ? "234m 567m 3466p 678p" : "234m 567m 3466p 678s", drawn = sc ? K1("9s") : K1("4z"), d = tileName(drawn);
+    const f = lsDiv("lsfeltin"), pond = lsDiv("lspond"); pond.innerHTML = '<span class="lbl">' + esc(t("lsPond")) + "</span>";
+    if (LS.thrown) pond.appendChild(lsImg(drawn, "last"));
+    f.appendChild(pond);
+    const row = lsDiv("lsrow lshand");
+    const tap = (k, b, isDrawn) => {
+      if (LS.thrown) return;
+      if (LS.lift === b){ if (isDrawn){ LS.thrown = true; LS.lift = null; renderLesson(true); lsSay(t("ls3ok"), "ok"); } else lsSay(t("ls3keep", { d }), ""); return; }
+      row.querySelectorAll(".lstile.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); LS.lift = b;
+      lsSay(isDrawn ? t("ls3up") : t("ls3lift", { t:tileName(k), d }), "");
+    };
+    parseKinds(hand).forEach((k, i) => { if (i === 7) row.appendChild(lsDiv("brk")); row.appendChild(lsTile(k, (kk, b) => tap(kk, b, false))); });
+    if (!LS.thrown){ row.appendChild(lsDiv("gap")); row.appendChild(lsTile(drawn, (kk, b) => tap(kk, b, true), "drawn")); }
+    f.appendChild(row);
+    return { h:"ls3h", p:t("ls3"), q:t("ls3q", { t:d }), felt:f, rawQ:true };
+  },
+  // 4. what to throw: keep pairs and two in a row; throw what fits with nothing
+  () => {
+    const f = lsDiv("lsfeltin"); f.appendChild(lsRow("234m 45m 77p 678s 9p", "mid"));
+    const row = lsOpts();
+    row.appendChild(lsTile(K1("5m"), () => lsSay(t("ls4no"), "")));
+    row.appendChild(lsTile(K1("9p"), (k, b) => { b.classList.add("hl"); lsSay(t("ls4ok"), "ok"); }));
+    return { h:"ls4h", p:t("ls4"), q:"ls4q", felt:f, opts:row };
+  },
+  // 5. taking a discard: which thrown tile could you peng?
+  () => {
+    const sc = LS.game === "sichuan", tb = lsDiv("lsfeltin lstable");
+    const tap = (k, b) => { if (k === K1("7p")){ b.classList.add("hl"); lsSay(t("ls5ok"), "ok"); } else lsSay(k === K1("5m") ? t(sc ? "ls5noChi_sichuan" : "ls5noChi") : t("ls5no9"), ""); };
+    tb.appendChild(lsSeat(2, K1("7p"), tap)); tb.appendChild(lsSeat(3, K1("5m"), tap)); tb.appendChild(lsSeat(1, K1("9s"), tap));
+    const me = lsSeat(0, null); me.appendChild(lsRow("34m 77p 678s 25s", "mid")); tb.appendChild(me);
+    return { h:"ls5h", p:lt("ls5"), q:"ls5q", felt:tb };
+  },
+  // 6. one away: the line under the hand names the tiles you're waiting for
+  () => {
+    const f = lsDiv("lsfeltin"); f.appendChild(lsRow("234m 567m 345p 66s 78s", "lshand", 2));
+    f.appendChild(lsDiv("lsline", esc(t("stTing", { t:[K1("6s"), K1("9s")].map(tileName).join(", ") }))));
+    const row = lsOpts();
+    for (const k of [K1("5s"), K1("9s"), K1("2m")]) row.appendChild(lsTile(k, (kk, b) => { if (kk === K1("9s")){ b.classList.add("hl"); lsSay(t("ls6ok"), "ok"); } else lsSay(t("ls6no", { t:tileName(kk) }), ""); }));
+    return { h:"ls6h", p:t("ls6"), q:"ls6q", felt:f, opts:row };
+  },
+  // 7. winning: hu on a thrown tile, zimo on your own draw
+  () => {
+    const n = lsNames()[0], tb = lsDiv("lsfeltin lstable two");
+    tb.appendChild(lsSeat(1, K1("9s"), null, t("lsThrew")));
+    const me = lsSeat(0, null); me.appendChild(lsRow("234m 567m 345p 66s 78s", "lshand", 2)); tb.appendChild(me);
+    const row = lsChoice(lsOpts(), [[t("aZimo"), "hot", false, t("ls7noZimo", { n })], [t("aHu"), "hot", true, t("ls7ok", { n })], [t("aPass"), "ghost", false, t("ls7noPass")]]);
+    return { h:"ls7h", p:t("ls7"), q:t("ls7q", { n }), felt:tb, opts:row, rawQ:true };
+  },
+  // 8. what else a win needs, per game; then the coached hand
+  () => {
+    const g = LS.game, f = lsDiv("lsfeltin"), row = lsOpts();
+    if (g === "riichi"){
+      f.appendChild(lsRow("234m 567m 345p 66s 78s", "lshand", 2)); f.appendChild(lsDiv("lsnote", esc(t("ls8note_riichi"))));
+      lsChoice(row, [[t("aLizhi"), "good", true, t("ls8ok_riichi")], [t("ls8just"), "ghost", false, t("ls8no_riichi")]]);
+    } else {
+      const ex = { hk:"123m 456p 789s 22s 777p", mcr:"123m 456p 789s 234m 55p", sichuan:"234m 567m 345p 88p 678s", race:"123m 456p 789s 111z 55p" }[g];
+      f.appendChild(lsRow(ex, "lshand", 2)); f.appendChild(lsDiv("lbl", esc(t("ls8cap_" + g))));
+      const yes = g === "mcr" || g === "race";
+      lsChoice(row, [[t("ls8yes"), "ghost", yes, t(yes ? "ls8ok_" + g : "ls8no_" + g)], [t("ls8no"), "ghost", !yes, t(yes ? "ls8no_" + g : "ls8ok_" + g)]]);
+    }
+    return { h:"ls8h", p:t("ls8_" + g), q:"ls8q_" + g, felt:f, opts:row };
+  }
+];
+function renderLesson(keepFb){
+  if (!$("lessonOv")) return;
+  const n = LS.step, d = LSTEP[n]();
+  $("lsStep").textContent = t("lsTitle") + " · " + t("lsStepN", { n:n + 1, m:LSTEPS });
+  $("lsClose").textContent = t("lnClose");
+  $("lsTitle").textContent = t(d.h); $("lsText").textContent = d.p; $("lsQ").textContent = d.rawQ ? d.q : t(d.q);
+  // the pick: which game the coached hand deals (the lesson's own steps follow it)
+  const pk = $("lsPick"); pk.innerHTML = ""; pk.classList.toggle("hidden", !d.pick || LS.inGame);
+  if (d.pick && !LS.inGame){
+    pk.appendChild(lsDiv("lbl", esc(t("lsPick"))));
+    const seg = lsDiv("lschips"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", t("lsPick"));
+    for (const g of GAMES){ const b = document.createElement("button"); b.type = "button"; b.className = "lschip" + (g === LS.game ? " on" : ""); b.textContent = t("g_" + g); b.addEventListener("click", () => { LS.game = g; lsReset(); lessonKeep(); renderLesson(); const x = $("lsPick").querySelector(".on"); if (x) x.focus({ preventScroll:true }); }); b.setAttribute("aria-pressed", g === LS.game ? "true" : "false"); seg.appendChild(b); }
+    pk.appendChild(seg);
+  }
+  const felt = $("lsFelt"); felt.innerHTML = ""; felt.appendChild(d.felt);
+  const opts = $("lsOpts"); if (d.opts){ d.opts.id = "lsOpts"; opts.replaceWith(d.opts); } else { opts.innerHTML = ""; opts.className = "lsopts hidden"; }
+  if (!keepFb) lsSay("", "");
+  $("lsBack").textContent = t("lsBack");
+  const last = n === LSTEPS - 1;
+  $("lsSkip").textContent = t("lsSkip"); $("lsSkip").classList.toggle("hidden", LS.inGame || last);
+  $("lsNext").textContent = last ? t(LS.inGame ? "lsToGame" : "lsPlay") : t("lsNext");
+  if (!keepFb){ $("lsTitle").focus({ preventScroll:true }); $("lessonOv").scrollTop = 0; $("lsBox").scrollTop = 0; }
+}
+function wireLesson(){
+  $("lsClose").addEventListener("click", closeLesson);
+  $("lsBack").addEventListener("click", () => { if (LS.step === 0) closeLesson(); else lessonGo(LS.step - 1); });
+  $("lsNext").addEventListener("click", () => { if (LS.step === LSTEPS - 1) lessonToHand(); else lessonGo(LS.step + 1); });
+  $("lsSkip").addEventListener("click", lessonToHand);
+  $("lessonOv").addEventListener("click", (e) => { if (e.target === $("lessonOv")) closeLesson(); });
+}
+/* after the coached hand: a game of the same kind, from the same place quick start starts one (a save of that game is resumed) */
+function startVariant(game){
+  if (!GAMES.includes(game)) game = S.game;
+  if (NET.role){ leaveOnline(); G.setupStep = null; }
+  G.inviteOff = true; G.view = "setup"; setupSnapDrop(true);
+  S.game = game; saveSettings();
+  const sv = loadMatch(game); startMatch(sv || null);
+}
+/* "what just happened?" on the coached hand's score screen: this hand's lines in plain words, then the rules */
+const CO_CHOICE = { riichi:/^riichi$/, hk:/^hk_(white|green|red)$/, mcr:/triple_chow/ };
+function coachWhy(sum){
+  const box = lsDiv("review cowhy"), M = G.M, rule = ruleOf(M).id;
+  const w = (sum.wins || []).find(x => x.seat === G.me) || ((sum.events || []).find(e => e.kind === "win" && e.seat === G.me));
+  box.appendChild(lsDiv("lbl2", esc(t("coWhyHead"))));
+  if (!w || !w.res){ box.appendChild(lsDiv("rvline", esc(t("coWhyNone")))); }
+  else {
+    const what = {}; for (const g of glGroups(rule)) for (const it of g.items) if (it.d) what[it.k] = Lx(it.d);
+    for (const [k] of w.res.yaku){
+      const key = GL_ALIAS[k] || k, mine = CO_CHOICE[rule] && CO_CHOICE[rule].test(k);
+      const ln = lsDiv("rvline" + (mine ? " good" : "")); ln.innerHTML = "<b>" + esc(t("y_" + k)) + "</b>" + (mine ? " · " + esc(t("coWhyChoice")) : "") + (what[key] ? ": " + esc(what[key]) : "");
+      box.appendChild(ln);
+    }
+    if (w.res.dora){ const ln = lsDiv("rvline"); ln.innerHTML = "<b>" + esc(t("baopai")) + "</b>: " + esc(t("coWhyDora")); box.appendChild(ln); }
+  }
+  const go = lsButton(t("coRules"), "ghost small", () => openLearn("how")); go.id = "coRules"; box.appendChild(go);
+  return box;
+}
+function coachEndLine(sum){
+  const me = (sum.wins || []).find(x => x.seat === G.me);
+  if (sum.type === "draw") return t("coEndDraw");
+  if (sum.type === "sichuan") return sum.wins.some(x => x.seat === G.me) ? t("coEndSichuan") : t("coEndLost");
+  if (!me) return t("coEndLost");
+  const rule = ruleOf(G.M).id;
+  if (rule === "race") return t("coEndRace", { n:nameOf(sum.from != null ? sum.from : G.me) });
+  const pick = CO_CHOICE[rule] && me.res.yaku.find(y => CO_CHOICE[rule].test(y[0]));
+  let s = pick ? t("coEndChoice", { c:t("y_" + pick[0]) }) : t("coEndWin");
+  if (rule === "riichi" && me.res.han >= 4) s += " " + t("coEndBig");
+  return s;
+}
+function coachPlayLabel(game){ const sv = loadMatch(game); return sv ? t("resumeV", { g:t("g_" + game), r:roundLabel(sv.handNo, game) }) : t("coPlay", { g:t("g_" + game) }); }
 
 /* ================= TABLE (solo) =================
    phase 2: setup, the table, your hand, call buttons, the score screen. */
@@ -5563,6 +5962,9 @@ function renderDock(){
   const hand = $("hand"); hand.innerHTML = "";
   const o = q && q.kind === "turn" ? q.data.options : null;
   const drawn = R.turn === me ? R.drawn : null;
+  // the coached lizhi: until lizhi is on, the lizhi button is what is marked and a throw is held back
+  const lzWait = !!(G.guided && o && G.hint && G.hint.action && G.hint.action.riichi && o.riichi.length && !G.lizhiMode);
+  const hintTile = G.hint && G.hint.action && !lzWait ? G.hint.action.id : null;
   const ids = R.hands[me].filter(id => id !== drawn).sort((a, b) => a - b); if (drawn != null && R.hands[me].includes(drawn)) ids.push(drawn);
   // on a tall phone a full hand goes on two rows, so the tiles can be big enough to read and tap
   const two = ids.length > 8 && window.matchMedia("(max-width:560px) and (min-height:780px)").matches, brk = Math.ceil((ids.length - (drawn != null && ids.length % 3 === 2 ? 1 : 0)) / 2);
@@ -5571,15 +5973,16 @@ function renderDock(){
     if (two && hand.children.length === brk){ const s = document.createElement("span"); s.className = "brk"; hand.appendChild(s); }
     const k = kindOf(id);
     const can = !!o && o.discards.includes(id) && (!G.lizhiMode || o.riichi.includes(k));
-    const el = tileEl(k, (id === drawn ? "drawn " : "") + (G.sel === id ? "sel " : "") + (G.hint && G.hint.action && G.hint.action.id === id ? "hint " : "") + (o && !can ? "off" : ""), id);
+    const el = tileEl(k, (id === drawn ? "drawn " : "") + (G.sel === id ? "sel " : "") + (hintTile === id ? "hint " : "") + (o && !can ? "off" : ""), id);
     el.dataset.id = id;
     if (sw){ el.classList.remove("off"); if (G.swapSel.includes(id)) el.classList.add("sel"); el.addEventListener("click", () => { const i = G.swapSel.indexOf(id); if (i >= 0) G.swapSel.splice(i, 1); else if (G.swapSel.length < 3) G.swapSel.push(id); renderDock(); }); }
+    else if (can && lzWait) el.addEventListener("click", () => { const st = $("status"), why = t("coLizhiFirst"); if (st) st.innerHTML = '<span class="coach">' + esc(why) + "</span>"; announce(why); snd("blocked"); });
     else if (can) el.addEventListener("click", () => { if (G.sel === id) answer({ type:"discard", id, riichi:G.lizhiMode }); else { G.sel = id; renderDock(); } });
     else if (o) el.addEventListener("click", () => { const st = $("status"), why = t(G.lizhiMode ? "offLizhi" : (R.riichi || [])[me] ? "offAfterLizhi" : "offWhy"); if (st) st.innerHTML = '<span class="warn">' + esc(why) + "</span>"; announce(why); snd("blocked"); });
     // each tile is a button to a keyboard or a screen reader: its name, then what state it is in
     const picked = sw ? G.swapSel.includes(id) : G.sel === id;
     el.setAttribute("role", "button"); el.tabIndex = -1;
-    el.setAttribute("aria-label", tileName(k) + (id === drawn ? ", " + t("kbDrawn") : "") + (G.hint && G.hint.action && G.hint.action.id === id ? ", " + t("kbHint") : "") + (picked ? ", " + t("kbSel") : "") + (o && !can && !sw ? ", " + t("kbOff") : ""));
+    el.setAttribute("aria-label", tileName(k) + (id === drawn ? ", " + t("kbDrawn") : "") + (hintTile === id ? ", " + t("kbHint") : "") + (picked ? ", " + t("kbSel") : "") + (o && !can && !sw ? ", " + t("kbOff") : ""));
     if (q && (q.kind === "turn" || sw)) el.setAttribute("aria-pressed", picked ? "true" : "false");
     hand.appendChild(el);
   }
@@ -5640,7 +6043,7 @@ function renderDock(){
   const btn = (label, cls, fn, tiles) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; for (const k of tiles || []) b.appendChild(tileEl(k)); b.addEventListener("click", fn); ac.appendChild(b); return b; };
   if (q && q.kind === "turn"){
     if (o.tsumo) btn(t("aZimo"), "hot" + hot("tsumo"), () => answer({ type:"tsumo" })).id = "actZimo";
-    if (o.riichi.length) btn(t(G.lizhiMode ? "aLizhiOff" : "aLizhi"), G.lizhiMode ? "ghost" : "good", () => { G.lizhiMode = !G.lizhiMode; G.sel = null; renderDock(); }).id = "actLizhi";
+    if (o.riichi.length) btn(t(G.lizhiMode ? "aLizhiOff" : "aLizhi"), (G.lizhiMode ? "ghost" : "good") + (lzWait ? " hinted" : ""), () => { G.lizhiMode = !G.lizhiMode; G.sel = null; renderDock(); }).id = "actLizhi";
     for (const k of o.ankan) btn(t("aGang"), hot("ankan"), () => answer({ type:"ankan", kind:k }), [k]);
     for (const k of o.kakan) btn(t("aGang"), hot("kakan"), () => answer({ type:"kakan", kind:k }), [k]);
     if (o.kyuushu) btn(t("aJiuzhong"), "ghost" + hot("kyuushu"), () => answer({ type:"kyuushu" }));
@@ -5680,6 +6083,7 @@ function onKey(e){
   const key = e.key;
   if (key === "Escape"){
     if (!$("settingsOv").classList.contains("hidden")){ closeSettings(); return; }
+    if (lessonOpen()){ closeLesson(); return; }
     if (!$("learnOv").classList.contains("hidden")){ closeLearn(); return; }
     const q = G.asking; if (!q || $("game").classList.contains("hidden")) return;
     if (G.sel != null || G.lizhiMode || (G.hint && !G.hint.coach) || (q.kind === "swap" && G.swapSel.length)){
@@ -5776,14 +6180,21 @@ async function showHandEnd(sum){
     for (let s = 0; s < 4; s++) tb.innerHTML += "<tr><td>" + esc(nameOf(s)) + '</td><td class="n ' + (sum.delta[s] > 0 ? "up" : sum.delta[s] < 0 ? "down" : "") + '">' + (sum.delta[s] ? signed(sum.delta[s]) : "") + '</td><td class="n">' + sum.scores[s] + "</td></tr>";
     box.appendChild(tb);
     if (S.talk && sum.talk && sum.talk.length){ const q = document.createElement("div"); q.className = "quotes"; for (const e of sum.talk) q.innerHTML += "<div><b>" + esc(nameOf(e.seat)) + "</b> “" + esc(talkText(e)) + "”</div>"; box.appendChild(q); }
-    if (G.guided) h("p", t(sum.type === "draw" ? "coEndDraw" : sum.wins.some(w => w.seat === G.me) ? "coEndWin" : "coEndLost"), "coach");
+    if (G.guided) h("p", coachEndLine(sum), "coach");
     else if (!sum.over) h("div", t(sum.renchan ? "zhuangStays" : "zhuangMoves"), "tiny");
     const row = document.createElement("div"); row.className = "row end";
-    const nb = document.createElement("button"); nb.className = "btn"; nb.id = "endNext"; nb.textContent = G.guided ? t("coDone") : sum.over ? t("finalTitle") : t("next");
+    const nb = document.createElement("button"); nb.className = "btn"; nb.id = "endNext"; nb.textContent = G.guided ? coachPlayLabel(ruleOf(M).id) : sum.over ? t("finalTitle") : t("next");
+    if (G.guided){
+      const wb = document.createElement("button"); wb.className = "btn ghost"; wb.id = "endWhy"; wb.textContent = t("coDone");
+      wb.addEventListener("click", () => { const old = box.querySelector(".cowhy"); if (old){ old.remove(); return; } const el = coachWhy(sum); el.style.animation = "none"; box.insertBefore(el, row); el.scrollIntoView({ block:"nearest" }); });
+      const mb = document.createElement("button"); mb.className = "btn ghost"; mb.id = "endMenu"; mb.textContent = t("coMenu");
+      mb.addEventListener("click", () => { G.afterGuided = "menu"; $("endOv").classList.add("hidden"); resolve(); });
+      row.append(wb, mb);
+    }
     if (!G.spectator && !G.guided && ruleOf(M).riichi){ const rb = document.createElement("button"); rb.className = "btn ghost"; rb.id = "endReview"; rb.textContent = t("rvBtn");
       rb.addEventListener("click", () => { const old = box.querySelector(".review"); if (old){ old.remove(); return; } const el = reviewHandEl(sumKey(sum)); box.insertBefore(el, row); el.scrollIntoView({ block:"nearest" }); }); row.appendChild(rb); }
     if (G.guest) nb.textContent = t("onOk");
-    nb.addEventListener("click", () => { $("endOv").classList.add("hidden"); resolve(); });
+    nb.addEventListener("click", () => { if (G.guided) G.afterGuided = "play"; $("endOv").classList.add("hidden"); resolve(); });
     if (G.kb) setTimeout(() => { if (nb.isConnected) nb.focus(); }, 0);
     row.appendChild(nb); box.appendChild(row);
     if (G.guest && !sum.over) h("div", t("onHostNext"), "tiny");
@@ -5833,6 +6244,7 @@ function boot(){
   $("glossBtn2").addEventListener("click", () => openGloss(glRuleNow()));
   $("endBox").addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".glk[data-gk]"); if (b) openGloss(G.M ? ruleOf(G.M).id : null, b.dataset.gk); });   // a pattern on the score screen opens its glossary card
   $("learnOv").addEventListener("click", (e) => { if (e.target === $("learnOv")) closeLearn(); });
+  wireLesson();
   document.addEventListener("keydown", onKey);
   document.addEventListener("pointerdown", () => kbMode(false));
   renderSetup();
@@ -5879,7 +6291,7 @@ window.SHELL_CFG = {
   multi:() => { G.view = "multi"; renderSetup(); },
   settings:() => { G.view = "settings"; renderSetup(); },
   resetSetup:() => { setupSnapDrop(true); G.view = "setup"; G.setupMsg = ""; renderSetup(); },      // "menu" on the set-up screen: what was changed there and not started is put back
-  tutorial:() => startGuided(), howTo:() => openLearn(),
+  tutorial:() => openLesson(), howTo:() => openLearn(),
   skipTitle:() => !!roomFromUrl(),          // an invite link lands in the lobby; ?daily=1 opens the puzzle over the title
   dailyDone:() => (JSON.parse(localStorage.getItem(PZ_KEY) || "null") || {}).last === pzToday(),
   hero:() => [33, 18, 31].map((k) => { const e = tileEl(k); e.style.setProperty("--tw", "84px"); return e; }),
