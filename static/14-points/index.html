@@ -1132,7 +1132,7 @@
         body.sh.sh-p14{--pw:clamp(30px, 5vh, 44px);}         /* a pile top and the deck; sized by the felt where the browser can */
         @supports (height:1cqh){ body.sh.sh-p14 #gameScreen .table-grid .felt{--pw:clamp(28px, 9cqh, 46px);} }
         body.sh.sh-p14.sh-is-game #gameScreen .table-grid .felt{
-          display:grid;grid-template-columns:minmax(64px,1fr) minmax(0,2fr) minmax(64px,1fr);grid-template-rows:auto auto minmax(48px,1fr) auto;
+          display:grid;grid-template-columns:minmax(64px,1fr) minmax(0,2fr) minmax(64px,1fr);grid-template-rows:auto auto minmax(44px,1fr) auto;
           gap:3px 8px;padding:22px 10px 6px;align-content:stretch;justify-content:stretch;container:p14felt / size;
         }
         body.sh.sh-p14 #gameScreen .felt > .inplay,body.sh.sh-p14 #gameScreen .felt #pilesSec:not(.hidden),body.sh.sh-p14 #gameScreen .felt #pilesRow,body.sh.sh-p14.sh-is-game #gameScreen .felt .deckrow{display:contents;}
@@ -1184,6 +1184,11 @@
           body.sh.sh-p14 #gameScreen .felt .lastset .lbl{font-size:.56rem;}
           body.sh.sh-p14 #gameScreen .felt .lastset .cards{margin-top:.12rem;}
           body.sh.sh-p14 #gameScreen .felt .lastset .card.small{--w:22px;}
+        }
+        /* a very short felt (all of that plus a tip line in the dock): the frames already say which pile is in play and which is yours, so the tags step aside; the latest set keeps two lines */
+        @container p14felt (max-height:240px){
+          body.sh.sh-p14 #gameScreen .felt .piletag{display:none;}
+          body.sh.sh-p14 #gameScreen .felt .lastset .lbl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
         }
       }
       /* ================= end of UPRIGHT ================= */
