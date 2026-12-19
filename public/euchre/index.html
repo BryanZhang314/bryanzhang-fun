@@ -1011,7 +1011,7 @@ function cpuBid2(v, diff, rnd, mustCall){
   const val = bv + noise(d, rnd);
   if (!mustCall && val < THRESH[d] + 0.1) return { suit:null, alone:false, why:"wPass", val };
   const alone = bidAlone(v.hand, best, v.deck, d, rnd);
-  return { suit:best, alone, why:mustCall ? "wStuck" : alone ? "wAlone" : "wCall", val };
+  return { suit:best, alone, why:alone ? "wAlone2" : mustCall ? "wStuck" : "wCall", val };
 }
 function cpuJokerSuit(v){
   let best = "S", bv = -99;
@@ -1042,13 +1042,15 @@ function dearest(ids, t, led){ return ids.slice().sort((a, b) => power(C(b), t, 
 function throwAway(opts, v, pool){
   const t = v.trump, hand = v.hand;
   const nonT = opts.filter(id => !isTrump(C(id), t));
-  if (!nonT.length) return { id:cheapest(opts, t, t), why:"wCantWin" };
+  if (!nonT.length) return { id:cheapest(opts, t, t), why:"wCantWinT" };
   const boss = (id) => { const c = C(id); return !pool.some(x => { const o = C(x); return o.s === c.s && !isTrump(o, t) && o.r > c.r; }); };
   const cnt = (s) => hand.filter(x => !isTrump(C(x), t) && C(x).s === s).length;
-  const scored = nonT.map(id => ({ id, k:(boss(id) && C(id).r >= 13 ? 50 : 0) + cnt(C(id).s) * 3 + C(id).r * 0.5 }));
+  // a void only helps with a trump left to use on it, and a card or two after this one
+  const canRuff = hand.some(x => isTrump(C(x), t)) && hand.length >= 3;
+  const scored = nonT.map(id => ({ id, k:(boss(id) && (C(id).r >= 13 || !canRuff) ? 50 : 0) + (canRuff ? cnt(C(id).s) * 3 : 0) + C(id).r * 0.5 }));
   scored.sort((a, b) => a.k - b.k);
   const id = scored[0].id;
-  return { id, why:cnt(C(id).s) === 1 && nonT.length > 1 ? "wVoid" : "wCantWin" };
+  return { id, why:canRuff && cnt(C(id).s) === 1 && nonT.length > 1 ? "wVoid" : "wThrow" };
 }
 /* one card to play. returns { id, why } */
 function cpuPlay(v, diff, rnd){
@@ -1086,34 +1088,41 @@ function heuristic(v, opts, remember){
       const pickFrom = ok.length ? ok : sideBoss;
       return { id:dearest(pickFrom, t, C(pickFrom[0]).s), why:"wLeadAce" };
     }
-    if (makers && myTrumps.length && myTrumps.length === hand.length) return { id:topT[0], why:"wLeadBoss" };
+    if (makers && myTrumps.length && myTrumps.length === hand.length){
+      if (bossT) return { id:topT[0], why:"wLeadBoss" };
+      return { id:topT[topT.length - 1], why:oppsMayHaveTrump ? "wDrawTrump" : "wLeadLowT" };
+    }
     // otherwise low from a short side suit
     const side = opts.filter(id => !isTrump(C(id), t));
     if (side.length){
       const cnt = (x) => side.filter(y => C(y).s === C(x).s).length;
       const pick = side.slice().sort((a, b) => cnt(a) - cnt(b) || C(a).r - C(b).r)[0];
-      return { id:pick, why:"wLeadLow" };
+      return { id:pick, why:C(pick).r >= 12 ? "wLeadShort" : "wLeadLow" };
     }
-    return { id:cheapest(opts, t, t), why:"wLeadLow" };
+    return { id:cheapest(opts, t, t), why:"wLeadLowT" };
   }
   // following
   const led = effSuit(C(v.trick[0].id), t);
   const wi = trickWinner(v.trick, t), win = v.trick[wi], winCard = win.id;
   const pWin = win.seat === partner(s);
   const holds = (card) => !oppsAfter.some(x => couldBeat(x, card, led, v, pool, voids));
-  if (pWin && (!oppsAfter.length || holds(winCard))){
+  // the partner's card is the top card left in a side suit, and nobody still to play has shown out of that suit
+  const sideBoss = (card) => { const c = C(card); return !isTrump(c, t) && c.s === led && !pool.some(x => { const o = C(x); return !isTrump(o, t) && o.s === c.s && o.r > c.r; }) && !oppsAfter.some(x => voids && voids[x].has(led)); };
+  if (pWin && (!oppsAfter.length || holds(winCard) || sideBoss(winCard))){
     const r = throwOrLow(opts, v, pool, led);
-    return { id:r.id, why:"wPartnerHas" };
+    const over = power(C(r.id), t, led) > power(C(winCard), t, led);
+    return { id:r.id, why:over ? "wOver" : "wPartnerHas", p:winCard };
   }
   const beat = opts.filter(id => power(C(id), t, led) > power(C(winCard), t, led));
-  if (!beat.length){ const r = throwOrLow(opts, v, pool, led); return r; }
+  if (!beat.length){ const r = throwOrLow(opts, v, pool, led); return pWin ? { id:r.id, why:"wPartnerHas" } : r; }
   if (!oppsAfter.length) return { id:cheapest(beat, t, led), why:isTrump(C(cheapest(beat, t, led)), t) && led !== t ? "wTrumpIn" : "wCheapWin" };
   const safe = beat.filter(holds);
-  if (safe.length){ const id = cheapest(safe, t, led); return { id, why:isTrump(C(id), t) && led !== t ? "wTrumpIn" : "wSafeWin" }; }
+  // taking the trick from the partner: only because their card may not hold
+  if (safe.length){ const id = cheapest(safe, t, led); return { id, why:pWin ? "wGuard" : isTrump(C(id), t) && led !== t ? "wTrumpIn" : seatsAfter.includes(partner(s)) ? "wSafeWinP" : "wSafeWin", p:winCard }; }
   // nothing that surely holds: second hand low when the partner still plays, else try the cheapest winner
   const partnerAfter = seatsAfter.includes(partner(s));
   if (partnerAfter && !pWin){ const r = throwOrLow(opts, v, pool, led); return { id:r.id, why:"wDuck" }; }
-  return { id:cheapest(beat, t, led), why:"wCheapWin" };
+  return { id:cheapest(beat, t, led), why:pWin ? "wGuard" : "wTryWin", p:winCard };
 }
 function oppsAfterAll(v){ return [0, 1, 2, 3].filter(x => team(x) !== team(v.seat) && x !== v.out); }
 function throwOrLow(opts, v, pool, led){
@@ -1190,7 +1199,12 @@ function advise(R, seat, kind, rules){
   if (kind === "bid1") return cpuBid1(v, "hard", r0);
   if (kind === "bid2") return cpuBid2(v, "hard", r0, rules.stick && seat === R.dealer);
   if (kind === "discard"){ const id = bestDiscard(R.hands[seat], R.trump); const c = C(id), rest = R.hands[seat].filter(x => x !== id && !isTrump(C(x), R.trump) && C(x).s === c.s); return { id, why:isTrump(c, R.trump) ? "wDiscardT" : rest.length ? "wDiscardLow" : "wDiscardVoid" }; }
-  if (kind === "play") return heuristic(v, legal(R.hands[seat], R.trick, R.trump), true);
+  if (kind === "play"){
+    const opts = legal(R.hands[seat], R.trick, R.trump);
+    // one legal card: say so, as the computers do
+    if (opts.length === 1) return { id:opts[0], why:v.trick.length && effSuit(C(opts[0]), v.trump) === effSuit(C(v.trick[0].id), v.trump) ? "wMust" : "wOnly" };
+    return heuristic(v, opts, true);
+  }
   if (kind === "jokerSuit") return { suit:cpuJokerSuit(v) };
   if (kind === "redeal") return { yes:true };
   return null;
@@ -1393,7 +1407,7 @@ const STR = {
   // learn Euchre: the lesson before the coached hand
   lsTitle:["learn Euchre", "学尤克牌"], lsStepN:["step {n} of {m}", "第 {n}/{m} 步"], lsSkip:["skip, I know Euchre", "跳过，我会玩"], lsBack:["back", "上一步"], lsNext:["next", "下一步"],
   lsPlay:["play a coached hand", "打一手带讲解的牌"], lsToGame:["back to your game", "回到牌局"], lsFrom:["learn step by step", "一步一步学"], lsLed:["led", "首出"], lsCant:["can't play", "不能出"],
-  ls1h:["the teams", "两队"], ls1:["four players, two teams: your partner sits across from you. each hand is five tricks, and the team that names trump needs three of them. first team to 10 points wins.", "四人两队，队友坐你对面。每手牌打五墩，叫主的一队要拿三墩。先到 10 分的队赢。"],
+  ls1h:["the teams", "两队"], ls1:["four players, two teams: your partner sits across from you. each hand is five tricks, and the team that names trump needs three of them. first team to the target score, 10 points unless you change it, wins.", "四人两队，队友坐你对面。每手牌打五墩，叫主的一队要拿三墩。先到目标分（默认 10 分）的队赢。"],
   ls1q:["tap your partner.", "点一下你的队友。"], ls1ok:["right: you two are a team.", "对：你们俩是一队。"], ls1no:["that's an opponent. your partner sits across from you.", "那是对手。你的队友坐在你对面。"], ls1me:["that's you. your partner sits across the table.", "那是你自己。队友坐在牌桌对面。"],
   ls2h:["a trick", "一墩"], ls2:["everyone plays one card in turn. the highest card of the suit that was led wins the trick, and that player leads next.", "每人轮流出一张牌。首出花色里最大的牌赢下这一墩，赢家接着先出。"],
   ls2q:["the 9♠ was led. which card wins?", "首出的是 9♠。哪张牌赢？"], ls2ok:["right: the K♠ is the highest spade. your partner wins and leads next.", "对：K♠ 是最大的黑桃。队友赢下这一墩，接着先出。"],
@@ -1410,7 +1424,7 @@ const STR = {
   ls5ok2:["right: with hearts trump, the J♦ is a heart, so it can't follow diamonds.", "对：红心做主时，J♦ 算红心，不能用来跟方块。"], ls5bad2:["not in this hand: with hearts trump, the J♦ counts as a heart, so it can't follow diamonds.", "这手不算：红心做主时，J♦ 算红心，不能用来跟方块。"],
   ls6h:["choosing trump", "叫主"], ls6:["the dealer turns up the top card of the four left over. going round the table, each player can order it up or pass. whoever names trump, their team needs three tricks.", "庄家把剩下四张牌的最上面一张翻开。从庄家左边轮一圈，每人可以叫他拿起，或者过。谁叫的主，他那一队就要拿三墩。"],
   ls6q:["tap each button to see what it does.", "点一下每个按钮，看看会怎样。"], ls6order:["hearts become trump, and the dealer picks up the 10♥.", "红心做主，庄家把 10♥ 拿进手里。"],
-  ls6pass:["the next player decides. if all four pass, the card is turned down, and each player can name another suit or pass. with stick the dealer, on in this game, the dealer has to name one.", "轮到下一位。四人都过，就把牌盖回，每人可以叫另一门做主，或者过。本游戏开启逼庄：再轮到庄家时，庄家必须叫一门。"],
+  ls6pass:["the next player decides. if all four pass, the card is turned down, and each player can name another suit or pass. with stick the dealer on, the dealer has to name one.", "轮到下一位。四人都过，就把牌盖回，每人可以叫另一门做主，或者过。开启逼庄时，再轮到庄家，庄家必须叫一门。"],
   ls7h:["scoring", "计分"], ls7:["the team that names trump needs three tricks. here is what a hand scores.", "叫主的一队要拿三墩。一手牌这样计分："], ls7alone:["going alone comes later: your partner sits out, and taking all five tricks alone scores 4.", "单干以后再说：队友旁观，你一个人拿满五墩得 4 分。"],
   ls7th:["the team that names trump takes", "叫主的一队拿到"], ls7a:["3 or 4 tricks", "三或四墩"], ls7ap:["1 point", "1 分"], ls7b:["all 5", "五墩全拿"], ls7bp:["2 points", "2 分"], ls7c:["fewer than 3", "不到三墩"], ls7cp:["euchred: the other team gets 2", "被打倒：对方得 2 分"],
   ls7q:["your team named trump and took 2 tricks. who scores?", "你方叫主，只拿了 2 墩。谁得分？"], ls7o1:["we get 1", "我方得 1 分"], ls7o2:["they get 2", "对方得 2 分"],
@@ -1454,7 +1468,7 @@ const LEARN = {
     ["Scoring", "The team that called trump (the makers) needs three tricks. Three or four: 1 point. All five (a march): 2 points. Fewer than three: euchred, and the defenders get 2."],
     ["Going alone", "The player who calls trump may go alone: their partner puts their cards down and sits out. A loner who takes all five scores 4; three or four score 1; euchred is 2 to the defenders. If the dealer's partner goes alone in round one, the dealer still picks up and discards, then sits out."],
     ["Game", "First team to 10 points wins (5 or 7 if you set it). The deal moves left each hand."],
-    ["Options", "No ace, no face: a player dealt only 9s and 10s may show the hand and ask for a redeal. Decks: 32 cards (7 to ace, the other 12 cards make the kitty) or 25 with the Joker as the best bower, above the right bower; if the Joker is turned up, the dealer names its suit before round one."],
+    ["Options", "No ace, no face: a player dealt only 9s and 10s (7s to 10s with 32 cards) may show the hand and ask for a redeal. Decks: 32 cards (7 to ace, the other 12 cards make the kitty) or 25 with the Joker as the best bower, above the right bower; if the Joker is turned up, the dealer names its suit before round one."],
   ], zh:[
     ["牌桌", "四人两队，队友坐对面。标准用 24 张牌：四种花色各 9 到 A。每人五张，剩下四张是底牌，最上面一张翻开。"],
     ["钩（Bower）", "某花色做主时，这门的 J 是右钩，最大。同颜色另一门的 J 是左钩，第二大，并且算主牌，不算它原来的花色。之后是主牌的 A、K、Q、10、9。"],
@@ -1464,7 +1478,7 @@ const LEARN = {
     ["计分", "叫主的一方（叫主方）要拿三墩。三或四墩：1 分。五墩全拿（march）：2 分。不到三墩：被打倒（euchred），防守方得 2 分。"],
     ["单干", "叫主的人可以单干：队友扣下牌旁观。单干拿满五墩得 4 分；三或四墩得 1 分；被打倒则防守方得 2 分。第一轮如果庄家的队友单干，庄家照样拿起牌、扣一张，然后旁观。"],
     ["胜负", "先到 10 分的队赢（也可设为 5 或 7）。每手庄家向左轮换。"],
-    ["选项", "无 A 无人头：只拿到 9 和 10 的人可以亮牌要求重发。牌：32 张（7 到 A，其余 12 张做底牌），或 25 张带大王，大王是最大的主，比右钩还大；翻开大王时，由庄家在第一轮之前指定它代表的花色。"],
+    ["选项", "无 A 无人头：只拿到 9 和 10（32 张时 7 到 10）的人可以亮牌要求重发。牌：32 张（7 到 A，其余 12 张做底牌），或 25 张带大王，大王是最大的主，比右钩还大；翻开大王时，由庄家在第一轮之前指定它代表的花色。"],
   ]},
   gloss:{ en:[
     ["bower", "a jack of the trump colour. From the German Bauer, the farmer."], ["right bower", "the jack of trump: the highest card (below the Joker when it is in play)."], ["left bower", "the other jack of the same colour: second highest, and it counts as trump."],
@@ -1482,16 +1496,16 @@ const LEARN = {
   tips:{ en:[
     ["Count to three", "Call trump when you can see three tricks between you and your partner: two bowers, or three trumps and an off ace, is usually enough."],
     ["Mind the dealer", "Ordering up puts a trump in the dealer's hand. Against the other side's deal, ask for a little more; when your partner deals, a little less."],
-    ["Lead trump when you call", "The maker leads trump to pull the other side's trumps, then cashes aces."],
-    ["Don't trump your partner", "If your partner is winning the trick, throw your lowest card instead."],
+    ["Lead trump when you call", "With the top trump or three trumps, the maker leads trump to pull the other side's trumps, then cashes aces."],
+    ["Don't trump your partner", "If your partner is winning the trick with a card that should hold, throw your lowest card instead."],
     ["Make a void", "As dealer, discard so a side suit is gone: you can trump it later."],
     ["Next", "In round two, left of the dealer, the suit of the same colour as the card turned down is often a good call: the dealer's side turned that colour down."],
     ["Alone", "Go alone with the top trumps and no losers. One loose king is a trick you'll probably give away."],
   ], zh:[
     ["数到三", "看你和队友能凑出三墩再叫主：两个钩，或者三张主加一张副牌 A，通常够了。"],
     ["留意庄家", "叫他拿起会把一张主牌送进庄家手里。对方发牌时要更强的牌；队友发牌时可以松一点。"],
-    ["叫主就出主", "叫主的人先出主，把对方的主吊出来，再兑现 A。"],
-    ["别压队友", "队友正在赢这一墩时，出你最小的牌，别用主去盖。"],
+    ["叫主就出主", "有最大的主或三张主时，叫主的人先出主，把对方的主吊出来，再兑现 A。"],
+    ["别压队友", "队友正在赢这一墩、而且他的牌应该守得住时，出你最小的牌，别用主去盖。"],
     ["做缺门", "当庄家时扣牌让某门副牌空掉，之后就能用主吃。"],
     ["Next", "第二轮坐在庄家左边时，和盖回那张同颜色的花色常常是好选择：庄家那方刚放弃了这个颜色。"],
     ["单干", "有最大的几张主、没有输牌时再单干。多一张散 K 往往就是送掉的一墩。"],
@@ -1500,13 +1514,17 @@ const LEARN = {
 /* the reasons behind a hint, in the coach's words */
 const WHY = {
   wPass:["not enough to make three tricks: pass.", "凑不出三墩：过。"], wOrder:["that's enough for three tricks with your partner: {a}.", "加上队友够拿三墩：{a}。"],
-  wAlone:["you can take all five on your own: {a} and go alone.", "你一个人就能拿五墩：{a}，并且单干。"], wCall:["{s} is your strongest suit: call it.", "{s} 是你最强的花色：叫它。"], wStuck:["you must call: {s} is your best.", "你必须叫：{s} 最好。"],
-  wLeadBoss:["lead your top trump: nothing left beats it.", "出你最大的主：剩下的牌都压不过它。"], wDrawTrump:["lead trump to pull the other side's trumps.", "出主，把对方的主吊出来。"],
+  wAlone:["your hand should take all five on its own: {a} and go alone.", "你一个人很可能拿满五墩：{a}，并且单干。"], wAlone2:["your hand should take all five on its own: call {s} and go alone.", "你一个人很可能拿满五墩：叫{s}，并且单干。"],
+  wCall:["call {s}: it gives you the best chance at three tricks.", "叫{s}：它最有机会拿三墩。"], wStuck:["you must call: {s} is your best.", "你必须叫：{s} 最好。"],
+  wLeadBoss:["lead your top trump: nothing left beats it.", "出你最大的主：剩下的牌都压不过它。"], wDrawTrump:["lead trump to pull the other side's trumps.", "出主，把对方的主吊出来。"], wLeadLowT:["all your cards are trump: lead the lowest.", "全是主：出最小的。"],
   wPartnerTrump:["your partner called it: lead a trump to them.", "队友叫的主：出一张主给他。"], wLeadAce:["lead the {c}: it is the highest card left in its suit.", "出 {c}：它是这门剩下最大的牌。"],
-  wLeadLow:["lead low from a short suit.", "从短门出小牌。"], wPartnerHas:["your partner is winning this trick: play low.", "队友正赢着这一墩：出小牌。"],
-  wCheapWin:["win it with your cheapest card that wins.", "用能赢的最小的牌拿下。"], wSafeWin:["the {c} wins, and nobody after you can beat it.", "{c} 能赢，后面的人压不过。"],
+  wLeadLow:["lead low from a short suit.", "从短门出小牌。"], wLeadShort:["lead from your shortest suit.", "从最短的一门出牌。"], wPartnerHas:["your partner is winning this trick: play low.", "队友正赢着这一墩：出小牌。"],
+  wCheapWin:["win it with your cheapest card that wins.", "用能赢的最小的牌拿下。"], wSafeWin:["the {c} wins, and nobody after you can beat it.", "{c} 能赢，后面的人压不过。"], wSafeWinP:["the {c} wins, and no one on the other side can beat it.", "{c} 能赢，对方压不过。"],
+  wTryWin:["try the {c}: it's your cheapest card that wins for now.", "试试 {c}：它是你目前能赢的最小的牌。"], wGuard:["your partner's {p} may not hold: take it with the {c}.", "队友的 {p} 未必守得住：用 {c} 拿下。"],
+  wOver:["every card you can play beats your partner's {p}: play the lowest.", "你能出的牌都比队友的 {p} 大：出最小的。"],
   wTrumpIn:["you have no {l}: trump it.", "你没有 {l}：用主吃。"], wDuck:["nothing you hold surely wins: keep your high card and let your partner try.", "你没有稳赢的牌：留着大牌，让队友去争。"],
-  wCantWin:["you can't win this trick: play your lowest.", "这一墩赢不了：出最小的。"], wVoid:["throw the {c}: it leaves you with no {s}, so you can trump it later.", "垫掉 {c}：这样你就缺 {s}，以后可以用主吃。"],
+  wCantWin:["you can't win this trick: play your lowest.", "这一墩赢不了：出最小的。"], wCantWinT:["you can't win this trick: play your lowest trump.", "这一墩赢不了：出最小的主。"],
+  wThrow:["throw the {c}: you can't win this one, and it's your least useful card.", "垫掉 {c}：这墩赢不了，它是你最没用的牌。"], wVoid:["throw the {c}: it leaves you with no {s}, so you can trump it later.", "垫掉 {c}：这样你就缺 {s}，以后可以用主吃。"],
   wMust:["you must follow {l}.", "你必须跟 {l}。"], wOnly:["it's your only card.", "这是你唯一的牌。"], wDeep:["the {c} comes out best when the hand is played out many ways.", "把这手牌推演很多遍，{c} 的结果最好。"], wRandom:["", ""],
   wDiscardVoid:["discard the {c}: it leaves you with no {s}.", "扣掉 {c}：这样你就缺 {s}。"], wDiscardLow:["discard the {c}, your weakest card.", "扣掉 {c}，你最弱的牌。"], wDiscardT:["every card is trump: discard the lowest.", "全是主：扣最小的。"],
   wJoker:["name {s}: with the Joker it gives you the most.", "指定 {s}：加上大王对你最有利。"], wRedeal:["a hand with no ace and no face rarely takes a trick: redeal.", "无 A 无人头的牌很难拿墩：重发。"],
@@ -2027,7 +2045,7 @@ function coachText(a, h){
       if (h.why === "wLeadLow" && hand.some(id => id !== h.id && EU.isTrump(C(id), r.trump))) return why("gLeadLow", { c:cardText(h.id) });
     }
     if (lb != null && led && (led === r.trump || led === EU.SAME[r.trump])) parts.push(why("leftFollow", { c:cardText(lb), s:suitOne(r.trump), o:suitOne(C(lb).s) }));
-    parts.push(why(h.why, { c:cardText(h.id), l:led ? suitName(led) : "", s:suitName(c.s === "X" ? r.trump : c.s) }));
+    parts.push(why(h.why, { c:cardText(h.id), l:led ? suitName(led) : "", s:suitName(c.s === "X" ? r.trump : c.s), p:h.p != null ? cardText(h.p) : "" }));
   } else if (a.kind === "jokerSuit") parts.push(why("wJoker", { s:suitName(h.suit) }));
   else if (a.kind === "redeal") parts.push(why("wRedeal"));
   return parts.filter(Boolean).join(" ");
