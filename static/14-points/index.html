@@ -4464,7 +4464,8 @@
         const nxt = (idx + 1) % G.players.length, out = G.field.filter(c => c !== used).map(c => ({ card:c, steal:false }));
         if (G.meanMode) G.players.forEach((pl, j) => {
           if (j === nxt) return;
-          let top = j === idx && myTop ? myTop : pileTop(pl);
+          if (j === idx && myTop){ out.push({ card:myTop, steal:true }); return; }
+          let top = pileTop(pl);
           if (used && top === used) top = pl.pile.length > 1 ? pl.pile[pl.pile.length - 2] : null;
           if (top) out.push({ card:top, steal:true });
         });
