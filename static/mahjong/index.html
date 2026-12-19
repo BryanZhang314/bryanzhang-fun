@@ -290,6 +290,7 @@ body.nonum .lsfelt .tile svg text.tnum,body.nonum .lsopts .tile svg text.tnum{di
 .lsnav .btn{min-height:44px;}
 .lsskip{font:inherit;font-size:.85rem;font-weight:800;color:var(--ink-soft);background:none;border:0;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 .3rem;}
 .lsfrom{margin:.1rem 0 .5rem;}
+@media (prefers-reduced-motion:reduce){.lstile{transition:none;}}
 .cowhy .rvline b{font-weight:800;} .cowhy #coRules{margin-top:.35rem;}
 @media (orientation:landscape) and (max-height:500px){
   .overlay.lessonov{padding:.35rem max(.5rem, env(safe-area-inset-right, 0px)) .35rem max(.5rem, env(safe-area-inset-left, 0px));}
@@ -2822,12 +2823,12 @@ const STR = {
   coCall_race:["That tile and your pair make three the same. Tap peng.", "这张加上你的一对，就是三张一样。点碰。"],
   coAfter_race:["Your peng is a set. Throw the marked tile.", "碰出来的是一组。打标出的牌。"],
   coFirst_hk:["Hong Kong needs 3 faan to win. Throw the marked tile: tap it twice.", "香港麻将要3番才能和。把标出的牌点两下打出。"],
-  coCall_hk:["Three white dragons is 1 faan, and your wan and dragons are 3 more. Tap peng.", "三张白板是1番，万子加字牌还有3番。点碰。"],
-  coAfter_hk:["That's enough faan to win. Throw the marked tile.", "番够了。打标出的牌。"],
+  coCall_hk:["Three white dragons is 1 faan toward your 3. Tap peng.", "三张白板是1番，离3番又近了。点碰。"],
+  coAfter_hk:["Wan with winds and dragons is Half Flush, 3 faan more: enough. Throw the marked tile.", "万子加字牌是混一色，再加3番，够了。打标出的牌。"],
   coFirst_mcr:["Chinese Official needs 8 points to win. Throw the marked tile: tap it twice.", "国标要8番才能和。把标出的牌点两下打出。"],
   coCall_mcr:["Chi the 4 tiao: 2-3-4 in all three suits is Mixed Triple Chow, 8 points.", "吃四条：三门都有二三四，就是三色三同顺，8番。"],
   coAfter_mcr:["That's your 8 points. Throw the marked tile.", "8番有了。打标出的牌。"],
-  coScSwap:["Pass three tiles of one suit. The three marked are your weakest. Tap pass.", "传出同一门的三张。标出的三张最没用。点确认。"],
+  coScSwap:["Pass three tiles of one suit. The three lifted are your weakest. Tap pass.", "传出同一门的三张。拿起来的三张最没用。点确认。"],
   coScVoid:["Pick the suit to give up: the one you hold fewest of.", "选一门不要：手里最少的那门。"],
   coFirst_sichuan:["Throw the marked tile: tap it twice.", "把标出的牌点两下打出。"],
   coCall_sichuan:["Peng the 4 tong: three the same. Sichuan has no chi.", "碰四筒，三张一样。四川麻将不能吃。"],
@@ -5234,14 +5235,16 @@ function lsDiv(cls, html){ const d = document.createElement("div"); d.className 
 /* a row of tiles on the baize, groups apart: "123m 45p" */
 function lsRow(str, cls, brk){
   const row = lsDiv("lsrow" + (cls ? " " + cls : ""));
-  str.split(" ").forEach((grp, i) => { if (i) row.appendChild(lsDiv(i === brk ? "brk" : "gap")); for (const k of parseKinds(grp)) row.appendChild(tileEl(k)); });
+  str.split(" ").forEach((grp, i) => { if (i) row.appendChild(lsDiv(i === brk ? "brk" : "gap")); for (const k of parseKinds(grp)) row.appendChild(lsImg(k)); });
   return row;
 }
-/* a tile to tap: a button named for the tile; the face inside is the game's own */
+/* a tile that is only shown: a picture with its name */
+function lsImg(k, cls){ const e = tileEl(k, cls); e.setAttribute("role", "img"); return e; }
+/* a tile to tap: a button named for the tile (hidden text: the corner digit is not in a Chinese name); the face inside is the game's own */
 function lsTile(k, onTap, cls){
   const b = document.createElement("button"); b.type = "button"; b.className = "lstile" + (cls ? " " + cls : "");
   const tl = tileEl(k); tl.removeAttribute("aria-label"); tl.setAttribute("aria-hidden", "true"); b.appendChild(tl);
-  b.setAttribute("aria-label", tileName(k)); b.addEventListener("click", () => onTap(k, b)); return b;
+  const nm = document.createElement("span"); nm.className = "sr"; nm.textContent = tileName(k); b.appendChild(nm); b.addEventListener("click", () => onTap(k, b)); return b;
 }
 function lsButton(label, cls, fn){ const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; }
 function lsOpts(){ return lsDiv("lsopts"); }
@@ -5251,7 +5254,7 @@ function lsChoice(row, items){ for (const [label, cls, ok, msg] of items) row.ap
 function lsSeat(s, k, onTap, tag){
   const nm = s === 0 ? t("lsYou") : lsNames()[s - 1], w = lsDiv("lsseat lss" + s);
   w.innerHTML = '<span class="who">' + esc(nm) + (s === 3 ? '<span class="ro">' + esc(t("lsLeft")) + "</span>" : "") + "</span>";
-  if (k != null){ const tl = onTap ? lsTile(k, onTap) : tileEl(k); w.appendChild(tl); if (tag) w.insertAdjacentHTML("beforeend", '<span class="ltag">' + esc(tag) + "</span>"); }
+  if (k != null){ const tl = onTap ? lsTile(k, onTap) : lsImg(k); w.appendChild(tl); if (tag) w.insertAdjacentHTML("beforeend", '<span class="ltag">' + esc(tag) + "</span>"); }
   return w;
 }
 const K1 = (s) => parseKinds(s)[0];
@@ -5295,7 +5298,7 @@ const LSTEP = [
     }
     const hand = sc ? "234m 567m 3466p 678p" : "234m 567m 3466p 678s", drawn = sc ? K1("9s") : K1("4z"), d = tileName(drawn);
     const f = lsDiv("lsfeltin"), pond = lsDiv("lspond"); pond.innerHTML = '<span class="lbl">' + esc(t("lsPond")) + "</span>";
-    if (LS.thrown) pond.appendChild(tileEl(drawn, "last"));
+    if (LS.thrown) pond.appendChild(lsImg(drawn, "last"));
     f.appendChild(pond);
     const row = lsDiv("lsrow lshand");
     const tap = (k, b, isDrawn) => {
@@ -6183,7 +6186,7 @@ async function showHandEnd(sum){
     const nb = document.createElement("button"); nb.className = "btn"; nb.id = "endNext"; nb.textContent = G.guided ? coachPlayLabel(ruleOf(M).id) : sum.over ? t("finalTitle") : t("next");
     if (G.guided){
       const wb = document.createElement("button"); wb.className = "btn ghost"; wb.id = "endWhy"; wb.textContent = t("coDone");
-      wb.addEventListener("click", () => { const old = box.querySelector(".cowhy"); if (old){ old.remove(); return; } const el = coachWhy(sum); box.insertBefore(el, row); el.scrollIntoView({ block:"nearest" }); });
+      wb.addEventListener("click", () => { const old = box.querySelector(".cowhy"); if (old){ old.remove(); return; } const el = coachWhy(sum); el.style.animation = "none"; box.insertBefore(el, row); el.scrollIntoView({ block:"nearest" }); });
       const mb = document.createElement("button"); mb.className = "btn ghost"; mb.id = "endMenu"; mb.textContent = t("coMenu");
       mb.addEventListener("click", () => { G.afterGuided = "menu"; $("endOv").classList.add("hidden"); resolve(); });
       row.append(wb, mb);
