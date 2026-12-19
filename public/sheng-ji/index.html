@@ -215,6 +215,71 @@ h1.title{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;margin:.3rem 0 .1rem
 .tutnav .sp{flex:1;}
 .quiz{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;}
 
+/* ---------- learn Sheng Ji: the lesson before the coached hand (the table's felt and the game's own cards) ---------- */
+.overlay.lessonov{padding:.5rem;}
+.lsbox{max-width:560px !important;text-align:left !important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.6rem .75rem .55rem;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;align-self:center;margin:0 auto !important;min-height:min(100%, 760px);}
+.lshead{display:flex;align-items:center;gap:.5rem;}
+.lshead .lsstep{flex:1;font-size:.74rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.lshead .btn{padding:.3rem .7rem;font-size:.85rem;min-height:40px;}
+.lsgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"intro" "felt" "ask" "nav";gap:.35rem;margin-top:.1rem;}
+.lsintro{grid-area:intro;} .lsfeltwrap{grid-area:felt;} .lsask{grid-area:ask;}
+.overlay .lsbox h2{font-size:1.3rem;margin:0 0 .15rem;outline:none;}
+.overlay .lsbox p{margin:.15rem 0;font-size:.9rem;line-height:1.38;font-weight:600;}
+.overlay .lsbox p.lsq{color:var(--ink);font-weight:800;margin-top:.25rem;}
+.lsfelt{background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt-deep) 100%);border:3px solid var(--felt-line);box-shadow:inset 0 0 30px rgba(0,0,0,.25);border-radius:18px;padding:.4rem .45rem;color:#f3efe2;}
+.lstable{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"t t t" "l m r" "b b b";align-items:center;justify-items:center;gap:.1rem .3rem;}
+.lsseat{display:flex;flex-direction:column;align-items:center;gap:.12rem;font-size:.72rem;font-weight:800;line-height:1.15;text-align:center;color:#f3efe2;min-width:0;max-width:100%;}
+.lsseat .ro{font-weight:700;opacity:.9;}
+.lsseat.mate .who{color:#ffe7a3;}
+.lsb{grid-area:b;flex-direction:column-reverse;} .lst{grid-area:t;} .lsl{grid-area:l;} .lsr{grid-area:r;}
+.lsplay{position:relative;display:flex;padding-bottom:.35rem;}
+.lsplay .card + .card{margin-left:calc(var(--w)*-.45);}
+.lsplay .ledtag{position:absolute;left:50%;bottom:-.2rem;transform:translateX(-50%);font-size:.6rem;font-weight:900;background:#f3efe2;color:var(--felt-deep);border-radius:99px;padding:0 .35rem;white-space:nowrap;}
+.lsmid{grid-area:m;min-width:2.5rem;min-height:1.6rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;font-size:.72rem;font-weight:800;}
+.lschip{background:#f3efe2;color:var(--felt-deep);border-radius:99px;padding:.1rem .5rem;font-size:.72rem;font-weight:900;white-space:nowrap;}
+.lschip .red{color:var(--red);}
+.lsrow{display:flex;gap:.25rem;justify-content:center;flex-wrap:wrap;padding:.1rem 0 .15rem;}
+.lsfelt .lbl{font-size:.78rem;font-weight:800;text-align:center;margin:.05rem 0 .3rem;}
+.lsopts{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0 .1rem;}
+.lsopts .card{cursor:pointer;}
+.lsopts .card.sel{transform:translateY(-6px);}
+.lsopts.lsgrid6{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;gap:.5rem .3rem;padding-top:6px;}
+.lsopts .btn{padding:.42rem .8rem;font-size:.92rem;min-height:44px;}
+.overlay .lsbox p.lsfb{min-height:2.6em;font-weight:800;color:var(--ink);margin:.2rem 0 0;}
+.overlay .lsbox p.lsfb.ok{border-left:4px solid var(--good);padding-left:.45rem;}
+.lsnav{grid-area:nav;align-self:end;display:flex;gap:.4rem;align-items:center;border-top:1px dashed var(--line);padding-top:.45rem;}
+.lsnav .sp{flex:1;display:flex;justify-content:center;}
+.lsnav .linkbtn{font-size:.85rem;min-height:44px;}
+.lsnav .btn{min-height:44px;padding:.45rem 1rem;}
+.overlay .lsbox .lsfelt p.lsnote{color:#f3efe2;font-size:.74rem;font-weight:700;margin:.3rem .3rem .05rem;padding-top:.3rem;border-top:1px dashed rgba(255,255,255,.35);line-height:1.3;}
+.lsfrom{margin:.2rem 0 .5rem;}
+.lsnav .linkbtn{white-space:nowrap;}
+@media (max-width:400px){ .lsnav .linkbtn{font-size:.76rem;padding:.3rem .15rem;} .lsnav .btn{padding:.45rem .75rem;} }
+@media (orientation:portrait) and (max-height:700px){
+  .lsbox{padding:.5rem .65rem .45rem;}
+  .overlay .lsbox h2{font-size:1.18rem;}
+  .overlay .lsbox p{font-size:.86rem;line-height:1.32;}
+  .lsfelt{padding:.3rem .4rem;}
+  .lsfelt .lsplay .card{--w:36px !important;}
+  .overlay .lsbox .lsfelt p.lsnote{font-size:.7rem;margin-top:.2rem;padding-top:.2rem;}
+}
+.lsbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;}
+.lsbar div{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:.35rem .4rem;text-align:center;font-size:.74rem;font-weight:700;line-height:1.25;}
+.lsbar b{display:block;font-size:.95rem;color:#ffe7a3;}
+@media (orientation:landscape) and (max-height:500px){
+  .overlay.lessonov{padding:.35rem max(.5rem, env(safe-area-inset-right, 0px)) .35rem max(.5rem, env(safe-area-inset-left, 0px));}
+  .lsbox{max-width:880px !important;padding:.45rem .7rem .4rem;}
+  .lsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"felt intro" "felt ask" "felt nav";align-items:start;column-gap:.8rem;row-gap:.2rem;}
+  .lsfelt{padding:.3rem .4rem;}
+  .lsfelt .card{--w:30px !important;}
+  .lsseat{font-size:.66rem;}
+  .lsopts .card{--w:36px !important;}
+  .lsopts.lsgrid6{gap:.35rem .25rem;}
+  .overlay .lsbox h2{font-size:1.12rem;}
+  .overlay .lsbox p{font-size:.82rem;}
+  .lsnav{margin-top:.15rem;padding-top:.3rem;}
+}
+
 /* ---------- full size vs fit ---------- */
 body.full{--cw:64px;--tw:46px;}
 body.full .felt{min-height:360px;}
@@ -665,6 +730,15 @@ html[data-theme="dark"] .rvseat.on{color:var(--btn-text);}
     <div class="tutbody" id="tutBody"></div>
     <div class="tutnav"><button class="btn ghost" id="tutBack"></button><button class="linkbtn hidden" id="tutSkip"></button><span class="sp"></span><button class="btn" id="tutNext"></button></div>
     <p class="tiny" id="tutPauseNote" style="margin:.5rem 0 0"></p>
+  </div></div>
+  <div class="overlay lessonov hidden" id="lessonOv"><div class="box lsbox" id="lsBox" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
+    <div class="lshead"><span class="lsstep" id="lsStep"></span><button type="button" class="btn ghost small" id="lsClose"></button></div>
+    <div class="lsgrid">
+      <div class="lsintro"><h2 id="lsTitle" tabindex="-1"></h2><p id="lsText"></p></div>
+      <div class="lsfeltwrap"><div class="lsfelt" id="lsFelt"></div></div>
+      <div class="lsask"><p class="lsq" id="lsQ"></p><div class="lsopts" id="lsOpts"></div><p class="lsfb" id="lsFb" role="status" aria-live="polite"></p></div>
+      <div class="lsnav"><button type="button" class="btn ghost" id="lsBack"></button><span class="sp"><button type="button" class="linkbtn" id="lsSkip"></button></span><button type="button" class="btn" id="lsNext"></button></div>
+    </div>
   </div></div>
 </div>
 <script>
@@ -2636,35 +2710,55 @@ const STR = {
   toastReinforce:["{n} ({r}) reinforced", "{n}（{r}）加固了主"], lgReinforce:["{n} reinforces trump with {c}.", "{n}用{c}加固了主。"],
   talkBtn:["say something", "说点什么"], tableTalk:["computer talk", "电脑说话"],
   // guided first hand
-  guidedBtn:["guided first hand", "带教第一局"], guidedSub:["one real round, with a coach line at every decision", "真打一局，每一步都有教练提示"],
-  guidedPrompt:["first time? play one guided hand: a real round where every decision is explained. the tutorial below drills the rules first if you prefer.", "第一次玩？先打一局带教牌：真打一局，每一步都有讲解。想先学规则，可以看下面的教程。"],
-  guidedTag:["guided hand", "带教局"],
+  guidedBtn:["coached hand", "带教局"], guidedSub:["one real round, with a coach line at every decision", "真打一局，每一步都有教练提示"],
+  guidedPrompt:["first time? learn Sheng Ji in 8 short steps, then play a coached hand.", "第一次玩？先用8个小步骤学升级，再打一局带教局。"], guidedLeave:["leave the coached hand", "离开带教局"],
+  guidedTag:["coached hand", "带教局"],
   coDealAsk:["you hold a {l}, this round's level card. showing it (declaring) makes its suit trump.", "你有{l}，这局的级牌。亮出来（亮主），它的花色就是主。"],
   coLastAsk:["the deal is done. last chance to declare a {l} and name trump.", "牌发完了。这是亮{l}定主的最后机会。"],
   coDeclareYes:["declare {c}: {n} of your {m} cards are {s}, plenty for a trump suit.", "亮{c}：{m}张牌里有{n}张{s}，做主够多了。"],
-  coDeclareNo:["keep dealing: just {n} {s} among your {m} cards so far. you can still declare later.", "继续发牌：{m}张里只有{n}张{s}。之后还能亮。"],
-  coLastNo:["pass: just {n} {s} among your {m} cards. let someone else name trump.", "不亮：{m}张里只有{n}张{s}，让别人定主。"],
+  coDeclareNo:["keep dealing: you have {mc} so far, and only {n} in {s}. you can still declare later.", "继续发牌：{m}张里只有{n}张{s}。之后还能亮。"],
+  coLastNo:["pass: you have only {n} in {s}, out of {mc}. let someone else name trump.", "不亮：{m}张里只有{n}张{s}，让别人定主。"],
   coForceAsk:["nobody declared, so you must name trump with a level card.", "没人亮主，你必须用级牌定主。"],
   coForce:["call {c}: of the suits you can call, you hold the most {s} ({n}).", "亮{c}：这几门里{s}最长，有{n}张。"],
-  coAntiAsk:["{n} declared. a stronger pair can overtrump it and change trump.", "{n}亮了主。更大的对子可以反主，把主换掉。"],
-  coAntiYes:["overtrump with {c}{c}: you hold {a} {s} against {b} in their suit.", "用{c}{c}反主：你有{a}张{s}，他们那门你只有{b}张。"],
+  coAntiAsk:["the deal is done. {n} showed one level card to set trump, and a pair can switch it.", "牌发完了。{n}亮了一张级牌定主，一对可以把主换掉。"],
+  coAntiYes:["overtrump with {c}{c}: the pair makes {s} trump, and you hold {a} {s} but only {b} of their suit.", "用{c}{c}反主：这一对让{s}做主，你有{a}张{s}，他们那门只有{b}张。"],
+  coDealWatch:["watch for a {l}: whoever shows one first makes its suit trump.", "注意{l}：谁先亮出来，它的花色就是主。"],
+  coDealSeen:["{n} showed {c}, so {s} are trump for now. a pair can switch it after the deal.", "{n}亮了{c}，现在{s}是主。发完牌可以用一对换主。"],
+  ckLeadAsk:["your lead: pick {nc} yourself, then tap play.", "你先出：自己选{nc}，再点出牌。"],
+  ckFollowAsk:["{s} were led and you hold {s}: pick {nc} from {s}, then tap play.", "首出的是{s}，你有{s}：选{nc}{s}，再点出牌。"],
+  ckFreeAsk:["you have no {s}: pick any {nc}, then tap play.", "你没有{s}：随便选{nc}，再点出牌。"],
+  ckBoss:["{c} is the highest card left in {s}, so it wins.", "{c}是剩下最大的{s}，能赢。"],
+  ckLow:["{c} is a low card that gives away no points.", "{c}是小牌，不送分。"],
+  ckPair:["lead the pair {c}: tap one and its twin comes too. the others must answer with a pair if they can.", "出对子{c}：点一张，另一张会一起选上。别人有对子就必须跟对子。"],
+  ckChain:["lead the chain {c}: the others must answer with a chain or pairs if they can.", "出拖拉机{c}：别人有拖拉机或对子就必须跟。"],
+  ckFollowWin:["{c} beats {b}, so it can win.", "{c}比{b}大，能赢。"],
+  ckFollowLow:["you can't beat {b}, so play {c} and give away no points.", "你管不住{b}，出{c}，别送分。"],
+  ckTrumpIn:["{c} is trump, and any trump beats {s}.", "{c}是主，主牌比{s}大。"],
+  ckDiscard:["{c} is a low card you won't miss.", "{c}是用不上的小牌。"],
+  ckAgain:["that is allowed, but play {c} this time: tap clear, then pick it.", "可以出，但这次出{c}：点清除，再选它。"],
+  cwHigh:["{c} was the highest card in {s}, so {n} won the trick.", "{c}是{s}里最大的，{n}赢了这一轮。"],
+  cwPair:["{c} was the highest pair in {s}, so {n} won the trick.", "{c}是{s}里最大的对子，{n}赢了这一轮。"],
+  cwTrump:["{c} is trump, and any trump beats {s}, so {n} won the trick.", "{c}是主，主牌比{s}大，{n}赢了这一轮。"],
+  cwLevel1:["{c} is a level card, which ranks above the rest of the trump suit, so {n} won the trick.", "{c}是级牌，比主花色的其他牌都大，{n}赢了这一轮。"],
+  cwLevel:["{c} are level cards, which rank above the rest of the trump suit, so {n} won the trick.", "{c}是级牌，比主花色的其他牌都大，{n}赢了这一轮。"],
+  cwHighTrump:["{c} was the highest trump, so {n} won the trick.", "{c}是最大的主，{n}赢了这一轮。"],
   coAntiNo:["pass: the trump as it stands suits your hand at least as well.", "不反：现在的主对你的牌不差。"],
   coAntiPartner:["pass: that call is your partner's.", "不反：那是搭档亮的主。"],
   coReinforce:["reinforce: it costs nothing, and then only a joker pair can overtrump you.", "加固：没有代价，之后只有一对王能反。"],
   coBuryAsk:["you are the trump host: the 8 kitty cards are in your hand now. bury 8 face down.", "你是庄家：8张底牌已经进了你的手牌。选8张扣回去。"],
-  coLeadAsk:["your lead: you start this trick. a single, a pair, a chain or a throw, all in one suit.", "你先出：这一轮由你开始。单张、对子、拖拉机或甩牌，必须同一门。"],
-  coFollowSuit:["follow with {n} card(s). you hold {s}, so you must play it.", "跟{n}张。你有{s}，必须跟。"],
-  coFollowFree:["you are out of {s}: play any {n} card(s). trump can win the trick.", "你没有{s}了：随便出{n}张，出主可以赢这一轮。"],
+  coLeadAsk:["your lead: you start this trick. one card, a pair or a chain, all in one suit.", "你先出：这一轮由你开始。一张、一对或拖拉机，必须同一门。"],
+  coFollowSuit:["follow with {nc}. you hold {s}, so you must play {s}.", "跟{n}张。你有{s}，必须跟。"],
+  coFollowFree:["you have no {s}: play any {nc}. a trump would win the trick.", "你没有{s}了：随便出{n}张，出主可以赢这一轮。"],
   coPicked:["the cards are picked for you: tap play, or tap cards to choose your own.", "牌已经帮你选好：点出牌，或者自己点牌换。"],
   coPickedBury:["the 8 are picked for you: tap bury, or tap cards to swap.", "8张已经帮你选好：点扣这8张，或者自己点牌换。"],
   goTitle:["your first hand", "你的第一局"], goWon:["that round went your way.", "这一局你们赢了。"], goLost:["that round went to the other team.", "这一局对方赢了。"],
   goHost:["{n} was the trump host. trump: {s}.", "{n}是庄家。主：{s}。"],
   goRoleAtk:["your team attacked: the job was to win 80 points.", "你们是闲家：任务是抢到80分。"], goRoleDef:["your team hosted: the job was to keep the attackers under 80.", "你们是庄家方：任务是不让闲家拿到80分。"],
-  goScoreHit:["the attackers scored {p}. that reaches 80, so they take over as host.", "闲家得了{p}分，够80，闲家上台坐庄。"], goScoreMiss:["the attackers scored {p}, short of 80. the host team goes up {d}.", "闲家得了{p}分，不到80。庄家方升{d}级。"],
+  goScoreHit:["the attackers scored {p}. that reaches 80, so they host next round, with no level change.", "闲家得了{p}分，够80，下局闲家坐庄，不升级。"], goScoreUp:["the attackers scored {p}. that reaches 120, so they host next round and go up {d}.", "闲家得了{p}分，过了120，下局闲家坐庄，并升{d}级。"], goScoreMiss:["the attackers scored {p}, short of 80. the host team goes up {d}.", "闲家得了{p}分，不到80。庄家方升{d}级。"],
   goKittyWon:["the attackers won the last trick and captured the kitty: {b} points ×{m}.", "闲家赢了最后一轮，抠了底：{b}分 ×{m}。"], goKittyKept:["the host team won the last trick, so the kitty's {b} points stayed buried.", "庄家方赢了最后一轮，底牌的{b}分没被抠走。"],
   goNext:["in a match the next round would be dealt now. this hand was practice: nothing was saved or counted.", "正式比赛接下来会发下一局。这一局是练习：不存档，不计成绩。"],
   goPlay:["play a normal game", "开始正式对局"],
-  tutGuided:["next: play a <b>guided first hand</b>, one real round with a coach line at every decision.", "下一步：打一局<b>带教牌</b>，真打一局，每一步都有教练提示。"],
+  tutGuided:["next: play a <b>coached hand</b>, one real round with a coach line at every decision.", "下一步：打一局<b>带教局</b>，真打一局，每一步都有教练提示。"],
   // one round
   matchOne:["one round", "只打一局"], resumeOne:["one round · trick {k}", "只打一局 · 第{k}轮"],
   orWin:["you won the round", "这一局你们赢了"], orLose:["you lost the round", "这一局对方赢了"], orNeutral:["{t} win the round", "{t}赢了这一局"],
@@ -2749,8 +2843,8 @@ const STR = {
   whyLowPair:["a low pair — it pulls pairs out of the other hands.", "出一对小对子——逼别人拆对子。"],
   whyDrawTrump:["your team has lots of trump — lead {c} to pull the other team's.", "你们主多——出{c}调主。"],
   whyPartnerVoid:["{n} is out of {s} and can trump it.", "{n}没有{s}，可以毙牌。"],
-  whyBuryVoid:["empties your {s} so you can trump them, and keeps your points, pairs and aces.", "扣光{s}做缺门，保留分牌、对子和A。"],
-  whyBuryLow:["buries your lowest loose side cards and keeps your points, pairs and aces.", "扣最小的零散副牌，保留分牌、对子和A。"],
+  whyBuryVoid:["this empties your {s} so you can trump them, and keeps your points, pairs and aces.", "扣光{s}做缺门，保留分牌、对子和A。"],
+  whyBuryLow:["this buries your lowest loose side cards and keeps your points, pairs and aces.", "扣最小的零散副牌，保留分牌、对子和A。"],
   whyBuryPts:[" it has to bury {p} points — there weren't enough other cards.", "不得不扣{p}分——其他牌不够。"],
   whyOnlyTrump:["you only have trump left — {c} is the cheapest lead.", "只剩主牌了——{c}是最小的出法。"],
   toastDeclare:["{n} ({r}) declared", "{n}（{r}）亮主"], toastAnti:["{n} ({r}) overtrumped!", "{n}（{r}）反主！"], toastFlip:["nobody declared — the kitty was flipped", "没人亮主——翻底牌定主"],
@@ -2785,6 +2879,88 @@ const STR = {
   takeoverLeft:["{n} left — let a computer play for them", "{n}走了，让电脑替他打"], leftTag:["left", "已离开"], watcherTag:["watching", "观战"], takeover:["let a computer play for {n}", "让电脑替{n}打"],
   lgDropped:["{n} went quiet — a computer plays for them now.", "{n}掉线了，现在由电脑代打。"],
   rejoin:["rejoin room {c}", "重新加入房间{c}"], rejoinSub:["you left a game in progress", "你有一局还没打完"],
+  // the coached hand: the same reasons in the lesson's words
+  gwhyCantWin:["you can't beat {c}, so play low and keep your points.", "你管不住{c}，出小牌，别送分。"],
+  gwhyWin:["this is the lowest play that wins the trick{x}.", "这是能赢这一轮的最小出法{x}。"],
+  gwhyDrawTrump:["lead your trump {c}: the other team has to play trump too, and soon has none left.", "出主{c}：对方也得跟主，很快就没主了。"],
+  gwhyLowPair:["a low pair: anyone holding a pair in that suit must give it up.", "出小对子：那门有对子的人必须跟出对子。"],
+  gwhyBoss:["nothing can beat {c}: it is the highest {k} left in {s}.", "{c}没人管得住：这是{s}里剩下最大的{k}。"],
+  gwhyVoid:["lead low from {s}, your shortest suit: once it is gone, you can trump it.", "从最短的{s}出小牌：出完了就能用主毙。"],
+  gwhySureWin:["{c} wins even if {n}, who plays after you, holds a high card.", "{c}稳赢，就算后面的{n}有大牌也管不住。"],
+  gwhyPartnerLow:["{n} is winning this trick and you have no points to add, so play low.", "{n}赢这一轮，你没分可送，出小牌。"],
+  gwhyProtect:["{n} could still lose this trick and its {p} points, so take it with a card that surely wins.", "{n}还可能输掉这一轮和{p}分，用稳赢的牌拿下。"],
+  gwhyOnlyTrump:["you have only trump left, so lead the lowest, {c}.", "你只剩主了，出最小的{c}。"],
+  gwhyFeed:["{n} has this trick won: add your {p} points.", "{n}稳赢这一轮：送{p}分。"],
+  gwhyRuff:["you have no {s}: a trump wins it, with {p} points.", "你没有{s}：出主就能赢，拿{p}分。"],
+  gwhyDiscard:["you have no {s}: play a low card you won't miss.", "你没有{s}：出一张用不上的小牌。"],
+  gwhyMust:["you must play all your {s}, and fill up with your lowest cards.", "{s}必须全出，剩下的用最小的牌补。"],
+  gwhyLowLead:["{c} is a low card that gives away no points.", "{c}是小牌，不送分。"],
+  gwhyNotWorth:["you could win this, but it is only {p} points: keep your high cards.", "能赢，但只有{p}分：大牌留着。"],
+  gwhyLaterBeat:["{n} plays after you and could still beat you, so play low.", "{n}在你后面出，还可能管住你，出小牌。"],
+  gwhyLaterTrump:["{n} plays after you and has no {s}, so they would trump it: play low.", "{n}在你后面出，而且没有{s}，会用主毙：出小牌。"],
+  gwhySecondLow:["{n} plays last, so play low for now.", "{n}最后出，你先出小牌。"],
+  gwhyKeepPts:["{n} is winning but could still lose, so keep your points.", "{n}暂时最大，但还可能输，先别送分。"],
+  gwhyPartnerVoid:["{n} has no {s}, so they can trump it.", "{n}没有{s}，可以用主毙。"],
+  goHostYou:["you were the trump host. trump: {s}.", "你是庄家。主：{s}。"],
+  // learn Sheng Ji: the lesson before the coached hand
+  lsTitle:["learn Sheng Ji", "学升级"], lsStepN:["step {n} of {m}", "第{n}步 / 共{m}步"], lsBack:["back", "上一步"], lsNext:["next", "下一步"],
+  lsSkip:["skip, I know Sheng Ji", "跳过，我会打升级"], lsPlay:["play a coached hand", "打一局带教局"], lsToGame:["back to your game", "回到牌局"],
+  lsFrom:["learn step by step", "一步一步学"], lsRestart:["restart the lesson", "重新开始入门课"], lsLed:["led", "首出"], lsCant:["can't be played now", "现在不能出"],
+  lsWinsTag:["wins", "赢"], lsTrumpTag:["trump: {s} · level 2", "主：{s} · 打2"],
+  ls1h:["tricks", "一轮牌"],
+  ls1:["each player plays one card in turn. the highest card of the suit that was led wins all four cards. that's a trick.", "每人轮流出一张牌。首出那门花色里最大的一张赢下这四张牌，这就是一轮。"],
+  ls1q:["the 9♠ was led. which card wins?", "首出的是9♠。哪张牌赢？"],
+  ls1ok:["yes: the K♠ is the highest spade, so your partner takes all four cards.", "对：K♠是最大的黑桃，搭档拿下这四张牌。"],
+  ls1noA:["the A♦ is high, but it isn't a spade, so it can't win a spade trick.", "A♦虽然大，但不是黑桃，赢不了黑桃这一轮。"],
+  ls1noLow:["a spade, yes, but the K♠ is higher.", "是黑桃，但K♠更大。"],
+  ls2h:["follow suit", "跟牌"],
+  ls2:["if you hold the suit that was led, you must play it. if you don't, play any card.", "手里有首出的那门花色，就必须出这门。没有的话，出什么都行。"],
+  ls2q:["clubs were led. tap a card you may play.", "首出的是梅花。点一张你能出的牌。"],
+  ls2ok:["right: you hold clubs, so a club it is.", "对：你有梅花，就出梅花。"],
+  ls2no:["you hold clubs, so you must play a club. the grey cards can't be played now.", "你有梅花，必须出梅花。灰色的牌现在不能出。"],
+  ls3h:["points and the goal", "分和目标"],
+  ls3:["only 5s (5 points), 10s and Ks (10) score, and the team that wins a trick takes its points. each round one team attacks: it needs 80 of the 200.", "只有5（5分）、10和K（10分）算分，谁赢了这一轮，分就归谁那队。每局有一队是闲家：要在200分里抢到80分。"],
+  ls3q:["tap the three point cards.", "点出三张分牌。"],
+  ls3no:["the {c} scores nothing. only 5s, 10s and Ks do.", "{c}不算分。只有5、10和K算分。"],
+  ls3more:["{c}: {p} points. find the others.", "{c}：{p}分。再找找另外两张。"],
+  ls3ok:["5 + 10 + 10 = 25 points. in a game a gold badge marks them.", "5 + 10 + 10 = 25分。游戏里分牌有金色标记。"],
+  ls4h:["trump", "主牌"],
+  ls4:["one suit is trump this round, plus both jokers and every card of the level being played (2 to start). any trump beats any card that isn't trump.", "每局有一门花色是主，再加上大小王和本局打的级牌（开局是2）。任何主牌都比不是主的牌大。"],
+  ls4q:["hearts are trump. the A♣ was led. which card wins?", "红桃是主。首出A♣。哪张牌赢？"],
+  ls4ok:["yes: the 3♥ is trump, and any trump beats a club, even the ace.", "对：3♥是主，主牌比梅花大，A也一样。"],
+  ls4noA:["the A♣ is the top club, but the 3♥ is trump.", "A♣是最大的梅花，但3♥是主。"],
+  ls4no:["no club can beat the A♣. look for a trump.", "没有梅花能管住A♣。找一张主。"],
+  ls4row:["trump, high to low: big joker, small joker, the 2s (2♥ first), then A♥ down to 3♥.", "主牌从大到小：大王、小王、2（2♥最大），再从A♥到3♥。"],
+  ls5h:["pairs and chains", "对子和拖拉机"],
+  ls5:["two decks make identical pairs. a led pair must be answered with a pair in that suit if you have one. pairs in a row, like K K Q Q, are a chain (a \"tractor\" in some rule books).", "两副牌，所以有一模一样的对子。别人出对子，你那门有对子就必须跟对子。连着的对子，比如KKQQ，叫拖拉机。"],
+  ls5q:["7♠ 7♠ was led. tap what you play.", "首出7♠ 7♠。点你要出的牌。"],
+  ls5ok:["right: your pair 9♠ 9♠ answers the pair, and it beats 7♠ 7♠.", "对：你的一对9♠跟了对子，还管住了7♠ 7♠。"],
+  ls5noJ:["you hold a spade pair, so you must play the pair.", "你有黑桃对子，必须跟对子。"],
+  ls5noX:["you hold spades, so you must follow with spades, and with your pair.", "你有黑桃，必须跟黑桃，而且要跟对子。"],
+  ls6h:["choosing trump", "亮主"],
+  ls6:["while the cards are dealt, anyone holding a level card can declare: show it, and its suit becomes trump. a pair can switch it later: that's an overtrump.", "发牌的时候，谁拿到级牌都可以亮主：亮出来，它的花色就是主。之后可以用一对把主换掉，这叫反主。"],
+  ls6q:["playing 2. deal yourself cards, and declare a 2 when you like.", "打2。自己发牌，想亮的时候亮一张2。"],
+  ls6deal:["deal next card", "再发一张"],
+  ls6wait:["you could declare now ({c}, {h}), or wait for more cards.", "现在可以亮（梅花{cn}张，红桃{hn}张），也可以再等等。"],
+  ls6club:["clubs are trump. safe: nobody can beat you to it. but hearts came next. sometimes waiting pays.", "梅花做主。稳妥，没人能抢先。不过后面来了很多红桃，有时候等一等更好。"],
+  ls6heart:["hearts are trump, and you hold {n} of them. waiting paid off, but a computer could have declared first.", "红桃做主，你有{n}张。等待值得，不过电脑也可能先亮。"],
+  ls6none:["keep dealing until a 2 shows up.", "继续发，等2出现。"],
+  ls7h:["the kitty", "底牌"],
+  ls7:["the host (the \"banker\" in some rule books) takes the 8 cards left over and puts 8 back face down. if the other team wins the last trick, they score those points too, double or more if it was a pair or a chain. so bury low cards.", "庄家拿起剩下的8张底牌，再扣8张回去。如果另一队赢了最后一轮，底牌的分也归他们，最后一轮是对子或拖拉机还要翻倍。所以扣小牌。"],
+  ls7q:["you are the host. tap 8 cards to bury.", "你是庄家。点8张扣回去。"],
+  ls7n:["picked {n} of 8.", "已选{n}张 / 共8张。"],
+  ls7pts:["the {c} is {p} points. bury low cards instead.", "{c}是{p}分。扣小牌吧。"],
+  ls7full:["that's 8 already. tap one to put it back.", "已经8张了。点一张放回去。"],
+  ls7bad:["you'd bury {p} points. swap the point cards for low ones.", "这样会扣{p}分。把分牌换成小牌。"],
+  ls7ok:["good: 8 low cards, and no points for the other team to win.", "好：8张小牌，一分都不给对方。"],
+  ls8h:["after the round", "一局打完"],
+  ls8:["under 80, the host team goes up a level. at 80 or more the other team becomes host, and from 120 it also goes up. host at A and win to take the match.", "闲家不到80分，庄家方升级。80分以上闲家上台坐庄，120分起还要升级。坐庄打A并赢下这一局，就赢得比赛。"],
+  ls8q:["the attackers finish with 125. what happens?", "闲家这局得了125分。结果是？"],
+  ls8b1:["host team goes up", "庄家方升级"], ls8b2:["attackers host", "闲家坐庄"], ls8b3:["attackers host and go up", "闲家坐庄并升级"],
+  ls8o1:["host team goes up 1", "庄家方升1级"], ls8o2:["attackers host, no level", "闲家坐庄，不升级"], ls8o3:["attackers host and go up 1", "闲家坐庄，升1级"],
+  ls8ok:["right: 125 is past 120, so the attackers host next and go up 1. each 40 more is one more level.", "对：125过了120，闲家下局坐庄，升1级。每多40分再升1级。"],
+  ls8no1:["the host team goes up only when the attackers stay under 80.", "只有闲家不到80分，庄家方才升级。"],
+  ls8no2:["that's 80 to 115. from 120 the attackers also go up.", "那是80到115分。120分起闲家还要升级。"],
   // tutorial
   tutTitle:["how to play 升级", "升级玩法"], tutStep:["step {a} of {b}", "第{a}步 / 共{b}步"], tutNext:["next →", "下一步 →"], tutBack:["← back", "← 上一步"],
   tutDone:["done ✓", "完成 ✓"], tutSkip:["skip this try →", "跳过练习 →"], tutClose:["✕ close", "✕ 关闭"],
@@ -2798,6 +2974,7 @@ function t(key, p){
   return s;
 }
 const SUIT_SYM = { S:"♠", H:"♥", C:"♣", D:"♦" };
+const nCards = (n) => LANG === "zh" ? n + "张" : n === 1 ? "1 card" : n + " cards";
 const suitName = (s) => s == null ? t("noTrump") : t("s" + s);
 const rankLabel = (r) => r === 15 ? (LANG === "zh" ? "小王" : "SJ") : r === 16 ? (LANG === "zh" ? "大王" : "BJ") : LEVEL_NAMES[r];
 const cardText = (c) => c.s === "J" ? (c.r === 16 ? t("bj") : t("sj")) : LEVEL_NAMES[c.r] + SUIT_SYM[c.s];
@@ -3015,19 +3192,20 @@ async function pacedDelay(kind, run){
   if (run !== G.run) throw CANCEL;
   if (kind === "deal"){ renderDock(); renderFelt(); }
   let ms = G.skip ? 0 : kind === "deal" ? (DEAL_MS[dealSpeedNow()] || DEAL_MS.normal) : (DELAYS[S.speed] || DELAYS.normal)[kind] || 0;
+  if (guidedCheck() && (kind === "play" || kind === "trickEnd")) ms = Math.max(ms * 2, kind === "play" ? 1100 : 2600);   // the coached hand's first tricks: slow, with time to read why
   if (kind === "deal" && G.skip) ms = 0;
-  while (ms > 0 || tutOpen() || tipsOpen() || (window.SH_PAUSED && document.body.classList.contains("sh-paused"))){
+  while (ms > 0 || tutOpen() || tipsOpen() || lessonOpen() || (window.SH_PAUSED && document.body.classList.contains("sh-paused"))){
     const step = Math.min(ms > 0 ? ms : 200, 200);
     await sleep(step); ms -= step;
     if (run !== G.run) throw CANCEL;
-    if (G.skip && !tutOpen() && !tipsOpen() && !(window.SH_PAUSED && document.body.classList.contains("sh-paused"))) break;
+    if (G.skip && !tutOpen() && !tipsOpen() && !lessonOpen() && !(window.SH_PAUSED && document.body.classList.contains("sh-paused"))) break;
   }
   if (run !== G.run) throw CANCEL;
 }
 function makeIO(run){
   return {
     liveDeal:!ppMode(),
-    dealPauses:!ppMode() && !G.online,   // online: no pauses (everyone shares one deal); slow deal speed gives time
+    dealPauses:!ppMode() && !G.online && !guidedOn(),   // the coached hand never stops the deal: the coach speaks after it   // online: no pauses (everyone shares one deal); slow deal speed gives time
     ev:(type, d) => { if (run === G.run) onEvent(type, d); },
     delay:(kind) => pacedDelay(kind, run),
     humanSeat:(seat) => G.M.players[seat].type === "human",
@@ -3046,7 +3224,8 @@ async function askHuman(seat, kind, data, run){
   G.sel = new Set(); G.msg = ""; G.msgWarn = false;
   return new Promise((resolve, reject) => {
     G.asking = { seat, kind, data, resolve:(v) => { G.asking = null; G.sel = new Set(); if (ppMode()) G.handShown = false; G.msg = ""; renderAll(); resolve(v); }, reject, run };
-    if (kind === "follow"){
+    G.coachWhy = "";
+    if (kind === "follow" && !guidedCheck()){
       const req = followReq(R().hands[seat], data.lead, ctxNow());
       if (req.all) for (const c of req.hs) G.sel.add(c.id);   // must play these anyway
     }
@@ -3123,6 +3302,7 @@ function onEvent(type, d){
       const wp = tr.plays.find(p => p.seat === d.winner);
       const killed = lead0.eff !== "T" && wp !== tr.plays[0] && wp.cards.every(c => isTrump(c, ctxNow()));
       G.feltMsg = t(killed ? "kills" : "wins", { n:nameOf(d.winner) }) + (d.pts ? " · " + d.pts : "");
+      if (guidedOn() && d.t < GUIDED_CHECKS) G.coachWhy = coachWhyWon(tr);
       logMsg(killed ? "lgKill" : "lgTrick", { n:tokName(d.winner), t:d.t + 1, p:oppGain ? tokKey("lgTrickPts", { p:d.pts }) : "" });
       if (d.winner % 2 === meSeat() % 2) sndWinTrick();
       renderAll(); feelPoints(d.winner, d.pts); cpuTalkTrick(r, d, killed); break;
@@ -3228,7 +3408,7 @@ function renderTop(){
   $("gearBtn").textContent = "⚙ " + t("settings");
   $("gearBtn").setAttribute("aria-expanded", String(!$("settingsPanel").classList.contains("hidden")));
   $("gearBtn").title = t("settings");
-  if (!G.quitArmed) $("quitBtn").textContent = t("newMatch");
+  if (!G.quitArmed) $("quitBtn").textContent = guidedOn() ? t("guidedLeave") : t("newMatch");
   renderSettingsPanel();
 }
 function renderScore(){
@@ -3441,7 +3621,11 @@ function renderDock(){
   let coachTip = "";
   const addBtn = (label, cls, fn, dis, key) => { const b = document.createElement("button"); b.className = "btn " + (cls || ""); b.textContent = label; b.disabled = !!dis; if (key) b.dataset.key = key; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); act.appendChild(b); return b; };
   let text = "";
-  if (G.dealing && r && !a){
+  if (G.dealing && r && !a && guidedOn()){
+    // the coached hand: nothing to press during the deal. the coach says what happens, and asks after the deal
+    text = t("dealing");
+    coachTip = r.caller == null ? t("coDealWatch", { l:LEVEL_NAMES[r.level] }) : t("coDealSeen", { n:nameOf(r.caller), c:LEVEL_NAMES[r.level] + SUIT_SYM[r.trump], s:suitName(r.trump) });
+  } else if (G.dealing && r && !a){
     text = t("dealing");
     // deal-time declaration (solo): anyone may declare while nobody has
     const hs = meSeat();
@@ -3523,6 +3707,7 @@ function renderDock(){
     const turn = r.trick && r.trick.length < 4 && buriedDone(r) ? (r.leader + r.trick.length) % 4 : r.declarer;
     if (r.trick.length === 4 || !buriedDone(r)) text = G.feltMsg || "…";
     else text = G.M.players[turn].type === "cpu" || turn !== meSeat() ? t("waitFor", { n:nameOf(turn) }) : "…";
+    if (guidedOn() && G.coachWhy) coachTip = G.coachWhy;
   }
   // host: waiting on a guest's decision; a guest who's gone quiet can be replaced
   if (!a && NET.pending && NET.role === "host"){
@@ -3563,11 +3748,30 @@ function announceTrump(seat, how, suit, ids){
    the same suggest / explain machinery every game has. it is practice: no
    save, no ladder (M.guided; the round also ends the "match", like M.oneRound). */
 const guidedOn = () => !!(G.M && G.M.guided);
+/* the coached hand is one fixed deal (Dec 19): the same cards every time, and the computers' few coin flips come from
+   their own seeded stream, so a newcomer who follows the coach sees a computer show a level card, overtrumps it with
+   a pair, buries the kitty as host, leads one card and then a pair, follows suit, trumps in and takes the last trick.
+   the seed was found by playing the coach's picks through the real engine; the round itself is the ordinary one */
+const GUIDED_DEAL = { seed:586, dealStart:1 };
+const mulberry = (seed) => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
+const GUIDED_CHECKS = 3;   // the first three tricks: no card is picked for you; you pick, the coach checks
+const guidedCheck = () => guidedOn() && R() && R().tricks.length < GUIDED_CHECKS;
+(function seedGuidedAI(){
+  for (const k of ["revealDuringDeal", "revealAtEnd", "anti", "forcedCall", "bury", "lead", "follow"]){
+    const f = AI[k];
+    AI[k] = function(...a){
+      if (a[0] !== "easy" || !G.gRng || !guidedOn()) return f.apply(this, a);
+      const keep = Math.random; Math.random = G.gRng;
+      try { return f.apply(this, a); } finally { Math.random = keep; }
+    };
+  }
+})();
 function startGuided(){
-  G.online = false; G.guest = false; G.coachN = 0;
-  closeTut(); closeTips();
+  G.online = false; G.guest = false; G.coachN = 0; G.coachPre = 0; G.coachWhy = "";
+  closeTut(); closeTips(); if (lessonOpen()) closeLesson();
   const players = [0, 1, 2, 3].map(s => s === 0 ? { name:S.soloName.trim(), type:"human", diff:"medium" } : { name:CPU_NAMES.easy + " " + s, type:"cpu", diff:"easy" });
-  const M = newMatch(players, null, 2); M.guided = true; M.oneRound = true;
+  const M = newMatch(players, null, 2); M.guided = true; M.oneRound = true; M.dealStart = GUIDED_DEAL.dealStart;
+  G.gRng = mulberry(GUIDED_DEAL.seed * 7 + 3);
   beginMatch(M, []);
 }
 /* worked out once per decision; the words are made at render time so a
@@ -3599,7 +3803,8 @@ function coachPrep(a){
     a.coach = { pick:null, cards }; G.sel = new Set(cards.map(c => c.id));
   } else if (a.kind === "lead" || a.kind === "follow"){
     const cards = AI.suggest(d.st);
-    a.coach = { pick:null, cards, why:AI.lastWhy() }; G.sel = new Set(cards.map(c => c.id));
+    if (guidedCheck()) a.coach = { pick:null, cards, why:AI.lastWhy(), check:true };   // you pick; tryPlay checks it
+    else { a.coach = { pick:null, cards, why:AI.lastWhy() }; G.sel = new Set(cards.map(c => c.id)); G.coachPre = (G.coachPre || 0) + 1; }
   }
 }
 function coachText(a){
@@ -3608,7 +3813,7 @@ function coachText(a){
   let ask = "", tip = "";
   if (a.kind === "dealCheck" || a.kind === "reveal"){
     ask = t(a.kind === "reveal" ? "coLastAsk" : "coDealAsk", { l:lv });
-    tip = t(co.pick ? "coDeclareYes" : a.kind === "reveal" ? "coLastNo" : "coDeclareNo", { c:cs(co.best), n:co.n, m:co.m, s:suitName(co.best) });
+    tip = t(co.pick ? "coDeclareYes" : a.kind === "reveal" ? "coLastNo" : "coDeclareNo", { c:cs(co.best), n:co.n, m:co.m, mc:nCards(co.m), s:suitName(co.best) });
   } else if (a.kind === "forceCall"){
     ask = t("coForceAsk"); tip = t("coForce", { c:cs(co.best), n:co.n, s:suitName(co.best) });
   } else if (a.kind === "anti"){
@@ -3616,18 +3821,52 @@ function coachText(a){
     tip = co.mode === "yes" ? t("coAntiYes", { c:cs(co.best), a:co.a, b:co.b, s:suitName(co.best) }) : t({ reinforce:"coReinforce", partner:"coAntiPartner", no:"coAntiNo" }[co.mode]);
   } else if (a.kind === "bury"){
     ask = t("coBuryAsk"); tip = explainBury(co.cards, r.hands[a.seat], ctxNow());
+  } else if (co.check){
+    const ct = coachCheckText(a); ask = ct.ask; tip = ct.tip;
   } else if (a.kind === "lead" || a.kind === "follow"){
     if (a.kind === "lead") ask = t("coLeadAsk");
-    else { const lead = a.data.lead, req = followReq(r.hands[a.seat], lead, ctxNow()); ask = t(req.hs.length ? "coFollowSuit" : "coFollowFree", { n:lead.n, s:suitName(lead.eff === "T" ? "T" : lead.eff) }); }
+    else { const lead = a.data.lead, req = followReq(r.hands[a.seat], lead, ctxNow()); ask = t(req.hs.length ? "coFollowSuit" : "coFollowFree", { n:lead.n, nc:nCards(lead.n), s:suitName(lead.eff === "T" ? "T" : lead.eff) }); }
     tip = explainPlay(co.why, co.cards, a.data.st) || "";
   } else return null;
   if (a.kind === "bury") tip += " " + t("coPickedBury");
-  else if (co.cards && (G.coachN || 0) < 2) tip += " " + t("coPicked");
+  else if (co.cards && !co.check && (G.coachPre || 0) <= 2) tip += " " + t("coPicked");
   return { ask, tip };
+}
+/* the first three tricks of the coached hand: what to pick and why, in the lesson's words, one idea each */
+function coachCheckText(a){
+  const co = a.coach, ctx = ctxNow(), cards = co.cards, c = cards.map(cardText).join(" "), nc = nCards(cards.length);
+  if (a.kind === "lead"){
+    const lead = classifyLead(cards, ctx), s = suitName(lead.eff);
+    const tip = lead.type === "tractor" ? t("ckChain", { c }) : lead.type === "pair" ? t("ckPair", { c }) : co.why === "whyBoss" ? t("ckBoss", { c, s }) : t("ckLow", { c });
+    return { ask:t("ckLeadAsk", { nc }), tip };
+  }
+  const lead = a.data.lead, st = a.data.st, req = followReq(st.hand, lead, ctx), s = suitName(lead.eff === "T" ? "T" : lead.eff);
+  const plays = st.trick.map(p => ({ seat:p.seat, cards:p.cards }));
+  const best = plays[trickWinner(plays, ctx)];
+  const wins = beats(playStrength(cards, lead, ctx, false), playStrength(best.cards, lead, ctx, plays.indexOf(best) === 0));
+  const ask = t(req.hs.length ? "ckFollowAsk" : "ckFreeAsk", { nc, s });
+  let tip;
+  if (!req.hs.length) tip = wins && cards.every(x => isTrump(x, ctx)) ? t("ckTrumpIn", { c, s }) : t("ckDiscard", { c });
+  else tip = wins ? t("ckFollowWin", { c, b:best.cards.map(cardText).join(" ") }) : t("ckFollowLow", { c, b:best.cards.map(cardText).join(" ") });
+  return { ask, tip };
+}
+/* after each of the first three tricks: why the winning card won, in one line */
+function coachWhyWon(tr){
+  const ctx = ctxNow(), lead = classifyLead(tr.plays[0].cards, ctx), wp = tr.plays.find(p => p.seat === tr.winner);
+  const c = wp.cards.map(cardText).join(" "), n = tr.winner === meSeat() ? t("roleYou") : nameOf(tr.winner), s = suitName(lead.eff === "T" ? "T" : lead.eff);
+  if (lead.eff !== "T" && wp !== tr.plays[0] && wp.cards.every(x => isTrump(x, ctx))) return t("cwTrump", { c, n, s });
+  if (lead.eff === "T"){
+    const lvl = (cs) => cs.every(x => x.s !== "J" && x.r === ctx.level);
+    const beaten = tr.plays.filter(p => p !== wp).some(p => p.cards.every(x => x.s === ctx.trump && x.r !== ctx.level));
+    if (lvl(wp.cards) && beaten) return t(wp.cards.length > 1 ? "cwLevel" : "cwLevel1", { c, n });
+    return t("cwHighTrump", { c, n });
+  }
+  return t(lead.n > 1 ? "cwPair" : "cwHigh", { c, n, s });
 }
 /* the reason shown after "suggest", worked out from the actual play, so it
    always describes this hand (the AI's own key is only a hint) */
 function explainPlay(key, cards, st){
+  const tw = (k, p) => t(guidedOn() && STR["g" + k] ? "g" + k : k, p);   // the coached hand speaks the lesson's words
   const ctx = st.ctx, hand = st.hand, partner = (st.seat + 2) % 4;
   const cardsTxt = cards.map(cardText).join(" ");
   const myPts = sumPts(cards);
@@ -3635,22 +3874,22 @@ function explainPlay(key, cards, st){
     const lead = classifyLead(cards, ctx);
     const sName = suitName(lead.eff);
     const k = t(lead.type === "tractor" ? "kTractorW" : lead.type === "pair" ? "kPairW" : "kSingleW");
-    if (key === "whyThrow" && lead.type === "throw") return t("whyThrow", { c:cardsTxt, s:sName });
-    if (key === "whyBoss") return t("whyBoss", { c:cardsTxt, k, s:sName });
-    if (key === "whyDrawTrump") return t("whyDrawTrump", { c:cardsTxt });
-    if (key === "whyPartnerVoid") return t("whyPartnerVoid", { n:nameOf(partner), s:sName });
-    if (key === "whyLowPair") return t("whyLowPair");
-    if (key === "whyFishSmall") return t("whyFishSmall", { c:cardsTxt, n:nameOf(partner) });
-    if (key === "whyFishPartner") return t("whyFishPartner", { c:cardsTxt, n:nameOf(partner) });
-    if (key === "whyReturnSuit") return t("whyReturnSuit", { n:nameOf(partner), s:sName });
-    if (key === "whyForce") return t("whyForce", { s:sName, n:nameOf(partner) });
+    if (key === "whyThrow" && lead.type === "throw") return tw("whyThrow", { c:cardsTxt, s:sName });
+    if (key === "whyBoss") return tw("whyBoss", { c:cardsTxt, k, s:sName });
+    if (key === "whyDrawTrump") return tw("whyDrawTrump", { c:cardsTxt });
+    if (key === "whyPartnerVoid") return tw("whyPartnerVoid", { n:nameOf(partner), s:sName });
+    if (key === "whyLowPair") return tw("whyLowPair");
+    if (key === "whyFishSmall") return tw("whyFishSmall", { c:cardsTxt, n:nameOf(partner) });
+    if (key === "whyFishPartner") return tw("whyFishPartner", { c:cardsTxt, n:nameOf(partner) });
+    if (key === "whyReturnSuit") return tw("whyReturnSuit", { n:nameOf(partner), s:sName });
+    if (key === "whyForce") return tw("whyForce", { s:sName, n:nameOf(partner) });
     if (key === "whyVoid" && lead.eff !== "T"){
       const lens = {}; for (const c of hand){ const e = effSuit(c, ctx); if (e !== "T") lens[e] = (lens[e] || 0) + 1; }
       const shortest = Math.min(...Object.values(lens));
-      if (lens[lead.eff] === shortest) return t("whyVoid", { s:sName });
+      if (lens[lead.eff] === shortest) return tw("whyVoid", { s:sName });
     }
-    if (hand.every(c => isTrump(c, ctx))) return t("whyOnlyTrump", { c:cardsTxt });
-    return t("whyLowLead", { c:cardsTxt });
+    if (hand.every(c => isTrump(c, ctx))) return tw("whyOnlyTrump", { c:cardsTxt });
+    return tw("whyLowLead", { c:cardsTxt });
   }
   const lead = classifyLead(st.trick[0].cards, ctx);
   const plays = st.trick.map(p => ({ seat:p.seat, cards:p.cards }));
@@ -3669,35 +3908,35 @@ function explainPlay(key, cards, st){
   const higherOut = (str) => str && uns.some(c => effSuit(c, ctx) === (str.t ? "T" : lead.eff) && cardVal(c, ctx) > str.v);
   if (wins){
     // nobody plays after me: partner already has it, so this only adds my points
-    if (partnerWinning && !after.length) return myPts ? t("whyFeed", { n:nameOf(winSeat), p:myPts }) : t("whyPartnerLow", { n:nameOf(winSeat) });
-    if (partnerWinning) return t("whyProtect", { n:nameOf(winSeat), p:trickPts + myPts });
+    if (partnerWinning && !after.length) return myPts ? tw("whyFeed", { n:nameOf(winSeat), p:myPts }) : tw("whyPartnerLow", { n:nameOf(winSeat) });
+    if (partnerWinning) return tw("whyProtect", { n:nameOf(winSeat), p:trickPts + myPts });
     // a bigger winner than needed, because someone after me could beat the cheap one
     const cheapest = AI.followCandidates(hand, lead, ctx).filter(p => beats(playStrength(p, lead, ctx, false), bestStr)).sort((a, b) => a.reduce((x, c) => x + cardVal(c, ctx), 0) - b.reduce((x, c) => x + cardVal(c, ctx), 0))[0];
     if (oppsAfter.length && cheapest && cheapest.map(c => c.id).sort().join() !== cards.map(c => c.id).sort().join() && cards.reduce((x, c) => x + cardVal(c, ctx), 0) > cheapest.reduce((x, c) => x + cardVal(c, ctx), 0))
-      return t("whySureWin", { c:cardsTxt, n:nameOf(oppsAfter[0]) });
-    if (lead.eff !== "T" && cards.every(c => isTrump(c, ctx)) && !req.hs.length) return t("whyRuff", { s:sName, p:trickPts + myPts });
-    return t("whyWin", { x:trickPts + myPts ? t("whyWinPts", { p:trickPts + myPts }) : "" });
+      return tw("whySureWin", { c:cardsTxt, n:nameOf(oppsAfter[0]) });
+    if (lead.eff !== "T" && cards.every(c => isTrump(c, ctx)) && !req.hs.length) return tw("whyRuff", { s:sName, p:trickPts + myPts });
+    return tw("whyWin", { x:trickPts + myPts ? tw("whyWinPts", { p:trickPts + myPts }) : "" });
   }
   if (partnerWinning){
-    if (myPts && key === "whyFeed") return t("whyFeed", { n:nameOf(winSeat), p:myPts });
-    if (key === "whyKeepPts" && hand.some(c => cardPts(c))) return t("whyKeepPts", { n:nameOf(winSeat) });
-    return t("whyPartnerLow", { n:nameOf(winSeat) });
+    if (myPts && key === "whyFeed") return tw("whyFeed", { n:nameOf(winSeat), p:myPts });
+    if (key === "whyKeepPts" && hand.some(c => cardPts(c))) return tw("whyKeepPts", { n:nameOf(winSeat) });
+    return tw("whyPartnerLow", { n:nameOf(winSeat) });
   }
-  if (req.all && req.hs.length && req.hs.length < lead.n) return t("whyMust", { s:sName });
-  if (req.all && !req.hs.length && !cards.some(c => isTrump(c, ctx))) return t("whyDiscard", { s:sName });
+  if (req.all && req.hs.length && req.hs.length < lead.n) return tw("whyMust", { s:sName });
+  if (req.all && !req.hs.length && !cards.some(c => isTrump(c, ctx))) return tw("whyDiscard", { s:sName });
   const canWin = AI.followCandidates(hand, lead, ctx).some(p => beats(playStrength(p, lead, ctx, false), bestStr));
   if (!canWin){
     // a point card on a trick I can't win: only because my partner, still to play, might take it
     const cheaper = AI.followCandidates(hand, lead, ctx).some(p => sumPts(p) < myPts);
-    if (myPts && cheaper && after.includes(partner) && higherOut(bestStr)) return t("whyRideAlong", { c:plays[wi].cards.map(cardText).join(" "), n:nameOf(partner), p:myPts });
-    return t("whyCantWin", { c:plays[wi].cards.map(cardText).join(" ") });
+    if (myPts && cheaper && after.includes(partner) && higherOut(bestStr)) return tw("whyRideAlong", { c:plays[wi].cards.map(cardText).join(" "), n:nameOf(partner), p:myPts });
+    return tw("whyCantWin", { c:plays[wi].cards.map(cardText).join(" ") });
   }
-  if (key === "whySecondLow" && st.trick.length === 1) return t("whySecondLow", { n:nameOf(partner) });
+  if (key === "whySecondLow" && st.trick.length === 1) return tw("whySecondLow", { n:nameOf(partner) });
   // I could take it now, but someone after me would take it back
-  if (voidOpp != null) return t("whyLaterTrump", { n:nameOf(voidOpp), s:sName });
+  if (voidOpp != null) return tw("whyLaterTrump", { n:nameOf(voidOpp), s:sName });
   const myBest = AI.followCandidates(hand, lead, ctx).map(p => playStrength(p, lead, ctx, false)).filter(x => beats(x, bestStr)).sort((a, b) => (b.t - a.t) || b.v - a.v)[0];
-  if (oppsAfter.length && higherOut(myBest)) return t("whyLaterBeat", { n:nameOf(oppsAfter[0]) });
-  return t("whyNotWorth", { p:trickPts });
+  if (oppsAfter.length && higherOut(myBest)) return tw("whyLaterBeat", { n:nameOf(oppsAfter[0]) });
+  return tw("whyNotWorth", { p:trickPts });
 }
 function explainBury(buried, hand, ctx){
   const ids = new Set(buried.map(c => c.id));
@@ -3742,6 +3981,12 @@ function tryPlay(){
   }
   if (a.kind === "lead" && S.nLead < 3){ S.nLead++; saveSettings(); }
   if (a.kind === "follow" && S.nFollow < 3){ S.nFollow++; saveSettings(); }
+  if (guidedOn() && a.coach && a.coach.check){
+    // the first three tricks: your own pick, checked against the coach's. the twin of a card counts as that card
+    const key = (cs) => cs.map(c => c.s + c.r).sort().join();
+    if (key(picked) !== key(a.coach.cards)){ G.msg = t("ckAgain", { c:a.coach.cards.map(cardText).join(" ") }); G.msgWarn = true; sndBad(); renderDock(); return; }
+    picked.splice(0, picked.length, ...a.coach.cards);
+  }
   if (guidedOn()) G.coachN = (G.coachN || 0) + 1;
   a.resolve(picked);
 }
@@ -3842,7 +4087,7 @@ function wireSettings(root){
   for (let s = 0; s < 4; s++){ const el = root.querySelector("#cpuDiff" + s); if (el) el.querySelectorAll("button").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); S.cpuDiff[s] = b.dataset.v; saveSettings(); refreshAll(); })); }
 }
 function setLang(v){ S.lang = v; LANG = v === "zh" ? "zh" : "en"; document.documentElement.lang = v === "zh" ? "zh-Hans" : "en"; }
-function refreshAll(){ applySizing(); if (!$("setup").classList.contains("hidden")) renderSetup(); if (G.M) renderAll(); if (tutOpen()) renderTut(); }
+function refreshAll(){ applySizing(); if (!$("setup").classList.contains("hidden")) renderSetup(); if (G.M) renderAll(); if (tutOpen()) renderTut(); if (lessonOpen()) renderLesson(); }
 
 /* ---------- setup lobby ---------- */
 let setupStep = "home";
@@ -3872,7 +4117,7 @@ function renderSetup(){
   $("tipsBtnSetup").classList.add("hidden");
   const tp = $("tutPrompt");
   tp.querySelector(".grow").textContent = t("guidedPrompt");
-  $("tutPromptBtn").textContent = t("guidedBtn"); $("tutPromptNo").textContent = t("noThanks");
+  $("tutPromptBtn").textContent = t("lsTitle"); $("tutPromptNo").textContent = t("noThanks");
   if (settingsView){
     box.innerHTML = '<div class="panel" id="settingsView"><h2>' + esc(t("settings")) + "</h2>" + settingsHtml() + '<div class="row" style="margin-top:.6rem"><button class="btn ghost" id="backBtn">' + esc(t("back")) + "</button></div></div>";
     $("backBtn").addEventListener("click", goHome);
@@ -4094,7 +4339,7 @@ async function runMatch(run, snap){
         // during the deal, the declare or the kitty still leaves "resume" on the title. coming back to a
         // save taken before the first trick deals that round afresh: same round, levels, hosts and history
         if (!G.online) saveMatch();
-        s = await playRound(G.M, io);
+        s = await playRound(G.M, io, G.M.guided ? { rnd:mulberry(GUIDED_DEAL.seed) } : undefined);
       }
       if (run !== G.run) return;
       G.roundOver = true;
@@ -4176,8 +4421,8 @@ function specialEndHtml(kind, s, ht, dealtHands){
   const setupBtn = "<button class='btn ghost' id='reSetup'>" + esc(t("toSetup")) + "</button>";
   if (kind === "guided")
     return "<h2>" + esc(t("goTitle")) + "</h2><p>" + esc(t(won ? "goWon" : "goLost")) + "</p>" +
-      "<div class='restats'><div>" + esc(t("goHost", { n:nameOf(s.declarer), s:suitName(s.trump) })) + "</div><div>" + esc(t(mineAtk ? "goRoleAtk" : "goRoleDef")) + "</div><div>" +
-      esc(t(atkWon ? "goScoreHit" : "goScoreMiss", { p:s.oppPts, d:s.d })) + "</div><div>" + esc(t(kittyWon ? "goKittyWon" : "goKittyKept", { b:s.bottomPts, m:s.mult })) + "</div></div>" +
+      "<div class='restats'><div>" + esc(s.declarer === meSeat() ? t("goHostYou", { s:suitName(s.trump) }) : t("goHost", { n:nameOf(s.declarer), s:suitName(s.trump) })) + "</div><div>" + esc(t(mineAtk ? "goRoleAtk" : "goRoleDef")) + "</div><div>" +
+      esc(t(atkWon ? (s.d ? "goScoreUp" : "goScoreHit") : "goScoreMiss", { p:s.oppPts, d:s.d })) + "</div><div>" + esc(t(kittyWon ? "goKittyWon" : "goKittyKept", { b:s.bottomPts, m:s.mult })) + "</div></div>" +
       "<div class='bottomrow' id='reBottom'></div><p class='tiny'>" + esc(t("goNext")) + "</p>" +
       "<div class='row' style='justify-content:center'><button class='btn' id='reGoPlay' data-key='enter'>" + esc(t("goPlay")) + "</button>" + revBtn + setupBtn + "</div>";
   return "<h2>" + esc(ht == null ? t("orNeutral", { t:teamName(s.upTeam) }) : t(won ? "orWin" : "orLose")) + "</h2>" +
@@ -4490,12 +4735,13 @@ function onKey(e){
   if (!k) return;
   if (k === "esc"){
     for (const id of ["revOv", "histOv", "tipsOv", "peek"]) if (!$(id).classList.contains("hidden")){ $(id).classList.add("hidden"); return; }
+    if (lessonOpen()){ closeLesson(); return; }
     if (tutOpen()){ closeTut(); return; }
     if (!$("settingsPanel").classList.contains("hidden")){ $("settingsPanel").classList.add("hidden"); return; }
     if (G.asking && G.sel.size){ G.sel = new Set(); G.msg = ""; renderDock(); }
     return;
   }
-  if (tutOpen() || tipsOpen() || !$("histOv").classList.contains("hidden") || !$("revOv").classList.contains("hidden") || $("game").classList.contains("hidden")) return;
+  if (lessonOpen() || tutOpen() || tipsOpen() || !$("histOv").classList.contains("hidden") || !$("revOv").classList.contains("hidden") || $("game").classList.contains("hidden")) return;
   if (!$("passOv").classList.contains("hidden")){ if (k === "enter"){ e.preventDefault(); $("passBtn").click(); } return; }
   if (!$("roundOv").classList.contains("hidden")){ if (k === "enter"){ const b = $("roundBox").querySelector("[data-key='enter']"); if (b){ e.preventDefault(); b.click(); } } return; }
   if (k === "l"){ if (G.lastTrick){ if ($("peek").classList.contains("hidden")) showPeek(); else $("peek").classList.add("hidden"); } return; }
@@ -4513,6 +4759,7 @@ function wireStatic(){
   document.addEventListener("click", (e) => { if (!e.target.closest(".setwrap")){ $("settingsPanel").classList.add("hidden"); gearSay(); } });
   let armT = null;
   $("quitBtn").addEventListener("click", () => {
+    if (guidedOn()){ toSetup(); return; }   // the coached hand is practice: nothing to lose, so no second tap
     if (!G.quitArmed){ G.quitArmed = true; $("quitBtn").textContent = t("sureQuit"); $("quitBtn").classList.add("danger"); armT = setTimeout(() => { G.quitArmed = false; $("quitBtn").classList.remove("danger"); renderTop(); }, 3500); return; }
     clearTimeout(armT); G.quitArmed = false; $("quitBtn").classList.remove("danger");
     toSetup();
@@ -4535,7 +4782,7 @@ function wireStatic(){
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); else stopMusic(); });
   window.addEventListener("pageshow", wakeAudio);
   document.addEventListener("pointerdown", () => { if (actx && actx.state !== "running") wakeAudio(); }, true);
-  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); startGuided(); });
+  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); openLesson(); });
   $("glossBtnGame").addEventListener("click", () => openTips("gloss"));
   $("tutPromptNo").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); });
   window.addEventListener("resize", () => { applySizing(); if (G.M) renderAll(); });
@@ -4608,6 +4855,9 @@ function renderTut(){
   $("tutMeta").textContent = t("tutStep", { a:tutStep + 1, b:TUT_N }) + " · " + tutTitle(tutStep);
   $("tutPauseNote").textContent = t("tutPause");
   const body = $("tutBody"); body.innerHTML = "";
+  const go = document.createElement("div"); go.className = "lsfrom";
+  go.innerHTML = '<button type="button" class="btn small" id="lsFromLearn">' + esc(t("lsFrom")) + "</button>";
+  go.firstChild.addEventListener("click", () => openLesson(true)); body.appendChild(go);
   [tut0, tut1, tut2, tut2b, tut3, tut4, tut5, tut6, tut7, tut8][tutStep](body);
   $("tutBack").textContent = t("tutBack"); $("tutBack").disabled = tutStep === 0;
   $("tutNext").textContent = tutStep === TUT_N - 1 ? t("tutDone") : t("tutNext");
@@ -4640,7 +4890,7 @@ function tut0(b){
     : st.sel.size ? L("picked " + st.sel.size + " — the point cards are 5s, 10s and Ks.", "已选" + st.sel.size + "张——分牌是5、10、K。") : "");
 }
 function tut1(b){
-  P(b, L("Each team has a <b>level</b> (级), starting at 2. The <b>trump host</b>'s team level is this round's <b>level rank</b>: all four 2s are trump. The <b>trump suit</b> is set by whoever declares — that can be anyone.", "每队都有自己的<b>级</b>，从2开始。<b>庄家</b>那队的级就是本局的<b>级牌</b>：四张2都是主。<b>主花色</b>由亮主的人决定——谁都可以亮。"));
+  P(b, L("Each team has a <b>level</b> (级), starting at 2. The <b>trump host</b>'s team level is this round's <b>level rank</b>: all eight 2s are trump (two decks). The <b>trump suit</b> is set by whoever declares — that can be anyone.", "每队都有自己的<b>级</b>，从2开始。<b>庄家</b>那队的级就是本局的<b>级牌</b>：八张2都是主（两副牌）。<b>主花色</b>由亮主的人决定——谁都可以亮。"));
   P(b, L("Trump order, high to low, with level 2 and hearts trump:", "主牌从大到小（打2，红桃做主）："));
   const ctx = { level:2, trump:"H" };
   const d = demo(b, L("big joker > small joker > 2♥ > 2♠ = 2♣ = 2♦ > A♥ K♥ … 3♥", "大王 > 小王 > 2♥ > 2♠ = 2♣ = 2♦ > A♥ K♥ … 3♥"));
@@ -4759,6 +5009,7 @@ function tut7(b){
   const rows = [["0", L("host team +3", "庄家升3级")], ["5–35", L("host team +2", "庄家升2级")], ["40–75", L("host team +1", "庄家升1级")], ["80–115", L("no level change — attackers host next", "不升级，闲家下局坐庄")], ["120–155", L("attackers +1, and they host", "闲家升1级并坐庄")], ["160–195", L("attackers +2", "闲家升2级")], ["200–235", L("attackers +3", "闲家升3级")], ["240+", L("one more level per 40 points", "每多40分再升1级")]];
   tb.innerHTML = rows.map(([a, c]) => "<tr><td class='tutcell' style='border:1px solid var(--line);padding:.2rem .6rem'>" + a + "</td><td class='tutcell' style='border:1px solid var(--line);padding:.2rem .6rem'>" + esc(c) + "</td></tr>").join("");
   b.appendChild(tb);
+  P(b, L("Who hosts next: if the host team keeps the attackers under 80, the host's partner hosts the next round; if not, the player after the host does.", "下局谁坐庄：庄家方把闲家压在80分以下，由庄家的搭档坐庄；否则由庄家的下家坐庄。"));
   P(b, L("Levels go 2, 3 … 10, J, Q, K, A. Jumps stop at A. <b>To win the match, your team has to host at A and win that round.</b> A short match starts both teams at 10.", "级别从2、3……10、J、Q、K到A，升级最多升到A为止。<b>要赢得比赛，必须坐庄打A并且赢下那一局。</b>短局从10打起。"));
   P(b, L("<b>The attackers finish a round with 125 points.</b> What happens?", "<b>闲家这局得了125分。</b>结果是？"));
   const q = document.createElement("div"); q.className = "quiz"; b.appendChild(q);
@@ -4773,14 +5024,14 @@ function tut8(b){
     L("Anyone can declare a level card during the deal; anyone else can overtrump with a stronger pair. Nobody declares? The trump host must call.", "发牌时谁都可以亮级牌定主，别人可以用更大的对子反主。没人亮？庄家必须定主。"),
     L("Follow suit and shape: pairs answer pairs, chains answer chains. Trumps win only in the same shape.", "跟花色也要跟牌型：对子跟对子，拖拉机跟拖拉机。主牌毙牌也要同牌型。"),
     L("Throws must be unbeatable in every part. A failed throw plays only the smallest part that can be beaten.", "甩牌每一部分都必须没人管得住。甩牌失败的话，只能出能被管住的最小那部分。"),
-    L("Win the last trick as attackers to multiply the kitty. Hosting passes by rotation: win, and your partner hosts next; lose, and the next player hosts.", "闲家赢最后一轮，底牌翻倍。庄家轮换：庄家方赢了换搭档坐庄，输了由下家坐庄。"),
+    L("Win the last trick as attackers to multiply the kitty.", "闲家赢最后一轮，底牌翻倍。"),
     L("Jumps stop at A; host at A and win that round to take the match.", "升到A为止；坐庄打A赢了才算赢得比赛。"),
   ].map(x => "<li>" + x + "</li>").join("");
   b.appendChild(ul);
   P(b, L("In a game: tap <b>suggest</b> any time for a legal play (it tells you why), and <b>last trick</b> to check what just fell. Tap the table to speed up the computers. <b>Tips</b> has strategy for when you want to get better.", "游戏中：随时点<b>提示</b>获得一个合法出法（会告诉你原因），点<b>上一轮</b>查看刚出的牌。点桌面可以让电脑加速。想提高就看<b>技巧</b>。"));
   P(b, L("Keyboard: <b>Enter</b> play · <b>S</b> suggest · <b>C</b> clear · <b>L</b> last trick · <b>F</b> fast-forward · <b>Esc</b> close.", "键盘：<b>回车</b>出牌 · <b>S</b>提示 · <b>C</b>清除 · <b>L</b>上一轮 · <b>F</b>快进 · <b>Esc</b>关闭。"));
-  const again = document.createElement("button"); again.className = "btn ghost small"; again.textContent = L("↺ restart tutorial", "↺ 重新开始教程");
-  again.addEventListener("click", () => openTut(0));
+  const again = document.createElement("button"); again.className = "btn ghost small"; again.id = "tutLessonAgain"; again.textContent = "↺ " + t("lsRestart");
+  again.addEventListener("click", () => openLesson(true));
   if (!G.M){   // not while a game is on the table behind the tutorial
     P(b, t("tutGuided"));
     const gh = document.createElement("button"); gh.className = "btn small"; gh.id = "tutGuidedBtn"; gh.style.marginRight = ".5rem"; gh.textContent = "▶ " + t("guidedBtn");
@@ -4793,6 +5044,174 @@ function wireTut(){
   $("tutBack").addEventListener("click", () => { if (tutStep > 0){ tutStep--; renderTut(); } });
   $("tutNext").addEventListener("click", () => { if (tutStep >= TUT_N - 1){ closeTut(); return; } tutStep++; renderTut(); });
   $("tutSkip").addEventListener("click", () => { tutSkipped.add(tutStep); renderTut(); });
+}
+
+/* ================= LEARN SHENG JI =================
+   eight steps before the coached hand, one idea each, on the felt with the game's own cards, each with something to
+   tap: a wrong tap gets a short reason and another try. "skip, I know Sheng Ji" goes straight to the coached hand.
+   the step is kept for this visit (sessionStorage): leaving mid-lesson and coming back opens the same step; finishing
+   or skipping forgets it. opened from how to play during a game, the last step goes back to that game. */
+const LKEY = "sj-lesson-v1", LSTEPS = 8;
+const LS = { step:0, st:{}, inGame:false };
+function lessonSaved(){ try { const v = sessionStorage.getItem(LKEY), n = v == null ? 0 : parseInt(v, 10); return n >= 0 && n < LSTEPS ? n : 0; } catch(e){ return 0; } }
+function lessonKeep(){ try { sessionStorage.setItem(LKEY, String(LS.step)); } catch(e){} }
+function lessonForget(){ try { sessionStorage.removeItem(LKEY); } catch(e){} }
+const lessonOpen = () => !!$("lessonOv") && !$("lessonOv").classList.contains("hidden");
+function openLesson(fresh){
+  closeTut(); closeTips(); $("tutPrompt").classList.add("hidden");
+  if (fresh === true) lessonForget();
+  // opened over a game in progress (from how to play): the lesson ends back at that game
+  LS.inGame = !!(G.M && !$("game").classList.contains("hidden") && G.M.winner == null && !G.M.over);
+  LS.step = lessonSaved(); LS.st = {}; lessonKeep();
+  $("lessonOv").classList.remove("hidden"); renderLesson();
+}
+function closeLesson(){ $("lessonOv").classList.add("hidden"); }
+function lessonGo(n){ LS.step = Math.max(0, Math.min(LSTEPS - 1, n)); LS.st = {}; lessonKeep(); renderLesson(); }
+function lessonToHand(){ lessonForget(); closeLesson(); if (!LS.inGame) startGuided(); }
+function lsSay(txt, cls){ const f = $("lsFb"); f.className = "lsfb" + (cls ? " " + cls : ""); f.textContent = txt; }
+const LCTX = { level:2, trump:null }, LCTXH = { level:2, trump:"H" };
+/* a seat at the lesson table: the coached hand's cast, partner across */
+function lsSeat(s){
+  const el = document.createElement("div");
+  el.className = "lsseat ls" + ["b", "r", "t", "l"][s] + (s === 2 ? " mate" : "");
+  const nm = s === 0 ? t("roleYou") : CPU_NAMES.easy + " " + s, role = s === 0 ? "" : s === 2 ? t("rolePartner") : t("roleOpp");
+  el.innerHTML = '<span class="who">' + esc(nm) + (role ? '<br><span class="ro">' + esc(role) + "</span>" : "") + "</span>";
+  return el;
+}
+/* plays: { seat: "codes" }; led: the seat that led; pick(card, el): a tap on a played card */
+function lsTable(o){
+  const g = document.createElement("div"); g.className = "lstable";
+  for (const s of [2, 3, 1, 0]){
+    const cell = lsSeat(s), codes = o.plays && o.plays[s];
+    if (codes){
+      const w = document.createElement("div"); w.className = "lsplay";
+      for (const c of TP(codes)){
+        const el = cardEl(c, { w:40, ctx:o.ctx || LCTX, plain:true, cls:o.trumpIds && o.trumpIds.has(c.id) ? "trump" : "", onClick:o.pick ? (x) => o.pick(x, el) : null });
+        w.appendChild(el);
+      }
+      if (o.led === s) w.insertAdjacentHTML("beforeend", '<span class="ledtag">' + esc(t("lsLed")) + "</span>");
+      cell.appendChild(w);
+    }
+    g.appendChild(cell);
+  }
+  const mid = document.createElement("div"); mid.className = "lsmid"; if (o.mid) mid.appendChild(o.mid); g.appendChild(mid);
+  return g;
+}
+function lsCard(c, o){ return cardEl(c, Object.assign({ w:46, ctx:LCTX, plain:true }, o)); }
+function lsBtn(label, cls, fn){ const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; }
+function lsOpts(cls){ const d = document.createElement("div"); d.className = "lsopts" + (cls ? " " + cls : ""); return d; }
+const lsSame = (a, b) => a.s === b.s && a.r === b.r;
+const LSTEP = [
+  // 1. tricks: tap the winner (no trump)
+  () => { const k = TC("KS");
+    const pick = (c, el) => { const ok = lsSame(c, k); $("lsFelt").querySelectorAll(".card.hl").forEach(x => x.classList.remove("hl")); if (ok) el.classList.add("hl"); lsSay(t(ok ? "ls1ok" : c.s === "D" ? "ls1noA" : "ls1noLow"), ok ? "ok" : ""); };
+    return { h:"ls1h", p:"ls1", q:"ls1q", felt:lsTable({ plays:{ 1:"9S", 2:"KS", 3:"AD", 0:"QS" }, led:1, pick }) }; },
+  // 2. follow suit: tap a legal card
+  () => { const row = lsOpts();
+    for (const c of TP("9S KC 4H 7C QD")){
+      const ok = c.s === "C";
+      const el = lsCard(c, { cls:ok ? "" : "dim", onClick:() => { row.querySelectorAll(".card.hl").forEach(x => x.classList.remove("hl")); if (ok) el.classList.add("hl"); lsSay(t(ok ? "ls2ok" : "ls2no"), ok ? "ok" : ""); } });
+      if (!ok) el.setAttribute("aria-label", el.getAttribute("aria-label") + ", " + t("lsCant"));
+      row.appendChild(el);
+    }
+    return { h:"ls2h", p:"ls2", q:"ls2q", felt:lsTable({ plays:{ 1:"10C", 2:"AC", 3:"QC" }, led:1 }), opts:row }; },
+  // 3. points and the goal: tap the three point cards
+  () => { const st = LS.st.p3 = LS.st.p3 || new Set(); const row = lsOpts();
+    const f = document.createElement("div"); f.innerHTML = '<div class="lbl">' + esc(t("ls3q")) + "</div>";
+    for (const c of TP("5S 9H 10D KC 4S QH")){
+      const el = lsCard(c, { cls:st.has(c.id) ? "hl" : "", onClick:() => {
+        const p = cardPts(c);
+        if (!p){ lsSay(t("ls3no", { c:cardText(c) }), ""); return; }
+        st.add(c.id); el.classList.add("hl");
+        lsSay(st.size === 3 ? t("ls3ok") : t("ls3more", { c:cardText(c), p }), st.size === 3 ? "ok" : "");
+      } });
+      row.appendChild(el);
+    }
+    f.appendChild(row);
+    return { h:"ls3h", p:"ls3", q:"", felt:f }; },
+  // 4. trump: the low trump wins
+  () => { const three = TC("3H"), chip = document.createElement("span"); chip.className = "lschip";
+    chip.innerHTML = esc(t("lsTrumpTag", { s:"♥" })).replace("♥", '<span class="red">♥</span>');
+    const pick = (c, el) => { const ok = lsSame(c, three); $("lsFelt").querySelectorAll(".card.hl").forEach(x => x.classList.remove("hl")); if (ok) el.classList.add("hl"); lsSay(t(ok ? "ls4ok" : c.r === 14 ? "ls4noA" : "ls4no"), ok ? "ok" : ""); };
+    const tb = lsTable({ plays:{ 1:"AC", 2:"KC", 3:"3H", 0:"10C" }, led:1, ctx:LCTXH, trumpIds:new Set([three.id]), mid:chip, pick });
+    const f = document.createElement("div"); f.appendChild(tb); f.insertAdjacentHTML("beforeend", '<p class="lsnote">' + esc(t("ls4row")) + "</p>");
+    return { h:"ls4h", p:"ls4", q:"ls4q", felt:f }; },
+  // 5. pairs and chains: follow a led pair (a tap takes the pair, as in a game)
+  () => { const row = lsOpts(), hand = TP("9S 9S#1 JS 4H 6D");
+    const tap = (c) => {
+      row.querySelectorAll(".card").forEach(x => x.classList.remove("sel", "hl"));
+      if (c.s === "S" && c.r === 9){ row.querySelectorAll(".card").forEach(x => { const k = CARDS[+x.dataset.cid]; if (k.s === "S" && k.r === 9) x.classList.add("sel", "hl"); }); lsSay(t("ls5ok"), "ok"); }
+      else lsSay(t(c.s === "S" ? "ls5noJ" : "ls5noX"), "");
+    };
+    for (const c of hand) row.appendChild(lsCard(c, { onClick:tap }));
+    return { h:"ls5h", p:"ls5", q:"ls5q", felt:lsTable({ plays:{ 3:"7S 7S#1" }, led:3 }), opts:row }; },
+  // 6. choosing trump: deal yourself cards and show a 2 when you like
+  () => { const st = LS.st.p6 = LS.st.p6 || { n:2, pick:null };
+    const deal = TP("2C 9H 5C KH QH 2H AH 7S 4D");
+    const shown = deal.slice(0, st.pick ? deal.length : st.n);
+    const f = document.createElement("div"); f.innerHTML = '<div class="lbl">' + esc(t("ls6q")) + '</div><div class="lsrow"></div>';
+    for (const c of shown) f.lastChild.appendChild(cardEl(c, { w:32, ctx:LCTX, plain:true, cls:c.r === 2 ? "hl" : "" }));
+    const row = lsOpts();
+    if (st.pick == null){
+      if (st.n < deal.length) row.appendChild(lsBtn(t("ls6deal"), "ghost", () => { st.n++; sndCard(); renderLesson(true); lsWait(); }));
+      for (const c of shown.filter(x => x.r === 2)) row.appendChild(lsBtn(t("revealBtn", { c:"2" + SUIT_SYM[c.s] }), "good", () => { st.pick = c.s; sndReveal(); renderLesson(true);
+        const hn = deal.filter(x => x.s === "H").length; lsSay(st.pick === "C" ? t("ls6club") : t("ls6heart", { n:hn }), "ok"); }));
+    }
+    const lsWait = () => { const seen = deal.slice(0, st.n), cn = seen.filter(x => x.s === "C").length, hn = seen.filter(x => x.s === "H").length;
+      const pl = (n, one, many) => LANG === "zh" ? "" : n + " " + (n === 1 ? one : many);
+      lsSay(seen.some(x => x.r === 2) ? t("ls6wait", { c:pl(cn, "club", "clubs"), h:pl(hn, "heart", "hearts"), cn, hn }) : t("ls6none"), ""); };
+    return { h:"ls6h", p:"ls6", q:"", felt:f, opts:row }; },
+  // 7. the kitty: pick 8 to bury, a warning on a point card
+  () => { const st = LS.st.p7 = LS.st.p7 || new Set(); const row = lsOpts("lsgrid6");
+    const hand = TP("3C 4C KH 6D 7D 10S 8S 9S 5D 3D 4S AS");
+    const judge = () => { const pts = hand.filter(c => st.has(c.id)).reduce((a, c) => a + cardPts(c), 0);
+      if (st.size < 8) return [t("ls7n", { n:st.size }), ""];
+      return pts ? [t("ls7bad", { p:pts }), ""] : [t("ls7ok"), "ok"]; };
+    for (const c of hand){
+      const el = lsCard(c, { w:42, cls:st.has(c.id) ? "sel" : "", onClick:() => {
+        if (st.has(c.id)){ st.delete(c.id); el.classList.remove("sel"); const [m, k] = judge(); lsSay(m, k); return; }
+        if (st.size >= 8){ lsSay(t("ls7full"), ""); return; }
+        st.add(c.id); el.classList.add("sel");
+        const p = cardPts(c);
+        if (p && st.size < 8){ lsSay(t("ls7pts", { c:cardText(c), p }), ""); return; }
+        const [m, k] = judge(); lsSay(p && !k ? t("ls7pts", { c:cardText(c), p }) + " " + m : m, k);
+      } });
+      row.appendChild(el);
+    }
+    const f = document.createElement("div"); f.innerHTML = '<div class="lbl">' + esc(t("ls7q")) + "</div>"; f.appendChild(row);
+    return { h:"ls7h", p:"ls7", q:"", felt:f }; },
+  // 8. after the round: the 125-point question
+  () => { const row = lsOpts();
+    for (const [k, msg] of [["ls8o1", "ls8no1"], ["ls8o2", "ls8no2"], ["ls8o3", "ls8ok"]])
+      row.appendChild(lsBtn(t(k), "ghost", () => { row.querySelectorAll(".btn").forEach(b => b.classList.add("ghost")); lsSay(t(msg), msg === "ls8ok" ? "ok" : ""); }));
+    const f = document.createElement("div"); f.className = "lsrace";
+    f.innerHTML = '<div class="lbl">' + esc(t("ls8q")) + "</div>";
+    const bar = document.createElement("div"); bar.className = "lsbar";
+    bar.innerHTML = [["0–75", "ls8b1"], ["80–115", "ls8b2"], ["120+", "ls8b3"]].map(([a, k]) => "<div><b>" + a + "</b><span>" + esc(t(k)) + "</span></div>").join("");
+    f.appendChild(bar);
+    return { h:"ls8h", p:"ls8", q:"", felt:f, opts:row }; },
+];
+function renderLesson(keepFb){
+  if (!$("lessonOv")) return;
+  const n = LS.step, d = LSTEP[n]();
+  $("lsStep").textContent = t("lsTitle") + " · " + t("lsStepN", { n:n + 1, m:LSTEPS });
+  $("lsClose").textContent = t("tutClose");
+  $("lsTitle").textContent = t(d.h); $("lsText").textContent = t(d.p);
+  $("lsQ").textContent = d.q ? t(d.q) : ""; $("lsQ").classList.toggle("hidden", !d.q);
+  const felt = $("lsFelt"); felt.innerHTML = ""; felt.appendChild(d.felt);
+  const opts = $("lsOpts"); if (d.opts){ opts.replaceWith(d.opts); d.opts.id = "lsOpts"; } else { opts.innerHTML = ""; opts.className = "lsopts hidden"; }
+  if (!keepFb) lsSay("", "");
+  $("lsBack").textContent = "← " + t("lsBack");
+  const last = n === LSTEPS - 1;
+  $("lsSkip").textContent = t("lsSkip"); $("lsSkip").classList.toggle("hidden", LS.inGame || last);
+  $("lsNext").textContent = last ? t(LS.inGame ? "lsToGame" : "lsPlay") : t("lsNext") + " →";
+  if (!keepFb){ $("lsTitle").focus({ preventScroll:true }); $("lessonOv").scrollTop = 0; }
+}
+function wireLesson(){
+  $("lsClose").addEventListener("click", closeLesson);
+  $("lsBack").addEventListener("click", () => { if (LS.step === 0) closeLesson(); else lessonGo(LS.step - 1); });
+  $("lsNext").addEventListener("click", () => { if (LS.step === LSTEPS - 1) lessonToHand(); else lessonGo(LS.step + 1); });
+  $("lsSkip").addEventListener("click", lessonToHand);
 }
 
 /* ================= TIP BOOK =================
@@ -4833,6 +5252,10 @@ const TIPS = [
     ["Attackers: the last trick multiplies the kitty. Save a trump pair for it if you can.", "闲家：最后一轮底分翻倍，能留一对主到最后最好。"],
     ["Trump host: keep a strong trump to the end so the attackers can't take the kitty.", "庄家：留一张大主到最后，别让闲家抠底。"],
   ]},
+  { h:["Throws and the kitty", "甩牌和底牌"], items:[
+    ["A throw leads several parts of one suit at once, say a pair and a single. It is only allowed if nobody else can beat any part; if someone can, only the smallest part that can be beaten is played, and everyone has seen the rest.", "甩牌是一次出同一门的几部分，比如一对加一张。只有每一部分都没人管得住才行；有人管得住，只能出能被管住的最小那部分，其余的大家也都看见了。"],
+    ["The kitty's multiplier is set by the lead of the last trick: one card ×1, a pair ×2, a 2-pair chain ×4, a 3-pair chain ×8. A chain on the last trick can win the round on its own.", "底牌翻几倍看最后一轮首出的牌型：单张×1，对子×2，两对拖拉机×4，三对拖拉机×8。最后一轮出拖拉机，可能一手就定输赢。"],
+  ]},
   { h:["No-trump", "无主"], items:[
     ["In no-trump only the jokers and level cards are trump — about a dozen cards. With so few trumps around, a long side suit topped by its A (and K) keeps winning once it's set up: nobody has enough trump to stop it.", "无主时只有王和级牌是主，一共十来张。主少，一门有A（和K）带头的长副牌，打出来以后会一直赢：别人没多少主能毙。"],
     ["Short suits matter less: a void only pays if you hold jokers or level cards to trump with. Without them, an even hand just follows suit safely.", "短门作用变小：缺门只有手里有王或级牌能毙才有用。没有主的话，牌型平均反而跟牌更安全。"],
@@ -4852,14 +5275,23 @@ function tipsOpen(){ return !$("tipsOv").classList.contains("hidden"); }
 /* the table's words, in one place. English first with the 中文 beside it (and
    the other way round in 中文), so either name can be looked up. */
 const GLOSS = [
+  ["trick", "一轮", "each player plays once, in turn. the highest card of the suit that was led wins, unless a trump is played; the winner takes the cards and their points, and leads next.", "每人按顺序出一次牌。首出那门里最大的赢，有人出主就看主。赢的人拿走这些牌和分，下一轮先出。"],
+  ["lead", "首出", "the first play of a trick. it sets the suit and the shape (one card, a pair, a chain) the others must follow.", "一轮里第一个出的牌。它定下花色和牌型（单张、对子、拖拉机），别人要跟。"],
+  ["follow suit", "跟牌", "play the suit that was led if you hold it, with the same number of cards, and a pair for a pair if you have one. out of the suit, play anything.", "有首出的那门就必须跟这门，张数一样，有对子要跟对子。没有这门就随便出。"],
+  ["pair", "对子", "two identical cards, such as 9♠ 9♠. two decks make them possible. a pair led must be answered with a pair in that suit if you hold one.", "两张一模一样的牌，比如两张9♠。两副牌才有对子。别人出对子，你那门有对子就必须跟。"],
+  ["chain (tractor)", "拖拉机", "two or more pairs next to each other in rank, in one suit, such as 7 7 8 8 (a \"tractor\" in some rule books). if a chain is led and you hold one in that suit, you must play it.", "同一门里点数相连的两对或更多对，比如7788。别人出拖拉机，你这门有拖拉机就必须跟。"],
   ["trump", "主", "the strongest group of cards this round: both jokers, every level card, and the whole trump suit. any trump beats any card of a side suit.", "这一局最大的一组牌：大小王、所有级牌，再加主花色整门。主牌比任何副牌都大。"],
+  ["side suit", "副牌", "any suit that isn't trump this round.", "这一局不是主的花色。"],
+  ["level", "级", "each team's rank in the match, from 2 up to A. the host team's level is the level card of the round.", "每队在比赛里打到的点数，从2到A。庄家那队的级就是本局的级牌。"],
   ["level card", "级牌", "the rank the trump host's team is playing, 2 at the start. all eight cards of that rank are trump.", "庄家那队正在打的点数，开局是2。这个点数的八张牌都是主。"],
   ["declare", "亮主", "show a level card during the deal to make its suit trump.", "发牌时亮出一张级牌，它的花色就成为主。"],
   ["overtrump", "反主", "beat a declaration with a stronger pair (a pair of level cards, then small jokers, then big jokers) and change trump. it only ever means this: beating a trump inside a trick is just a higher trump.", "用更大的对子（一对级牌，再往上是一对小王、一对大王）压过别人亮的主，把主换掉。"],
-  ["trump host", "庄家", "the player who takes the kitty and leads first. the host's team defends, and its level is this round's level card.", "拿底牌并第一个出牌的人。庄家那队是守方，他们的级就是这一局的级牌。"],
-  ["kitty", "底牌", "the 8 cards left over after the deal. the trump host picks them up, then buries 8 cards face down. if the attackers win the last trick, the points buried there go to them, multiplied.", "发完牌剩下的8张。庄家拿起来，再扣8张回去。闲家赢了最后一轮，扣在底牌里的分翻倍归闲家。"],
+  ["reinforce", "加固", "you showed one level card and then got its twin: show the pair, and only a joker pair can overtrump you.", "亮了一张级牌后又摸到一样的第二张：亮成对子，之后只有一对王能反。"],
+  ["no-trump", "无主", "a round with no trump suit, after a joker pair overtrumps. only the jokers and the level cards are trump.", "被一对王反主后，这一局没有主花色，只有大小王和级牌是主。"],
+  ["trump host (banker)", "庄家", "the player who takes the kitty and leads first (the \"banker\" in some rule books). the host's team defends, and its level is this round's level card.", "拿底牌并第一个出牌的人。庄家那队是守方，他们的级就是这一局的级牌。"],
   ["attackers and defenders", "闲家和庄家方", "the trump host's team defends. the other team attacks: it needs 80 of the 200 points (5s, 10s and kings) to take over as host.", "庄家那队是庄家方，守。另一队是闲家，攻：要在200分（5、10、K）里抢到80分才能上台坐庄。"],
-  ["chain", "拖拉机", "two or more pairs next to each other in rank, in one suit, such as 7 7 8 8. if a chain is led and you hold one in that suit, you must play it.", "同一门里点数相连的两对或更多对，比如7788。别人出拖拉机，你这门有拖拉机就必须跟。"],
+  ["kitty", "底牌", "the 8 cards left over after the deal. the trump host picks them up, then buries 8 cards face down. if the attackers win the last trick, the points buried there go to them, multiplied.", "发完牌剩下的8张。庄家拿起来，再扣8张回去。闲家赢了最后一轮，扣在底牌里的分翻倍归闲家。"],
+  ["bury", "扣底", "what the trump host does with the kitty: put 8 cards back face down. low cards are best, since the attackers can win them on the last trick.", "庄家拿了底牌后扣回8张。最好扣小牌，因为闲家赢了最后一轮就能把底分拿走。"],
   ["throw", "甩牌", "leading several top cards of one suit at once. every part has to be unbeatable; if one is not, only the smallest beatable part is played.", "一次出同一门的几张大牌。每一部分都必须没人管得住，否则只能出能被管住的最小那部分。"],
   ["killing the hand", "毙牌", "winning a side-suit trick with trump when you hold none of the suit led. the trump has to match the lead's shape: a pair to beat a pair.", "手里没有首出的那门时，用主牌赢下这一轮。牌型要对上：对子要用一对主来毙。"],
 ];
@@ -5763,6 +6195,7 @@ async function dailyShare(){
 }
 
 wireTut();
+wireLesson();
 boot();
 
 </script>
@@ -5790,7 +6223,7 @@ window.SHELL_CFG = {
   setupGame:() => openSetupGame(),
   multi:() => openMulti(),
   settings:() => openSettingsView(),
-  tutorial:() => { document.getElementById("tutPrompt").classList.add("hidden"); startGuided(); },      // the guided first hand
+  tutorial:() => { document.getElementById("tutPrompt").classList.add("hidden"); openLesson(); },      // the lesson, then the coached hand
   howTo:() => openLearn(),                                                                               // rules, tips and glossary
   atHome:() => setupStep === "home" && !settingsView,
   resetSetup:() => { settingsView = false; setupSnapDrop(true); if (!NET.role) setupStep = "home"; renderSetup(); },      // "menu": what was changed on the set-up screen and not started is put back
