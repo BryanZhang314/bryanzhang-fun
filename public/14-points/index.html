@@ -331,6 +331,67 @@
       .chip .piletop{display:flex;gap:.45rem;align-items:center;margin-top:.4rem;}
       .chip .piletop .card{box-shadow:var(--shadow);}
 
+
+      /* ---------- learn 14 points: the lesson before the practice game (same baize and cards as the table) ---------- */
+      body.sh.sh-p14 .overlay.lessonov,.overlay.lessonov{padding:.5rem;align-items:center;}
+      #tutOverlay .lsbox{max-width:560px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.6rem .75rem .55rem;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;margin:auto;min-height:min(100%, 760px);}
+      .lshead{display:flex;align-items:center;gap:.5rem;}
+      .lshead .lsstep{flex:1;font-size:.74rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+      .lsgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"intro" "felt" "ask" "nav";gap:.35rem;margin-top:.1rem;}
+      .lsintro{grid-area:intro;} .lsfeltwrap{grid-area:felt;} .lsask{grid-area:ask;}
+      #tutOverlay .lsbox h2{font-size:1.3rem;margin:0 0 .15rem;outline:none;line-height:1.15;}
+      #tutOverlay .lsbox p{margin:.15rem 0;font-size:.9rem;line-height:1.38;color:var(--ink);font-weight:600;}
+      #tutOverlay .lsbox p.lsq{font-weight:800;margin-top:.25rem;}
+      .lsfelt{background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;box-shadow:inset 0 0 0 2px #d9b76a,0 4px 0 #4a2e18;border-radius:22px;padding:.45rem .5rem .5rem;color:#f3efe2;}
+      .lsfelt{--lw:44px;}
+      .lsfelt .card{--w:var(--lw);}
+      @media (min-height:740px) and (orientation:portrait){.lsfelt{--lw:54px;}}
+      .lszones{display:flex;gap:.9rem;justify-content:center;flex-wrap:wrap;}
+      .lszone + .lszone,.lszones + .lszone,.lszone + .lszones{margin-top:.35rem;}
+      .lszone{display:flex;flex-direction:column;align-items:center;min-width:0;}
+      #tutOverlay .lsbox .lsfelt p.lslbl{font-size:.78rem;font-weight:800;text-align:center;margin:0 0 .1rem;color:#f3efe2;letter-spacing:.02em;line-height:1.2;}
+      .lsrow{display:flex;gap:.3rem;justify-content:center;align-items:center;flex-wrap:wrap;min-height:calc(var(--lw) * 1.34);padding-top:.35rem;}
+      .lsrow .op{font-weight:900;font-size:1.1rem;color:#f3efe2;}
+      .lsrow .eq{font-weight:900;font-size:1rem;color:#ffe7a3;margin-left:.15rem;}
+      .lsrow .ph{font-size:.74rem;font-weight:800;color:#f3efe2;opacity:.85;border:2px dashed rgba(243,239,226,.55);border-radius:7px;width:var(--lw);height:calc(var(--lw) * 1.34);display:flex;align-items:center;justify-content:center;}
+      .lsfelt .card.sel{transform:translateY(-6px);outline-color:#ffe7a3;}
+      .lsfelt .card.hl{outline-color:#ffe7a3;}
+      .lspile{display:flex;align-items:center;}
+      .lspile .card + .card{margin-left:calc(var(--lw) * -.7);}
+      button.lsset{display:flex;flex-direction:column;align-items:center;gap:.15rem;font:inherit;color:#f3efe2;background:none;border:2px solid rgba(255,255,255,.45);border-radius:10px;padding:.3rem .45rem;min-height:44px;cursor:pointer;}
+      button.lsset.on{border-color:#ffe7a3;background:rgba(255,255,255,.14);}
+      button.lsset .lsrow{padding-top:0;}
+      .lsset .pts{font-size:.78rem;font-weight:800;}
+      .lssr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+      .lspips .card .ptspip{box-shadow:0 0 0 3px #ffe7a3;}
+      #tutOverlay .lsbox .lsfelt p.lslegend{font-size:.82rem;font-weight:800;text-align:center;margin:.35rem 0 0;color:#ffe7a3;}
+      .lsopts{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0 .1rem;}
+      .lsopts .btn{padding:.42rem .8rem;font-size:.92rem;min-height:44px;}
+      #tutOverlay .lsbox p.lsfb{min-height:2.6em;font-weight:800;margin:.2rem 0 0;}
+      #tutOverlay .lsbox p.lsfb.ok{border-left:4px solid var(--good);padding-left:.45rem;}
+      #tutOverlay .lsbox p.lsfb .eq{font-weight:900;}
+      .lsnav{grid-area:nav;align-self:end;display:flex;gap:.4rem;align-items:center;border-top:1px dashed var(--line);padding-top:.45rem;}
+      .lsnav .sp{flex:1;display:flex;justify-content:center;}
+      .lsnav .tut-skip{font-size:.85rem;min-height:44px;color:var(--ink);}
+      .lsnav .btn{min-height:44px;}
+      .lsfrom{margin:.2rem 0 .6rem;}
+      .gloss{margin:.3rem 0 .8rem;}
+      .gloss dt{font-weight:900;margin-top:.45rem;}
+      .gloss dt{font-size:1rem;}
+      .howto .gloss dd{margin:.1rem 0 0;line-height:1.45;font-weight:500;}
+      .coachnote{border:2px solid var(--gold);border-radius:10px;background:var(--bg-soft);padding:.3rem .55rem;margin:0 0 .3rem;font-size:.86rem;font-weight:700;line-height:1.35;text-align:left;color:var(--ink);}
+      .coachnote b{font-weight:900;}
+      @media (orientation:landscape) and (max-height:500px){
+        body.sh.sh-p14 .overlay.lessonov,.overlay.lessonov{padding:.35rem max(.5rem, env(safe-area-inset-right, 0px)) .35rem max(.5rem, env(safe-area-inset-left, 0px));}
+        #tutOverlay .lsbox{max-width:880px;padding:.45rem .7rem .4rem;}
+        .lsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"felt intro" "felt ask" "felt nav";align-items:start;column-gap:.8rem;row-gap:.2rem;}
+        .lsfelt{border-width:7px;padding:.3rem .4rem .35rem;}
+        .lsfelt{--lw:38px;}
+        .lsrow{padding-top:.3rem;}
+        #tutOverlay .lsbox h2{font-size:1.15rem;}
+        #tutOverlay .lsbox p{font-size:.84rem;}
+        .lsnav{margin-top:.15rem;padding-top:.3rem;}
+      }
       /* ---------- tutorial ---------- */
       .tutprompt{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid var(--gold);border-radius:10px;padding:.7rem .9rem;margin-top:1rem;font-weight:700;line-height:1.45;}
       .tutprompt .grow{flex:1;min-width:220px;}
@@ -1085,9 +1146,9 @@
         <p class="tiny" style="margin:-.3rem 0 .8rem">Taught to us by <span lang="zh">小冰块</span>. Thank you.</p>
 
         <div class="tutprompt hidden away" id="tutPrompt" role="note">
-          <span class="grow"><b>first time?</b> try a starter game: base rules against an easy computer, no stealing yet.</span>
-          <button class="btn small" id="starterBtn" type="button">play a starter game</button>
-          <button class="btn small ghost" id="tutPromptBtn" type="button">tutorial</button>
+          <span class="grow"><b>first time?</b> learn the game in 8 short steps, then play a practice game.</span>
+          <button class="btn small" id="tutPromptBtn" type="button">learn step by step</button>
+          <button class="btn small ghost" id="starterBtn" type="button">practice game</button>
           <button class="tut-skip" id="tutPromptDismiss" type="button">no thanks</button>
         </div>
 
@@ -1133,6 +1194,7 @@
         <div id="wizLearn" class="hidden">
           <div class="wiz-panel">
             <h2>how to play</h2>
+            <div class="lsfrom"><button class="btn small" id="tutBtnSetup" type="button">learn step by step</button></div>
             <div class="rules howto">
               <h3>rules</h3>
               <ul>
@@ -1145,10 +1207,22 @@
                 <li><b>Computers:</b> easy takes most sets sloppily &amp; stacks randomly; medium takes the best set, cheapest-on-top; hard also stacks by lowest expected loss and keeps cards that are one field card from a set.</li>
                 <li><b>Mean mode:</b> opponents' pile tops count as field cards. Steal one and its points move to you; you choose your stack order to bury valuable cards.</li>
               </ul>
+              <h3>glossary</h3>
+              <dl class="gloss">
+                <dt>field</dt><dd>the cards face up in the middle. every set uses exactly one of them.</dd>
+                <dt>set</dt><dd>one field card plus any of your cards, adding up to exactly 14. one set per turn.</dd>
+                <dt>suit points</dt><dd>what a card scores: the gold number in its corner. ♠ 4, ♥ 3, ♣ 2, ♦ 1, joker 4.</dd>
+                <dt>point pile</dt><dd>where your sets go. your score is the suit points in it. only the top card shows.</dd>
+                <dt>drop + draw</dt><dd>no set? put one card on the field and draw one. your turn ends.</dd>
+                <dt>mean mode</dt><dd>on unless you turn it off. the top card of each opponent's point pile counts as a field card.</dd>
+                <dt>steal</dt><dd>a set made with an opponent's pile top. that card and its points move to you.</dd>
+                <dt>stack</dt><dd>in mean mode you choose the order your set goes into your pile. only the top can be stolen, so put a cheap card there.</dd>
+                <dt>final chances</dt><dd>once the deck is empty nobody draws. the game ends when everyone passes in a row.</dd>
+                <dt>series</dt><dd>a best-of match, like best of 3. the first to win most of the games takes it. the player with the fewest total points leads the next game.</dd>
+              </dl>
               <h3>tips</h3>
               <ul class="tips-list" id="learnTips"></ul>
             </div>
-            <div class="wiz-nav"><button class="btn ghost" id="tutBtnSetup" type="button">full tutorial →</button></div>
           </div>
         </div>
 
@@ -1311,6 +1385,7 @@
                   <div class="tooltip hidden" id="helpTip" role="tooltip"></div>
                 </div>
               </div>
+              <div class="coachnote hidden" id="coachNote" role="status" aria-live="polite"></div>
               <div class="math" id="math"></div>
               <div class="actions" id="actions"></div>
           </div>
@@ -1359,35 +1434,20 @@
           <li><b>the end.</b> with the deck gone nobody draws, and a pass still puts a card on the field. it is over when everyone passes in a row. cards left in hand score nothing.</li>
           <li id="rulesMean"><b>mean mode.</b> the top card of each opponent's pile is a field card too. take it and its points move to you. you choose how your set stacks, and only the top can be taken.</li>
         </ul>
-        <div style="display:flex;justify-content:center;margin-top:.7rem"><button class="btn ghost" id="rulesTut" type="button">full tutorial →</button></div>
+        <div style="display:flex;justify-content:center;margin-top:.7rem"><button class="btn ghost" id="rulesTut" type="button">learn step by step</button></div>
       </div>
     </div>
 
-    <!-- ================= TUTORIAL OVERLAY ================= -->
-    <div class="overlay hidden" id="tutOverlay" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-      <div class="box tut-box">
-        <div class="tut-head">
-          <h2 id="tutTitle">How to play</h2>
-          <button class="btn ghost small tut-close" id="tutClose" type="button">✕ close</button>
-        </div>
-        <div class="tut-meta">
-          <span class="tut-step" id="tutStepLabel">Step 1 of 9</span>
-          <div class="tut-dots" id="tutDots" aria-hidden="true"></div>
-        </div>
-        <div class="tut-chapters" role="tablist" aria-label="tutorial chapters">
-          <button type="button" id="tutChapBase">The game</button>
-          <button type="button" id="tutChapMean">Mean mode</button>
-        </div>
-        <div class="tut-body" id="tutBody"></div>
-        <div class="tut-nav">
-          <button class="btn ghost" id="tutBack" type="button">← Back</button>
-          <button class="tut-skip hidden" id="tutSkip" type="button">skip this try →</button>
-          <span class="spacer"></span>
-          <button class="btn" id="tutNext" type="button">Next →</button>
-        </div>
-        <p class="tiny" style="margin:.6rem 0 0">You can open this any time — from setup or with the <b>rules</b> button during a game. Opening it pauses the game; closing it won’t disturb a game in progress.</p>
+    <!-- ================= LEARN 14 POINTS: the lesson before the practice game ================= -->
+    <div class="overlay lessonov hidden" id="tutOverlay"><div class="box lsbox" id="lsBox" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
+      <div class="lshead"><span class="lsstep" id="lsStep"></span><button type="button" class="btn ghost small" id="lsClose">close</button></div>
+      <div class="lsgrid">
+        <div class="lsintro"><h2 id="lsTitle" tabindex="-1"></h2><p id="lsText"></p></div>
+        <div class="lsfeltwrap"><div class="lsfelt" id="lsFelt"></div></div>
+        <div class="lsask"><p class="lsq" id="lsQ"></p><div class="lsopts" id="lsOpts"></div><p class="lsfb" id="lsFb" role="status" aria-live="polite"></p></div>
+        <div class="lsnav"><button type="button" class="btn ghost" id="lsBack">back</button><span class="sp"><button type="button" class="tut-skip" id="lsSkip">skip, I know 14 points</button></span><button type="button" class="btn" id="lsNext">next</button></div>
       </div>
-    </div>
+    </div></div>
 
     <!-- ================= PASS OVERLAY ================= -->
     <div class="overlay hidden" id="passOverlay">
@@ -1406,6 +1466,7 @@
       <div class="box">
         <h2 id="rpsTitle">rock, paper, scissors</h2>
         <p id="rpsText">everyone throws. the winner goes first.</p>
+        <p class="tiny hidden" id="rpsTip">rock beats scissors, scissors beat paper, paper beats rock.</p>
         <div id="rpsMain"></div>
       </div>
     </div>
@@ -1766,6 +1827,7 @@
         daily:null,            // {date, num} when this match is today's daily deal
         dailyLine:"",          // wordle-style share line for the daily deal
         starterGame:false,     // this match is the first-visit starter game
+        practice:false,        // this match is the practice game after the lesson
         cpuReveal:null,        // card ids of a computer's set, flipped face up while staged
         stageEye:null,         // field card id a computer is eyeing while staged
         skipAnim:false,        // tap anywhere to skip a computer's staging
@@ -1884,6 +1946,8 @@
       let savedSettings = {};
       try { savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch(e){ savedSettings = {}; }
       let tutPromptSeen = !!savedSettings.tutPromptSeen;
+      let tipsSeen = new Set(Array.isArray(savedSettings.tipsSeen) ? savedSettings.tipsSeen : []), tipNow = "";
+      function tipSeen(k){ if (tipsSeen.has(k)) return; tipsSeen.add(k); saveSettings(); }
       let fitScreen = true; // compact fit-to-screen display; see syncFitUI below
       function saveSettings(){
         try {
@@ -1894,6 +1958,7 @@
             mean: played.mean, match: played.match,
             seats: played.seats.map(s => ({ type:s.type, diff:s.diff, name:s.name })),
             tutPromptSeen: tutPromptSeen,
+            tipsSeen: [...tipsSeen],
           }));
         } catch(e){ /* storage blocked — play on without remembering */ }
       }
@@ -2033,7 +2098,7 @@
       function setupStart(daily){
         fillBlankNames();
         const err = validateSetup(); $("setupErr").textContent = err; if (err) return;
-        setupCommit(); G.starterGame = false; G.daily = daily ? dailyInfoFor(new Date()) : null; startMatch();
+        setupCommit(); G.starterGame = G.practice = false; G.daily = daily ? dailyInfoFor(new Date()) : null; startMatch();
       }
       $("startBtn").addEventListener("click", () => setupStart(false));
       $("dailyBtn").addEventListener("click", () => setupStart(true));
@@ -2041,7 +2106,7 @@
       function quickStart(){
         if (NET.role) netLeave();
         setupBack(); fillBlankNames(); setupCommit();
-        G.starterGame = false; G.daily = null; startMatch();
+        G.starterGame = G.practice = false; G.daily = null; startMatch();
       }
       /* you against one computer, one game: the table the daily deal, the ladder and the starter game are played on.
          the seats are borrowed for the deal and put back, so quick start still deals the set-up last played */
@@ -2053,7 +2118,7 @@
         if (!seatState[1].name.trim() || isDefaultCpuName(seatState[1].name) || pre === "ladder") seatState[1].name = CPU_NAMES[diff];
         seatState[2].type = "off"; seatState[3].type = "off";
         matchChoice = 1; meanChoice = mean;
-        G.starterGame = pre === "starter"; G.daily = pre === "daily" ? Object.assign(dailyInfoFor(new Date()), { board:true }) : null;
+        G.starterGame = pre === "starter"; G.practice = pre === "practice"; G.daily = pre === "daily" ? Object.assign(dailyInfoFor(new Date()), { board:true }) : null;
         if (pre === "commit") setupCommit();
         startMatch();
         setupBack();
@@ -2209,6 +2274,13 @@
           startGame(lead);
           return;
         }
+        if (G.practice){
+          /* the practice game: you go first, onto the set the fixed deal leaves you */
+          let lead = G.players.findIndex(p => p.type === "human"); if (lead < 0) lead = 0;
+          logMsg("a practice game: <b>" + esc(G.players[lead].name) + "</b> goes first.");
+          startGame(lead);
+          return;
+        }
         if (G.daily){
           /* everyone playing today's shuffle starts from the same seat, so results compare */
           let lead = G.players.findIndex(p => p.type === "human"); if (lead < 0) lead = 0;
@@ -2237,6 +2309,7 @@
       function runRPS(contenders, done){
         const overlay = $("rpsOverlay"), main = $("rpsMain");
         overlay.classList.remove("hidden");
+        { const rt = $("rpsTip"), show = !NET.role && !tipsSeen.has("rps"); rt.classList.toggle("hidden", !show); if (show) tipSeen("rps"); }
         let alive = contenders.slice();
         function round(){
           const picks = {};
@@ -2440,6 +2513,7 @@
         $("gameMeta").textContent =
           (G.daily ? "daily #" + G.daily.num + " · " : "") +
           (G.starterGame ? "starter game · " : "") +
+          (G.practice ? "practice game · " : "") +
           (G.meanMode ? "mean mode · " : "") +
           (G.matchGames > 1 ? "game " + G.gameNumber + " of best-of-" + G.matchGames + " · " : "single game · ") +
           "deck: " + G.deck.length + " cards" + (G.deck.length === 0 ? " (empty — final chances)" : "");
@@ -2595,6 +2669,7 @@
         const st = $("status"), math = $("math"), act = $("actions");
         const help = $("helpWrap"), tip = $("helpTip");
         act.innerHTML = ""; math.innerHTML = "";
+        renderCoach();
         const p = cur();
         if (G.phase === "over"){ st.textContent = "that's the game."; help.classList.add("hidden"); return; }
         if (p.type === "cpu"){
@@ -3127,6 +3202,8 @@
         if (G.daily) rngFn = mulberry32(hashStr(G.daily.date + "|14points"));
         G.deck = buildDeck();
         rngFn = null;
+        if (G.practice) G.deck = practiceDeck();
+        tipNow = "";
         G.field = [];
         G.review = [];
         G.statsRecorded = false;
@@ -3251,7 +3328,7 @@
       const SAVE_KEY = "14points-game-v1";
       function saveGame(stage){
         if (NET.role === "host"){ roomSave(); return; }
-        if (NET.role || G.starterGame || !G.players.length) return;
+        if (NET.role || G.starterGame || G.practice || !G.players.length) return;
         try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v:1, ts:Date.now(), stage:stage || "", players:G.players, deck:stage === "rps" ? [] : G.deck, field:stage === "rps" ? [] : G.field, current:G.current, meanMode:G.meanMode,
           matchGames:G.matchGames, winsNeeded:G.winsNeeded, gameNumber:G.gameNumber, passes:G.passes, lastSet:G.lastSet, log:G.log.slice(0, 80), daily:G.daily, dailyLine:G.dailyLine, review:G.review })); } catch(e){}
         refreshResume();
@@ -3301,7 +3378,7 @@
         G.gameId++;
         G.players = o.players; G.deck = o.deck; G.field = o.field; G.current = o.current; G.meanMode = !!o.meanMode;
         G.matchGames = o.matchGames || 1; G.winsNeeded = o.winsNeeded || 1; G.gameNumber = o.gameNumber || 1; G.passes = o.passes || 0;
-        G.lastSet = o.lastSet || null; G.log = o.log || []; G.daily = o.daily || null; G.dailyLine = o.dailyLine || ""; G.starterGame = false;
+        G.lastSet = o.lastSet || null; G.log = o.log || []; G.daily = o.daily || null; G.dailyLine = o.dailyLine || ""; G.starterGame = G.practice = false;
         G.review = Array.isArray(o.review) ? o.review : [];
         G.phase = "play"; G.pendingOrder = null; G.orderSel = []; G.statsRecorded = false; NET.endInfo = null;
         G.selHand.clear(); G.selField = null; G.viewing = -1; G.busy = false;
@@ -3582,6 +3659,7 @@
         const selRes = selectedFieldCard();
         const fCard = selRes ? selRes.card : null;
         if (!fCard || checkSelection(selCards, fCard).state !== "set") return;
+        coachActed(); if (G.practice){ PC.set = true; if (G.deck.length === 0) PC.empty = true; }
         G.selHand.clear(); G.selField = null;
         recordTurn(G.current, { kind:"set", set:{ hand:selCards, field:fCard, points:setPoints(selCards, fCard), fieldOwner:selRes.owner } });
         executeSet(G.current, { hand:selCards, field:fCard, points:setPoints(selCards, fCard), fieldOwner:selRes.owner });
@@ -3605,6 +3683,7 @@
         if (NET.role === "guest"){ netAct({ k:"order", ids:G.orderSel.slice() }); return; }
         const po = G.pendingOrder;
         const ordered = G.orderSel.map(id => po.cards.find(c => c.id === id));
+        coachActed();
         completeSet(G.current, po.set, ordered);
       }
       function doSwapOrPass(){
@@ -3613,6 +3692,7 @@
         const p = cur();
         const selCards = p.hand.filter(c => G.selHand.has(c.id));
         if (selCards.length !== 1 || G.selField) return;
+        coachActed(); if (G.practice){ if (G.deck.length){ if (!PC.drop) PC.after = "dropped"; PC.drop = true; } else PC.empty = true; }
         recordTurn(G.current, { kind:"drop", card:selCards[0] });
         if (G.deck.length === 0){
           // no deck: passing still puts the chosen card onto the field —
@@ -3627,12 +3707,13 @@
         const p = cur();
         const selCards = p.hand.filter(c => G.selHand.has(c.id));
         if (selCards.length !== 1) return;
+        coachActed(); if (G.practice && !PC.placed){ PC.placed = true; PC.after = "placed"; }
         executeFieldPlacement(G.current, selCards[0]);
       }
 
       /* ---------- game / series end ---------- */
       function endGame(){
-        clearSavedGame();
+        if (!G.practice) clearSavedGame();          // the practice game was never saved: a saved game stays for later
         G.phase = "over"; G.viewing = -1;
         roomSave();
         const top = Math.max(...G.players.map(p => p.score));
@@ -3643,7 +3724,7 @@
           G.players[winIdx].wins++;
         }
         for (const p of G.players) p.totalPoints += p.score;
-        recordLocalStats();
+        if (!G.practice) recordLocalStats();
         logMsg("game " + G.gameNumber + " is over. " + (winIdx >= 0
           ? "<b>" + esc(G.players[winIdx].name) + "</b> takes it with " + top + " points."
           : "a tie at " + top + " points — nobody takes the game."));
@@ -3855,11 +3936,18 @@
             });
             btns.appendChild(g2);
           }
-          const again = document.createElement("button"); again.className = "btn";
-          again.textContent = G.matchGames > 1 ? "rematch the series" : "play again";
+          if (G.practice){
+            const real = document.createElement("button"); real.className = "btn good";
+            real.textContent = "play a real game →";
+            real.addEventListener("click", () => { $("endOverlay").classList.add("hidden"); quickStart(); });
+            btns.appendChild(real);
+          }
+          const again = document.createElement("button"); again.className = G.practice ? "btn ghost" : "btn";
+          again.textContent = G.practice ? "practice again" : G.matchGames > 1 ? "rematch the series" : "play again";
           again.addEventListener("click", () => {
             $("endOverlay").classList.add("hidden");
-            G.starterGame = false;
+            if (G.practice){ startPractice(); return; }
+            G.starterGame = G.practice = false;
             for (const p of G.players){ p.wins = 0; p.totalPoints = 0; }
             G.gameNumber = 1;
             rpsForLead();
@@ -4198,283 +4286,252 @@
         });
       }
 
-      /* ---------- interactive tutorial ---------- */
-      const TUT_TITLES = [
-        "Welcome to 14 Points",
-        "Meet the cards",
-        "Try it: make 14",
-        "Jokers are picky — and you can always drop + draw",
-        "After a set, and the endgame",
-        "Mean mode: what's different",
-        "Try it: steal a pile top",
-        "Try it: stack your pile to defend it",
-        "You're ready",
+      /* ---------- learn 14 points: a short lesson before the practice game ----------
+         eight steps, one idea each, on the baize with the game's own cards, each with something to tap. "skip, I know
+         14 points" goes straight to the practice game. the step is kept for this visit (sessionStorage): leaving
+         mid-lesson and coming back opens the same step; finishing or skipping forgets it. the lesson writes English,
+         and 中文 is laid over it like every other line of the game. jokers and the endgame are not in the lesson: they
+         are tips in the game the first time each comes up (see the coach below), and on how to play. */
+      const LKEY = "14points-lesson-v1", LSTEPS = 8;
+      const LS = { step:0, sub:0, inGame:false, st:null, focus:null };
+      function lessonSaved(){ try { const v = sessionStorage.getItem(LKEY), n = v == null ? 0 : parseInt(v, 10); return n >= 0 && n < LSTEPS ? n : 0; } catch(e){ return 0; } }
+      function lessonKeep(){ try { sessionStorage.setItem(LKEY, String(LS.step)); } catch(e){} }
+      function lessonForget(){ try { sessionStorage.removeItem(LKEY); } catch(e){} }
+      const lessonOpen = () => !$("tutOverlay").classList.contains("hidden");
+      function openLesson(){
+        $("tutPrompt").classList.add("hidden"); $("rulesOverlay").classList.add("hidden");
+        // opened during a game (the rules card): the lesson ends back at that game instead of dealing the practice game
+        LS.inGame = G.screen === "game" && G.players.length > 0 && G.phase !== "over";
+        LS.step = lessonSaved(); LS.sub = 0; LS.st = null; lessonKeep();
+        $("tutOverlay").classList.remove("hidden"); renderLesson();
+      }
+      const openTutorial = openLesson;
+      function closeLesson(){ $("tutOverlay").classList.add("hidden"); }
+      function lessonGo(n){ LS.step = Math.max(0, Math.min(LSTEPS - 1, n)); LS.sub = 0; LS.st = null; lessonKeep(); renderLesson(); }
+      function lessonToGame(){ lessonForget(); closeLesson(); if (!LS.inGame) startPractice(); }
+      /* the answer line: an optional sum ("6♠ + 8♥ = 14", no words, so it is never translated) and a sentence */
+      function lsSay(txt, cls, eq){
+        const f = $("lsFb"); f.className = "lsfb" + (cls ? " " + cls : ""); f.textContent = "";
+        if (eq){ const e = document.createElement("span"); e.className = "eq"; e.textContent = eq; f.appendChild(e); }
+        if (txt){ const t = document.createElement("span"); t.textContent = (eq ? " " : "") + txt; f.appendChild(t); }
+      }
+      function lsCard(id, suit, v){
+        if (suit === "joker") return { id, suit:"joker", value:7, pts:4, label:"JOKER", jcolor:"red" };
+        return { id, suit, value:v, pts:SUIT_INFO[suit].pts, label:rankLabel(v) };
+      }
+      function lsZone(label, items, cls){
+        const z = document.createElement("div"); z.className = "lszone" + (cls ? " " + cls : "");
+        if (label){ const l = document.createElement("p"); l.className = "lslbl"; l.textContent = label; z.appendChild(l); }
+        const r = document.createElement("div"); r.className = "lsrow"; z.appendChild(r);
+        for (const it of items) r.appendChild(typeof it === "string" ? lsTxt(it) : it);
+        return z;
+      }
+      function lsTxt(t){ const sp = document.createElement("span"); sp.className = /^=/.test(t) ? "eq" : /^empty$/.test(t) ? "ph" : "op"; sp.textContent = t; return sp; }
+      /* a card to tap: its name is the aria-label ("8 of hearts, value 8, worth 3 points"), so the corner marks are hidden from screen readers */
+      function lsQuiet(el){
+        for (const k of el.children) k.setAttribute("aria-hidden", "true");
+        const sr = document.createElement("span"); sr.className = "lssr"; sr.textContent = el.getAttribute("aria-label") || ""; el.removeAttribute("aria-label"); el.appendChild(sr);
+        return el;
+      }
+      function lsTapCard(c, on, fn){ return lsQuiet(cardEl(c, { clickable:true, selected:!!on, onClick:() => { LS.focus = c.id; sndPick(); fn(c); } })); }
+      function lsBtn(label, cls, fn){ const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; }
+      function lsOpts(...els){ const o = document.createElement("div"); o.className = "lsopts"; els.forEach(e => o.appendChild(e)); return o; }
+      const lsSum = (cards) => cards.map(cardName).join(" + ") + " = " + cards.reduce((n, c) => n + c.value, 0);
+      /* making 14 on the lesson table: one field card (from the field, or a pile top in mean mode) and hand cards */
+      function lsMake(st, onSet){
+        const hand = st.hand.filter(c => st.selHand.has(c.id)), f = st.fieldCard;
+        const cards = f ? hand.concat([f]) : hand;
+        if (!cards.length){ lsSay("", ""); return; }
+        const total = cards.reduce((n, c) => n + c.value, 0);
+        if (!f) lsSay("now add one field card.", "", lsSum(cards));
+        else if (!hand.length) lsSay("needs " + (14 - f.value) + " more from your hand.", "", lsSum(cards));
+        else if (total === 14) onSet(hand, f, lsSum(cards));
+        else if (total > 14) lsSay("over 14. tap a card again to take it back.", "", lsSum(cards));
+        else lsSay("needs " + (14 - total) + " more.", "", lsSum(cards));
+      }
+      const LSTEP = [
+        // 1. the goal
+        () => ({ h:"the goal", p:"score the most points by the end of the game. you score by making 14 with cards.", q:"make 14, score points. ready?",
+          felt:[lsZone("an example set", [cardEl(lsCard(9001, "hearts", 8)), "+", cardEl(lsCard(9002, "spades", 6)), "= 14"])],
+          opts:lsOpts(lsBtn("got it", "", () => lsSay("good. first, what each card is worth.", "ok"))) }),
+        // 2. card values
+        () => { const cards = [lsCard(9011, "spades", 1), lsCard(9012, "hearts", 7), lsCard(9013, "clubs", 11), lsCard(9014, "diamonds", 12), lsCard(9015, "spades", 13), lsCard(9016, "joker", 7)];
+          const st = LS.st || (LS.st = { hl:null });
+          return { h:"card values", p:"each card counts its number. A is 1, J 11, Q 12, K 13, and a joker 7.", q:"which card is worth 12?",
+            felt:[lsZone("", cards.map(c => lsTapCard(c, st.hl === c.id, () => {
+              if (c.value === 12){ st.hl = c.id; renderLesson(true); lsSay("yes. the Q is 12.", "ok"); return; }
+              st.hl = null; renderLesson(true);
+              lsSay(c.suit === "joker" ? "the joker is worth 7. look for the Q." : "the " + c.label + " is worth " + c.value + ". look for the Q.", "");
+            })))] }; },
+        // 3. the field and your hand
+        () => { const st = LS.st || (LS.st = { field:[lsCard(9101, "spades", 6), lsCard(9102, "hearts", 2)], hand:[lsCard(9103, "hearts", 8), lsCard(9104, "clubs", 5), lsCard(9105, "diamonds", 3)], hl:null });
+          const tap = (c, mine) => { st.hl = mine ? null : c.id; renderLesson(true); lsSay(mine ? "that one is yours, in your hand at the bottom. the field is in the middle." : "yes, that's the field. everyone can use it.", mine ? "" : "ok"); };
+          return { h:"the field and your hand", p:"the cards face up in the middle are the field. your cards are at the bottom. you start with 3.", q:"tap a field card.",
+            felt:[lsZone("the field", st.field.map(c => lsTapCard(c, st.hl === c.id, () => tap(c, false)))), lsZone("your hand", st.hand.map(c => lsTapCard(c, false, () => tap(c, true))))] }; },
+        // 4. make 14
+        () => { const st = LS.st || (LS.st = { field:[lsCard(9111, "spades", 6), lsCard(9112, "hearts", 2)], hand:[lsCard(9113, "hearts", 8), lsCard(9114, "clubs", 5), lsCard(9115, "diamonds", 3)], selHand:new Set(), fieldCard:null });
+          const after = () => { renderLesson(true); lsMake(st, (h, f, eq) => lsSay("that's a set.", "ok", eq)); };
+          return { h:"make 14", p:"a set is exactly one field card plus any of your cards, adding up to 14.", q:"make a set. there are two ways here.",
+            felt:[lsZone("the field", st.field.map(c => lsTapCard(c, st.fieldCard === c, () => {
+              if (st.fieldCard === c) st.fieldCard = null;
+              else if (st.fieldCard){ renderLesson(true); lsSay("a set uses exactly one field card. tap the " + cardName(st.fieldCard) + " again to put it back first.", ""); return; }
+              else st.fieldCard = c;
+              after();
+            }))), lsZone("your hand", st.hand.map(c => lsTapCard(c, st.selHand.has(c.id), () => { if (st.selHand.has(c.id)) st.selHand.delete(c.id); else st.selHand.add(c.id); after(); })))] }; },
+        // 5. suit points
+        () => { const st = LS.st || (LS.st = { pick:null });
+          const sets = [[lsCard(9121, "diamonds", 10), lsCard(9122, "diamonds", 4)], [lsCard(9123, "spades", 10), lsCard(9124, "hearts", 4)]];
+          const wrap = document.createElement("div"); wrap.className = "lszones lspips";
+          sets.forEach((cs, k) => {
+            const b = document.createElement("button"); b.type = "button"; b.className = "lsset" + (st.pick === k ? " on" : "");
+            const r = document.createElement("div"); r.className = "lsrow"; r.appendChild(cardEl(cs[0])); r.appendChild(lsTxt("+")); r.appendChild(cardEl(cs[1])); b.appendChild(r);
+            const pt = document.createElement("span"); pt.className = "pts"; pt.textContent = st.pick == null ? "= 14" : "= 14 · " + (cs[0].pts + cs[1].pts) + " pts"; b.appendChild(pt);
+            b.setAttribute("aria-label", cs.map(cardName).join(" + ") + " = 14");
+            b.addEventListener("click", () => { st.pick = k; LS.focus = "set" + k; sndPick(); renderLesson(true);
+              lsSay(k === 1 ? "yes: 4 + 3 = 7 points. the diamonds score 1 + 1 = 2." : "♦ cards score 1 each, so that set is 2 points. look at the gold numbers again.", k === 1 ? "ok" : ""); });
+            b.dataset.lsf = "set" + k; lsQuiet(b);
+            wrap.appendChild(b);
+          });
+          const leg = document.createElement("p"); leg.className = "lslegend"; leg.textContent = "♠ 4 · ♥ 3 · ♣ 2 · ♦ 1";
+          return { h:"suit points", p:"the 14 isn't your score. each card in a set scores the gold number in its corner.", q:"both make 14. which set scores more?", felt:[wrap, leg] }; },
+        // 6. the end of your turn
+        () => { const st = LS.st || (LS.st = { hand:[lsCard(9131, "clubs", 7), lsCard(9132, "diamonds", 13), lsCard(9133, "spades", 2), lsCard(9134, "hearts", 9)], given:null });
+          const why = { 9131:"a 7 is easy to use: another 7, or 4 + 3, or 5 + 2 makes 14 with it. try a card that is harder to use.",
+            9132:"good pick. only an A makes 14 with a K, and the K♦ scores just 1 point.",
+            9133:"a 2 is easy to use: a Q makes 14 with it, and a ♠ scores 4 for them. try another.",
+            9134:"a 9 is easy to use: a 5, or 3 + 2, makes 14 with it, and a ♥ scores 3. try another." };
+          const field = st.given ? [cardEl(st.given)] : ["empty"];
+          return { h:"the end of your turn", p:"after a set you draw back up to 4 cards, then put one on the field for the next player.", q:"pick the card to give up.",
+            felt:[lsZone("the field", field), lsZone("your hand, after drawing", st.hand.map(c => lsTapCard(c, false, () => {
+              if (c.id === 9132){ st.given = c; st.hand = st.hand.filter(x => x !== c); renderLesson(true); lsSay(why[c.id], "ok"); return; }
+              renderLesson(true); lsSay(why[c.id], "");
+            })))] }; },
+        // 7. no set? drop + draw
+        () => { const st = LS.st || (LS.st = { field:[lsCard(9141, "diamonds", 5), lsCard(9142, "clubs", 4)], hand:[lsCard(9143, "clubs", 13), lsCard(9144, "hearts", 12), lsCard(9145, "spades", 11)], sel:null, done:false });
+          const drop = lsBtn("drop + draw", "ghost", () => {
+            if (st.done){ lsSay("your turn is already over. tap next.", ""); return; }
+            const c = st.hand.find(x => x.id === st.sel);
+            if (!c){ lsSay("tap one card in your hand first.", ""); return; }
+            const drew = lsCard(9146, "diamonds", 6);
+            st.hand = st.hand.filter(x => x !== c).concat([drew]); st.field = st.field.concat([c]); st.sel = null; st.done = true; sndDeal();
+            renderLesson(true); lsSay("done. the " + cardName(c) + " is on the field and you drew the " + cardName(drew) + ". your turn is over.", "ok");
+          });
+          return { h:"no set? drop + draw", p:"put one card on the field and draw one from the deck. that ends your turn.", q:st.done ? "" : "there's no set here. tap a card, then drop + draw.",
+            felt:[lsZone("the field", st.field.map(c => lsTapCard(c, false, () => { renderLesson(true); lsSay(st.done ? "your turn is over. tap next." : "no field card makes 14 with your hand this time.", ""); }))),
+              lsZone("your hand", st.hand.map(c => lsTapCard(c, st.sel === c.id, () => { if (st.done){ renderLesson(true); lsSay("your turn is over. tap next.", ""); return; } st.sel = st.sel === c.id ? null : c.id; renderLesson(true); lsSay(st.sel ? "now drop + draw." : "", ""); })))],
+            opts:lsOpts(drop) }; },
+        // 8. mean mode: steal, then stack
+        () => { const st = LS.st || (LS.st = { field:[lsCard(9151, "diamonds", 5)], top:lsCard(9152, "spades", 13), hand:[lsCard(9153, "diamonds", 1), lsCard(9154, "clubs", 9), lsCard(9155, "hearts", 4)], selHand:new Set(), fieldCard:null, set:null, topPick:null });
+          const P = "mean mode is on unless you turn it off. the top card of an opponent's pile is a field card too, so steal it, and keep your own cheapest card on top.";
+          if (LS.sub === 1){
+            return { h:"mean mode, on by default", p:P, q:"now stack your set: tap the card to leave on top of your pile.",
+              felt:[lsZone("your new set", st.set.map(c => lsTapCard(c, st.topPick === c.id, () => {
+                st.topPick = c.id; renderLesson(true);
+                lsSay(c.pts === 1 ? "yes. only the top can be stolen, and the A♦ scores just 1." : "the K♠ scores 4, and on top anyone could take it. leave the cheaper card on top.", c.pts === 1 ? "ok" : "");
+              })))] };
+          }
+          const after = () => { renderLesson(true); lsMake(st, (h, f, eq) => {
+            if (f === st.top){ st.set = [st.top].concat(h); LS.sub = 1; LS.focus = null; renderLesson(true); lsSay("stolen. the K♠ and its 4 points move to you.", "ok", eq); return; }
+            lsSay("that's a set, but from the field. this time use the K♠ on their pile.", "", eq);
+          }); };
+          const pickF = (c) => { if (st.fieldCard === c) st.fieldCard = null; else if (st.fieldCard){ renderLesson(true); lsSay("a set uses exactly one field card. tap the " + cardName(st.fieldCard) + " again to put it back first.", ""); return; } else st.fieldCard = c; after(); };
+          const pile = document.createElement("div"); pile.className = "lspile"; pile.appendChild(backEl()); pile.appendChild(lsTapCard(st.top, st.fieldCard === st.top, () => pickF(st.top)));
+          const top = document.createElement("div"); top.className = "lszones";
+          top.appendChild(lsZone("the field", st.field.map(c => lsTapCard(c, st.fieldCard === c, () => pickF(c)))));
+          top.appendChild(lsZone("their pile", [pile]));
+          return { h:"mean mode, on by default", p:P, q:"steal the K♠ off their pile: make 14 with it.",
+            felt:[top, lsZone("your hand", st.hand.map(c => lsTapCard(c, st.selHand.has(c.id), () => { if (st.selHand.has(c.id)) st.selHand.delete(c.id); else st.selHand.add(c.id); after(); })))] }; },
       ];
-      let tutStep = 0;
-      let tutSolved = {};
-      let tutSkipped = new Set();
-      let tutSetState = null, tutStealState = null, tutOrderState = null;
-      function mkTut(id, suit, value, jcolor){
-        if (suit === "joker") return { id:id, suit:"joker", value:7, pts:4, label:"JOKER", jcolor:jcolor || "red" };
-        return { id:id, suit:suit, value:value, pts:SUIT_INFO[suit].pts, label:rankLabel(value) };
+      function renderLesson(keepFb){
+        if (!$("tutOverlay")) return;
+        const n = LS.step, d = LSTEP[n](), last = n === LSTEPS - 1;
+        const lab = $("lsStep"); lab.textContent = "";
+        const a = document.createElement("span"); a.textContent = "learn 14 points"; lab.appendChild(a);
+        const b = document.createElement("span"); b.textContent = " · step " + (n + 1) + " of " + LSTEPS; lab.appendChild(b);
+        $("lsTitle").textContent = d.h; $("lsText").textContent = d.p;
+        $("lsQ").textContent = d.q || ""; $("lsQ").classList.toggle("hidden", !d.q);
+        const felt = $("lsFelt"); felt.textContent = ""; d.felt.forEach(e => felt.appendChild(e));
+        const opts = $("lsOpts"), no = d.opts || document.createElement("div");
+        no.id = "lsOpts"; no.className = "lsopts" + (d.opts ? "" : " hidden"); opts.replaceWith(no);
+        if (!keepFb) lsSay("", "");
+        $("lsSkip").classList.toggle("hidden", LS.inGame || last);
+        $("lsNext").textContent = last ? (LS.inGame ? "back to your game" : "play a practice game") : "next";
+        if (!keepFb){ LS.focus = null; $("lsTitle").focus({ preventScroll:true }); $("tutOverlay").scrollTop = 0; }
+        else if (LS.focus != null){ const f = felt.querySelector('[data-cid="' + LS.focus + '"],[data-lsf="' + LS.focus + '"]'); if (f) f.focus({ preventScroll:true }); }
       }
-      function openTutorial(start){
-        tutStep = start || 0;
-        tutSolved = {}; tutSkipped = new Set();
-        tutSetState = null; tutStealState = null; tutOrderState = null;
-        $("tutOverlay").classList.remove("hidden");
-        renderTut();
-      }
-      function closeTutorial(){ $("tutOverlay").classList.add("hidden"); }
-      function tutIsInteractive(s){ return s === 2 || s === 6 || s === 7; }
-      function tutCanAdvance(){
-        if (!tutIsInteractive(tutStep)) return true;
-        return !!tutSolved[tutStep] || tutSkipped.has(tutStep);
-      }
-      function ensureTutData(){
-        if (tutStep === 2 && !tutSetState){
-          tutSetState = {
-            field:[ mkTut(9101, "spades", 6) ],
-            hand:[ mkTut(9102, "hearts", 8), mkTut(9103, "clubs", 5), mkTut(9104, "diamonds", 3), mkTut(9105, "spades", 9) ],
-            selHand:new Set(), selField:null,
-          };
-        }
-        if (tutStep === 6 && !tutStealState){
-          tutStealState = {
-            field:[ mkTut(9201, "diamonds", 5) ],
-            pileTop: mkTut(9202, "spades", 13),
-            pileOwner:"Robo-Bryan, CPA",
-            hand:[ mkTut(9203, "hearts", 1), mkTut(9204, "clubs", 9), mkTut(9205, "diamonds", 4) ],
-            selHand:new Set(), selField:null, selOwner:-1, madeRegularSet:false,
-          };
-        }
-        if (tutStep === 7 && !tutOrderState){
-          tutOrderState = {
-            cards:[ mkTut(9301, "spades", 9), mkTut(9302, "hearts", 3), mkTut(9303, "diamonds", 2) ],
-            sel:[],
-          };
-        }
-      }
-      function renderTut(){
-        ensureTutData();
-        $("tutTitle").textContent = TUT_TITLES[tutStep];
-        $("tutStepLabel").textContent = "Step " + (tutStep + 1) + " of " + TUT_TITLES.length + (tutStep >= 5 ? " · Mean mode" : " · The game");
-        const dots = $("tutDots"); dots.innerHTML = "";
-        TUT_TITLES.forEach((_, i) => {
-          const d = document.createElement("span");
-          d.className = "tut-dot" + (i === tutStep ? " on" : (tutSolved[i] || i < tutStep ? " done" : ""));
-          dots.appendChild(d);
-        });
-        $("tutChapBase").classList.toggle("on", tutStep < 5);
-        $("tutChapMean").classList.toggle("on", tutStep >= 5);
-        const body = $("tutBody"); body.innerHTML = "";
-        const builders = [tutStep0, tutStep1, tutStep2, tutStep3, tutStep4, tutStep5, tutStep6, tutStep7, tutStep8];
-        builders[tutStep](body);
-        $("tutBack").disabled = tutStep === 0;
-        const next = $("tutNext");
-        next.textContent = tutStep === TUT_TITLES.length - 1 ? "Done — close tutorial ✓" : "Next →";
-        next.disabled = !tutCanAdvance();
-        $("tutSkip").classList.toggle("hidden", !(tutIsInteractive(tutStep) && !tutSolved[tutStep]));
-      }
-      function tutP(parent, html){ const p = document.createElement("p"); p.innerHTML = html; parent.appendChild(p); return p; }
-      function tutDemoBox(parent, label){
-        const box = document.createElement("div"); box.className = "tut-demo";
-        if (label){ const l = document.createElement("p"); l.className = "zone-label"; l.textContent = label; box.appendChild(l); }
-        parent.appendChild(box); return box;
-      }
-      function tutRow(parent){ const r = document.createElement("div"); r.className = "tut-row"; parent.appendChild(r); return r; }
-
-      function tutStep0(body){
-        tutP(body, "The goal is simple: <b>be the player with the most suit points when the game ends.</b> Play continues after the deck runs out — everyone gets final chances — and you score by making sets that add up to exactly <b>14</b>.");
-        tutP(body, "Every set is <b>hand cards + exactly one field card</b>. No field card, no set. Two field cards, no set. This walkthrough lets you try each move before you play for real.");
-        const box = tutDemoBox(body, "An example set — 8 + 6 = 14");
-        const r = tutRow(box);
-        r.appendChild(cardEl(mkTut(9001, "hearts", 8), { size:"small" }));
-        const plus = document.createElement("span"); plus.style.cssText = "font-weight:900;font-size:1.4rem;align-self:center"; plus.textContent = "+"; r.appendChild(plus);
-        r.appendChild(cardEl(mkTut(9002, "spades", 6), { size:"small" }));
-        const eq = document.createElement("span"); eq.style.cssText = "font-weight:900;align-self:center;line-height:1.4"; eq.innerHTML = "= 14<br><span style='color:var(--gold)'>7 pts</span> <span style='color:var(--ink-soft);font-size:.85rem'>(♥ 3 + ♠ 4)</span>"; r.appendChild(eq);
-        tutP(body, "Tap <b>Next</b> to meet the cards. New to mean mode only? Jump straight there with the <b>Mean mode</b> tab above.");
-      }
-      function tutStep1(body){
-        tutP(body, "<b>Values</b> are what you add to 14: Ace = 1, 2–10 face value, Jack = 11, Queen = 12, King = 13, Joker = 7.");
-        const box = tutDemoBox(body, "Values at a glance");
-        const r = tutRow(box);
-        [mkTut(9011,"spades",1), mkTut(9012,"hearts",7), mkTut(9013,"clubs",11), mkTut(9014,"diamonds",12), mkTut(9015,"spades",13), mkTut(9016,"joker",7)].forEach(c => r.appendChild(cardEl(c, { size:"small" })));
-        tutP(body, "<b>Suit points</b> are what a set is <i>worth</i> — and every card in the set counts, field card included:");
-        const tbl = document.createElement("table"); tbl.className = "pts";
-        tbl.innerHTML = "<tr><th>♠ spades &amp; jokers</th><td>4 pts each</td></tr><tr><th>♥ hearts</th><td>3 pts each</td></tr><tr><th>♣ clubs</th><td>2 pts each</td></tr><tr><th>♦ diamonds</th><td>1 pt each</td></tr>";
-        body.appendChild(tbl);
-        tutP(body, "So the same 14 can be worth very different points. A set built from spades is a payday; a set built from diamonds is… character-building.");
-      }
-      function tutStep2(body){
-        const st = tutSetState;
-        tutP(body, "Your turn. The field has one card: <b>6♠</b>. Tap <b>one field card</b> and <b>one or more hand cards</b> that bring the total to exactly 14. There are two different sets hiding in this hand — find either one.");
-        const fbox = tutDemoBox(body, "The field — pick exactly one");
-        const fr = tutRow(fbox);
-        st.field.forEach(c => fr.appendChild(cardEl(c, { size:"small", clickable:true, selected:st.selField === c.id, onClick:() => { st.selField = st.selField === c.id ? null : c.id; sndPick(); renderTut(); } })));
-        const hbox = tutDemoBox(body, "Your hand — tap to select");
-        const hr = tutRow(hbox);
-        st.hand.forEach(c => hr.appendChild(cardEl(c, { clickable:true, selected:st.selHand.has(c.id), onClick:() => { if (st.selHand.has(c.id)) st.selHand.delete(c.id); else st.selHand.add(c.id); sndPick(); renderTut(); } })));
-        const math = document.createElement("div"); math.className = "tut-math";
-        const selCards = st.hand.filter(c => st.selHand.has(c.id));
-        const fCard = st.field.find(c => c.id === st.selField) || null;
-        if (!selCards.length && !fCard) math.innerHTML = "<span class='hint'>Nothing picked yet — start with the 6♠, then add hand cards.</span>";
-        else if (fCard && selCards.length){
-          const chk = checkSelection(selCards, fCard);
-          if (chk.state === "set"){ tutSolved[2] = true; math.innerHTML = "<span class='ok'>✓ That's 14! " + esc(describeSelection(selCards, fCard)) + " — worth " + chk.points + " pts (suit points of every card, field included). Tap Next.</span>"; }
-          else if (chk.state === "over") math.innerHTML = "<span class='bad'>" + esc(describeSelection(selCards, fCard)) + " — over 14. Sets have to land exactly on 14.</span>";
-          else math.innerHTML = esc(describeSelection(selCards, fCard)) + " — needs " + (14 - chk.total) + " more. Try adding another hand card, or drop one instead.";
-        } else if (fCard) math.innerHTML = "<span class='hint'>6♠ picked — now you need hand cards adding to 8. One card can do it… or two smaller ones.</span>";
-        else math.innerHTML = "<span class='hint'>" + selCards.length + " hand card(s) picked (" + selCards.reduce((s,c) => s + c.value, 0) + "). Now tap the field card.</span>";
-        body.appendChild(math);
-        const clr = document.createElement("button"); clr.className = "btn ghost small"; clr.textContent = "clear picks";
-        clr.addEventListener("click", () => { st.selHand.clear(); st.selField = null; renderTut(); });
-        body.appendChild(clr);
-        // re-evaluate Next now that tutSolved may have changed during build
-        $("tutNext").disabled = !tutCanAdvance();
-        $("tutSkip").classList.toggle("hidden", !!tutSolved[2]);
-      }
-      function tutStep3(body){
-        tutP(body, "<b>Jokers only pair with jokers.</b> A joker in your hand needs the joker on the field — 7 + 7 = 14, worth 8 points. A joker never pairs with a 7, and nothing else can ride along.");
-        const vs = document.createElement("div"); vs.className = "tut-vs";
-        const a = document.createElement("div"); a.className = "tut-mini"; a.innerHTML = "<h4>✓ Works</h4>";
-        const ar = tutRow(a); ar.classList.add("small"); ar.appendChild(cardEl(mkTut(9021,"joker",7,"black"), { size:"small" })); ar.appendChild(cardEl(mkTut(9022,"joker",7,"red"), { size:"small" }));
-        const ap = document.createElement("p"); ap.textContent = "Hand joker + field joker = 14 · 8 pts."; a.appendChild(ap); vs.appendChild(a);
-        const b = document.createElement("div"); b.className = "tut-mini"; b.innerHTML = "<h4>✕ Never works</h4>";
-        const br = tutRow(b); br.classList.add("small"); br.appendChild(cardEl(mkTut(9023,"joker",7), { size:"small" })); br.appendChild(cardEl(mkTut(9024,"hearts",7), { size:"small" }));
-        const bp = document.createElement("p"); bp.textContent = "Joker + a 7 is not a set, no matter how nicely you ask."; b.appendChild(bp); vs.appendChild(b);
-        body.appendChild(vs);
-        const co = document.createElement("div"); co.className = "tut-callout";
-        co.innerHTML = "<b>No set? Drop + draw instead.</b> Put one hand card down on the field and draw a replacement. Dropping is allowed <i>even when a set is sitting right there</i> — sometimes the set isn't worth taking, or you don't want to feed the next player. One set per turn, maximum.";
-        body.appendChild(co);
-      }
-      function tutStep4(body){
-        tutP(body, "Made a set? Three things happen, in order:");
-        const ul = document.createElement("ul");
-        ul.innerHTML = "<li><b>You score</b> the suit points of every card in the set, and the cards go to your point pile.</li><li><b>You draw back up to 4 cards</b> from the deck.</li><li><b>You put one hand card onto the field</b> — the forced discard. Choose it carefully: it's the next player's raw material.</li>";
-        body.appendChild(ul);
-        const co = document.createElement("div"); co.className = "tut-callout";
-        co.innerHTML = "<b>The endgame changes one rule:</b> once the deck is empty there's no more drawing — and if you make a set, there's <b>no forced discard after it</b> either. The set that draws the last cards from the deck counts too, unless that draw fills your hand to 4: then one card still goes to the field. Otherwise your turn just ends with your smaller hand. If you pass with nothing to play, you still put one hand card onto the field as you pass — no draw. Everyone gets a final chance; a full round with no sets ends the game, and cards left in hand are worth nothing.";
-        body.appendChild(co);
-        tutP(body, "First player is decided by rock-paper-scissors. In a best-of series, the player with the lowest total points leads the next game — a head start for the underdog.");
-      }
-      function tutStep5(body){
-        tutP(body, "Mean mode is <b>on by default</b> — it's a setup toggle you can turn off. <b>All other rules stay the same</b> — same deck, same 14, same one set per turn. Two things change:");
-        const ul = document.createElement("ul");
-        ul.innerHTML = "<li><b>Point-pile tops are field cards.</b> The top card of each <i>opponent's</i> point pile counts as a field card. A set still uses exactly one field card — from the shared field <i>or</i> off someone's pile.</li><li><b>You stack your own pile.</b> After every set, you choose the order your cards go into your pile — because only the top card is ever exposed.</li>";
-        body.appendChild(ul);
-        const co = document.createElement("div"); co.className = "tut-callout mean";
-        co.innerHTML = "<b>Your own pile top is never usable by you</b> — only by your opponents. And everyone's pile top is public at all times, even during pass-and-play. The computers play mean too: they steal, and they stack defensively.";
-        body.appendChild(co);
-        tutP(body, "Next, you'll steal one yourself.");
-      }
-      function tutStep6(body){
-        const st = tutStealState;
-        tutP(body, "<b>" + esc(st.pileOwner) + "</b> has a <b>K♠ on top</b> of their point pile — worth 4 points, sitting there exposed. Steal it: make 14 using <b>that K♠ as your one field card</b>. You'll need a hand card worth 1…");
-        const fbox = tutDemoBox(body, "Shared field");
-        const fr = tutRow(fbox);
-        st.field.forEach(c => fr.appendChild(cardEl(c, { size:"small", clickable:true, selected:st.selField === c.id, onClick:() => { st.selField = st.selField === c.id ? null : c.id; st.selOwner = st.selField ? -1 : -1; sndPick(); renderTut(); } })));
-        const pbox = tutDemoBox(body, st.pileOwner + "'s point pile — top card only");
-        const pr = tutRow(pbox);
-        const pileEl = cardEl(st.pileTop, { size:"small", clickable:true, selected:st.selField === st.pileTop.id, onClick:() => { st.selField = st.selField === st.pileTop.id ? null : st.pileTop.id; st.selOwner = 1; sndPick(); renderTut(); } });
-        if (st.selField === st.pileTop.id) pileEl.classList.add("target");
-        pr.appendChild(pileEl);
-        const cap = document.createElement("span"); cap.className = "tiny"; cap.style.alignSelf = "center"; cap.textContent = "← stealable. The cards underneath stay hidden until this one is taken.";
-        pr.appendChild(cap);
-        const hbox = tutDemoBox(body, "Your hand — tap to select");
-        const hr = tutRow(hbox);
-        st.hand.forEach(c => hr.appendChild(cardEl(c, { clickable:true, selected:st.selHand.has(c.id), onClick:() => { if (st.selHand.has(c.id)) st.selHand.delete(c.id); else st.selHand.add(c.id); sndPick(); renderTut(); } })));
-        const math = document.createElement("div"); math.className = "tut-math";
-        const selCards = st.hand.filter(c => st.selHand.has(c.id));
-        const isPile = st.selField === st.pileTop.id;
-        const fCard = isPile ? st.pileTop : (st.field.find(c => c.id === st.selField) || null);
-        if (!selCards.length && !fCard) math.innerHTML = "<span class='hint'>Pick the K♠ off the pile first, then find the hand card that makes 14.</span>";
-        else if (fCard && selCards.length){
-          const chk = checkSelection(selCards, fCard);
-          if (chk.state === "set" && isPile){ tutSolved[6] = true; math.innerHTML = "<span class='ok'>✓ Stolen! " + esc(describeSelection(selCards, fCard)) + ". The K♠ and its 4 pts move to your pile, " + esc(st.pileOwner) + " drops to a lower score, and the card underneath the K becomes their new exposed top. Tap Next.</span>"; }
-          else if (chk.state === "set" && !isPile) math.innerHTML = "<span class='hint'>That's a real set (" + chk.points + " pts) using the shared field — legal, but not a steal. Clear your picks and try it with the K♠ off the pile instead.</span>";
-          else if (chk.state === "over") math.innerHTML = "<span class='bad'>" + esc(describeSelection(selCards, fCard)) + " — over 14.</span>";
-          else math.innerHTML = esc(describeSelection(selCards, fCard)) + " — needs " + (14 - chk.total) + " more.";
-        } else if (fCard) math.innerHTML = isPile ? "<span class='hint'>K♠ (13) picked off the pile — you need exactly 1 more from your hand.</span>" : "<span class='hint'>Shared field card picked — but for this lesson, clear it and pick the pile's K♠ instead.</span>";
-        else math.innerHTML = "<span class='hint'>Hand card(s) picked (" + selCards.reduce((s,c) => s + c.value, 0) + "). Now tap the K♠ on the pile.</span>";
-        body.appendChild(math);
-        const clr = document.createElement("button"); clr.className = "btn ghost small"; clr.textContent = "clear picks";
-        clr.addEventListener("click", () => { st.selHand.clear(); st.selField = null; renderTut(); });
-        body.appendChild(clr);
-        $("tutNext").disabled = !tutCanAdvance();
-        $("tutSkip").classList.toggle("hidden", !!tutSolved[6]);
-      }
-      function tutStep7(body){
-        const st = tutOrderState;
-        tutP(body, "You just made a set worth 8 points: <b>9♠ (4 pts), 3♥ (3 pts), 2♦ (1 pt)</b> — 9 + 3 + 2 = 14. In mean mode you choose how they stack into your pile, <b>top card first</b>. Only the top card can be stolen — so which card do you want exposed?");
-        tutP(body, "Tap the cards below in stack order — first tap sits on top. The last card drops in on its own; you never have to tap it. Tap a numbered card to remove it again — the cards below it shift up.");
-        const box = tutDemoBox(body, "Your new set — tap in order, top first");
-        const r = tutRow(box);
-        st.cards.forEach(c => {
-          const idx = st.sel.indexOf(c.id);
-          r.appendChild(cardEl(c, { clickable:true, selected:idx >= 0, badge:idx >= 0 ? idx + 1 : null, onClick:() => {
-            const i = st.sel.indexOf(c.id);
-            if (i >= 0) st.sel.splice(i, 1);
-            else if (st.sel.length < st.cards.length){
-              st.sel.push(c.id);
-              const rest = st.cards.filter(x => !st.sel.includes(x.id));
-              if (rest.length === 1) st.sel.push(rest[0].id);
-            }
-            sndPick(); renderTut();
-          } }));
-        });
-        const math = document.createElement("div"); math.className = "tut-math";
-        if (st.sel.length === 0) math.innerHTML = "<span class='hint'>Nothing stacked yet. Think like a thief: what's the cheapest card to lose?</span>";
-        else if (st.sel.length < st.cards.length) math.innerHTML = "<span class='hint'>" + st.sel.length + " of " + st.cards.length + " placed — the first card you tapped will be on top, exposed.</span>";
-        else {
-          const top = st.cards.find(c => c.id === st.sel[0]);
-          if (top.pts === Math.min(...st.cards.map(c => c.pts))){ tutSolved[7] = true; math.innerHTML = "<span class='ok'>✓ Perfect defense. The 2♦ (1 pt) sits on top — a thief spends a whole set to steal a single point, while your 9♠ sleeps safely at the bottom. The medium computers defend exactly like this; the hard ones go further and leave the lowest expected loss on top — stealability × points, so a King of diamonds (only an Ace can take it, worth 1 pt) beats a King of spades — and the easy ones just stack at random.</span>"; }
-          else math.innerHTML = "<span class='bad'>Your top card is " + cardName(top) + " — worth " + top.pts + " pts, exposed to every opponent. Bury that one and leave the cheapest card (the 2♦, 1 pt) on top instead. Tap cards to un-pick them, or use the auto button.</span>";
-        }
-        body.appendChild(math);
-        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:.5rem;flex-wrap:wrap";
-        const auto = document.createElement("button"); auto.className = "btn ghost small"; auto.textContent = "auto: cheapest card on top";
-        auto.addEventListener("click", () => { st.sel = st.cards.slice().sort(sortCheapestTop).map(c => c.id); sndPick(); renderTut(); });
-        row.appendChild(auto);
-        const autoHigh = document.createElement("button"); autoHigh.className = "btn ghost small"; autoHigh.textContent = "auto: highest card on top";
-        autoHigh.addEventListener("click", () => { st.sel = st.cards.slice().sort(sortHighestTop).map(c => c.id); sndPick(); renderTut(); });
-        row.appendChild(autoHigh);
-        const clr = document.createElement("button"); clr.className = "btn ghost small"; clr.textContent = "start the order over";
-        clr.addEventListener("click", () => { st.sel = []; renderTut(); });
-        row.appendChild(clr);
-        body.appendChild(row);
-        $("tutNext").disabled = !tutCanAdvance();
-        $("tutSkip").classList.toggle("hidden", !!tutSolved[7]);
-      }
-      function tutStep8(body){
-        tutP(body, "That's the whole game — both versions. Quick recap:");
-        const ul = document.createElement("ul");
-        ul.innerHTML = "<li>Sets = hand cards + <b>exactly one</b> field card, totaling <b>14</b>. Suit points score.</li><li>Jokers only pair with jokers. Drop + draw is always allowed. One set per turn.</li><li>After a set: draw back to 4, then put a hand card on the field — <b>unless the deck is already empty</b>, in which case there's no discard. Passing at the end still puts one hand card on the field.</li><li><b>Mean mode:</b> opponents' pile tops are field cards too. Steal them to move points, and stack your pile so the top card is cheap or hard to steal — medium computers leave their cheapest on top, hard ones leave the lowest expected loss (a King of diamonds only an Ace can take, worth 1 pt), easy ones stack at random — and they all steal.</li>";
-        body.appendChild(ul);
-        tutP(body, "Close this and hit <b>start</b> — or flip the <b>mean mode</b> toggle in setup when you're feeling nasty. Good luck out there.");
-        const row = document.createElement("div"); row.style.cssText = "display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem";
-        const again = document.createElement("button"); again.className = "btn ghost"; again.textContent = "↺ restart tutorial";
-        again.addEventListener("click", () => openTutorial(0));
-        row.appendChild(again);
-        const mean = document.createElement("button"); mean.className = "btn ghost"; mean.textContent = "review mean mode only";
-        mean.addEventListener("click", () => { tutStep = 5; renderTut(); });
-        row.appendChild(mean);
-        body.appendChild(row);
-      }
-      $("tutBtnSetup").addEventListener("click", () => openTutorial(0));
-      /* in a game the button opens one screen of rules; the walkthrough is a tap further */
+      $("lsClose").addEventListener("click", closeLesson);
+      $("lsBack").addEventListener("click", () => { if (LS.step === 0) closeLesson(); else lessonGo(LS.step - 1); });
+      $("lsNext").addEventListener("click", () => { if (LS.step === LSTEPS - 1) lessonToGame(); else lessonGo(LS.step + 1); });
+      $("lsSkip").addEventListener("click", lessonToGame);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && lessonOpen()){ e.preventDefault(); closeLesson(); } });
+      $("tutBtnSetup").addEventListener("click", openLesson);
+      /* in a game the button opens one screen of rules; the lesson is a tap further */
       $("tutBtnGame").addEventListener("click", () => { $("rulesMean").classList.toggle("hidden", !G.meanMode); $("rulesOverlay").classList.remove("hidden"); });
       $("rulesClose").addEventListener("click", () => $("rulesOverlay").classList.add("hidden"));
-      $("rulesTut").addEventListener("click", () => { $("rulesOverlay").classList.add("hidden"); openTutorial(0); });
-      $("tutClose").addEventListener("click", closeTutorial);
-      $("tutBack").addEventListener("click", () => { if (tutStep > 0){ tutStep--; renderTut(); } });
-      $("tutNext").addEventListener("click", () => {
-        if (tutStep >= TUT_TITLES.length - 1){ closeTutorial(); return; }
-        tutStep++; renderTut();
-      });
-      $("tutSkip").addEventListener("click", () => { tutSkipped.add(tutStep); renderTut(); });
-      $("tutChapBase").addEventListener("click", () => { tutStep = 0; renderTut(); });
-      $("tutChapMean").addEventListener("click", () => { tutStep = 5; renderTut(); });
+      $("rulesTut").addEventListener("click", openLesson);
+
+      /* ---------- the practice game: after the lesson, you against one easy computer ----------
+         mean mode is off for this game only, the deck is short and in a fixed order (a set on the first turn, a
+         drop + draw soon after, the deck empty within a few minutes), and a coach line says what to do at each
+         first. it is never saved, never counted in stats or the ladder, and the seats are borrowed and put back */
+      function practiceDeck(){
+        const order = [["hearts",8],["diamonds",9],["diamonds",13],["spades",4],["clubs",3],["hearts",7],["spades",6],
+          ["spades",11],["clubs",12],["clubs",5],["hearts",10],["diamonds",4],["hearts",2],["spades",9],["clubs",1],["diamonds",6],
+          ["clubs",8],["spades",5],["hearts",3],["spades",13],["diamonds",7],["diamonds",12],["hearts",1],["clubs",10]];
+        return order.map(([suit, v]) => ({ id:++cardSeq, suit, value:v, pts:SUIT_INFO[suit].pts, label:rankLabel(v) })).reverse();   // dealt from the end
+      }
+      const PC = { set:false, placed:false, drop:false, empty:false, after:"" };
+      function startPractice(){ Object.assign(PC, { set:false, placed:false, drop:false, empty:false, after:"" }); tipNow = ""; presetStart("easy", false, "practice"); }
+
+      /* ---------- the coach line on the table ----------
+         in the practice game it says what to do the first time each thing comes up. in a real game it gives a short
+         tip the first time a joker, the empty deck, the last forced card or a series comes up on this device (the
+         tips seen are kept with the settings). a tip stays until you next move. */
+      function coachActed(){ tipNow = ""; PC.after = ""; }
+      function coachLine(){
+        if (G.screen !== "game" || !G.players.length || G.phase === "over") return null;
+        const mine = isHumanTurn() && !NET.role && !G.busy;          // a move just made locks the table until the next turn: the line about it shows meanwhile
+        if (G.practice){
+          if (!mine) return PC.after ? ["coach", PC.after === "placed" ? "that card is on the field for the computer to use now. its turn." : "one card to the field, one from the deck. that ends your turn."] : null;
+          PC.after = "";
+          if (G.phase === "postSet") return PC.placed ? null : ["coach", "set made: +" + (G.lastSet ? G.lastSet.points : 0) + " points. you drew back up to 4. now give one card to the field for the computer: pick the one hardest to make 14 with, then place on field."];
+          if (G.phase !== "play") return null;
+          if (G.deck.length === 0) return PC.empty ? null : ["coach", "the deck is empty: final chances. nobody draws now. no set? tap a card and pass: it still goes on the field. when everyone passes in a row, the game ends."];
+          const sets = findSetsFor(G.current);
+          if (!PC.set && sets.length){
+            const b = bestSet(sets), h = b.hand.map(cardName);
+            if (h.length === 1) return ["coach", "the " + cardName(b.field) + " on the field and your " + h[0] + " make 14. tap them, then make set."];
+            if (h.length === 2) return ["coach", "the " + cardName(b.field) + " on the field and your " + h[0] + " and " + h[1] + " make 14. tap them, then make set."];
+            return ["coach", "there is a set on the table: one field card plus your cards, adding up to 14. tap them, then make set."];
+          }
+          if (!PC.drop && !sets.length && G.deck.length) return ["coach", "no set for you this turn. drop + draw: tap one card, then drop + draw. a cheap card is a good one to give."];
+          return null;
+        }
+        if (NET.role) return null;
+        if (!tipNow && mine){
+          const p = cur(), joker = p.hand.concat(G.field).some(c => c.suit === "joker");
+          const k = joker && !tipsSeen.has("joker") ? "joker"
+            : G.phase === "postSet" && G.deck.length === 0 && !tipsSeen.has("forced") ? "forced"
+            : G.phase === "play" && G.deck.length === 0 && !tipsSeen.has("empty") ? "empty"
+            : G.matchGames > 1 && !tipsSeen.has("series") ? "series" : "";
+          if (k){ tipNow = k; tipSeen(k); }
+        }
+        if (!tipNow) return null;
+        return ["tip", tipNow === "joker" ? "a joker counts 7 and scores 4, but it only makes 14 with the other joker, never with a 7."
+          : tipNow === "forced" ? "that draw emptied the deck but filled your hand to 4, so one card still goes on the field."
+          : tipNow === "empty" ? "the deck is empty: final chances. nobody draws, and a set needs no card on the field after it. the game ends when everyone passes in a row. cards left in hand score nothing."
+          : "this is a best of " + G.matchGames + ": the first to win " + G.winsNeeded + " games takes it. the player with the fewest total points leads the next game."];
+      }
+      function renderCoach(){
+        const el = $("coachNote"); if (!el) return;
+        const line = coachLine();
+        if (!line){ el.classList.add("hidden"); el.textContent = ""; return; }
+        const key = line.join("|"); if (el.dataset.k === key && !el.classList.contains("hidden")) return;
+        el.dataset.k = key; el.textContent = "";
+        const b = document.createElement("b"); b.textContent = line[0] === "coach" ? "coach:" : "tip:"; el.appendChild(b);
+        el.appendChild(document.createTextNode(" " + line[1]));
+        el.classList.remove("hidden");
+      }
 
       /* ---------- ? help tooltip ---------- */
       const helpWrapEl = $("helpWrap"), helpBtnEl = $("helpBtn"), helpTipEl = $("helpTip");
@@ -4511,13 +4568,11 @@
       /* ---------- first-visit tutorial prompt ---------- */
       $("starterBtn").addEventListener("click", () => {
         $("tutPrompt").classList.add("hidden");
-        /* starter game: just you vs an easy computer, base rules —
-           no stealing yet. mean mode comes back on for game two. */
-        presetStart("easy", false, "starter");
+        startPractice();          // the practice game: you vs an easy computer, mean mode off for this game only
       });
       $("tutPromptBtn").addEventListener("click", () => {
         $("tutPrompt").classList.add("hidden");
-        openTutorial(0);
+        openLesson();
       });
       $("tutPromptDismiss").addEventListener("click", () => {
         $("tutPrompt").classList.add("hidden");
@@ -4842,7 +4897,7 @@
           started:false, hostName:n.hostName || "Player 1", dirty:true, endInfo:null, peers:{}, awaySig:"", err:"", fails:0 });
         if (o.game){
           NET.started = true;
-          G.daily = null; G.starterGame = false;
+          G.daily = null; G.starterGame = G.practice = false;
           resumeGame(o.game);
           logMsg("the host is back. the table is as it was at the start of this turn.");
         } else {
@@ -4960,7 +5015,7 @@
         seatState.forEach((s, i) => { if (seats[i]) Object.assign(s, seats[i]); else s.type = "off"; });
         meanChoice = NET.mean; matchChoice = 1;
         renderSeats();
-        G.starterGame = false; G.daily = null;
+        G.starterGame = G.practice = false; G.daily = null;
         NET.started = true; NET.endInfo = null;
         startMatch();
         if (G.screen !== "game"){ NET.started = false; return; }
@@ -5012,7 +5067,7 @@
         if (keep){ G.selHand = mySel.hand; G.selField = mySel.field; G.orderSel = mySel.order; }
         else { G.selHand = new Set(); G.selField = null; }
         G.viewing = G.current === NET.seat ? NET.seat : -1;
-        G.daily = null; G.starterGame = false; G.revealNote = null; G.cpuReveal = null;
+        G.daily = null; G.starterGame = G.practice = false; G.revealNote = null; G.cpuReveal = null;
         if (G.screen !== "game"){ G.screen = "game"; $("setupScreen").classList.add("hidden"); $("gameScreen").classList.remove("hidden"); }
         renderAll();
         if (b.end){
@@ -5177,6 +5232,8 @@
         "#{#} · the same shuffle for everyone today. you've played today. \u{1F525} {#}-day streak.":"#{#} · 今天所有人都是同一副牌。你今天已经玩过了。\u{1F525} 连续 {#} 天。",
         "#{#} · the same shuffle for everyone today. play to make it {#} days in a row.":"#{#} · 今天所有人都是同一副牌。今天玩一局，就连续 {#} 天了。"
       });
+      /* learn 14 points, the practice game and its coach, the glossary */
+      Object.assign(ZH_DATA.exact, {"close": "关闭", "back": "上一步", "next": "下一步", "skip, I know {#} points": "跳过，我会玩", "learn {#} points": "学玩十四分", "· step {#} of {#}": "· 第 {#}/{#} 步", "play a practice game": "来一局练习", "back to your game": "回到你的对局", "the goal": "目标", "score the most points by the end of the game. you score by making {#} with cards.": "对局结束时分数最多的人赢。用牌凑成 14 就能得分。", "make {#}, score points. ready?": "凑成 14，拿分。准备好了吗？", "an example set": "一组例子", "got it": "明白了", "good. first, what each card is worth.": "好。先看每张牌算几点。", "card values": "牌的点数", "each card counts its number. A is {#}, J {#}, Q {#}, K {#}, and a joker {#}.": "每张牌按牌面算点数。A 是 1，J 是 11，Q 是 12，K 是 13，王是 7。", "which card is worth {#}?": "哪张牌是 12 点？", "yes. the Q is {#}.": "对。Q 是 12 点。", "the joker is worth {#}. look for the Q.": "王是 7 点。找找 Q。", "the A is worth {#}. look for the Q.": "A 是 1 点。找找 Q。", "the J is worth {#}. look for the Q.": "J 是 11 点。找找 Q。", "the K is worth {#}. look for the Q.": "K 是 13 点。找找 Q。", "the {#} is worth {#}. look for the Q.": "{#} 是 {#} 点。找找 Q。", "the field and your hand": "场上和你的手牌", "the cards face up in the middle are the field. your cards are at the bottom. you start with {#}.": "中间翻开的牌就是场上牌。你的牌在下面。开局每人 3 张。", "tap a field card.": "点一张场上牌。", "the field": "场上", "that one is yours, in your hand at the bottom. the field is in the middle.": "这张是你的，在下面的手牌里。场上牌在中间。", "yes, that's the field. everyone can use it.": "对，这就是场上牌。谁都可以用。", "make {#}": "凑成 14", "a set is exactly one field card plus any of your cards, adding up to {#}.": "一组就是正好一张场上牌，加上你的任意几张手牌，点数之和是 14。", "make a set. there are two ways here.": "凑一组。这里有两种凑法。", "now add one field card.": "再加一张场上牌。", "needs {#} more from your hand.": "还要手牌凑 {#} 点。", "over {#}. tap a card again to take it back.": "超过 14 了。再点一次那张牌就能放回去。", "needs {#} more.": "还差 {#} 点。", "that's a set.": "凑成一组了。", "a set uses exactly one field card. tap the {C} again to put it back first.": "一组只能用一张场上牌。先再点一次 {C} 把它放回去。", "suit points": "花色分", "the {#} isn't your score. each card in a set scores the gold number in its corner.": "14 不是你的得分。一组里每张牌的得分，是它角上的金色数字。", "both make {#}. which set scores more?": "两组都是 14。哪一组得分多？", "yes: {#} + {#} = {#} points. the diamonds score {#} + {#} = {#}.": "对：4 + 3 = 7 分。方块那组只有 1 + 1 = 2 分。", "♦ cards score {#} each, so that set is {#} points. look at the gold numbers again.": "♦ 每张只值 1 分，所以那组只有 2 分。再看看金色数字。", "= {#} · {#} pts": "= {#} · {#} 分", "the end of your turn": "这一轮的最后", "after a set you draw back up to {#} cards, then put one on the field for the next player.": "凑成一组后，把手牌补到 4 张，再放一张到场上，留给下家。", "pick the card to give up.": "选一张放出去的牌。", "your hand, after drawing": "补牌后的手牌", "empty": "空", "a {#} is easy to use: another {#}, or {#} + {#}, or {#} + {#} makes {#} with it. try a card that is harder to use.": "7 很好用：另一张 7、4 + 3 或 5 + 2 都能和它凑成 14。换一张更难用的。", "good pick. only an A makes {#} with a K, and the {C} scores just {#} point.": "选得好。只有 A 能和 K 凑成 14，而且 K♦ 只值 1 分。", "a {#} is easy to use: a Q makes {#} with it, and a ♠ scores {#} for them. try another.": "2 很好用：一张 Q 就能和它凑成 14，而且 ♠ 能让对手拿 4 分。换一张。", "a {#} is easy to use: a {#}, or {#} + {#}, makes {#} with it, and a ♥ scores {#}. try another.": "9 很好用：5，或者 3 + 2，都能和它凑成 14，而且 ♥ 值 3 分。换一张。", "no set? drop + draw": "凑不成？弃一摸一", "put one card on the field and draw one from the deck. that ends your turn.": "放一张牌到场上，再从牌堆摸一张。你这一轮就结束了。", "no set? put one card on the field and draw one. your turn ends.": "凑不成？放一张牌到场上，再摸一张。你这一轮就结束了。", "there's no set here. tap a card, then drop + draw.": "这里凑不成。点一张牌，再点“弃一摸一”。", "your turn is already over. tap next.": "你这一轮已经结束了。点“下一步”。", "tap one card in your hand first.": "先点一张手牌。", "done. the {C} is on the field and you drew the {C}. your turn is over.": "好了。{C} 到了场上，你摸到了 {C}。你这一轮结束了。", "your turn is over. tap next.": "你这一轮结束了。点“下一步”。", "no field card makes {#} with your hand this time.": "这次没有场上牌能和你的手牌凑成 14。", "now drop + draw.": "现在点“弃一摸一”。", "mean mode, on by default": "抢牌模式，默认开启", "mean mode is on unless you turn it off. the top card of an opponent's pile is a field card too, so steal it, and keep your own cheapest card on top.": "抢牌模式默认开启，除非你把它关掉。对手得分堆的堆顶也算场上牌，可以抢过来；你自己的堆顶要放最便宜的牌。", "steal the {C} off their pile: make {#} with it.": "抢对手堆上的 {C}：用它凑成 {#}。", "their pile": "对手的得分堆", "that's a set, but from the field. this time use the {C} on their pile.": "这是一组，但用的是场上牌。这次用对手堆上的 {C}。", "stolen. the {C} and its {#} points move to you.": "抢到了。{C} 和它的 {#} 分归你了。", "now stack your set: tap the card to leave on top of your pile.": "现在叠放这一组：点你想放在堆顶的那张牌。", "your new set": "你新凑的一组", "yes. only the top can be stolen, and the {C} scores just {#}.": "对。只有堆顶会被抢，而 {C} 只值 {#} 分。", "the {C} scores {#}, and on top anyone could take it. leave the cheaper card on top.": "{C} 值 {#} 分，放在堆顶谁都能抢走。把便宜的那张放在上面。", "learn step by step": "一步一步学", "practice game": "练习局", "learn the game in {#} short steps, then play a practice game.": "用 {#} 个小步骤学会玩法，再来一局练习。", "glossary": "词汇表", "set": "组", "point pile": "得分堆", "mean mode": "抢牌模式", "steal": "抢牌", "stack": "叠放", "final chances": "最后的机会", "series": "系列赛", "the cards face up in the middle. every set uses exactly one of them.": "中间翻开的牌。每一组都正好用其中一张。", "one field card plus any of your cards, adding up to exactly {#}. one set per turn.": "一张场上牌加上你的任意几张手牌，点数之和正好是 14。每轮最多凑一组。", "what a card scores: the gold number in its corner. ♠ {#}, ♥ {#}, ♣ {#}, ♦ {#}, joker {#}.": "一张牌的得分，就是它角上的金色数字。♠ 4，♥ 3，♣ 2，♦ 1，王 4。", "where your sets go. your score is the suit points in it. only the top card shows.": "凑成的组放在这里。你的分数就是里面的花色分。只露出最上面一张。", "on unless you turn it off. the top card of each opponent's point pile counts as a field card.": "默认开启，除非你关掉。每个对手得分堆的堆顶都算场上牌。", "a set made with an opponent's pile top. that card and its points move to you.": "用对手的堆顶凑成一组。那张牌和它的分数都归你。", "in mean mode you choose the order your set goes into your pile. only the top can be stolen, so put a cheap card there.": "在抢牌模式里，你决定这一组按什么顺序进得分堆。只有堆顶会被抢，所以把便宜的牌放上面。", "once the deck is empty nobody draws. the game ends when everyone passes in a row.": "牌堆摸完后谁都不再摸牌。所有人连续过牌，对局就结束。", "a best-of match, like best of {#}. the first to win most of the games takes it. the player with the fewest total points leads the next game.": "几局几胜的比赛，比如三局两胜。先赢下多数局的人获胜。总分最少的人下一局先手。", "a practice game:": "练习局：", "goes first.": "先手。", "practice game · single game · deck: {#} cards": "练习局 · 单局 · 牌堆：{#} 张", "practice game · single game · deck: {#} cards (empty — final chances)": "练习局 · 单局 · 牌堆：{#} 张（已空——最后的机会）", "play a real game →": "来一局正式的 →", "practice again": "再练一局", "coach:": "教练：", "tip:": "提示：", "your best set": "你的最佳一组", "that card is on the field for the computer to use now. its turn.": "那张牌到了场上，现在电脑可以用它了。轮到电脑。", "one card to the field, one from the deck. that ends your turn.": "一张放到场上，一张从牌堆摸。你这一轮结束了。", "set made: +{#} points. you drew back up to {#}. now give one card to the field for the computer: pick the one hardest to make {#} with, then place on field.": "凑成了：+{#} 分。你已经把手牌补到 {#} 张。现在放一张到场上给电脑：选最难凑成 {#} 的那张，再点“放到场上”。", "the deck is empty: final chances. nobody draws now. no set? tap a card and pass: it still goes on the field. when everyone passes in a row, the game ends.": "牌堆空了：最后的机会。现在谁都不摸牌。凑不成？点一张牌再过牌，那张牌照样放到场上。所有人连续过牌，对局就结束。", "the {C} on the field and your {C} make {#}. tap them, then make set.": "场上的 {C} 和你的 {C} 凑成 {#}。点这两张，再点“凑一组”。", "the {C} on the field and your {C} and {C} make {#}. tap them, then make set.": "场上的 {C} 和你的 {C}、{C} 凑成 {#}。点这几张，再点“凑一组”。", "there is a set on the table: one field card plus your cards, adding up to {#}. tap them, then make set.": "桌上有一组能凑：一张场上牌加上你的手牌，正好 14。点这些牌，再点“凑一组”。", "no set for you this turn. drop + draw: tap one card, then drop + draw. a cheap card is a good one to give.": "这一轮你凑不成。弃一摸一：点一张牌，再点“弃一摸一”。放一张便宜的牌比较好。", "a joker counts {#} and scores {#}, but it only makes {#} with the other joker, never with a {#}.": "王算 7 点、值 4 分，但只能和另一张王凑成 14，不能和 7 凑。", "that draw emptied the deck but filled your hand to {#}, so one card still goes on the field.": "这次摸牌把牌堆摸空了，但你的手牌补满了 4 张，所以还是要放一张到场上。", "the deck is empty: final chances. nobody draws, and a set needs no card on the field after it. the game ends when everyone passes in a row. cards left in hand score nothing.": "牌堆空了：最后的机会。谁都不摸牌，凑成一组后也不用再放牌到场上。所有人连续过牌，对局就结束。留在手里的牌不算分。", "this is a best of {#}: the first to win {#} games takes it. the player with the fewest total points leads the next game.": "这是 {#} 局 {#} 胜：先赢 {#} 局的人获胜。总分最少的人下一局先手。", "rock beats scissors, scissors beat paper, paper beats rock.": "石头赢剪刀，剪刀赢布，布赢石头。"});
       /* the page was already read once before these lines were added: read it again */
       zhCache.clear(); if (look.lang === "zh") zhNode(document.body);
 
@@ -5272,7 +5329,7 @@ window.SHELL_CFG = {
   multi:() => showOnline(),
   settings:() => showWiz("settings"),
   howTo:() => showWiz("learn"),
-  tutorial:() => openTutorial(0),
+  tutorial:() => openLesson(),
   atHome:() => wizCurrent === 0,
   resetSetup:() => { setupBack(); NET.msg = ""; showWiz(0); },
   skipTitle:() => !!roomFromUrl(),
@@ -5296,11 +5353,11 @@ window.SHELL_CFG = {
   ladder:{
     rungs:[{ d:"easy", name:() => CPU_NAMES.easy }, { d:"medium", name:() => CPU_NAMES.medium }, { d:"hard", name:() => CPU_NAMES.hard }],
     start:(d) => presetStart(d, true, "ladder"),
-    result:() => { if (G.phase !== "over" || G.players.length !== 2) return null; const me = G.players.find((p) => p.type === "human"), cpu = G.players.find((p) => p.type === "cpu"); return me && cpu ? (me.score > cpu.score ? "win" : "loss") : null; }
+    result:() => { if (G.phase !== "over" || G.players.length !== 2 || G.practice) return null; const me = G.players.find((p) => p.type === "human"), cpu = G.players.find((p) => p.type === "cpu"); return me && cpu ? (me.score > cpu.score ? "win" : "loss") : null; }
   },
   stats:() => { const s = loadStats(), d = loadDaily(); return [[{ en:"all games", zh:"全部对局" }, s.games], [{ en:"best score", zh:"最高分" }, s.bestScore], [{ en:"steals", zh:"抢牌" }, s.steals], [{ en:"daily streak", zh:"每日连续" }, d.last >= dailyInfoFor(new Date()).num - 1 ? d.streak : 0], [{ en:"best streak", zh:"最长连续" }, d.best]]; },
   pause:(on) => { if (NET.role) return false; window.SH_PAUSED = on; return true; },          // the menu holds the computers in a solo game; a room keeps going
-  guard:() => !!NET.role || G.starterGame,          // solo games are saved every turn; a room or the starter game is worth a warning
+  guard:() => !!NET.role || G.starterGame || G.practice,          // solo games are saved every turn; a room or the starter game is worth a warning
   soundOn:() => soundOn, soundLevel:() => VOL_GAIN[sndVol],
   /* the log on screen may be in 中文; the game keeps the English it wrote, in the same order */
   enLine:(line) => { const lis = document.querySelectorAll("#log li"); for (let i = 0; i < lis.length; i++) if (lis[i].textContent.trim() === line){ const d = document.createElement("div"); d.innerHTML = G.log[i] || ""; return d.textContent.trim() || line; } return line; },
