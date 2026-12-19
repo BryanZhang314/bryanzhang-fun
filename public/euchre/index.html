@@ -1515,8 +1515,8 @@ const sndBad = () => tone(150, 0.12, 0, 0.08, "square");
 const sndThud = () => { tone(90, 0.16, 0, 0.12, "sine"); tone(140, 0.08, 0, 0.06, "triangle"); };
 const sndTalk = () => { tone(990, 0.04, 0, 0.03, "sine"); tone(1320, 0.05, 0.05, 0.025, "sine"); };
 /* music: a Midwest country two-step in G, generated live: upright bass on 1 and 3
-   (root, then fifth), a brushed guitar "chick" on 2 and 4, and the tune on a twangy
-   electric guitar (string bends, slapback echo), swung eighths. Every other time round
+   (root, then fifth), a brushed guitar "chick" on 2 and 4, and the tune flatpicked
+   on an acoustic guitar (hammer-ons, no echo), swung eighths. Every other time round
    the tune moves to a plucked banjo. */
 const BEAT = 0.6;                                   // 100 bpm
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -1565,26 +1565,19 @@ function chick(notes, at){                          // a short brushed strum, lo
     env(g, t0, 0.012, 0.004, 0.16); o.connect(f); f.connect(g); g.connect(audioBus(true)); o.start(t0); o.stop(t0 + 0.2);
   });
 }
-let slap = null;                                  // slapback echo, the country electric-guitar sound
-function slapback(c){
-  if (slap && slap.context === c) return slap;
-  const d = c.createDelay(0.5), fb = c.createGain(), wet = c.createGain(), tone = c.createBiquadFilter();
-  d.delayTime.value = 0.11; fb.gain.value = 0.22; wet.gain.value = 0.38; tone.type = "lowpass"; tone.frequency.value = 2600;
-  d.connect(tone); tone.connect(fb); fb.connect(d); tone.connect(wet); wet.connect(audioBus(true));
-  slap = d; return d;
-}
-function twang(m, at, len, slide){                  // electric guitar: bright pick, a filter "quack", string bends, slapback
-  const c = mctx(); if (!c) return; const t0 = c.currentTime + at, dur = Math.min(0.9, 0.22 + len * BEAT * 0.5 * 0.8);
-  const f = c.createBiquadFilter(), g = c.createGain();
-  f.type = "lowpass"; f.Q.value = 5; f.frequency.setValueAtTime(5200, t0); f.frequency.exponentialRampToValueAtTime(1100, t0 + 0.22);
-  [["sawtooth", 1, 0], ["square", 1, 7]].forEach(([type, mult, cents]) => {
-    const o = c.createOscillator(); o.type = type; o.detune.value = cents;
-    if (slide){ o.frequency.setValueAtTime(mf(m - 2) * mult, t0); o.frequency.setValueAtTime(mf(m - 2) * mult, t0 + 0.03); o.frequency.exponentialRampToValueAtTime(mf(m) * mult, t0 + 0.14); }
-    else o.frequency.setValueAtTime(mf(m) * mult, t0);
-    o.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
+function flatpick(m, at, len, slide){               // acoustic guitar, flatpicked: warm, soft pick, hammer-ons, no echo
+  const c = mctx(); if (!c) return; const t0 = c.currentTime + at, dur = Math.min(1.1, 0.35 + len * BEAT * 0.5 * 0.9);
+  const f = c.createBiquadFilter(), body = c.createBiquadFilter(), g = c.createGain();
+  f.type = "lowpass"; f.Q.value = 0.6; f.frequency.setValueAtTime(3000, t0); f.frequency.exponentialRampToValueAtTime(1300, t0 + 0.3);
+  body.type = "peaking"; body.frequency.value = 220; body.Q.value = 1.2; body.gain.value = 4;   // a little wooden body
+  [["triangle", 0], ["sawtooth", 4]].forEach(([type, cents], i) => {
+    const o = c.createOscillator(), v = c.createGain(); o.type = type; o.detune.value = cents; v.gain.value = i ? 0.35 : 1;
+    if (slide){ o.frequency.setValueAtTime(mf(m - 2), t0); o.frequency.setValueAtTime(mf(m), t0 + 0.07); }   // hammer-on: a step, not a bend
+    else o.frequency.setValueAtTime(mf(m), t0);
+    o.connect(v); v.connect(f); o.start(t0); o.stop(t0 + dur + 0.05);
   });
-  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.012, t0 + 0.12); g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur);
-  f.connect(g); g.connect(audioBus(true)); g.connect(slapback(c));
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
+  f.connect(body); body.connect(g); g.connect(audioBus(true));
 }
 function banjo(m, at, len, slide){                  // plucked and bright, quick decay
   const c = mctx(); if (!c) return; const t0 = c.currentTime + at, dur = Math.min(0.5, 0.18 + len * 0.06);
@@ -1602,7 +1595,7 @@ function musicTick(){
   const i = musicBar % TUNE.length, pass = Math.floor(musicBar / TUNE.length), [ch, line] = TUNE[i], C = CHORD[ch];
   upright(C.bass[0], 0); upright(C.bass[1], 2 * BEAT);
   chick(C.chick, BEAT); chick(C.chick, 3 * BEAT);
-  const voice = pass % 2 ? banjo : twang;
+  const voice = pass % 2 ? banjo : flatpick;
   for (const [m, e, len, slide] of line) voice(m, swing(e), len, !!slide);
   musicBar++;
 }
