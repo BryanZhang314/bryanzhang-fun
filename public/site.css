@@ -128,10 +128,12 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game.g-p14{--acc:#76541D;--acc-edge:#3A2C18}
 .game.g-sj{--acc:#A3322A;--acc-edge:#5E1C17}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
+.game.g-eu{--acc:#2F4B7C;--acc-edge:#1A2944}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
-@media (max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* four games: two by two on anything wider than a phone (three across left the fourth alone on a row) */
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}
 .aside{margin-top:36px;font-size:.92rem}
 
 /* cards */
@@ -176,6 +178,7 @@ html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
 html[data-theme="dark"] .game.g-p14{--acc:#D9B76A}
 html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
+html[data-theme="dark"] .game.g-eu{--acc:#ACB7CB}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
