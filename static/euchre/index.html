@@ -237,6 +237,65 @@ h1.title{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:900;margin:.3rem 0 .1rem
 .tutnav .sp{flex:1;}
 .quiz{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;}
 
+/* ---------- learn Euchre: the lesson before the coached hand (same baize and cards as the table) ---------- */
+.overlay.lessonov{padding:.5rem;}
+.lsbox{max-width:560px !important;text-align:left !important;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.6rem .75rem .55rem;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;align-self:center;margin:0 auto !important;min-height:min(100%, 760px);}
+.lshead{display:flex;align-items:center;gap:.5rem;}
+.lshead .lsstep{flex:1;font-size:.74rem;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+.lsgrid{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"intro" "felt" "ask" "nav";gap:.35rem;margin-top:.1rem;}
+.lsintro{grid-area:intro;} .lsfeltwrap{grid-area:felt;} .lsask{grid-area:ask;}
+.overlay .lsbox h2{font-size:1.3rem;margin:0 0 .15rem;outline:none;}
+.overlay .lsbox p{margin:.15rem 0;font-size:.9rem;line-height:1.38;}
+.overlay .lsbox p.lsq{color:var(--ink);font-weight:800;margin-top:.25rem;}
+.lsfelt{background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;box-shadow:inset 0 0 0 2px #d9b76a,0 4px 0 #4a2e18;border-radius:22px;padding:.4rem .45rem;color:#f3efe2;}
+.lstable{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"t t t" "l m r" "b b b";align-items:center;justify-items:center;gap:.15rem .3rem;}
+.lsseat{display:flex;flex-direction:column;align-items:center;gap:.12rem;font:inherit;font-size:.74rem;font-weight:800;line-height:1.15;text-align:center;color:#f3efe2;background:none;border:2px solid transparent;padding:.1rem .25rem;border-radius:10px;min-width:0;max-width:100%;}
+.lsseat .who{display:block;}
+.lsseat .ro{font-weight:700;opacity:.9;}
+.lsseat.mate .who{color:#ffe7a3;}
+.lsb{grid-area:b;flex-direction:column-reverse;} .lst{grid-area:t;} .lsl{grid-area:l;} .lsr{grid-area:r;}
+button.lsseat{border-color:rgba(255,255,255,.45);padding:.3rem .5rem;min-height:44px;min-width:44px;cursor:pointer;}
+button.lsseat.on{border-color:#ffe7a3;background:rgba(255,255,255,.14);}
+.lsseat .dtag{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.05em;background:var(--gold);color:#fff;border-radius:99px;padding:.02rem .4rem;}
+.lsmid{grid-area:m;min-width:2.5rem;min-height:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;font-size:.72rem;font-weight:800;}
+.lscard{position:relative;padding-bottom:.35rem;}
+.lscard .ledtag{position:absolute;left:50%;bottom:-.25rem;transform:translateX(-50%);font-size:.6rem;font-weight:900;background:#f3efe2;color:#1d4a33;border-radius:99px;padding:0 .35rem;white-space:nowrap;}
+.lsrow{display:flex;gap:.2rem;justify-content:center;flex-wrap:nowrap;padding:.1rem 0 .15rem;}
+.lsfelt .lbl{font-size:.78rem;font-weight:800;text-align:center;margin:.05rem 0 .3rem;}
+.lsopts{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin:.3rem 0 .1rem;}
+.lsopts .card{cursor:pointer;}
+.lsopts .btn{padding:.42rem .8rem;font-size:.92rem;min-height:44px;}
+.lsopts .card.sel{transform:none;}
+.overlay .lsbox p.lsfb{min-height:2.5em;font-weight:800;color:var(--ink);margin:.2rem 0 0;}
+.overlay .lsbox p.lsfb.ok{border-left:4px solid var(--good);padding-left:.45rem;}
+.lsnav{grid-area:nav;align-self:end;display:flex;gap:.4rem;align-items:center;border-top:1px dashed var(--line);padding-top:.45rem;}
+.lsnav .sp{flex:1;display:flex;justify-content:center;}
+.lsnav .linkbtn{font-size:.85rem;min-height:44px;}
+.lsnav .btn{min-height:44px;}
+.lsscore{width:100%;border-collapse:collapse;font-size:.82rem;font-weight:800;}
+.lsscore th{font-size:.72rem;font-weight:800;text-align:left;padding:0 .3rem .2rem;opacity:.9;}
+.lsscore td{padding:.28rem .3rem;border-top:1px solid rgba(255,255,255,.25);}
+.lsscore td:last-child{text-align:right;color:#ffe7a3;}
+.lsscore td:first-child{white-space:nowrap;}
+.overlay .lsbox .lsfelt p.lsnote{color:#f3efe2;font-size:.76rem;font-weight:700;margin:.3rem .3rem .05rem;padding-top:.3rem;border-top:1px dashed rgba(255,255,255,.35);line-height:1.3;}
+.lskitty{display:flex;align-items:center;gap:.35rem;}
+.lskitty .stack{display:flex;}
+.lskitty .stack .card + .card{margin-left:calc(var(--w)*-.8);}
+.lsfrom{margin:.4rem 0 .2rem;}
+@media (orientation:landscape) and (max-height:500px){
+  .overlay.lessonov{padding:.35rem max(.5rem, env(safe-area-inset-right, 0px)) .35rem max(.5rem, env(safe-area-inset-left, 0px));}
+  .lsbox{max-width:880px !important;padding:.45rem .7rem .4rem;}
+  .lsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"felt intro" "felt ask" "felt nav";align-items:start;column-gap:.8rem;row-gap:.2rem;}
+  .lsfelt{border-width:7px;padding:.3rem .4rem;}
+  .lsfelt .card{--w:30px !important;}
+  .lsseat{font-size:.68rem;}
+  .lsfelt .lbl{margin-bottom:.15rem;}
+  .lsopts .card{--w:40px !important;}
+  .overlay .lsbox h2{font-size:1.15rem;}
+  .overlay .lsbox p{font-size:.84rem;}
+  .lsnav{margin-top:.15rem;padding-top:.3rem;}
+}
+
 /* ---------- full size vs fit ---------- */
 body.full{--cw:64px;--tw:46px;}
 body.full .felt{min-height:360px;}
@@ -745,6 +804,15 @@ html[data-theme="dark"] .card.hl{outline-color:var(--eu-acc-ink);}
     <div class="tuthead"><h2 id="tutTitle"></h2><button type="button" class="btn ghost small" id="tutClose"></button></div>
     <div class="learntabs" id="tutTabs"></div>
     <div class="tutbody tipsbody" id="tutBody"></div>
+  </div></div>
+  <div class="overlay lessonov hidden" id="lessonOv"><div class="box lsbox" id="lsBox" role="dialog" aria-modal="true" aria-labelledby="lsTitle">
+    <div class="lshead"><span class="lsstep" id="lsStep"></span><button type="button" class="btn ghost small" id="lsClose"></button></div>
+    <div class="lsgrid">
+      <div class="lsintro"><h2 id="lsTitle" tabindex="-1"></h2><p id="lsText"></p></div>
+      <div class="lsfeltwrap"><div class="felt lsfelt" id="lsFelt"></div></div>
+      <div class="lsask"><p class="lsq" id="lsQ"></p><div class="lsopts" id="lsOpts"></div><p class="lsfb" id="lsFb" role="status" aria-live="polite"></p></div>
+      <div class="lsnav"><button type="button" class="btn ghost" id="lsBack"></button><span class="sp"><button type="button" class="linkbtn" id="lsSkip"></button></span><button type="button" class="btn" id="lsNext"></button></div>
+    </div>
   </div></div>
 </main>
 <script>
@@ -1319,8 +1387,34 @@ const STR = {
   cardBack:["card back", "牌背"], theme:["theme", "外观"], themeAuto:["auto", "自动"], themeLight:["light", "浅色"], themeDark:["dark", "深色"], language:["language", "语言"],
   savedNote:["saved on this device.", "保存在这台设备上。"], howToPlay:["how to play", "怎么玩"], newMatch:["new game", "新开一局"], sureQuit:["tap again to leave", "再点一次离开"],
   // guided
-  guidedPrompt:["new to Euchre? play one coached hand first.", "第一次玩尤克牌？先打一手带讲解的牌。"], guidedBtn:["coached hand", "带讲解的一手"], noThanks:["no thanks", "不用了"],
+  guidedPrompt:["new to Euchre? learn it step by step, then play a coached hand.", "第一次玩尤克牌？先一步一步学，再打一手带讲解的牌。"], guidedBtn:["coached hand", "带讲解的一手"], noThanks:["no thanks", "不用了"],
   guidedTag:["coached hand", "教学"], coach:["coach", "教练"],
+  goAlone:["going alone, for later: your partner sits out, and taking all five tricks alone scores 4.", "单干以后再试：队友旁观，你一个人拿满五墩得 4 分。"],
+  // learn Euchre: the lesson before the coached hand
+  lsTitle:["learn Euchre", "学尤克牌"], lsStepN:["step {n} of {m}", "第 {n}/{m} 步"], lsSkip:["skip, I know Euchre", "跳过，我会玩"], lsBack:["back", "上一步"], lsNext:["next", "下一步"],
+  lsPlay:["play a coached hand", "打一手带讲解的牌"], lsToGame:["back to your game", "回到牌局"], lsFrom:["learn step by step", "一步一步学"], lsLed:["led", "首出"], lsCant:["can't play", "不能出"],
+  ls1h:["the teams", "两队"], ls1:["four players, two teams: your partner sits across from you. each hand is five tricks, and the team that names trump needs three of them. first team to 10 points wins.", "四人两队，队友坐你对面。每手牌打五墩，叫主的一队要拿三墩。先到 10 分的队赢。"],
+  ls1q:["tap your partner.", "点一下你的队友。"], ls1ok:["right: you two are a team.", "对：你们俩是一队。"], ls1no:["that's an opponent. your partner sits across from you.", "那是对手。你的队友坐在你对面。"], ls1me:["that's you. your partner sits across the table.", "那是你自己。队友坐在牌桌对面。"],
+  ls2h:["a trick", "一墩"], ls2:["everyone plays one card in turn. the highest card of the suit that was led wins the trick, and that player leads next.", "每人轮流出一张牌。首出花色里最大的牌赢下这一墩，赢家接着先出。"],
+  ls2q:["the 9♠ was led. which card wins?", "首出的是 9♠。哪张牌赢？"], ls2ok:["right: the K♠ is the highest spade. your partner wins and leads next.", "对：K♠ 是最大的黑桃。队友赢下这一墩，接着先出。"],
+  ls2noA:["the A♦ is high, but it isn't a spade, so it can't win this trick.", "A♦ 虽然大，但不是黑桃，赢不了这一墩。"], ls2noLow:["a spade, yes, but the K♠ is higher.", "是黑桃，但 K♠ 更大。"],
+  ls3h:["follow suit", "跟花色"], ls3:["if you have a card of the suit led, you must play one. if you have none, you can play any card.", "手里有首出的花色，就必须跟这门。没有的话，可以出任何一张。"],
+  ls3q:["clubs were led. tap a card you can play.", "首出的是梅花。点一张你能出的牌。"], ls3ok:["right: you have clubs, so you play a club.", "对：你有梅花，就出梅花。"], ls3no:["you have clubs, so you must play one of them. the greyed cards have to wait.", "你有梅花，所以必须出梅花。灰掉的牌这次不能出。"],
+  ls4h:["trump", "主牌"], ls4:["each hand, one suit is trump. any trump beats any card of another suit, even an ace.", "每手牌有一门花色做主。任何一张主都比别的花色大，连 A 也压得住。"],
+  ls4q:["hearts are trump and the A♠ was led. which card wins?", "红心做主，首出的是 A♠。哪张牌赢？"], ls4ok:["right: the 9♥ is a trump, so it beats the A♠.", "对：9♥ 是主，压过 A♠。"],
+  ls4noA:["the A♠ is the top spade, but the 9♥ is a trump, and any trump beats it.", "A♠ 是最大的黑桃，但 9♥ 是主，任何主都比它大。"], ls4no:["a spade can't beat a trump, and the 9♥ is a trump.", "黑桃压不过主，而 9♥ 是主。"],
+  ls5h:["the bowers", "钩（bower）"], ls5:["with hearts trump, the J♥ is the right bower, the highest card in the game. the J♦, the other red jack, is the left bower: second highest, and it counts as a heart, not a diamond.", "红心做主时，J♥ 是右钩，全场最大。另一张红 J，J♦，是左钩：第二大，而且算红心，不算方块。"],
+  ls5row:["hearts trump, high to low:", "红心做主时，从大到小："], ls5q:["which is the highest trump?", "哪张是最大的主？"], ls5ok:["right: the J♥, the right bower.", "对：J♥，右钩。"],
+  ls5noL:["the J♦ is the left bower, second highest. the right bower, the J♥, beats it.", "J♦ 是左钩，第二大。右钩 J♥ 比它大。"], ls5noA:["with hearts trump, both bowers beat the A♥. the J♥ is the highest.", "红心做主时，两个钩都比 A♥ 大。J♥ 最大。"],
+  ls5q2:["diamonds were led. does the J♦ follow suit?", "首出的是方块。J♦ 算跟方块吗？"], ls5yes:["yes, it's a diamond", "算，它是方块"], ls5no:["no, it's a heart now", "不算，它现在是红心"],
+  ls5ok2:["right: with hearts trump, the J♦ is a heart, so it can't follow diamonds.", "对：红心做主时，J♦ 算红心，不能用来跟方块。"], ls5bad2:["not in this hand: with hearts trump, the J♦ counts as a heart, so it can't follow diamonds.", "这手不算：红心做主时，J♦ 算红心，不能用来跟方块。"],
+  ls6h:["choosing trump", "叫主"], ls6:["the dealer turns up the top card of the four left over. going round the table, each player can order it up or pass. whoever names trump, their team needs three tricks.", "庄家把剩下四张牌的最上面一张翻开。从庄家左边轮一圈，每人可以叫他拿起，或者过。谁叫的主，他那一队就要拿三墩。"],
+  ls6q:["tap each button to see what it does.", "点一下每个按钮，看看会怎样。"], ls6order:["hearts become trump, and the dealer picks up the 10♥.", "红心做主，庄家把 10♥ 拿进手里。"],
+  ls6pass:["the next player decides. if all four pass, the card is turned down, and each player can name another suit or pass. with stick the dealer, on in this game, the dealer has to name one.", "轮到下一位。四人都过，就把牌盖回，每人可以叫另一门做主，或者过。本游戏开启逼庄：再轮到庄家时，庄家必须叫一门。"],
+  ls7h:["scoring", "计分"], ls7:["the team that names trump needs three tricks. here is what a hand scores.", "叫主的一队要拿三墩。一手牌这样计分："], ls7alone:["going alone comes later: your partner sits out, and taking all five tricks alone scores 4.", "单干以后再说：队友旁观，你一个人拿满五墩得 4 分。"],
+  ls7th:["the team that names trump takes", "叫主的一队拿到"], ls7a:["3 or 4 tricks", "三或四墩"], ls7ap:["1 point", "1 分"], ls7b:["all 5", "五墩全拿"], ls7bp:["2 points", "2 分"], ls7c:["fewer than 3", "不到三墩"], ls7cp:["euchred: the other team gets 2", "被打倒：对方得 2 分"],
+  ls7q:["your team named trump and took 2 tricks. who scores?", "你方叫主，只拿了 2 墩。谁得分？"], ls7o1:["we get 1", "我方得 1 分"], ls7o2:["they get 2", "对方得 2 分"],
+  ls7ok:["right: fewer than 3 is euchred, so the other team gets 2.", "对：不到三墩就是被打倒，对方得 2 分。"], ls7bad:["not quite: you needed three tricks. with 2 you're euchred, and the other team gets 2.", "不对：要拿三墩才行。只拿 2 墩就被打倒，对方得 2 分。"],
   goTitle:["that's a hand of Euchre", "这就是一手尤克牌"], goWon:["your side took {k} tricks: {p} point{s}.", "你方拿了 {k} 墩：{p} 分。"], goLost:["the makers took {k} tricks.", "叫主方拿了 {k} 墩。"],
   goNext:["a real game goes to 10 points, dealer moving left each hand.", "正式对局先到 10 分为胜，每手庄家向左轮换。"], goPlay:["play a game", "开始对局"],
   // multiplayer
@@ -1420,6 +1514,9 @@ const WHY = {
   leftFollow:["your {c} counts as a {s} now, not a {o}.", "你的 {c} 现在算 {s}，不算{o}。"],
   aloneNote:["going alone: your partner sits out and all five tricks score 4. only with a hand that takes every trick.", "单干：队友旁观，拿满五墩得 4 分。只有能包揽每一墩时才单干。"],
   coachOrder:["order it up", "叫他拿起"], coachPick:["pick it up", "拿起"],
+  gOrder:["ordering up makes {s} trump. you hold both bowers, the {r} and the {l}, the two highest trumps: {a}.", "叫他拿起，{s}就做主。你有两个钩，{r} 和 {l}，是最大的两张主：{a}。"],
+  gTrumpIn:["your {c} counts as a {s} now, so you have no {l}: trump it with the {c}.", "你的 {c} 现在算{s}，所以你没有{l}：用 {c} 吃掉。"],
+  gLeadBoss:["lead the {c}, the right bower: nothing beats it.", "出 {c}，右钩：没有牌压得过它。"], gLeadLow:["lead the {c} and keep your trump for later.", "出 {c}，把主留到后面。"],
 };
 function t(k, p){
   const row = STR[k]; let s = row ? row[LANG === "zh" ? 1 : 0] : k;
@@ -1910,18 +2007,25 @@ function coachText(a, h){
   const parts = [];
   if (a.kind === "bid1" || a.kind === "bid2"){
     const s = a.kind === "bid1" ? r.upSuit : h.suit;
+    const act = seat === r.dealer ? why("coachPick") : why("coachOrder");
     if (s){
       const rb = hand.find(id => EU.isRight(C(id), s)), lb = hand.find(id => EU.isLeft(C(id), s));
+      // the coached hand: what ordering up means for this hand, and why it is good for it, in one line
+      if (G.M.guided && a.kind === "bid1" && rb != null && lb != null && h.act === "order" && !h.alone) return why("gOrder", { s:suitName(s), r:cardText(rb), l:cardText(lb), a:act });
       if (G.M.guided && rb != null) parts.push(why("rightIs", { s:suitName(s), c:cardText(rb) }));
       if (G.M.guided && lb != null) parts.push(why("leftIs", { s:suitName(s), c:cardText(lb) }));
     }
-    const act = seat === r.dealer ? why("coachPick") : why("coachOrder");
     parts.push(why(h.why, { a:act, s:h.suit ? suitName(h.suit) : "" }));
-    if (G.M.guided && !h.alone && (h.act === "order" || h.suit)) parts.push(why("aloneNote"));
   } else if (a.kind === "discard"){ const c = C(h.id); parts.push(why(h.why, { c:cardText(h.id), s:suitName(c.s) })); }
   else if (a.kind === "play"){
     const led = r.trick.length ? EU.effSuit(C(r.trick[0].id), r.trump) : null, c = C(h.id);
     const lb = hand.find(id => EU.isLeft(C(id), r.trump));
+    if (G.M.guided){   // the coached hand: one idea per line, in the lesson's words
+      if (hand.length === 1) return why("wOnly");
+      if (h.why === "wTrumpIn" && lb === h.id && led === EU.SAME[r.trump]) return why("gTrumpIn", { c:cardText(h.id), s:suitOne(r.trump), l:suitName(led) });
+      if (h.why === "wLeadBoss" && EU.isRight(c, r.trump)) return why("gLeadBoss", { c:cardText(h.id) });
+      if (h.why === "wLeadLow" && hand.some(id => id !== h.id && EU.isTrump(C(id), r.trump))) return why("gLeadLow", { c:cardText(h.id) });
+    }
     if (lb != null && led && (led === r.trump || led === EU.SAME[r.trump])) parts.push(why("leftFollow", { c:cardText(lb), s:suitOne(r.trump), o:suitOne(C(lb).s) }));
     parts.push(why(h.why, { c:cardText(h.id), l:led ? suitName(led) : "", s:suitName(c.s === "X" ? r.trump : c.s) }));
   } else if (a.kind === "jokerSuit") parts.push(why("wJoker", { s:suitName(h.suit) }));
@@ -2130,7 +2234,7 @@ function showHandEnd(res, run, over){
       h = "<h2>" + esc(G.spectator ? t("gNeutral", { t:teamName(M.winner) }) : t(won ? "gWon" : "gLost")) + "</h2><p>" + esc(t("gSub", { a:Math.max(...M.scores), b:Math.min(...M.scores), h:M.hand })) + "</p>" + h;
     }
     if (over && M.daily) h = "<h2>" + esc(t("dailyEnd")) + "</h2><p>" + esc(t("dailyEndSub", { p:M.scores[me] })) + "</p>" + h;
-    if (M.guided && over) h += "<p class='tiny'>" + esc(t("goNext")) + "</p>";
+    if (M.guided && over) h += "<p class='tiny'>" + esc(t("goAlone")) + "</p><p class='tiny'>" + esc(t("goNext")) + "</p>";
     const q = !M.guided && res.kind === "hand" ? handQuip(res) : null;
     if (q) h += "<p class='tiny quip'>" + esc(nameOf(q.seat)) + ": " + esc(q.text) + "</p>";
     let btns = "";
@@ -2248,7 +2352,7 @@ function renderSetup(){
   $("learnRow").classList.toggle("hidden", settingsView || setupStep !== "home");
   $("setupTitle").textContent = t("title"); $("setupTag").textContent = t("tagline");
   $("tutBtnSetup").textContent = "▶ " + t("howToPlay");
-  const tp = $("tutPrompt"); tp.querySelector(".grow").textContent = t("guidedPrompt"); $("tutPromptBtn").textContent = t("guidedBtn"); $("tutPromptNo").textContent = t("noThanks");
+  const tp = $("tutPrompt"); tp.querySelector(".grow").textContent = t("guidedPrompt"); $("tutPromptBtn").textContent = t("lsTitle"); $("tutPromptNo").textContent = t("noThanks");
   if (settingsView){
     box.innerHTML = '<div class="panel" id="settingsView"><h2>' + esc(t("settings")) + "</h2>" + settingsHtml() + '<div class="row" style="margin-top:.6rem"><button class="btn ghost" type="button" id="backBtn">' + esc(t("back")) + "</button></div></div>";
     $("backBtn").addEventListener("click", goHome); wireSettings(box); return;
@@ -2276,11 +2380,11 @@ function renderSetup(){
   let html = '<div class="choices">';
   if (save) html += '<button class="choice resume" type="button" id="chResume">' + esc(t("resume")) + "<span>" + esc(resumeLine(save)) + "</span></button>";
   html += '<button class="choice daily" type="button" id="chDaily">' + esc(t("dailyBtn")) + "<span>" + esc(dailyHomeSub()) + "</span></button>";
-  html += '<button class="choice" type="button" id="chSolo">' + esc(t("setupGame")) + "<span>" + esc(quickSub()) + '</span></button><button class="choice" type="button" id="chGuided">' + esc(t("guidedBtn")) + '</button><button class="choice" type="button" id="chOnline">' + esc(t("multiTitle")) + '</button><button class="choice" type="button" id="chSettings">' + esc(t("settings")) + "</button></div>";
+  html += '<button class="choice" type="button" id="chSolo">' + esc(t("setupGame")) + "<span>" + esc(quickSub()) + '</span></button><button class="choice" type="button" id="chGuided">' + esc(t("lsTitle")) + "<span>" + esc(t("lsPlay")) + '</span></button><button class="choice" type="button" id="chOnline">' + esc(t("multiTitle")) + '</button><button class="choice" type="button" id="chSettings">' + esc(t("settings")) + "</button></div>";
   box.innerHTML = html;
   if (save) $("chResume").addEventListener("click", () => resumeMatch(save));
   $("chSolo").addEventListener("click", openSetupGame); $("chDaily").addEventListener("click", () => openDaily());
-  $("chGuided").addEventListener("click", startGuided); $("chOnline").addEventListener("click", openMulti); $("chSettings").addEventListener("click", openSettingsView);
+  $("chGuided").addEventListener("click", openLesson); $("chOnline").addEventListener("click", openMulti); $("chSettings").addEventListener("click", openSettingsView);
 }
 
 /* ---------- the coached first hand ----------
@@ -2295,9 +2399,138 @@ const GUIDED_DEAL = (() => {
 function startGuided(){
   G.online = false; G.guest = false; closeLearn();
   $("tutPrompt").classList.add("hidden");
-  const players = [0, 1, 2, 3].map(s => s === 0 ? { name:S.soloName.trim() || t("defaultYou"), type:"human", diff:"medium" } : { name:CPU_NAMES.easy + " " + s, type:"cpu", diff:"medium" });
+  const cast = [null, "easy", "medium", "hard"];   // left Robo-Bryan, partner Robo-Bryan, CPA, right Dr. Wang: named and voiced as in a real game, all playing at medium
+  const players = [0, 1, 2, 3].map(s => s === 0 ? { name:S.soloName.trim() || t("defaultYou"), type:"human", diff:"medium" } : { name:CPU_NAMES[cast[s]], type:"cpu", diff:"medium", voice:cast[s] });
   const M = EU.newMatch(players, EU.DEFAULT_RULES, 2); M.guided = true;
   beginMatch(M, []);
+}
+
+/* ---------- learn Euchre: a short lesson before the coached hand ----------
+   seven steps, one idea each, on the baize with the game's own cards, each with something to tap. "skip, I know
+   Euchre" goes straight to the coached hand. the step is kept for this visit (sessionStorage): leaving mid-lesson and
+   coming back opens the same step; finishing or skipping forgets it, so the next time starts at step 1 */
+const LKEY = "euchre-lesson-v1", LSTEPS = 7;
+const LS = { step:0, sub:0, inGame:false };
+const cardOf = (s, r) => EU.CARD.find(c => c.s === s && c.r === r).id;
+function lessonSaved(){ try { const v = sessionStorage.getItem(LKEY), n = v == null ? 0 : parseInt(v, 10); return n >= 0 && n < LSTEPS ? n : 0; } catch(e){ return 0; } }
+function lessonKeep(){ try { sessionStorage.setItem(LKEY, String(LS.step)); } catch(e){} }
+function lessonForget(){ try { sessionStorage.removeItem(LKEY); } catch(e){} }
+const lessonOpen = () => !$("lessonOv").classList.contains("hidden");
+function openLesson(){
+  closeLearn(); $("tutPrompt").classList.add("hidden");
+  // opened from how to play during a game: the lesson ends back at that game instead of dealing the coached hand
+  LS.inGame = !!(G.M && !G.M.guided && !$("game").classList.contains("hidden") && G.M.winner == null && !G.M.over);
+  LS.step = lessonSaved(); LS.sub = 0; lessonKeep();
+  $("lessonOv").classList.remove("hidden"); renderLesson();
+}
+function closeLesson(){ $("lessonOv").classList.add("hidden"); }
+function lessonGo(n){ LS.step = Math.max(0, Math.min(LSTEPS - 1, n)); LS.sub = 0; lessonKeep(); renderLesson(); }
+function lessonToHand(){ lessonForget(); closeLesson(); if (!LS.inGame) startGuided(); }
+function lsSay(txt, cls){ const f = $("lsFb"); f.className = "lsfb" + (cls ? " " + cls : ""); f.textContent = txt; }
+/* a seat at the lesson table: the same cast as a real game */
+function lsSeat(s, o){
+  const el = document.createElement(o.tapSeat ? "button" : "div");
+  el.className = "lsseat ls" + ["b", "l", "t", "r"][s] + (s % 2 === 0 ? " mate" : "");
+  const nm = s === 0 ? t("you") : CPU_NAMES[[null, "easy", "medium", "hard"][s]], role = s === 0 ? "" : s === 2 ? t("partner") : t("roleOpp");
+  el.innerHTML = '<span class="who">' + esc(nm) + (role ? '<span class="ro">' + (s === 2 ? " · " : "<br>") + esc(role) + "</span>" : "") + "</span>" + (o.dealer === s ? '<span class="dtag">' + esc(t("dealerTag")) + "</span>" : "");
+  if (o.tapSeat){ el.type = "button"; el.addEventListener("click", () => o.tapSeat(s, el)); }
+  return el;
+}
+function lsTable(o){
+  const g = document.createElement("div"); g.className = "lstable";
+  for (const s of [2, 1, 3, 0]){
+    const cell = lsSeat(s, o), id = o.cards ? o.cards[s] : null;
+    if (id != null){
+      const w = document.createElement("div"); w.className = "lscard";
+      const c = cardEl(id, { w:40, trump:o.trump || null, onClick:o.pick ? (x) => o.pick(x, c) : null });
+      w.appendChild(c);
+      if (o.led === s) w.insertAdjacentHTML("beforeend", '<span class="ledtag">' + esc(t("lsLed")) + "</span>");
+      cell.appendChild(w);
+    }
+    g.appendChild(cell);
+  }
+  const mid = document.createElement("div"); mid.className = "lsmid"; if (o.mid) mid.appendChild(o.mid); g.appendChild(mid);
+  return g;
+}
+/* a card answer: the right one gets the gold outline, a wrong one an explanation, and you can try again */
+function lsCardPick(okId, msgs){ return (id, el) => { const ok = id === okId; if (ok) el.classList.add("hl"); lsSay(t(ok ? msgs.ok : (msgs[id] || msgs.no)), ok ? "ok" : ""); }; }
+function lsButton(label, cls, fn){ const b = document.createElement("button"); b.type = "button"; b.className = "btn" + (cls ? " " + cls : ""); b.textContent = label; b.addEventListener("click", fn); return b; }
+const LSTEP = [
+  // 1. the teams and the goal
+  () => ({ h:"ls1h", p:"ls1", q:"ls1q", felt:lsTable({ tapSeat:(s, el) => {
+    $("lsFelt").querySelectorAll("button.lsseat").forEach(b => b.classList.toggle("on", b === el && s === 2));
+    lsSay(t(s === 2 ? "ls1ok" : s === 0 ? "ls1me" : "ls1no"), s === 2 ? "ok" : "");
+  } }) }),
+  // 2. a trick: no trump yet
+  () => { const k = cardOf("S", 13), a = cardOf("D", 14);
+    return { h:"ls2h", p:"ls2", q:"ls2q", felt:lsTable({ cards:{ 1:cardOf("S", 9), 2:k, 3:a, 0:cardOf("S", 12) }, led:1, pick:lsCardPick(k, { ok:"ls2ok", [a]:"ls2noA", no:"ls2noLow" }) }) }; },
+  // 3. follow suit
+  () => { const row = document.createElement("div"); row.className = "lsopts";
+    for (const id of [cardOf("S", 9), cardOf("C", 13), cardOf("H", 14), cardOf("C", 9), cardOf("D", 12)]){
+      const ok = C(id).s === "C";
+      const el = cardEl(id, { w:48, trump:null, cls:ok ? "" : "dim", onClick:() => { if (ok) el.classList.add("hl"); lsSay(t(ok ? "ls3ok" : "ls3no"), ok ? "ok" : ""); } });
+      if (!ok) el.setAttribute("aria-label", el.getAttribute("aria-label") + ", " + t("lsCant"));
+      row.appendChild(el);
+    }
+    return { h:"ls3h", p:"ls3", q:"ls3q", felt:lsTable({ cards:{ 1:cardOf("C", 10), 2:cardOf("C", 14), 3:cardOf("C", 12) }, led:1 }), opts:row }; },
+  // 4. trump
+  () => { const nine = cardOf("H", 9), ace = cardOf("S", 14), chip = document.createElement("span");
+    chip.className = "trumpchip"; chip.style.color = "var(--ink)"; chip.innerHTML = esc(t("trump")) + ' <span class="sym red">♥</span>';
+    return { h:"ls4h", p:"ls4", q:"ls4q", felt:lsTable({ cards:{ 1:ace, 2:nine, 3:cardOf("S", 13), 0:cardOf("S", 10) }, led:1, trump:"H", mid:chip, pick:lsCardPick(nine, { ok:"ls4ok", [ace]:"ls4noA", no:"ls4no" }) }) }; },
+  // 5. the bowers: the trump order, then two checks
+  () => { const f = document.createElement("div");
+    f.innerHTML = '<div class="lbl">' + esc(t("ls5row")) + '</div><div class="lsrow"></div>';
+    for (const [s, r] of [["H", 11], ["D", 11], ["H", 14], ["H", 13], ["H", 12], ["H", 10], ["H", 9]]) f.lastChild.appendChild(cardEl(cardOf(s, r), { w:36, trump:"H" }));
+    const row = document.createElement("div"); row.className = "lsopts";
+    const jh = cardOf("H", 11), jd = cardOf("D", 11), ah = cardOf("H", 14);
+    if (LS.sub === 0){
+      const pick = (id, el) => { if (id !== jh){ lsSay(t(id === jd ? "ls5noL" : "ls5noA"), ""); return; } el.classList.add("hl"); LS.sub = 1; renderLesson(true); lsSay(t("ls5ok"), "ok"); };
+      // no R / L badge and a plain name here: the check is to know the order, not to read it off the card
+      for (const id of [jd, ah, jh]){ const el = cardEl(id, { w:48, trump:"H", onClick:() => pick(id, el) }); const bw = el.querySelector(".bw"); if (bw) bw.remove(); el.setAttribute("aria-label", cardText(id)); row.appendChild(el); }
+      return { h:"ls5h", p:"ls5", q:"ls5q", felt:f, opts:row };
+    }
+    row.appendChild(lsButton(t("ls5yes"), "ghost", () => lsSay(t("ls5bad2"), "")));
+    row.appendChild(lsButton(t("ls5no"), "ghost", () => lsSay(t("ls5ok2"), "ok")));
+    return { h:"ls5h", p:"ls5", q:"ls5q2", felt:f, opts:row }; },
+  // 6. choosing trump: the turned-up card and the two buttons (not live)
+  () => { const k = document.createElement("div"); k.className = "lskitty";
+    const st = document.createElement("div"); st.className = "stack"; for (let i = 0; i < 3; i++){ const b = backEl(); b.style.setProperty("--w", "30px"); st.appendChild(b); }
+    const up = document.createElement("div"); up.className = "lsmid"; up.appendChild(cardEl(cardOf("H", 10), { w:40, trump:null })); up.insertAdjacentHTML("beforeend", "<span>" + esc(t("turnedUp")) + "</span>");
+    k.appendChild(st); k.appendChild(up);
+    const row = document.createElement("div"); row.className = "lsopts";
+    row.appendChild(lsButton(t("bOrder"), "good", () => lsSay(t("ls6order"), "")));
+    row.appendChild(lsButton(t("bPass"), "ghost", () => lsSay(t("ls6pass"), "")));
+    return { h:"ls6h", p:"ls6", q:"ls6q", felt:lsTable({ dealer:2, mid:k }), opts:row }; },
+  // 7. scoring
+  () => { const tb = document.createElement("table"); tb.className = "lsscore";
+    tb.innerHTML = '<thead><tr><th colspan="2">' + esc(t("ls7th")) + "</th></tr></thead><tbody>" + [["ls7a", "ls7ap"], ["ls7b", "ls7bp"], ["ls7c", "ls7cp"]].map(([a, b]) => "<tr><td>" + esc(t(a)) + "</td><td>" + esc(t(b)) + "</td></tr>").join("") + "</tbody>";
+    const f = document.createElement("div"); f.appendChild(tb); f.insertAdjacentHTML("beforeend", '<p class="lsnote">' + esc(t("ls7alone")) + "</p>");
+    const row = document.createElement("div"); row.className = "lsopts";
+    row.appendChild(lsButton(t("ls7o1"), "ghost", () => lsSay(t("ls7bad"), "")));
+    row.appendChild(lsButton(t("ls7o2"), "ghost", () => lsSay(t("ls7ok"), "ok")));
+    return { h:"ls7h", p:"ls7", q:"ls7q", felt:f, opts:row }; },
+];
+function renderLesson(keepFb){
+  if (!$("lessonOv")) return;
+  const n = LS.step, d = LSTEP[n]();
+  $("lsStep").textContent = t("lsTitle") + " · " + t("lsStepN", { n:n + 1, m:LSTEPS });
+  $("lsClose").textContent = t("close");
+  $("lsTitle").textContent = t(d.h); $("lsText").textContent = t(d.p); $("lsQ").textContent = t(d.q);
+  const felt = $("lsFelt"); felt.innerHTML = ""; felt.appendChild(d.felt);
+  const opts = $("lsOpts"); opts.innerHTML = ""; if (d.opts){ opts.replaceWith(d.opts); d.opts.id = "lsOpts"; } else opts.classList.add("hidden");
+  if (!keepFb) lsSay("", "");
+  $("lsBack").textContent = t("lsBack");
+  $("lsSkip").textContent = t("lsSkip"); const last = n === LSTEPS - 1;
+  $("lsSkip").classList.toggle("hidden", LS.inGame || last);
+  $("lsNext").textContent = last ? t(LS.inGame ? "lsToGame" : "lsPlay") : t("lsNext");
+  if (!keepFb){ $("lsTitle").focus({ preventScroll:true }); $("lessonOv").scrollTop = 0; }
+  else { const f = $("lsOpts").querySelector("button"); if (f) f.focus({ preventScroll:true }); }
+}
+function wireLesson(){
+  $("lsClose").addEventListener("click", closeLesson);
+  $("lsBack").addEventListener("click", () => { if (LS.step === 0) closeLesson(); else lessonGo(LS.step - 1); });
+  $("lsNext").addEventListener("click", () => { if (LS.step === LSTEPS - 1) lessonToHand(); else lessonGo(LS.step + 1); });
+  $("lsSkip").addEventListener("click", lessonToHand);
 }
 
 /* ---------- how to play: rules, glossary, tips ---------- */
@@ -2315,8 +2548,11 @@ function renderLearn(){
   else html = rows.map(([k, v]) => "<h3>" + esc(k) + "</h3><p>" + esc(v) + "</p>").join("");
   $("tutBody").innerHTML = html;
   if (learnTab === "rules"){
+    const go = document.createElement("div"); go.className = "lsfrom";
+    go.innerHTML = '<button type="button" class="btn small" id="lsFromLearn">' + esc(t("lsFrom")) + "</button>";
+    go.firstChild.addEventListener("click", openLesson); $("tutBody").prepend(go);
     const demo = document.createElement("div"); demo.className = "tutdemo";
-    demo.innerHTML = '<div class="lbl">' + esc(LANG === "zh" ? "红心做主时，从大到小：" : "hearts trump, high to low:") + '</div><div class="tutrow"></div>';
+    demo.innerHTML = '<div class="lbl">' + esc(t("ls5row")) + '</div><div class="tutrow"></div>';
     const row = demo.querySelector(".tutrow");
     const hid = (s, r) => EU.CARD.find(c => c.s === s && c.r === r).id;
     for (const [s, r] of [["H", 11], ["D", 11], ["H", 14], ["H", 13], ["H", 12], ["H", 10], ["H", 9]]) row.appendChild(cardEl(hid(s, r), { w:38, trump:"H" }));
@@ -2462,6 +2698,7 @@ async function boardSubmit(name, fix){
 /* ---------- keyboard: Enter play or confirm · P pass · A alone · H hint · Esc close ---------- */
 function onKey(e){
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (lessonOpen()){ if (e.key === "Escape") closeLesson(); return; }
   if (e.key === "Escape"){ closeLearn(); $("peek").classList.add("hidden"); closeTalkMenu(); return; }
   if (!$("roundOv").classList.contains("hidden")){ if (e.key === "Enter" && document.activeElement === document.body){ const b = $("roundOv").querySelector("[data-key=enter]"); if (b){ e.preventDefault(); b.click(); } } return; }
   if (!G.M || $("game").classList.contains("hidden")) return;
@@ -2488,8 +2725,9 @@ function wireStatic(){
   $("tutBtnSetup").addEventListener("click", () => openLearn());
   $("tutBtnGame").addEventListener("click", () => openLearn());
   $("tutClose").addEventListener("click", closeLearn);
+  wireLesson();
   $("tutOv").addEventListener("click", (e) => { if (e.target.id === "tutOv") closeLearn(); });
-  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); startGuided(); });
+  $("tutPromptBtn").addEventListener("click", () => { $("tutPrompt").classList.add("hidden"); openLesson(); });
   $("tutPromptNo").addEventListener("click", () => $("tutPrompt").classList.add("hidden"));
   document.addEventListener("keydown", onKey);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wakeAudio(); else stopMusic(); });
@@ -2887,6 +3125,7 @@ const VOICE = {
   },
 };
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const voiceOf = (seat) => G.M.players[seat].voice || G.M.players[seat].diff;
 function voiceKey(diff, ev){ const a = VOICE[diff] && VOICE[diff][ev]; return a ? "v." + diff + "." + ev + "." + Math.floor(Math.random() * a.length) : null; }
 function castKey(diff, k){ return TALK_PHRASES.includes(k) && VOICE[diff] && VOICE[diff]["p_" + k] ? voiceKey(diff, "p_" + k) : k; }
 function voiceLine(k){ const m = typeof k === "string" ? /^v\.(\w+)\.(\w+)\.(\d+)$/.exec(k) : null; const row = m && VOICE[m[1]] && VOICE[m[1]][m[2]] && VOICE[m[1]][m[2]][+m[3]]; return row ? row[LANG === "zh" ? 1 : 0] : null; }
@@ -2917,7 +3156,7 @@ function talkBroadcast(seat, k, exceptPid){ if (!G.online || G.guest || NET.role
 function cpuSay(seat, k, delay){
   if (!G.M || G.M.players[seat].type !== "cpu" || G.guest || !S.talk) return;
   const now = Date.now(); if (now - (TALK.cpuLast[seat] || 0) < 9000) return;
-  TALK.cpuLast[seat] = now; k = castKey(G.M.players[seat].diff, k);
+  TALK.cpuLast[seat] = now; k = castKey(voiceOf(seat), k);
   const run = G.run;
   setTimeout(() => { if (G.run !== run || !G.M) return; showTalk(seat, k); talkBroadcast(seat, k, null); }, delay || 500);
 }
@@ -2925,15 +3164,15 @@ const isCpu = (s) => G.M && G.M.players[s] && G.M.players[s].type === "cpu";
 /* a computer that calls trump sometimes says so (Dr. Wang quotes odds); one remark a hand at most */
 function cpuTalkCall(seat, alone){
   if (G.guest || !isCpu(seat) || TALK.handT === G.M.hand || Math.random() > (alone ? 0.6 : 0.25)) return;
-  const k = voiceKey(G.M.players[seat].diff, "call"); if (k){ TALK.handT = G.M.hand; cpuSay(seat, k, 600); }
+  const k = voiceKey(voiceOf(seat), "call"); if (k){ TALK.handT = G.M.hand; cpuSay(seat, k, 600); }
 }
 function cpuTalkHand(res){
   if (G.guest || !G.M || res.kind !== "hand") return;
   const mk = res.maker, mt = res.makerTeam, mates = [mt, mt + 2], defs = [1 - mt, 3 - mt];
   if (res.euchre){
-    const d = defs.filter(isCpu)[0]; if (d != null && Math.random() < 0.5){ const k = voiceKey(G.M.players[d].diff, "gloat"); if (k) cpuSay(d, k, 400); }
-    else if (isCpu(mk) && Math.random() < 0.5){ const k = voiceKey(G.M.players[mk].diff, "euchred"); if (k) cpuSay(mk, k, 400); }
-  } else if (res.march || res.alone){ const m = mates.filter(isCpu)[0]; if (m != null && Math.random() < 0.6){ const k = voiceKey(G.M.players[m].diff, "big"); if (k) cpuSay(m, k, 400); } else { const p = mates.find(s => s !== mk && isCpu(s)); if (p != null) cpuSay(p, pickOne(["nice", "👏", "🔥"]), 500); } }
+    const d = defs.filter(isCpu)[0]; if (d != null && Math.random() < 0.5){ const k = voiceKey(voiceOf(d), "gloat"); if (k) cpuSay(d, k, 400); }
+    else if (isCpu(mk) && Math.random() < 0.5){ const k = voiceKey(voiceOf(mk), "euchred"); if (k) cpuSay(mk, k, 400); }
+  } else if (res.march || res.alone){ const m = mates.filter(isCpu)[0]; if (m != null && Math.random() < 0.6){ const k = voiceKey(voiceOf(m), "big"); if (k) cpuSay(m, k, 400); } else { const p = mates.find(s => s !== mk && isCpu(s)); if (p != null) cpuSay(p, pickOne(["nice", "👏", "🔥"]), 500); } }
 }
 /* a line under the end-of-hand card, now and then */
 function handQuip(res){
@@ -2941,7 +3180,7 @@ function handQuip(res){
   const mt = res.makerTeam;
   const seat = res.euchre ? [1 - mt, 3 - mt].filter(isCpu)[0] : res.march ? [mt, mt + 2].filter(isCpu)[0] : null;
   if (seat == null) return null;
-  const k = voiceKey(G.M.players[seat].diff, res.euchre ? "gloat" : "big"), text = k && voiceLine(k);
+  const k = voiceKey(voiceOf(seat), res.euchre ? "gloat" : "big"), text = k && voiceLine(k);
   return text ? { seat, text } : null;
 }
 function cpuReplyTo(seat, k){
@@ -2989,7 +3228,7 @@ window.SHELL_CFG = {
   setupGame:() => openSetupGame(),
   multi:() => openMulti(),
   settings:() => openSettingsView(),
-  tutorial:() => startGuided(),
+  tutorial:() => openLesson(),
   howTo:() => openLearn(),
   atHome:() => setupStep === "home" && !settingsView,
   resetSetup:() => { settingsView = false; setupSnapDrop(true); if (!NET.role) setupStep = "home"; renderSetup(); },
