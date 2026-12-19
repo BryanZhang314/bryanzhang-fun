@@ -2956,6 +2956,7 @@ const STR = {
   ls8h:["after the round", "一局打完"],
   ls8:["under 80, the host team goes up a level. at 80 or more the other team becomes host, and from 120 it also goes up. host at A and win to take the match.", "闲家不到80分，庄家方升级。80分以上闲家上台坐庄，120分起还要升级。坐庄打A并赢下这一局，就赢得比赛。"],
   ls8q:["the attackers finish with 125. what happens?", "闲家这局得了125分。结果是？"],
+  ls8b1:["host team goes up", "庄家方升级"], ls8b2:["attackers host", "闲家坐庄"], ls8b3:["attackers host and go up", "闲家坐庄并升级"],
   ls8o1:["host team goes up 1", "庄家方升1级"], ls8o2:["attackers host, no level", "闲家坐庄，不升级"], ls8o3:["attackers host and go up 1", "闲家坐庄，升1级"],
   ls8ok:["right: 125 is past 120, so the attackers host next and go up 1. each 40 more is one more level.", "对：125过了120，闲家下局坐庄，升1级。每多40分再升1级。"],
   ls8no1:["the host team goes up only when the attackers stay under 80.", "只有闲家不到80分，庄家方才升级。"],
@@ -5060,7 +5061,7 @@ function openLesson(fresh){
   closeTut(); closeTips(); $("tutPrompt").classList.add("hidden");
   if (fresh === true) lessonForget();
   // opened over a game in progress (from how to play): the lesson ends back at that game
-  LS.inGame = !!(G.M && !G.M.guided && !$("game").classList.contains("hidden") && G.M.winner == null && !G.M.over);
+  LS.inGame = !!(G.M && !$("game").classList.contains("hidden") && G.M.winner == null && !G.M.over);
   LS.step = lessonSaved(); LS.st = {}; lessonKeep();
   $("lessonOv").classList.remove("hidden"); renderLesson();
 }
@@ -5186,7 +5187,7 @@ const LSTEP = [
     const f = document.createElement("div"); f.className = "lsrace";
     f.innerHTML = '<div class="lbl">' + esc(t("ls8q")) + "</div>";
     const bar = document.createElement("div"); bar.className = "lsbar";
-    bar.innerHTML = [["0–75", "ls8o1"], ["80–115", "ls8o2"], ["120+", "ls8o3"]].map(([a, k]) => "<div><b>" + a + "</b><span>" + esc(t(k)) + "</span></div>").join("");
+    bar.innerHTML = [["0–75", "ls8b1"], ["80–115", "ls8b2"], ["120+", "ls8b3"]].map(([a, k]) => "<div><b>" + a + "</b><span>" + esc(t(k)) + "</span></div>").join("");
     f.appendChild(bar);
     return { h:"ls8h", p:"ls8", q:"", felt:f, opts:row }; },
 ];
@@ -5278,19 +5279,19 @@ const GLOSS = [
   ["lead", "首出", "the first play of a trick. it sets the suit and the shape (one card, a pair, a chain) the others must follow.", "一轮里第一个出的牌。它定下花色和牌型（单张、对子、拖拉机），别人要跟。"],
   ["follow suit", "跟牌", "play the suit that was led if you hold it, with the same number of cards, and a pair for a pair if you have one. out of the suit, play anything.", "有首出的那门就必须跟这门，张数一样，有对子要跟对子。没有这门就随便出。"],
   ["pair", "对子", "two identical cards, such as 9♠ 9♠. two decks make them possible. a pair led must be answered with a pair in that suit if you hold one.", "两张一模一样的牌，比如两张9♠。两副牌才有对子。别人出对子，你那门有对子就必须跟。"],
+  ["chain (tractor)", "拖拉机", "two or more pairs next to each other in rank, in one suit, such as 7 7 8 8 (a \"tractor\" in some rule books). if a chain is led and you hold one in that suit, you must play it.", "同一门里点数相连的两对或更多对，比如7788。别人出拖拉机，你这门有拖拉机就必须跟。"],
+  ["trump", "主", "the strongest group of cards this round: both jokers, every level card, and the whole trump suit. any trump beats any card of a side suit.", "这一局最大的一组牌：大小王、所有级牌，再加主花色整门。主牌比任何副牌都大。"],
   ["side suit", "副牌", "any suit that isn't trump this round.", "这一局不是主的花色。"],
   ["level", "级", "each team's rank in the match, from 2 up to A. the host team's level is the level card of the round.", "每队在比赛里打到的点数，从2到A。庄家那队的级就是本局的级牌。"],
-  ["no-trump", "无主", "a round with no trump suit, after a joker pair overtrumps. only the jokers and the level cards are trump.", "被一对王反主后，这一局没有主花色，只有大小王和级牌是主。"],
-  ["bury", "扣底", "what the trump host does with the kitty: put 8 cards back face down. low cards are best, since the attackers can win them on the last trick.", "庄家拿了底牌后扣回8张。最好扣小牌，因为闲家赢了最后一轮就能把底分拿走。"],
-  ["reinforce", "加固", "you showed one level card and then got its twin: show the pair, and only a joker pair can overtrump you.", "亮了一张级牌后又摸到一样的第二张：亮成对子，之后只有一对王能反。"],
-  ["trump", "主", "the strongest group of cards this round: both jokers, every level card, and the whole trump suit. any trump beats any card of a side suit.", "这一局最大的一组牌：大小王、所有级牌，再加主花色整门。主牌比任何副牌都大。"],
   ["level card", "级牌", "the rank the trump host's team is playing, 2 at the start. all eight cards of that rank are trump.", "庄家那队正在打的点数，开局是2。这个点数的八张牌都是主。"],
   ["declare", "亮主", "show a level card during the deal to make its suit trump.", "发牌时亮出一张级牌，它的花色就成为主。"],
   ["overtrump", "反主", "beat a declaration with a stronger pair (a pair of level cards, then small jokers, then big jokers) and change trump. it only ever means this: beating a trump inside a trick is just a higher trump.", "用更大的对子（一对级牌，再往上是一对小王、一对大王）压过别人亮的主，把主换掉。"],
+  ["reinforce", "加固", "you showed one level card and then got its twin: show the pair, and only a joker pair can overtrump you.", "亮了一张级牌后又摸到一样的第二张：亮成对子，之后只有一对王能反。"],
+  ["no-trump", "无主", "a round with no trump suit, after a joker pair overtrumps. only the jokers and the level cards are trump.", "被一对王反主后，这一局没有主花色，只有大小王和级牌是主。"],
   ["trump host (banker)", "庄家", "the player who takes the kitty and leads first (the \"banker\" in some rule books). the host's team defends, and its level is this round's level card.", "拿底牌并第一个出牌的人。庄家那队是守方，他们的级就是这一局的级牌。"],
-  ["kitty", "底牌", "the 8 cards left over after the deal. the trump host picks them up, then buries 8 cards face down. if the attackers win the last trick, the points buried there go to them, multiplied.", "发完牌剩下的8张。庄家拿起来，再扣8张回去。闲家赢了最后一轮，扣在底牌里的分翻倍归闲家。"],
   ["attackers and defenders", "闲家和庄家方", "the trump host's team defends. the other team attacks: it needs 80 of the 200 points (5s, 10s and kings) to take over as host.", "庄家那队是庄家方，守。另一队是闲家，攻：要在200分（5、10、K）里抢到80分才能上台坐庄。"],
-  ["chain (tractor)", "拖拉机", "two or more pairs next to each other in rank, in one suit, such as 7 7 8 8 (a \"tractor\" in some rule books). if a chain is led and you hold one in that suit, you must play it.", "同一门里点数相连的两对或更多对，比如7788。别人出拖拉机，你这门有拖拉机就必须跟。"],
+  ["kitty", "底牌", "the 8 cards left over after the deal. the trump host picks them up, then buries 8 cards face down. if the attackers win the last trick, the points buried there go to them, multiplied.", "发完牌剩下的8张。庄家拿起来，再扣8张回去。闲家赢了最后一轮，扣在底牌里的分翻倍归闲家。"],
+  ["bury", "扣底", "what the trump host does with the kitty: put 8 cards back face down. low cards are best, since the attackers can win them on the last trick.", "庄家拿了底牌后扣回8张。最好扣小牌，因为闲家赢了最后一轮就能把底分拿走。"],
   ["throw", "甩牌", "leading several top cards of one suit at once. every part has to be unbeatable; if one is not, only the smallest beatable part is played.", "一次出同一门的几张大牌。每一部分都必须没人管得住，否则只能出能被管住的最小那部分。"],
   ["killing the hand", "毙牌", "winning a side-suit trick with trump when you hold none of the suit led. the trump has to match the lead's shape: a pair to beat a pair.", "手里没有首出的那门时，用主牌赢下这一轮。牌型要对上：对子要用一对主来毙。"],
 ];
