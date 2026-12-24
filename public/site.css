@@ -129,11 +129,20 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game.g-sj{--acc:#A3322A;--acc-edge:#5E1C17}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
 .game.g-eu{--acc:#2F4B7C;--acc-edge:#1A2944}
+.game.g-lt{--acc:#6A3F63;--acc-edge:#3A2336}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
 /* four games: two by two on anything wider than a phone (three across left the fourth alone on a row) */
 .games{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* the hub's two groups: card and board games, then everything else */
+.gameset{margin-top:40px}
+.gameset+.gameset{margin-top:52px;border-top:1.5px solid var(--rule);padding-top:32px}
+.gameset .games{margin-top:18px}
+.game h3{font-size:1.45rem}
+/* a game on its own in a group: one card across, picture beside the words */
+.game.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.game.wide .art{height:100%;object-fit:cover}
 .aside{margin-top:36px;font-size:.92rem}
 
 /* cards */
@@ -179,6 +188,7 @@ html[data-theme="dark"] .game.g-p14{--acc:#D9B76A}
 html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
 html[data-theme="dark"] .game.g-eu{--acc:#ACB7CB}
+html[data-theme="dark"] .game.g-lt{--acc:#C3B2C1}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
@@ -208,6 +218,8 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
+  .game.wide{display:flex}
+  .game.wide .art{height:auto}
   .door{grid-template-columns:minmax(0,1fr)}
   .cat{grid-template-columns:minmax(0,1fr)}
   .cat>h2{padding-top:18px}

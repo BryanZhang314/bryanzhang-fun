@@ -29,11 +29,11 @@ isn't there; it is built like the others but is not in the nav.
 
 ## Fonts
 Poppins is served from this site, not from Google Fonts. `static/shared/fonts/` holds the
-latin subset as woff2, weights 400 to 900, from the npm package `@fontsource/poppins`
+latin subset as woff2, weights 400 to 900 and italics at 400 and 500 (Last train's gold lines), from the npm package `@fontsource/poppins`
 (5.3.0), with its licence (`OFL.txt`). The site pages use 400, 500 and 600: the
 `@font-face` rules are `FONT_FACES` in `build.py`, written at the top of `site.css`, and
 every page preloads the 400 file. 14 Points and Sheng Ji link
-`/shared/fonts/poppins.css`, which lists all six weights. Mahjong carries its own font
+`/shared/fonts/poppins.css`, which lists all of them. Mahjong carries its own font
 inside its file. Only `preview.html` still asks Google Fonts, because it can't load files.
 To add a weight or a subset, copy the file from the package and add a rule in both places.
 
@@ -43,8 +43,25 @@ To add a weight or a subset, copy the file from the package and add a rule in bo
 Euchre (Dec 2026) never had a PythonAnywhere copy. The older
 copies on PythonAnywhere are no longer what the site serves.
 
+### Last train
+A one-player story game, not a card game, so it doesn't use the shared shell: it has its own title
+screen, menus and saves (`lasttrain-four-v1`, `lasttrain-known-v1`, `lasttrain-sound`). It follows the
+site's light or dark setting on its title, Friends and Rules pages; the story itself is always dark.
+
+The copy to edit is `games/last-train/`, as separate files. `python3 build.py` puts them into one page
+at `public/last-train/index.html`; there is no `static/last-train/`.
+
+- `engine.js` rules and most of the words, `story.js` how the story is told, `ui.js` the screens,
+  `scenes.js`, `party.js` and `art.js` the drawings (all SVG made in code), `sound.js` the sound (all
+  made in code), `notes.js` the Friends and Rules pages, `net.js` and `netdata.js` the subway.
+- `bots.js` and `tools/` are for testing and aren't on the site. `cd games/last-train/tools && npm install`,
+  then `node play.js` plays it at random, `node text.js` checks the words, and `node phrases.js` checks
+  that every highlighted phrase still exists (it prints how many, and any it can't find).
+- It's a fan project with no connection to the MTA. Keep our own map and the square letter tiles: the
+  MTA's map, logo and round route symbols are licensed.
+
 ### The shared game shell
-`static/shared/shell.js` and `shell.css` give every game the same title
+`static/shared/shell.js` and `shell.css` give the four card and board games the same title
 screen, in-game menu, table moments, seat faces, icons and buttons. Each game
 file ends with a small `window.SHELL_CFG` block that tells the shell which of
 the game's own buttons and elements to use. The shell only clicks and reads
@@ -168,6 +185,8 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   `icon-<game>-maskable-512.png`, which is the same drawing at 86% so nothing is
   cut by a round mask. The webmanifests list the SVG, the 192, the 512 and the
   maskable one; each game's `apple-touch-icon` is its 180.
+- **Hub groups.** The games page and the home page both split the games into "Card and board games" and
+  "Other games". A game alone in its group gets one card across (`.game.wide`).
 - **Hub pictures.** `static/img/hub/<game>.webp`, 1200x800. The command opens
   each game page and builds the scene from the game's own elements, so the
   pictures change when the cards or tiles do: 14 Points `cardEl` cards on its
@@ -177,10 +196,10 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   Sheng Ji page (Euchre uses the same card faces; `ART_PAGE` says which page a
   game's picture is made on). It screenshots a 375x250 box at 3.2x. The scenes are
   `ART_SCENES` in `build.py`; the alt text is `HUB_ART`.
-- **Share images.** `static/img/og/<page>.png`, the ten link-preview pictures,
+- **Share images.** `static/img/og/<page>.png`, the eleven link-preview pictures,
   1200x630. Each is a small page drawn with the site's own `site.css` (its
   colours, its Poppins) and photographed. The words are `OG_CARDS` in
-  `build.py` and the layout is `OG_CSS`; the four game cards carry that game's
+  `build.py` and the layout is `OG_CSS`; the five game cards carry that game's
   hub picture, so they are made after it. They are saved with a small fixed
   palette (32 colours, 96 with a picture) to stay under 60 KB. The command
   stops if a card's words don't fit. `python3 build.py art og` makes only these.
@@ -188,8 +207,8 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
-keeps only the four game pages, `/games/`, `site.css`, the files in `/shared/`,
-the hub's four pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
+keeps only the five game pages, `/games/`, `site.css`, the files in `/shared/`,
+the hub's five pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.

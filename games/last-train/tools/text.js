@@ -1,0 +1,11 @@
+// play many winters clicking at random through the rules and flag odd text
+const G=require("../engine.js");let bad={},R=7,rnd=()=>(R=(R*1103515245+12345)%2147483648)/2147483648,ends={},st={},ev={};const chk=t=>{if(/undefined|NaN|\[object|null|—|–| {2}|\.\.(?!\.)|walrus|yak|hoof/.test(t))bad[t.slice(0,120)]=1};
+for(let i=0;i<900;i++){const s=G.newGame(i+1,i%3?(i%3===1?Object.keys(G.SECRETS):['hazel','cal','rocco']):[]);let n=0;while(s.phase!=='end'&&n++<4000){if(s.phase==='intro'){G.since(s).forEach(chk);chk(G.moodText(s));for(const k in G.KNEW)if(k.startsWith('n'+s.night))G.knew(s,k).forEach(chk);if(s.night===3){st[G.outs(s).length]=(st[G.outs(s).length]||0)+1;}G.NIGHT[s.night].party.forEach(q=>q.t(s).forEach(chk));const p=G.picks(s);p.forEach(x=>chk(x.t+x.note));if(rnd()<.8)chk(G.partyPick(s,p[Math.floor(rnd()*p.length)].f));G.begin(s);}
+else if(s.phase==='split'){const a=G.here(s).sort(()=>rnd()-.5).slice(0,2);G.apart(s,a).forEach(x=>chk(x.eta+' '+x.until));chk(G.split(s,a));}
+else if(s.phase==='event'){ev[s.ev.id]=(ev[s.ev.id]||0)+1;chk(G.evText(s));const o=G.evOpts(s);o.forEach(x=>chk(x.t+' '+x.note));const k=o.map((x,j)=>j).filter(j=>!o[j].off);chk(G.choose(s,k[Math.floor(rnd()*k.length)]));}
+else if(s.phase==='leaving'){const f=G.favors(s,s.who).filter(x=>!x.off);if(f.length&&rnd()<.8)chk(G.favor(s,s.who,f[Math.floor(rnd()*f.length)].id));else chk(G.letGo(s));}
+else if(0);
+else if(s.phase==='over'){G.chat(s).forEach(c=>chk(c[1]));G.fallout(s).forEach(chk);G.nextNight(s,s.pock.find(k=>k!=='cake'));}
+else{const st=G.stopHere(s);if(st){chk(st.t+st.note);if(rnd()<.9){chk(G.goodnight(s));continue;}}const ks=G.knacks(s).filter(k=>!k.off);if(ks.length&&rnd()<.3){const k=ks[Math.floor(rnd()*ks.length)];chk(k.t+k.note);chk(G.knack(s,k.id));continue;}const g=G.goals(s),d=g.length?G.dest(s,g[Math.floor(rnd()*g.length)]):G.ME,w=G.way(s,d);if(w&&w[0]&&rnd()<.9)G.ride(s,w[0].key,w[0].to);else{const t=G.trains(s),x=t[Math.floor(rnd()*t.length)];if(!x){bad['no trains '+s.at]=1;break;}G.ride(s,x.key,x.stops[Math.floor(rnd()*x.stops.length)].c);}}s.news.forEach(chk);s.news=[];(s.quiet||[]).forEach(q=>chk(q.t));s.quiet=[];}
+if(s.phase!=='end')bad['stuck '+s.phase+' night '+s.night+' '+(s.ev&&s.ev.id)]=1;else{const e=G.ending(s)[0];ends[e]=(ends[e]||0)+1;}}
+console.log(st,ev);console.log(ends,Object.keys(bad).slice(0,12));
