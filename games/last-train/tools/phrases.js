@@ -1,0 +1,2 @@
+const fs=require('fs');const G=require("../engine.js"),ST=require("../story.js");const src=fs.readFileSync(require("path").join(__dirname, "../engine.js"),'utf8').replace(/\\"/g,'"');const body=src.slice(0,src.indexOf('const FACTS'))+src.slice(src.indexOf('const SINCE'));
+const miss=(n,p)=>{if(!body.includes(p))console.log(n,'missing:',p)};G.FACTS.forEach(f=>miss('fact',f[2]));ST.HEART.forEach(h=>miss('heart',h[1]));console.log(ST.HEART.length);
