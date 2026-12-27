@@ -60,6 +60,24 @@ at `public/last-train/index.html`; there is no `static/last-train/`.
 - It's a fan project with no connection to the MTA. Keep our own map and the square letter tiles: the
   MTA's map, logo and round route symbols are licensed.
 
+### Angels' share
+A one-player run-based game (a roguelike), also without the shared shell: it has its own title screen, menus
+and saves (every key starts `angels-share-`). It follows the site's light or dark setting. English only.
+
+The copy to edit is `games/angels-share/`, as separate files, put into one page by `python3 build.py` the same
+way as Last train.
+
+- `engine.js` the rules, creatures, skills and things to find; `ui.js` the screens; `bar.js` the wine bar;
+  `puzzles.js` the one-round puzzles; `notes.js` the rules, tips, wines, characters' lines and About page;
+  `sprites.js`, `looks.js` and `wines.js` the drawings (SVG made in code); `sound.js` and `cries.js` the music,
+  sounds and animal calls (made in code).
+- `<html data-site>` in its `index.html` hides the buttons meant for testers (feedback, unlock everything).
+- Tests aren't on the site. `cd games/angels-share/tests && npm install`, then `npm run screens` first (it saves what `rounds` uses), then `npm run paths`, `grown`, `load`,
+  `rounds`, `lesson`, `starter`, `book`, `wine`, `press`, `motion`, `puzzles`. `bots.js` plays whole runs, for balance.
+- Its fonts are Grenze Gotisch and Vollkorn (npm `@fontsource-variable`, 6.0.0), in `static/shared/fonts/` with
+  their licences and listed in `angels-share.css`.
+- The wines are real; no producer is named and no label is copied. Keep it that way.
+
 ### The shared game shell
 `static/shared/shell.js` and `shell.css` give the four card and board games the same title
 screen, in-game menu, table moments, seat faces, icons and buttons. Each game
@@ -199,7 +217,7 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 - **Share images.** `static/img/og/<page>.png`, the eleven link-preview pictures,
   1200x630. Each is a small page drawn with the site's own `site.css` (its
   colours, its Poppins) and photographed. The words are `OG_CARDS` in
-  `build.py` and the layout is `OG_CSS`; the five game cards carry that game's
+  `build.py` and the layout is `OG_CSS`; the six game cards carry that game's
   hub picture, so they are made after it. They are saved with a small fixed
   palette (32 colours, 96 with a picture) to stay under 60 KB. The command
   stops if a card's words don't fit. `python3 build.py art og` makes only these.
@@ -207,8 +225,8 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
-keeps only the five game pages, `/games/`, `site.css`, the files in `/shared/`,
-the hub's five pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
+keeps only the six game pages, `/games/`, `site.css`, the files in `/shared/`,
+the hub's six pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.

@@ -1,0 +1,16 @@
+{
+  "name": "Angels' share",
+  "short_name": "Angels' share",
+  "start_url": "/angels-share/",
+  "scope": "/angels-share/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3c6cf",
+  "theme_color": "#f3c6cf",
+  "icons": [
+    { "src": "/shared/icon-angels-share.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/img/icon-angels-share-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-angels-share-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-angels-share-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

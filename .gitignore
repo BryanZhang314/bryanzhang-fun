@@ -5,3 +5,6 @@ __pycache__/
 # the relay's local test database
 *.sqlite3
 node_modules/
+
+# what the Angels' share tests write
+games/angels-share/tests/out/

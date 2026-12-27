@@ -1,0 +1,21 @@
+{
+  "name": "angels-share",
+  "private": true,
+  "scripts": {
+    "screens": "node stills.js",
+    "press": "node press.js",
+    "motion": "node motion.js 1",
+    "lesson": "node lesson.js",
+    "load": "node load.js 0 1",
+    "rounds": "node rounds.js",
+    "starter": "node starter.js",
+    "book": "node book.js",
+    "paths": "node paths.js",
+    "grown": "node grown.js && node learned.js && node things.js",
+    "wine": "node wine.js",
+    "puzzles": "node puzzles.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
