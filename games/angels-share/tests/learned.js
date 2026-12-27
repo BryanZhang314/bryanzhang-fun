@@ -5,7 +5,7 @@ const own = {}; for (const id in A.PATHS) A.PATHS[id].forEach(P => { own[P.ult] 
 function fight(k, foes, l) {
   const [id, path] = own[k], s = A.newRun(5, [id].concat(["cooper", "auditor", "nun", "somm"].filter(x => x !== id).slice(0, 3)));
   const pack = foes || ["hound", "weeper", "hound", "weeper"]; s.fight = { foes: pack.map((f, i) => ({ u: 100 + i, k: f, hp: 60, max: 60, guard: 0, aim: 0, mean: 0, boss: A.FOES[f].boss ? 1 : 0, husk: f === "cask" ? 1 : 0 })), round: 1, swaps: 1, first: 0 }; s.phase = "fight";
-  s.party.forEach(p => { Object.assign(p, { hp: 60, max: 60, nerve: 9, nmax: 9, guard: 0, acted: 0, cd: {}, once: {}, press: 0, boost: 0, thorn: 0, root: 0, trod: 0 }); });
+  s.party.forEach(p => { Object.assign(p, { hp: 60, max: 60, guard: 0, acted: 0, cd: {}, once: {}, press: 0, boost: 0, thorn: 0, root: 0, trod: 0 }); });
   const h = s.party[0]; h.path = path; h.big = 1; h.skills = A.kitOf(h); h.up = { [k]: l || 0 }; s.party.splice(0, 1); s.party.splice(A.PEOPLE[id].home - 1, 0, h); s.fight.pos = {}; s.fight.foes.forEach((f, i) => { s.fight.pos[f.u] = i + 1; });
   return { s, h, F: s.fight.foes, use: t => A.act(s, id, k, t || A.SK[k].t), me: id };
 }
@@ -28,7 +28,7 @@ x = fight("relight"); x.s.candle = 2; x.use(); ok("New candle: full", x.s.candle
 x = fight("hedge"); x.use(); A.endRound(x.s); ok("Hedge: hitting anyone hurts", x.F.some(f => lost(f) >= 4));
 x = fight("downline"); x.use(); ok("Down the line: all hit, Hilda in front", x.s.party[0] === x.h && x.F.every(f => lost(f) >= 4));
 x = fight("cross", ["hound", "weeper", "hound"]); a = [1, 2].map(p => A.moveOf(x.F[p - 1], p).name); x.use(x.F[0].u); b = [1, 2].map(p => A.moveOf(x.F[p - 1], p).name); ok("Crossed wires: blows swapped, then back", a[0] !== a[1] && b[0] === a[1] && b[1] === a[0]); A.endRound(x.s); ok("Crossed wires: over next round", !x.F.some(f => f.mask));
-x = fight("allmine", ["cask", "hound"]); x.F[0].wine = "white"; x.use(100); ok("All for me: everyone's share, and still a turn", x.h.guard === 8 && !x.h.acted && !x.F[0].wine);
+x = fight("allmine", ["cask", "hound"]); x.F[0].wine = "white"; x.use(100); ok("All for me: everyone's share, and still a turn", x.h.guard === 12 && !x.h.acted && !x.F[0].wine);
 x = fight("smash", ["hound", "cask", "hound", "cask"]); x.use(); ok("Smash the lot: no casks left, neighbours hurt by each", !x.s.fight.foes.some(f => f.k === "cask") && lost(x.F[0]) === 6 && lost(x.s.fight.foes.find(f => f.u === 102)) === 12);
 x = fight("holdto"); a = x.F[0]; b = A.moveOf(a, 1).name; const aim = A.aimOf(a, 1, x.s).join(); x.use(a.u); A.endRound(x.s); x.s.fight.foes.splice(0, 1); x.s.fight.foes.push(a); ok("Hold to it: same move, same places, from anywhere", A.moveOf(a, 4).name === b && A.aimOf(a, 4, x.s).join() === aim && a.held === 4);
 x = fight("again"); A.act(x.s, "auditor", "redpen", 100); A.act(x.s, "cooper", "mallet", 100); a = 0; x.F.forEach(f => { a += lost(f); }); x.use(); b = 0; x.F.forEach(f => { b += lost(f); }); ok("Say that again: the last two again, about half", b > a && b < 2 * a);
@@ -39,7 +39,7 @@ for (const k in own) for (const l of [0, 1, 2]) for (const pack of [null, [boss,
   try {
     const y = fight(k, pack, l), s = y.s; s.bottles = ["brut"]; s.str = { brut: 1 }; s.fight.foes.forEach(f => { if (f.husk) f.wine = "red"; else { f.sour = 2; f.sourN = 2; } }); y.h.press = 2; s.candle = 5; s.fight.dead = [Object.assign(A.person("sealer"), { hp: 0 })]; if (extra === "mirror") y.h.items = ["mirror"];
     s.fight.said = [{ k: "redpen", l: 0, t: 100 }]; const t = A.targets(s, y.h, k)[0]; if (t === undefined || A.bar(s, y.h, k)) continue; if (!A.act(s, y.me, k, t)) continue; if (extra === "copy" && s.phase === "fight") { const p = A.person("platy"); Object.assign(p, { hp: 30, max: 30, acted: 0, cd: {}, once: {}, guard: 0, press: 0, boost: 0 }); p.skills = ["mimic"]; s.party[3] = p; if (!A.bar(s, p, "mimic")) A.act(s, "platy", "mimic", "self"); }
-    for (let r = 0; r < 3 && s.phase === "fight"; r++) { const f = A.forecast(s).after; A.endRound(s); if (s.phase === "fight" && f.fight && f.party.map(p => p.hp).join() !== s.party.map(p => p.hp).join()) lied.push(k + l + extra); if (s.phase === "fight" && s.fight.foes.some(q => !Number.isFinite(q.hp))) crash.push(k + " NaN"); s.party.forEach(p => { if (!Number.isFinite(p.hp + p.guard + p.nerve)) crash.push(k + " NaN"); }); }
+    for (let r = 0; r < 3 && s.phase === "fight"; r++) { const f = A.forecast(s).after; A.endRound(s); if (s.phase === "fight" && f.fight && f.party.map(p => p.hp).join() !== s.party.map(p => p.hp).join()) lied.push(k + l + extra); if (s.phase === "fight" && s.fight.foes.some(q => !Number.isFinite(q.hp))) crash.push(k + " NaN"); s.party.forEach(p => { if (!Number.isFinite(p.hp + p.guard)) crash.push(k + " NaN"); }); }
   } catch (e) { crash.push(k + l + extra + " " + e.message + " " + String(e.stack).split("\n")[1]); }
 }
 ok("none of them breaks a fight " + [...new Set(crash)].slice(0, 6).join(" | "), !crash.length); ok("the preview of the round is right " + [...new Set(lied)].slice(0, 8), !lied.length);

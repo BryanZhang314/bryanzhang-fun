@@ -7,7 +7,7 @@ function score0(s0, o) {
   const s = clone(s0); let v = 0;
   if (o.blind) { /* only counts damage done */ return -AS.live(s0).reduce((a, f) => a + f.hp + 4, 0) + s0.party.reduce((a, p) => a + p.hp * .1, 0); }
   if (!AS.live(s).length) v += 60; else AS.endRound(s, true);
-  s.party.forEach(p => { v += 25 + p.hp * 2 + 6 * Math.min(1, p.hp / 6) + p.nerve * .9 + (p.nerve <= 2 ? -3 : 0) + (p.press || 0) * 1.1 + (p.boost || 0) * .9 - (p.bolt ? 6 : 0) - (p.hurt || 0) * 1.5 + (p.path === "wall1" ? p.guard * .7 : 0); });
+  s.party.forEach(p => { v += 25 + p.hp * 2 + 6 * Math.min(1, p.hp / 6) + (p.press || 0) * 1.1 + (p.boost || 0) * .9 - (p.hurt || 0) * 1.5 + (p.path === "wall1" ? p.guard * .7 : 0); });
   AS.live(s).forEach(f => { v -= (5 + f.hp * 1.5) * (o.turtle ? .3 : o.rush ? 2 : 1) + (f.wind || 0) + (f.dry || 0) * 2; if (f.sour) v += f.sour * f.sourN * 1.1; /* what is still owed */ if (f.due) v += Math.min(f.hp, Math.ceil(f.hp / (f.boss ? 5 : 2)) + (f.dueN || 0)) * 1.2; if (f.tab) v += Math.min(f.hp, Math.ceil((f.took || 0) / 2) + f.tab - 1) * 1.4; if (f.vow) v += f.vow; if (f.owe) v += Math.min(f.hp, f.owe) * 1.4; v += (f.seal || 0) * 4; if (f.wine && !f.old && AS.drinker(c, f)) v -= 3; });
   if (!AS.live(s).length && AS.live(s0).length) v += 40;
   if (s.fight && s.fight.snare) v += 5; if (s.fight && s.fight.glass) v += 8;
@@ -54,7 +54,7 @@ function between(s, o, rng) {
   /* PATH1=wall1,exec picks those. NOPATH=1 picks none. Otherwise it is a coin toss */
   if (!process.env.NOGROW) while (AS.grow(s));
   if (!process.env.NOPATH) for (let p; p = AS.forks(s);) { const want = (process.env.PATH1 || "").split(","), i = AS.PATHS[p.id].findIndex(x => want.includes(x.k)); AS.choose(s, i < 0 ? Math.floor(rng() * 2) : i); }
-  const r = n => Math.floor(rng() * n), hurtN = s.party.reduce((a, p) => a + p.max - p.hp, 0), bad = s.party.reduce((a, p) => a + p.nmax - p.nerve, 0);
+  const r = n => Math.floor(rng() * n), hurtN = s.party.reduce((a, p) => a + p.max - p.hp, 0);
   if (!o.drinker) for (let j = 2; j >= 0; j--) { const x = AS.racked(s)[j]; if (x && (AS.stage(x.b, x.age) > AS.KEEP[x.b].length || s.floor > 2 || s.floor === 2 && s.at && s.at[0] > 2)) AS.open(s, j); }
   const down = x => !o.drinker && x && x.t === "bottle" && (o.layer ? s.floor < 2 : s.floor < 1 || s.floor < 2 && (AS.KEEP[x.b] || [9])[0] < 4);
   if (s.phase === "reward") { const of = s.offer.of; if (o.randomRun) return AS.take(s, r(of.length)); if (s.offer.t === "wear") return AS.take(s, of.map((x, i) => [x.p ? fit(s.offer.i, s.party.find(p => p.id === x.p)) : 0, i]).sort((a, b) => b[0] - a[0])[0][1]); const v = x => x.t === "item" ? GOOD[x.i] : x.t === "bottle" ? BOT[x.b] : x.t === "purse" ? 2.2 : x.t === "path" ? 6.500 : LIKE[x.k] + (x.t === "hone" ? .5 : x.t === "twist" ? .9 : 0); { const z = of.map((x, i) => [v(x), i]).sort((a, b) => b[0] - a[0])[0][1]; return AS.take(s, z, down(of[z])); } }
@@ -74,7 +74,7 @@ function between(s, o, rng) {
   }
   if (s.phase === "tale") {
     const c = AS.chairs(s); if (c.length) return AS.join(s, c[0]); if (o.randomRun) return rng() < .8 ? AS.stay(s) : AS.pass(s);
-    const was = s.party.map(p => p.id), val = (p, [k, n]) => { const gap = p.max + (p.hurt || 0) - p.hp; return k === "hp" ? (n > 0 ? Math.min(n, gap) : p.hp + n < 4 ? -9 : n * 1.2) : k === "cure" ? (p.hurt || 0) * 1.6 : k === "nerve" ? (n > 0 ? Math.min(n, p.nmax - p.nerve) * .8 : p.nerve + n < 2 ? -6 : n * .9) : k === "coins" ? n * .35 : k === "candle" ? (n > 0 ? Math.min(n, s.wax - s.candle) * 1.3 : n) : k === "wax" ? n * 2.5 : k === "bottle" ? 9 : k === "hone" ? 6 : k === "learn" ? 6 : k === "wound" ? -4 : k === "max" ? n * 1.8 : k === "feather" ? 5 : k === "map" ? 2 : k === "allhp" ? n * 2 : n * 1.5; };
+    const was = s.party.map(p => p.id), val = (p, [k, n]) => { const gap = p.max + (p.hurt || 0) - p.hp; return k === "hp" ? (n > 0 ? Math.min(n, gap) : p.hp + n < 4 ? -9 : n * 1.2) : k === "cure" ? (p.hurt || 0) * 1.6 : k === "coins" ? n * .35 : k === "candle" ? (n > 0 ? Math.min(n, s.wax - s.candle) * 1.3 : n) : k === "wax" ? n * 2.5 : k === "bottle" ? 9 : k === "hone" ? 6 : k === "learn" ? 6 : k === "wound" ? -4 : k === "max" ? n * 1.8 : k === "feather" ? 5 : k === "map" ? 2 : k === "allhp" ? n * 2 : n * 1.5; };
     const perms = L => L.length < 2 ? [L] : L.flatMap((x, i) => perms(L.filter((_, j) => j !== i)).map(q => [x].concat(q))); let top = [-1e9];
     for (const L of o.stiff ? [was] : perms(was)) { s.party.sort((a, b) => L.indexOf(a.id) - L.indexOf(b.id)); const v = AS.spots(s).reduce((a, q, i) => a + (s.party[i] ? q.x.reduce((c, x) => c + val(s.party[i], x), 0) : 0), 0); if (v > top[0]) top = [v, L]; }
     s.party.sort((a, b) => top[1].indexOf(a.id) - top[1].indexOf(b.id)); const ok = top[0] > 0 ? AS.stay(s) : AS.pass(s); s.party.sort((a, b) => was.indexOf(a.id) - was.indexOf(b.id)); return ok;
@@ -82,7 +82,7 @@ function between(s, o, rng) {
   if (s.phase === "told") return AS.on(s);
   if (s.phase === "road") return AS.travel(s, r(s.roads.length));
   if (s.phase === "share") {
-    if (!AS.settled(s)) { if (o.randomRun) return AS.pay(s, r(s.share.length)); const v = x => x.t === "light" ? 5 : x.t === "courage" ? 5 : x.t === "years" ? 9 : x.t === "bottle" ? BOT[x.b] * 1.4 : LIKE[x.k] * (1.2 + AS.lvl(s.party.find(p => p.id === x.p), x.k)); return AS.pay(s, s.share.map((x, i) => [v(x), i]).sort((a, b) => a[0] - b[0])[0][1]); }
+    if (!AS.settled(s)) { if (o.randomRun) return AS.pay(s, r(s.share.length)); const v = x => x.t === "light" ? 5 : x.t === "years" ? 9 : x.t === "bottle" ? BOT[x.b] * 1.4 : LIKE[x.k] * (1.2 + AS.lvl(s.party.find(p => p.id === x.p), x.k)); return AS.pay(s, s.share.map((x, i) => [v(x), i]).sort((a, b) => a[0] - b[0])[0][1]); }
     if (o.gamble) return AS.pay(s, 0); return AS.go(s);
   }
 }

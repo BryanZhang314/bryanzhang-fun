@@ -4,7 +4,7 @@ function go(st, out, w, h, theme, tab, click) {
   const dom = new JSDOM(html, { url: "https://example.test/" + (tab ? "#" + tab : ""), runScripts: "outside-only" }), win = dom.window, doc = win.document; win.matchMedia = () => ({ matches: true }); win.scrollTo = () => {};
   if (st) win.localStorage.setItem("angels-share-rough-v4", JSON.stringify({ s: st, undo: [] }));
   if (st) win.localStorage.setItem("angels-share-crew", JSON.stringify({ open: Object.keys(AS.PEOPLE) }));
-  win.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
+  win.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "words.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
   if (theme) doc.documentElement.dataset.theme = theme; (st ? ['#keep'] : []).concat(click || []).forEach(q => { const e = doc.querySelector(q); if (e) e.click(); else console.log(out, "no", q); });
    doc.querySelectorAll("button").forEach(e => { const n = doc.createElement("div"); for (const a of e.attributes) n.setAttribute(a.name, a.value); n.innerHTML = e.innerHTML; if (e.disabled) n.style.opacity = ".5"; if (/btn|tab/.test(e.className)) { n.style.textAlign = "center"; n.style.lineHeight = "28px"; } e.replaceWith(n); });
   const ok = q => q.split(",").some(q => q.split(" and ").every(c => { let m; if ((m = /(min|max)-(width|height):(\d+)px/.exec(c))) { const v = m[2] === "width" ? w : h; return m[1] === "min" ? v >= +m[3] : v <= +m[3]; } if (/orientation/.test(c)) return /landscape/.test(c) === (w > h); return false; }));

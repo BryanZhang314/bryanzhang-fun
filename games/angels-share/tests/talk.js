@@ -2,7 +2,7 @@
 const fs = require("fs"), { JSDOM, VirtualConsole } = require("jsdom"), D = __dirname + "/../"; let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? "ok  " : "BAD ", n); };
 const vc = new VirtualConsole(); vc.on("jsdomError", e => { bad++; console.log("ERR", (e.detail || e).stack || e.message); });
 const w = new JSDOM(fs.readFileSync(D + "index.html", "utf8"), { url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc }).window; w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {} });
-w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n").replace(/\}\)\(\);\s*$/, "window.__e=c=>eval(c);})();"));
+w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "words.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n").replace(/\}\)\(\);\s*$/, "window.__e=c=>eval(c);})();"));
 const e = w.__e, T = require("../talk.js"), A = require("../engine.js"), ids = Object.keys(A.PEOPLE), odd = t => !t || /undefined|\{|\}|null|NaN/.test(t);
 ok("every animal has a line for every moment", ids.every(k => ["start", "kill", "hurt", "lost", "win", "gap", "care", "low", "dim", "angel", "grown", "dear"].every(m => [1, 2, 3, 4].every(() => !odd(e(`lineFor("${k}","${m}","${k === "nun" ? "cooper" : "nun"}")`))))));
 ok("and never says the same thing twice running", ids.every(k => { let a = "", same = 0; for (let i = 0; i < 30; i++) { const b = e(`lineFor("${k}","kill")`); if (a === b) same++; a = b; } return !same; }));

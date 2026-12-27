@@ -18,108 +18,108 @@ var AS = (() => {
 
   /* ---------- the crew, animals all. kit: the first three are known at the start, the other two can be taught ---------- */
   const PEOPLE = {
-    cooper:  { name: "Barley", animal: "bear", job: "cooper",        hp: 16, nerve: 6, home: 2, gift: "Whoever is in place 1 takes 2 less from every blow", best: "Front", say: "Guards the others and knocks creatures back.", kit: ["mallet", "wall", "hoop", "roll", "plug"] },
-    auditor: { name: "Maud", animal: "magpie", job: "auditor",       hp: 11, nerve: 7, home: 3, gift: "Her hits do 2 more", best: "Middle", say: "Marks a creature so it takes more damage, then finishes it.", kit: ["tally", "redpen", "writeoff", "recount", "balance"] },
-    somm:    { name: "Pinot", animal: "pig", job: "sommelier",     hp: 16, nerve: 7, home: 3, gift: "Whatever he pours gives back 3 more", best: "Anywhere", say: "Mends the others and moves them around.", kit: ["corkscrew", "pour", "decant", "goodyear", "salts"] },
-    ratter:  { name: "Tess", animal: "terrier", job: "ratcatcher",    hp: 12, nerve: 6, home: 2, gift: "Her hits poison for 2 a round", best: "Middle", say: "Drags creatures out of place and poisons them.", kit: ["terrier", "hook", "bait", "whistle", "flush"] },
-    turner:  { name: "Fizz", animal: "frog", job: "bottle turner", hp: 12, nerve: 6, home: 4, gift: "He gains 1 pressure every round", best: "Back", say: "Saves up pressure for one big hit.", kit: ["quarter", "pop", "corkshot", "shards", "rack"] },
-    nun:     { name: "Lucy", animal: "lamb", job: "lamp sister",   hp: 11, nerve: 8, home: 3, gift: "Burn doesn't use any candle", best: "Back", say: "Burns candle to hurt creatures, and can win some back.", kit: ["burn", "psalm", "trim", "snuff", "vigil"] },
-    hedger:  { name: "Hilda", animal: "hedgehog", job: "hedge keeper", hp: 17, nerve: 6, home: 1, gift: "Anything that hits her takes 2", best: "Front", say: "Draws attacks, and hurts whatever hits.", kit: ["dare", "bristle", "charge", "quills", "pincushion"] },
-    thief:   { name: "Wanda", animal: "weasel", job: "wine thief", hp: 10, nerve: 7, home: 2, gift: "The first blow on her each round only does half", best: "Middle", say: "Makes blows land in the wrong place.", kit: ["misdirect", "siphon", "shell", "pocket", "slip"] },
-    sealer:  { name: "Selma", animal: "seal", job: "wax sealer", hp: 14, nerve: 7, home: 1, gift: "Stamp puts on 1 more seal", best: "Middle", say: "Stamps wax seals on creatures, then cracks them all at once.", kit: ["stamp", "crack", "slide", "melt", "hush"] },
-    platy:   { name: "Plonk", animal: "platypus", job: "cellar hand", hp: 13, nerve: 6, home: 4, gift: "His hits do 2 more", best: "Anywhere", say: "Copies whatever the last animal did, and has a venomous spur.", kit: ["spur", "mimic", "bill", "egg", "sense"] }
+    cooper:  { name: "Barley", animal: "bear", job: "cooper",        hp: 16, home: 2, gift: "The ally in place 1 takes 2 less from every attack", best: "Front", say: "Guards the others and knocks enemies back.", kit: ["mallet", "wall", "hoop", "roll", "plug"] },
+    auditor: { name: "Maud", animal: "magpie", job: "auditor",       hp: 11, home: 3, gift: "Her hits do 2 more", best: "Middle", say: "Marks an enemy, then finishes it.", kit: ["tally", "redpen", "writeoff", "recount", "balance"] },
+    somm:    { name: "Pinot", animal: "pig", job: "sommelier",     hp: 16, home: 3, gift: "Pour heals 3 more", best: "Anywhere", say: "Heals the others and moves them around.", kit: ["corkscrew", "pour", "decant", "goodyear", "salts"] },
+    ratter:  { name: "Tess", animal: "terrier", job: "ratcatcher",    hp: 12, home: 2, gift: "Her hits poison enemies 2", best: "Middle", say: "Drags enemies out of place and poisons them.", kit: ["terrier", "hook", "bait", "whistle", "flush"] },
+    turner:  { name: "Fizz", animal: "frog", job: "bottle turner", hp: 12, home: 4, gift: "He gets 1 pressure every round", best: "Back", say: "Saves up pressure for one big hit.", kit: ["quarter", "pop", "corkshot", "shards", "rack"] },
+    nun:     { name: "Lucy", animal: "lamb", job: "lamp sister",   hp: 11, home: 3, gift: "Burn uses no candle", best: "Back", say: "Burns candle for damage, and wins some back.", kit: ["burn", "psalm", "trim", "snuff", "vigil"] },
+    hedger:  { name: "Hilda", animal: "hedgehog", job: "hedge keeper", hp: 17, home: 1, gift: "She always has 2 spines", best: "Front", say: "Draws attacks and hurts whatever hits her.", kit: ["dare", "bristle", "charge", "quills", "pincushion"] },
+    thief:   { name: "Wanda", animal: "weasel", job: "wine thief", hp: 10, home: 2, gift: "The first attack on her each round does half", best: "Middle", say: "Makes attacks land in the wrong place.", kit: ["misdirect", "siphon", "shell", "pocket", "slip"] },
+    sealer:  { name: "Selma", animal: "seal", job: "wax sealer", hp: 14, home: 1, gift: "Stamp puts on 1 more seal", best: "Middle", say: "Puts seals on enemies, then cracks them all.", kit: ["stamp", "crack", "slide", "melt", "hush"] },
+    platy:   { name: "Plonk", animal: "platypus", job: "cellar hand", hp: 13, home: 4, gift: "His hits do 2 more", best: "Anywhere", say: "Copies the last animal, and has a venomous spur.", kit: ["spur", "mimic", "bill", "egg", "sense"] }
   };
 
   /* ---------- skills. from: where they must stand. at: which creature places it reaches. n(l): the main number at level l ---------- */
   const SK = {
     /* cooper */
-    mallet:   { name: "Mallet", from: [1, 2], t: "foe", at: [1, 2], n: l => 4 + 2 * l, say: l => `${4 + 2 * l} damage and knock it back a place`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); shove(s, f, h.path === "ram" ? 2 : 1); } },
-    wall:     { name: "Stave wall", from: [1, 2], t: "self", say: l => `${5 + 2 * l} guard for Barley and whoever stands behind`, fx(s, h, _, l) { if (h.path === "wall1") { s.party.forEach(p => { p.guard += 5 + 2 * l; }); return; } h.guard += 5 + 2 * l; const b = s.party[s.party.indexOf(h) + 1]; if (b) b.guard += 5 + 2 * l; } },
-    hoop:     { name: "Hoop", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `2 damage, and its blow this round does ${3 + 2 * l} less. Hoops add up`, fx(s, h, f, l) { f.held = (f.held || 0) + 3 + 2 * l; hit(s, h, f, 2); } },
+    mallet:   { name: "Mallet", from: [1, 2], t: "foe", at: [1, 2], n: l => 4 + 2 * l, say: l => `${4 + 2 * l} damage. Push the enemy back 1`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); shove(s, f, h.path === "ram" ? 2 : 1); } },
+    wall:     { name: "Stave wall", from: [1, 2], t: "self", say: l => `Barley and the ally behind him get ${5 + 2 * l} guard`, fx(s, h, _, l) { if (h.path === "wall1") { s.party.forEach(p => { p.guard += 5 + 2 * l; }); return; } h.guard += 5 + 2 * l; const b = s.party[s.party.indexOf(h) + 1]; if (b) b.guard += 5 + 2 * l; } },
+    hoop:     { name: "Hoop", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `2 damage. Weaken the enemy ${3 + 2 * l}`, fx(s, h, f, l) { f.held = (f.held || 0) + 3 + 2 * l; hit(s, h, f, 2); } },
     roll:     { name: "Barrel roll", from: [1, 2, 3], t: "all", at: [1, 2, 3], cd: 2, say: l => `${3 + l} damage to places 1, 2 and 3`, fx(s, h, _, l) { foesAt(s, [1, 2, 3]).forEach(f => hit(s, h, f, 3 + l)); } },
-    plug:     { name: "Plug the leak", from: ALL, t: "friend", say: l => `${6 + 2 * l} guard for one of you`, fx(s, h, p, l) { p.guard += 6 + 2 * l; } },
+    plug:     { name: "Plug the leak", from: ALL, t: "friend", say: l => `Give an ally ${6 + 2 * l} guard`, fx(s, h, p, l) { p.guard += 6 + 2 * l; } },
     /* auditor */
-    tally:    { name: "Tally", from: [2, 3, 4], t: "foe", at: ALL, say: l => `${2 + l} damage, then every hit on it does ${2 + l} more this round`, fx(s, h, f, l) { hit(s, h, f, 2 + l); f.mark = Math.max(f.mark || 0, 2 + l); } },
+    tally:    { name: "Tally", from: [2, 3, 4], t: "foe", at: ALL, say: l => `${2 + l} damage. Mark the enemy ${2 + l}`, fx(s, h, f, l) { hit(s, h, f, 2 + l); f.mark = Math.max(f.mark || 0, 2 + l); } },
     redpen:   { name: "Red pen", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${4 + 2 * l} damage`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); } },
-    writeoff: { name: "Write off", from: ALL, t: "foe", at: ALL, ok: (f, l) => f.hp <= 5 + 2 * l && !f.boss && !f.husk, no: "Nobody weak enough", say: l => `Strike off a creature with ${5 + 2 * l} health or less, whatever its guard`, fx(s, h, f) { f.hp = 0; sweep(s); } },
-    recount:  { name: "Recount", from: [2, 3, 4], t: "acted", cd: 2, say: l => `Someone who has acted acts again, and their next hit does 3 more${l ? `. They get ${3 * l} guard` : ""}`, fx(s, h, p, l) { p.acted = 0; p.boost = (p.boost || 0) + 3; p.guard += 3 * l; } },
-    balance:  { name: "Balance", from: [2, 3, 4], t: "friend", once: 1, free: 1, say: l => `Give back ${l ? "all" : "half"} the health someone is missing${l > 1 ? ", and 5 guard" : ""}. Once a fight, and it doesn't use Maud's turn`, fx(s, h, p, l) { heal(p, Math.ceil((p.max - p.hp) / (l ? 1 : 2))); if (l > 1) p.guard += 5; } },
+    writeoff: { name: "Write off", from: ALL, t: "foe", at: ALL, ok: (f, l) => f.hp <= 5 + 2 * l && !f.boss && !f.husk, no: "Nobody weak enough", say: l => `Finish an enemy with ${5 + 2 * l} health or less`, fx(s, h, f) { f.hp = 0; sweep(s); } },
+    recount:  { name: "Recount", from: [2, 3, 4], t: "acted", cd: 2, say: l => `An ally acts again, and their next hit does 3 more${l ? `. They get ${3 * l} guard` : ""}`, fx(s, h, p, l) { p.acted = 0; p.boost = (p.boost || 0) + 3; p.guard += 3 * l; } },
+    balance:  { name: "Balance", from: [2, 3, 4], t: "friend", once: 1, free: 1, say: l => `Heal ${l ? "all" : "half"} of an ally's missing health${l > 1 ? " and give them 5 guard" : ""}. Free, once a fight`, fx(s, h, p, l) { heal(p, Math.ceil((p.max - p.hp) / (l ? 1 : 2))); if (l > 1) p.guard += 5; } },
     /* sommelier */
-    corkscrew:{ name: "Corkscrew", from: [1, 2, 3], t: "foe", at: [1, 2], say: l => `${5 + 2 * l} damage, ignoring guard, and 3 guard for Pinot`, fx(s, h, f, l) { h.guard += 3; f.guard = 0; hit(s, h, f, 5 + 2 * l); } },
-    pour:     { name: "Pour", from: [2, 3, 4], t: "friend", say: l => `Give back ${4 + 2 * l} health`, fx(s, h, p, l) { const n = 4 + 2 * l + (h.id === "somm" && home(s, h) ? 3 : 0); mends(s, h, p, n); if (h.path === "nurse") rest(s, p, q => mends(s, h, q, Math.ceil(n / 2))); } },
-    decant:   { name: "Decant", from: ALL, t: "other", say: l => `Trade places with anyone. You both get ${3 + 2 * l} guard`, move: 1, fx(s, h, p, l) { swap(s.party, h, p); h.guard += 3 + 2 * l; p.guard += 3 + 2 * l; } },
-    goodyear: { name: "Good year", from: [2, 3, 4], t: "ready", say: l => `Their next hit this round does ${6 + 2 * l} more`, fx(s, h, p, l) { p.boost = (p.boost || 0) + 6 + 2 * l; } },
-    salts:    { name: "Smelling salts", from: [2, 3, 4], t: "friend", say: l => `Give back ${4 + 2 * l} nerve and ${3 + l} health`, fx(s, h, p, l) { calm(p, 4 + 2 * l); mends(s, h, p, 3 + l); } },
+    corkscrew:{ name: "Corkscrew", from: [1, 2, 3], t: "foe", at: [1, 2], say: l => `${5 + 2 * l} damage that ignores guard. Pinot gets 3 guard`, fx(s, h, f, l) { h.guard += 3; f.guard = 0; hit(s, h, f, 5 + 2 * l); } },
+    pour:     { name: "Pour", from: [2, 3, 4], t: "friend", say: l => `Heal an ally ${4 + 2 * l}`, fx(s, h, p, l) { const n = 4 + 2 * l + (h.id === "somm" && home(s, h) ? 3 : 0); mends(s, h, p, n); if (h.path === "nurse") rest(s, p, q => mends(s, h, q, Math.ceil(n / 2))); } },
+    decant:   { name: "Decant", from: ALL, t: "other", say: l => `Swap places with an ally. You both get ${3 + 2 * l} guard`, move: 1, fx(s, h, p, l) { swap(s.party, h, p); h.guard += 3 + 2 * l; p.guard += 3 + 2 * l; } },
+    goodyear: { name: "Good year", from: [2, 3, 4], t: "ready", say: l => `An ally's next hit does ${6 + 2 * l} more`, fx(s, h, p, l) { p.boost = (p.boost || 0) + 6 + 2 * l; } },
+    salts:    { name: "Smelling salts", from: [2, 3, 4], t: "friend", say: l => `Heal an ally ${3 + l} and give them ${3 + 2 * l} guard`, fx(s, h, p, l) { mends(s, h, p, 3 + l); p.guard += 3 + 2 * l; } },
     /* ratcatcher */
-    terrier:  { name: "Dash in", from: [2, 3, 4], t: "foe", at: ALL, say: l => `${3 + 2 * l} damage, anywhere`, fx(s, h, f, l) { hit(s, h, f, 3 + 2 * l); if (h.path === "herd") shove(s, f, 1); } },
-    hook:     { name: "Long hook", from: [2, 3, 4], t: "foe", at: [2, 3, 4], say: l => `${4 + 2 * l} damage and drag it to the front`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); shove(s, f, -9); } },
-    whistle:  { name: "Whistle", from: [2, 3], t: "foe", at: [1, 2, 3], ok: f => !f.boss && !f.husk, cd: 2, say: l => `Turn it around. Its blow this round lands on its own line${l ? `, and does ${2 * l} more` : ""}`, fx(s, h, f, l) { f.turned = 1; f.plus = (f.plus || 0) + 2 * l; } },
-    bait:     { name: "Bait", from: [2, 3, 4], t: "foe", at: [1, 2], say: l => `Poison it for ${3 + l} a round, for 3 rounds. It adds to any poison already there`, fx(s, h, f, l) { f.sourN = (f.sour ? f.sourN : 0) + 3 + l; f.sour = 3; } },
-    flush:    { name: "Flush out", from: ALL, t: "all", at: ALL, cd: 2, say: l => `Turn their whole line back to front, ${2 + 2 * l} damage each. The angel only moves one place`, fx(s, h, _, l) { const F = s.fight, b = F.foes.find(f => f.boss), i = F.foes.indexOf(b); F.foes.reverse(); if (b) { const j = F.foes.indexOf(b); F.foes.splice(j, 1); F.foes.splice(i + Math.sign(j - i), 0, b); } F.foes.slice().forEach(f => { bump(s, f); hit(s, h, f, 2 + 2 * l); }); } },
+    terrier:  { name: "Dash in", from: [2, 3, 4], t: "foe", at: ALL, say: l => `${3 + 2 * l} damage to any enemy`, fx(s, h, f, l) { hit(s, h, f, 3 + 2 * l); if (h.path === "herd") shove(s, f, 1); } },
+    hook:     { name: "Long hook", from: [2, 3, 4], t: "foe", at: [2, 3, 4], say: l => `${4 + 2 * l} damage. Pull the enemy to the front`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); shove(s, f, -9); } },
+    whistle:  { name: "Whistle", from: [2, 3], t: "foe", at: [1, 2, 3], ok: f => !f.boss && !f.husk, cd: 2, say: l => `The enemy attacks its own side this round${l ? `, for ${2 * l} more` : ""}`, fx(s, h, f, l) { f.turned = 1; f.plus = (f.plus || 0) + 2 * l; } },
+    bait:     { name: "Bait", from: [2, 3, 4], t: "foe", at: [1, 2], say: l => `Poison the enemy ${3 + l}`, fx(s, h, f, l) { f.sourN = (f.sour ? f.sourN : 0) + 3 + l; f.sour = 3; } },
+    flush:    { name: "Flush out", from: ALL, t: "all", at: ALL, cd: 2, say: l => `${2 + 2 * l} damage to all enemies, then reverse their line`, fx(s, h, _, l) { const F = s.fight, b = F.foes.find(f => f.boss), i = F.foes.indexOf(b); F.foes.reverse(); if (b) { const j = F.foes.indexOf(b); F.foes.splice(j, 1); F.foes.splice(i + Math.sign(j - i), 0, b); } F.foes.slice().forEach(f => { bump(s, f); hit(s, h, f, 2 + 2 * l); }); } },
     /* bottle turner */
-    quarter:  { name: "Quarter turn", from: ALL, t: "self", say: l => `${3 + l} pressure and 3 guard. Pressure keeps until the fight ends`, fx(s, h, _, l) { h.press = (h.press || 0) + 3 + l + (h.path === "saver" ? 2 : 0); h.guard += 3; } },
-    pop:      { name: "Pop", from: [2, 3, 4], t: "foe", at: ALL, say: (l, h) => `${2 + l} damage, plus 3 for each pressure. Uses it all${h ? ` (now ${2 + l + 3 * (h.press || 0)})` : ""}`, fx(s, h, f, l) { const n = 2 + l + 3 * (h.press || 0); h.press = 0; hit(s, h, f, n); } },
-    corkshot: { name: "Cork shot", from: ALL, t: "foe", at: [1, 2, 3], say: l => `${4 + l} damage, knock it back a place, 2 pressure`, fx(s, h, f, l) { const near = h.path === "shaker" ? kin(s, f) : []; hit(s, h, f, 4 + l); near.forEach(x => { if (alive(s, x)) wound(s, x, 3); }); shove(s, f, 1); h.press = (h.press || 0) + 2; } },
+    quarter:  { name: "Quarter turn", from: ALL, t: "self", say: l => `Fizz gets ${3 + l} pressure and 3 guard`, fx(s, h, _, l) { h.press = (h.press || 0) + 3 + l + (h.path === "saver" ? 2 : 0); h.guard += 3; } },
+    pop:      { name: "Pop", from: [2, 3, 4], t: "foe", at: ALL, say: (l, h) => `${2 + l} damage, plus 3 for each pressure. Uses all the pressure${h ? ` (now ${2 + l + 3 * (h.press || 0)})` : ""}`, fx(s, h, f, l) { const n = 2 + l + 3 * (h.press || 0); h.press = 0; hit(s, h, f, n); } },
+    corkshot: { name: "Cork shot", from: ALL, t: "foe", at: [1, 2, 3], say: l => `${4 + l} damage. Push the enemy back 1. Fizz gets 2 pressure`, fx(s, h, f, l) { const near = h.path === "shaker" ? kin(s, f) : []; hit(s, h, f, 4 + l); near.forEach(x => { if (alive(s, x)) wound(s, x, 3); }); shove(s, f, 1); h.press = (h.press || 0) + 2; } },
     shards:   { name: "Shards", from: [2, 3, 4], t: "all", at: [1, 2], say: l => `${3 + l} damage to places 1 and 2`, fx(s, h, _, l) { foesAt(s, [1, 2]).forEach(f => hit(s, h, f, 3 + l)); } },
-    rack:     { name: "Blow the rack", from: [4, 3], t: "all", at: ALL, say: (l, h) => `${1 + l} damage to them all, plus 1 for each pressure. Uses it all${h ? ` (now ${1 + l + (h.press || 0)})` : ""}`, fx(s, h, _, l) { const n = 1 + l + (h.press || 0); h.press = 0; s.fight.foes.slice().forEach(f => hit(s, h, f, n)); } },
+    rack:     { name: "Blow the rack", from: [4, 3], t: "all", at: ALL, say: (l, h) => `${1 + l} damage to all enemies, plus 1 for each pressure. Uses all the pressure${h ? ` (now ${1 + l + (h.press || 0)})` : ""}`, fx(s, h, _, l) { const n = 1 + l + (h.press || 0); h.press = 0; s.fight.foes.slice().forEach(f => hit(s, h, f, n)); } },
     /* lamp sister */
-    burn:     { name: "Burn", from: [2, 3, 4], t: "foe", at: ALL, wick: 1, cd: 2, say: l => `${7 + 2 * l} damage, anywhere. Uses 1 candle`, fx(s, h, f, l) { hit(s, h, f, 7 + 2 * l); } },
-    trim:     { name: "Trim the wick", from: [3, 4], t: "self", once: 1, say: l => `${2 + l} candle back. Once a fight`, fx(s, h, _, l) { s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + 2 + l)); } },
-    psalm:    { name: "Psalm", from: [2, 3, 4], t: "self", say: l => `${1 + l} nerve and ${2 + l} guard for everyone`, fx(s, h, _, l) { s.party.forEach(p => { calm(p, 1 + l); p.guard += 2 + l; }); } },
-    snuff:    { name: "Shade the light", from: ALL, t: "all", at: ALL, wick: 1, say: l => `All their blows do ${4 + l} less this round. Uses 1 candle`, fx(s, h, _, l) { s.fight.foes.forEach(f => f.held = (f.held || 0) + 4 + l); } },
-    vigil:    { name: "Vigil", from: ALL, t: "friend", cd: 2, say: l => `Someone can't fall this round, and gets ${5 + 3 * l} guard`, fx(s, h, p, l) { p.vigil = 1; p.guard += 5 + 3 * l; } },
+    burn:     { name: "Burn", from: [2, 3, 4], t: "foe", at: ALL, wick: 1, cd: 2, say: l => `${7 + 2 * l} damage to any enemy. Uses 1 candle`, fx(s, h, f, l) { hit(s, h, f, 7 + 2 * l); } },
+    trim:     { name: "Trim the wick", from: [3, 4], t: "self", once: 1, say: l => `Get ${2 + l} candle back. Once a fight`, fx(s, h, _, l) { s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + 2 + l)); } },
+    psalm:    { name: "Psalm", from: [2, 3, 4], t: "self", say: l => `Everyone gets ${3 + l} guard`, fx(s, h, _, l) { s.party.forEach(p => { p.guard += 3 + l; }); } },
+    snuff:    { name: "Shade the light", from: ALL, t: "all", at: ALL, wick: 1, say: l => `Weaken all enemies ${4 + l}. Uses 1 candle`, fx(s, h, _, l) { s.fight.foes.forEach(f => f.held = (f.held || 0) + 4 + l); } },
+    vigil:    { name: "Vigil", from: ALL, t: "friend", cd: 2, say: l => `An ally gets ${5 + 3 * l} guard and can't fall this round`, fx(s, h, p, l) { p.vigil = 1; p.guard += 5 + 3 * l; } },
     /* hedge keeper. thorn: what a creature takes each time it hits them this round */
-    dare:     { name: "Dare", from: [1, 2], t: "foe", at: ALL, say: l => `${2 + l} damage, and its blow this round lands only on Hilda`, fx(s, h, f, l) { if (h.path === "bramble") kin(s, f).forEach(x => { x.lure = h.id; }); f.lure = h.id; hit(s, h, f, 2 + l); } },
-    bristle:  { name: "Bristle", from: [1, 2, 3], t: "self", say: l => `${3 + l} guard, and anything that hits Hilda this round takes ${4 + 2 * l}`, fx(s, h, _, l) { h.guard += 3 + l; h.thorn = (h.thorn || 0) + 4 + 2 * l; } },
-    charge:   { name: "Roll in", from: ALL, t: "foe", at: [1, 2], move: 1, say: l => `${6 + 2 * l} damage, and Hilda rolls to the front`, fx(s, h, f, l) { const n = s.fight.foes[s.fight.foes.indexOf(f) + 1]; hit(s, h, f, 6 + 2 * l); if (h.path === "roller" && n && alive(s, n)) wound(s, n, 3 + l); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
-    quills:   { name: "Loose quills", from: [1, 2, 3], t: "all", at: [1, 2], cd: 2, say: l => `${3 + l} damage to places 1 and 2, and 2 guard`, fx(s, h, _, l) { h.guard += 2; foesAt(s, [1, 2]).forEach(f => hit(s, h, f, 3 + l)); } },
-    pincushion:{ name: "Pincushion", from: ALL, t: "other", say: l => `Someone else gets ${3 + l} guard, and anything that hits them takes ${3 + l}`, fx(s, h, p, l) { p.guard += 3 + l; p.thorn = (p.thorn || 0) + 3 + l; } },
+    dare:     { name: "Dare", from: [1, 2], t: "foe", at: ALL, say: l => `${2 + l} damage. The enemy has to hit Hilda this round`, fx(s, h, f, l) { if (h.path === "bramble") kin(s, f).forEach(x => { x.lure = h.id; }); f.lure = h.id; hit(s, h, f, 2 + l); } },
+    bristle:  { name: "Bristle", from: [1, 2, 3], t: "self", say: l => `Hilda gets ${3 + l} guard and ${4 + 2 * l} spines`, fx(s, h, _, l) { h.guard += 3 + l; h.thorn = (h.thorn || 0) + 4 + 2 * l; } },
+    charge:   { name: "Roll in", from: ALL, t: "foe", at: [1, 2], move: 1, say: l => `${6 + 2 * l} damage. Hilda moves to the front`, fx(s, h, f, l) { const n = s.fight.foes[s.fight.foes.indexOf(f) + 1]; hit(s, h, f, 6 + 2 * l); if (h.path === "roller" && n && alive(s, n)) wound(s, n, 3 + l); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
+    quills:   { name: "Loose quills", from: [1, 2, 3], t: "all", at: [1, 2], cd: 2, say: l => `${3 + l} damage to places 1 and 2. Hilda gets 2 guard`, fx(s, h, _, l) { h.guard += 2; foesAt(s, [1, 2]).forEach(f => hit(s, h, f, 3 + l)); } },
+    pincushion:{ name: "Pincushion", from: ALL, t: "other", say: l => `An ally gets ${3 + l} guard and ${3 + l} spines`, fx(s, h, p, l) { p.guard += 3 + l; p.thorn = (p.thorn || 0) + 3 + l; } },
     /* wine thief */
-    misdirect:{ name: "Misdirect", from: ALL, t: "foe", at: ALL, ok: (f, l) => !f.husk && !f.shift, no: "Nobody to fool", say: l => `Its blow lands one place further back, and past place 4 it hits nobody${l ? `. It also does ${2 * l} less` : ""}`, fx(s, h, f, l) { f.shift = h.path === "trick" ? 2 : 1; f.held = (f.held || 0) + 2 * l; } },
-    siphon:   { name: "Siphon", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${3 + l} damage, and Wanda gets back ${2 + l} health`, fx(s, h, f, l) { hit(s, h, f, 3 + l); heal(h, (2 + l) * (h.path === "drink" ? 2 : 1)); } },
-    shell:    { name: "Shell game", from: [2, 3, 4], t: "foe", at: [1, 2], say: l => `${2 + 2 * l} damage and send it to the very back`, fx(s, h, f, l) { hit(s, h, f, 2 + 2 * l); shove(s, f, 9); } },
-    pocket:   { name: "Pick a pocket", from: [2, 3, 4], t: "foe", at: ALL, cd: 2, say: l => `${2 + l} damage and take back ${1 + l} candle`, fx(s, h, f, l) { f.guard = 0; hit(s, h, f, 2 + l); s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + 1 + l)); } },
-    slip:     { name: "Slip past", from: ALL, t: "other", move: 1, say: l => `Trade places with anyone, and their next hit this round does ${3 + 2 * l} more`, fx(s, h, p, l) { swap(s.party, h, p); p.boost = (p.boost || 0) + 3 + 2 * l; } },
+    misdirect:{ name: "Misdirect", from: ALL, t: "foe", at: ALL, ok: (f, l) => !f.husk && !f.shift, no: "Nobody to fool", say: l => `The enemy hits 1 place further back. Past place 4 it misses${l ? `. Weaken it ${2 * l}` : ""}`, fx(s, h, f, l) { f.shift = h.path === "trick" ? 2 : 1; f.held = (f.held || 0) + 2 * l; } },
+    siphon:   { name: "Siphon", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${3 + l} damage. Wanda heals ${2 + l}`, fx(s, h, f, l) { hit(s, h, f, 3 + l); heal(h, (2 + l) * (h.path === "drink" ? 2 : 1)); } },
+    shell:    { name: "Shell game", from: [2, 3, 4], t: "foe", at: [1, 2], say: l => `${2 + 2 * l} damage. Push the enemy to the back`, fx(s, h, f, l) { hit(s, h, f, 2 + 2 * l); shove(s, f, 9); } },
+    pocket:   { name: "Pick a pocket", from: [2, 3, 4], t: "foe", at: ALL, cd: 2, say: l => `${2 + l} damage that ignores guard. Get ${1 + l} candle back`, fx(s, h, f, l) { f.guard = 0; hit(s, h, f, 2 + l); s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + 1 + l)); } },
+    slip:     { name: "Slip past", from: ALL, t: "other", move: 1, say: l => `Swap places with an ally. Their next hit does ${3 + 2 * l} more`, fx(s, h, p, l) { swap(s.party, h, p); p.boost = (p.boost || 0) + 3 + 2 * l; } },
     /* wax sealer. A seal stays on until it's cracked or melted, and they add up */
-    stamp:    { name: "Stamp", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${3 + 2 * l} damage, and it gets a wax seal. Seals stay on and add up`, fx(s, h, f, l) { hit(s, h, f, 3 + 2 * l); if (h.path === "notary") f.held = (f.held || 0) + 2; seal(s, f, h.id === "sealer" && home(s, h) ? 2 : 1); } },
-    crack:    { name: "Crack the seals", from: ALL, t: "all", at: ALL, say: l => `Break every seal. Each one does ${3 + 2 * l} to the creature it's on`, fx(s, h, _, l) { s.fight.foes.slice().forEach(f => { const n = f.seal || 0; if (!n) return; f.seal = twist(h, "crack") ? 1 : 0; hit(s, h, f, (3 + 2 * l + (h.path === "breaker" ? 2 : 0)) * n); }); } },
-    slide:    { name: "Belly slide", from: ALL, t: "all", at: [1, 2], move: 1, say: l => `${2 + l} damage and a seal for places 1 and 2, and Selma slides to the front`, fx(s, h, _, l) { foesAt(s, [1, 2]).forEach(f => { hit(s, h, f, 2 + l); seal(s, f, 1); }); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
-    melt:     { name: "Melt down", from: ALL, t: "all", at: ALL, cd: 2, say: l => `Take every seal off. You get 1 candle for each${l ? `, and ${l} more` : ""}`, fx(s, h, _, l) { let n = l; s.fight.foes.forEach(f => { n += f.seal || 0; f.seal = 0; }); wax(s, n); } },
-    hush:     { name: "Seal their lips", from: ALL, t: "all", at: ALL, cd: 2, say: l => `Every blow does ${2 + l} less for each seal on the creature. The seals stay on`, fx(s, h, _, l) { s.fight.foes.forEach(f => { f.held = (f.held || 0) + (2 + l) * (f.seal || 0); }); } },
+    stamp:    { name: "Stamp", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${3 + 2 * l} damage. Put 1 seal on the enemy`, fx(s, h, f, l) { hit(s, h, f, 3 + 2 * l); if (h.path === "notary") f.held = (f.held || 0) + 2; seal(s, f, h.id === "sealer" && home(s, h) ? 2 : 1); } },
+    crack:    { name: "Crack the seals", from: ALL, t: "all", at: ALL, say: l => `Break every seal for ${3 + 2 * l} damage each`, fx(s, h, _, l) { s.fight.foes.slice().forEach(f => { const n = f.seal || 0; if (!n) return; f.seal = twist(h, "crack") ? 1 : 0; hit(s, h, f, (3 + 2 * l + (h.path === "breaker" ? 2 : 0)) * n); }); } },
+    slide:    { name: "Belly slide", from: ALL, t: "all", at: [1, 2], move: 1, say: l => `${2 + l} damage and 1 seal to places 1 and 2. Selma moves to the front`, fx(s, h, _, l) { foesAt(s, [1, 2]).forEach(f => { hit(s, h, f, 2 + l); seal(s, f, 1); }); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
+    melt:     { name: "Melt down", from: ALL, t: "all", at: ALL, cd: 2, say: l => `Turn every seal into 1 candle${l ? `, plus ${l} more` : ""}`, fx(s, h, _, l) { let n = l; s.fight.foes.forEach(f => { n += f.seal || 0; f.seal = 0; }); wax(s, n); } },
+    hush:     { name: "Seal their lips", from: ALL, t: "all", at: ALL, cd: 2, say: l => `Weaken every enemy ${2 + l} for each seal on it`, fx(s, h, _, l) { s.fight.foes.forEach(f => { f.held = (f.held || 0) + (2 + l) * (f.seal || 0); }); } },
     /* cellar hand */
-    spur:     { name: "Venom spur", from: ALL, t: "foe", at: [1, 2], say: l => `2 damage, and poison for ${2 + l} a round. It adds to any poison already there`, fx(s, h, f, l) { hit(s, h, f, 2); if (alive(s, f) && !f.husk) { f.sourN = (f.sour ? f.sourN : 0) + 2 + l; f.sour = 3; } } },
-    mimic:    { name: "Copy", from: ALL, t: "self", say: (l, h) => `Do what the last animal did, to the same target, from any place and for no candle${l ? `. The first hit does ${2 * l} more` : ""}${h && h.copy ? ` (now: ${h.copy})` : ""}`, fx(s, h, _, l) { const L = s.fight.last; for (let i = 0; i < (twist(h, "mimic") ? 2 : 1); i++) { if (!copyable(s, h)) return; const d = SK[L.k]; if (d.at) h.boost = (h.boost || 0) + 2 * l + (h.path === "echo" ? 4 : 0); d.fx(s, h, L.t === "all" || L.t === "self" ? null : typeof L.t === "number" ? s.fight.foes.find(f => f.u === L.t) : s.party.find(p => p.id === L.t), L.l); } } },
-    bill:     { name: "Rummage", from: ALL, t: "foe", at: ALL, say: l => `3 damage, and ${3 + l} more for each thing already on it: a mark, a seal, poison, thirst, guard, a dare or a smaller blow`, fx(s, h, f, l) { hit(s, h, f, 3 + (3 + l) * [f.mark, f.seal, f.sour, f.dry, f.guard, f.lure || f.shift || f.turned, f.held].filter(Boolean).length); } },
-    egg:      { name: "Lay an egg", from: ALL, t: "self", once: 1, say: l => `It hatches next round, and then everyone acts twice${l ? ` and gets ${2 * l} guard` : ""}. Once a fight`, fx(s, h, _, l) { s.fight.egg = 1 + l; } },
-    sense:    { name: "Feel them out", from: [2, 3, 4], t: "all", at: ALL, cd: 2, say: l => `Mark every creature, so every hit on them does 2 more this round${l ? `. ${l} damage to each` : ""}`, fx(s, h, _, l) { s.fight.foes.slice().forEach(f => { if (l) hit(s, h, f, l); if (f.hp > 0) f.mark = f.mark || 2; }); } },
+    spur:     { name: "Venom spur", from: ALL, t: "foe", at: [1, 2], say: l => `2 damage. Poison the enemy ${2 + l}`, fx(s, h, f, l) { hit(s, h, f, 2); if (alive(s, f) && !f.husk) { f.sourN = (f.sour ? f.sourN : 0) + 2 + l; f.sour = 3; } } },
+    mimic:    { name: "Copy", from: ALL, t: "self", say: (l, h) => `Copy the last skill an ally used, on the same target. Uses no candle${l ? `. The first hit does ${2 * l} more` : ""}${h && h.copy ? ` (now: ${h.copy})` : ""}`, fx(s, h, _, l) { const L = s.fight.last; for (let i = 0; i < (twist(h, "mimic") ? 2 : 1); i++) { if (!copyable(s, h)) return; const d = SK[L.k]; if (d.at) h.boost = (h.boost || 0) + 2 * l + (h.path === "echo" ? 4 : 0); d.fx(s, h, L.t === "all" || L.t === "self" ? null : typeof L.t === "number" ? s.fight.foes.find(f => f.u === L.t) : s.party.find(p => p.id === L.t), L.l); } } },
+    bill:     { name: "Rummage", from: ALL, t: "foe", at: ALL, say: l => `3 damage, plus ${3 + l} for each effect on the enemy`, fx(s, h, f, l) { hit(s, h, f, 3 + (3 + l) * [f.mark, f.seal, f.sour, f.dry, f.guard, f.lure || f.shift || f.turned, f.held].filter(Boolean).length); } },
+    egg:      { name: "Lay an egg", from: ALL, t: "self", once: 1, say: l => `Everyone acts twice next round${l ? ` and gets ${2 * l} guard` : ""}. Once a fight`, fx(s, h, _, l) { s.fight.egg = 1 + l; } },
+    sense:    { name: "Feel them out", from: [2, 3, 4], t: "all", at: ALL, cd: 2, say: l => `${l ? `${l} damage to all enemies. ` : ""}Mark all enemies 2`, fx(s, h, _, l) { s.fight.foes.slice().forEach(f => { if (l) hit(s, h, f, l); if (f.hp > 0) f.mark = f.mark || 2; }); } },
     /* everyone */
-    share:    { name: "Share it", from: ALL, t: "foe", at: ALL, ok: f => !!f.wine, no: "No wine to share", say: () => "Everyone drinks from a cask the creatures left", fx(s, h, f) { const w = f.wine; if (!w) return; f.wine = ""; WINE[w].us(s, h); } },
+    share:    { name: "Share it", from: ALL, t: "foe", at: ALL, ok: f => !!f.wine, no: "No wine to share", say: () => "Everyone drinks the wine in a cask", fx(s, h, f) { const w = f.wine; if (!w) return; f.wine = ""; WINE[w].us(s, h); } },
     /* one for each path, learned when the animal grows */
-    door:     { name: "Bar the door", from: ALL, t: "self", cd: 2, say: l => `Every blow this round lands on Barley, and he gets ${6 + 3 * l} guard`, fx(s, h, _, l) { live(s).forEach(f => { f.lure = h.id; }); h.guard += 6 + 3 * l; } },
-    drive:    { name: "Battering ram", from: ALL, t: "foe", at: [1], ok: f => !f.husk, no: "Only a cask in front", cd: 2, say: l => `Drive the front creature to the back. Everything it passes takes ${5 + 2 * l}`, fx(s, h, f, l) { const L = s.fight.foes, past = f.boss ? [L[1]] : L.slice(1); shove(s, f, 9); past.forEach(x => { if (x && alive(s, x)) wound(s, x, 5 + 2 * l); }); } },
-    warrant:  { name: "Death warrant", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.due, no: "Already signed", cd: 3, say: l => `At the end of next round it loses half the health it has left${l ? `, and ${5 * l} more` : ""}. A big one loses a fifth`, fx(s, h, f, l) { f.due = 2; f.dueN = 5 * l; } },
-    carry:    { name: "Carry it forward", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.tab, free: 1, cd: 2, say: l => `Half of all the damage it takes this round hits it again at the end of the next${l ? `, and ${2 * l} more` : ""}. It doesn't use Maud's turn`, fx(s, h, f, l) { f.tab = 1 + 2 * l; } },
-    raise:    { name: "Bring them round", from: ALL, t: "self", once: 1, solo: 1, say: l => `Bring back someone who fell in this fight, with ${5 + 3 * l} health. Once a fight`, fx(s, h, _, l) { const q = (s.fight.dead || []).pop(); if (!q) return; Object.assign(q, { hp: Math.min(q.max, 5 + 3 * l), nerve: Math.max(q.nerve, Math.ceil(q.nmax / 2)), guard: 0, acted: 1, bolt: 0, root: 0 }); s.party.push(q); const i = s.lost.map(o => o.id).lastIndexOf(q.id); if (i >= 0) s.lost.splice(i, 1); (q.items || []).forEach(x => { const j = s.bag.indexOf(x); if (j >= 0) s.bag.splice(j, 1); }); } },
-    second:   { name: "Second glass", from: ALL, t: "wine", once: 1, solo: 1, free: 1, say: l => `One of your open wines counts twice until the fight ends${l ? `. Everyone gets back ${2 * l} health` : ""}. Once a fight, and it doesn't use Pinot's turn`, fx(s, h, b, l) { s.fight.glass = b; if (l) s.party.forEach(p => heal(p, 2 * l)); } },
-    snare:    { name: "Snare", from: ALL, t: "foe", at: ALL, cd: 2, say: l => `Set a trap where it stands. The next creature to step there takes ${9 + 3 * l} and can't move for a round`, fx(s, h, f, l) { s.fight.snare = { at: place(s.fight.foes, f), n: 9 + 3 * l }; } },
-    muster:   { name: "Round them up", from: ALL, t: "all", at: ALL, cd: 3, solo: 1, say: l => `Turn their whole line back to front. Everything that moved takes ${2 + 2 * l}`, fx(s, h, _, l) { const L = s.fight.foes, was = L.slice(); L.reverse(); was.forEach((f, i) => { if (f.husk || L[i] === f) return; log(s, { e: "foemove", u: f.u }); if (h.path === "herd") f.held = (f.held || 0) + amt(h); }); const now = L.slice(); was.forEach((f, i) => { if (!f.husk && now[i] !== f && alive(s, f)) wound(s, f, 2 + 2 * l); }); } },
-    shake:    { name: "Shake it", from: ALL, t: "self", cd: 2, say: l => `Double Fizz's pressure, and ${2 + 2 * l} more. No Pop this round`, fx(s, h, _, l) { h.press = 2 * (h.press || 0) + 2 + 2 * l; h.cd.pop = Math.max(1, h.cd.pop || 0); } },
-    spray:    { name: "Spray", from: ALL, t: "all", at: ALL, cd: 2, say: (l, h) => `${3 + l} damage to every creature, and 1 more for each time Fizz has moved this fight, up to 6${h && h.trod ? ` (now: ${3 + l + Math.min(6, h.trod)})` : ""}`, fx(s, h, _, l) { const n = 3 + l + Math.min(6, h.trod || 0); foesAt(s, ALL).forEach(f => hit(s, h, f, n)); } },
-    burnall:  { name: "Burn it all", from: ALL, t: "all", at: ALL, once: 1, solo: 1, say: l => `Use all the candle that's left. Every creature takes 3 for each${l ? `, and ${6 * l} more` : ""}. The candle comes back after the fight. Once a fight`, fx(s, h, _, l) { const n = 3 * s.candle + 6 * l; s.fight.ash = (s.fight.ash || 0) + s.candle; s.candle = 0; s.fight.lit = 1; foesAt(s, ALL).forEach(f => { if (alive(s, f)) wound(s, f, n); }); } },
-    relight:  { name: "New candle", from: ALL, t: "self", cellar: 1, solo: 1, say: l => `Fill the candle back up${l ? `. Everyone gets ${l} nerve and ${2 * l} guard` : ""}. Once a cellar`, fx(s, h, _, l) { s.candle = Math.max(s.candle, s.wax); if (l) s.party.forEach(p => { calm(p, l); p.guard += 2 * l; }); } },
-    hedge:    { name: "Hedge", from: ALL, t: "self", cd: 2, say: l => `Anything that hits any of you this round takes ${4 + l}`, fx(s, h, _, l) { s.party.forEach(p => { p.thorn = (p.thorn || 0) + 4 + l; }); } },
-    downline: { name: "Down the line", from: ALL, t: "all", at: ALL, move: 1, cd: 2, say: l => `${4 + l} damage to every creature, and Hilda ends up at the front`, fx(s, h, _, l) { foesAt(s, ALL).forEach(f => hit(s, h, f, 4 + l)); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
-    cross:    { name: "Crossed wires", from: ALL, t: "foe", at: ALL, no: "Nobody to swap with", cd: 2, solo: 1, say: l => `It swaps blows with the creature beside it this round. Both do ${3 + 2 * l} less. Not with a big one`, fx(s, h, f, l) { const x = mate(s, f), L = s.fight.foes; if (!x) return; const m = y => ({ k: y.k, half: y.half, kit: y.kit, p: place(L, y) }), a = m(f), b = m(x); f.mask = b; x.mask = a; [f, x].forEach(y => { y.held = (y.held || 0) + 3 + 2 * l; }); } },
-    allmine:  { name: "All for me", from: ALL, t: "foe", at: ALL, ok: f => !!f.wine, no: "No wine to drink", free: 1, cd: 1, say: l => `Drink a cask alone and get everyone's share${l ? `, and ${2 * l} guard` : ""}. It doesn't use Wanda's turn`, fx(s, h, f, l) { const w = f.wine, n = s.party.length; if (!w) return; f.wine = ""; if (w === "red") heal(h, 2 * n); if (w === "white") { h.guard += 2 * n; calm(h, n); } if (w === "fizz") h.boost = (h.boost || 0) + 2 * n; h.guard += 2 * l; } },
-    smash:    { name: "Smash the lot", from: ALL, t: "all", at: ALL, cd: 2, solo: 1, say: l => `Break every cask in their line. Each one does ${6 + 2 * l} to the creatures beside it`, fx(s, h, _, l) { const L = s.fight.foes, C = L.filter(f => f.k === "cask"), hurtBy = C.map(f => kin(s, f)); C.forEach(f => { f.hp = 0; }); hurtBy.forEach(K => K.forEach(x => { if (x.hp > 0) wound(s, x, 6 + 2 * l); })); sweep(s); } },
-    holdto:   { name: "Hold to it", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.vow, no: "Already agreed", cd: 2, say: l => `Next round it has to make this round's blow again, at the same places, for ${4 + 2 * l} less`, fx(s, h, f, l) { f.vow = 4 + 2 * l; } },
-    again:    { name: "Say that again", from: ALL, t: "self", cd: 2, solo: 1, say: l => `The last two skills used this round happen again at half strength${l ? `. The first hit does ${2 * l} more` : ""}`, fx(s, h, _, l) {
-      const F = s.fight, L = (F.said || []).slice(-2), was = s.party.map(p => [p, p.hp, p.guard, p.nerve, p.boost || 0]); h.boost = (h.boost || 0) + 2 * l; F.half = 1;
+    door:     { name: "Bar the door", from: ALL, t: "self", cd: 2, say: l => `Barley gets ${6 + 3 * l} guard, and every enemy has to hit him this round`, fx(s, h, _, l) { live(s).forEach(f => { f.lure = h.id; }); h.guard += 6 + 3 * l; } },
+    drive:    { name: "Battering ram", from: ALL, t: "foe", at: [1], ok: f => !f.husk, no: "Only a cask in front", cd: 2, say: l => `Push the front enemy to the back. Every enemy it passes takes ${5 + 2 * l} damage`, fx(s, h, f, l) { const L = s.fight.foes, past = f.boss ? [L[1]] : L.slice(1); shove(s, f, 9); past.forEach(x => { if (x && alive(s, x)) wound(s, x, 5 + 2 * l); }); } },
+    warrant:  { name: "Death warrant", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.due, no: "Already signed", cd: 3, say: l => `The enemy loses half its health${l ? `, plus ${5 * l},` : ""} at the end of next round. Bosses lose a fifth`, fx(s, h, f, l) { f.due = 2; f.dueN = 5 * l; } },
+    carry:    { name: "Carry it forward", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.tab, free: 1, cd: 2, say: l => `Next round, the enemy takes half of this round's damage again${l ? `, plus ${2 * l}` : ""}. Free`, fx(s, h, f, l) { f.tab = 1 + 2 * l; } },
+    raise:    { name: "Bring them round", from: ALL, t: "self", once: 1, solo: 1, say: l => `Bring back an ally who fell this fight, with ${5 + 3 * l} health. Once a fight`, fx(s, h, _, l) { const q = (s.fight.dead || []).pop(); if (!q) return; Object.assign(q, { hp: Math.min(q.max, 5 + 3 * l), guard: 0, acted: 1, root: 0 }); s.party.push(q); const i = s.lost.map(o => o.id).lastIndexOf(q.id); if (i >= 0) s.lost.splice(i, 1); (q.items || []).forEach(x => { const j = s.bag.indexOf(x); if (j >= 0) s.bag.splice(j, 1); }); } },
+    second:   { name: "Second glass", from: ALL, t: "wine", once: 1, solo: 1, free: 1, say: l => `One of your open wines counts twice this fight${l ? `. Everyone heals ${2 * l}` : ""}. Free, once a fight`, fx(s, h, b, l) { s.fight.glass = b; if (l) s.party.forEach(p => heal(p, 2 * l)); } },
+    snare:    { name: "Snare", from: ALL, t: "foe", at: ALL, cd: 2, say: l => `Set a trap where the enemy stands. The next one to step there takes ${9 + 3 * l} damage and is rooted`, fx(s, h, f, l) { s.fight.snare = { at: place(s.fight.foes, f), n: 9 + 3 * l }; } },
+    muster:   { name: "Round them up", from: ALL, t: "all", at: ALL, cd: 3, solo: 1, say: l => `Reverse the enemy line. Every enemy that moves takes ${2 + 2 * l} damage`, fx(s, h, _, l) { const L = s.fight.foes, was = L.slice(); L.reverse(); was.forEach((f, i) => { if (f.husk || L[i] === f) return; log(s, { e: "foemove", u: f.u }); if (h.path === "herd") f.held = (f.held || 0) + amt(h); }); const now = L.slice(); was.forEach((f, i) => { if (!f.husk && now[i] !== f && alive(s, f)) wound(s, f, 2 + 2 * l); }); } },
+    shake:    { name: "Shake it", from: ALL, t: "self", cd: 2, say: l => `Double Fizz's pressure and add ${2 + 2 * l}. He can't use Pop this round`, fx(s, h, _, l) { h.press = 2 * (h.press || 0) + 2 + 2 * l; h.cd.pop = Math.max(1, h.cd.pop || 0); } },
+    spray:    { name: "Spray", from: ALL, t: "all", at: ALL, cd: 2, say: (l, h) => `${3 + l} damage to all enemies, plus 1 for each time Fizz has moved this fight, up to 6${h && h.trod ? ` (now: ${3 + l + Math.min(6, h.trod)})` : ""}`, fx(s, h, _, l) { const n = 3 + l + Math.min(6, h.trod || 0); foesAt(s, ALL).forEach(f => hit(s, h, f, n)); } },
+    burnall:  { name: "Burn it all", from: ALL, t: "all", at: ALL, once: 1, solo: 1, say: l => `Use all your candle. Every enemy takes 3 damage for each${l ? `, plus ${6 * l}` : ""}. You get it back after the fight. Once a fight`, fx(s, h, _, l) { const n = 3 * s.candle + 6 * l; s.fight.ash = (s.fight.ash || 0) + s.candle; s.candle = 0; s.fight.lit = 1; foesAt(s, ALL).forEach(f => { if (alive(s, f)) wound(s, f, n); }); } },
+    relight:  { name: "New candle", from: ALL, t: "self", cellar: 1, solo: 1, say: l => `Refill the candle${l ? `. Everyone gets ${3 * l} guard` : ""}. Once a cellar`, fx(s, h, _, l) { s.candle = Math.max(s.candle, s.wax); if (l) s.party.forEach(p => { p.guard += 3 * l; }); } },
+    hedge:    { name: "Hedge", from: ALL, t: "self", cd: 2, say: l => `Everyone gets ${4 + l} spines`, fx(s, h, _, l) { s.party.forEach(p => { p.thorn = (p.thorn || 0) + 4 + l; }); } },
+    downline: { name: "Down the line", from: ALL, t: "all", at: ALL, move: 1, cd: 2, say: l => `${4 + l} damage to all enemies. Hilda moves to the front`, fx(s, h, _, l) { foesAt(s, ALL).forEach(f => hit(s, h, f, 4 + l)); const P = s.party; P.splice(P.indexOf(h), 1); P.unshift(h); } },
+    cross:    { name: "Crossed wires", from: ALL, t: "foe", at: ALL, no: "Nobody to swap with", cd: 2, solo: 1, say: l => `The enemy and its neighbor swap attacks this round. Weaken both ${3 + 2 * l}`, fx(s, h, f, l) { const x = mate(s, f), L = s.fight.foes; if (!x) return; const m = y => ({ k: y.k, half: y.half, kit: y.kit, p: place(L, y) }), a = m(f), b = m(x); f.mask = b; x.mask = a; [f, x].forEach(y => { y.held = (y.held || 0) + 3 + 2 * l; }); } },
+    allmine:  { name: "All for me", from: ALL, t: "foe", at: ALL, ok: f => !!f.wine, no: "No wine to drink", free: 1, cd: 1, say: l => `Wanda drinks a whole cask herself and gets everyone's share${l ? `, plus ${2 * l} guard` : ""}. Free`, fx(s, h, f, l) { const w = f.wine, n = s.party.length; if (!w) return; f.wine = ""; if (w === "red") heal(h, 2 * n); if (w === "white") { h.guard += 3 * n; } if (w === "fizz") h.boost = (h.boost || 0) + 2 * n; h.guard += 2 * l; } },
+    smash:    { name: "Smash the lot", from: ALL, t: "all", at: ALL, cd: 2, solo: 1, say: l => `Break every cask. Each one does ${6 + 2 * l} damage to neighboring enemies`, fx(s, h, _, l) { const L = s.fight.foes, C = L.filter(f => f.k === "cask"), hurtBy = C.map(f => kin(s, f)); C.forEach(f => { f.hp = 0; }); hurtBy.forEach(K => K.forEach(x => { if (x.hp > 0) wound(s, x, 6 + 2 * l); })); sweep(s); } },
+    holdto:   { name: "Hold to it", from: ALL, t: "foe", at: ALL, ok: f => !f.husk && !f.vow, no: "Already agreed", cd: 2, say: l => `Next round the enemy repeats this attack, weakened ${4 + 2 * l}`, fx(s, h, f, l) { f.vow = 4 + 2 * l; } },
+    again:    { name: "Say that again", from: ALL, t: "self", cd: 2, solo: 1, say: l => `Repeat the last two skills used this round at half strength${l ? `. The first hit does ${2 * l} more` : ""}`, fx(s, h, _, l) {
+      const F = s.fight, L = (F.said || []).slice(-2), was = s.party.map(p => [p, p.hp, p.guard, p.boost || 0]); h.boost = (h.boost || 0) + 2 * l; F.half = 1;
       L.forEach(x => { const d = SK[x.k]; let T = null; if (d.t === "foe") { T = F.foes.find(f => f.u === x.t) || live(s)[0]; if (!T || d.ok && !d.ok(T, x.l)) return; } else if (d.t !== "all" && d.t !== "self") { T = s.party.find(p => p.id === x.t); if (!T || T === h) return; } d.fx(s, h, T, x.l); });
-      F.half = 0; was.forEach(([p, a, g, n, b]) => { if (p.hp > a) p.hp = a + Math.ceil((p.hp - a) / 2); if (p.guard > g) p.guard = g + Math.ceil((p.guard - g) / 2); if (p.nerve > n) p.nerve = n + Math.ceil((p.nerve - n) / 2); if (p !== h && p.boost > b) p.boost = b + Math.ceil((p.boost - b) / 2); }); } },
-    dose:     { name: "Full dose", from: ALL, t: "foe", at: ALL, ok: f => !!f.sour, no: "Nobody poisoned", say: l => `All the poison left on it hits at once, and ${4 + 3 * l} more`, fx(s, h, f, l) { const n = f.sour * f.sourN * (worn(s, "cauldron") ? 2 : 1) + 4 + 3 * l; f.sour = 0; wound(s, f, n); } },
-    step:     { name: "Step", from: ALL, t: "next", move: 1, say: () => "Trade places with a neighbor", fx(s, h, p) { swap(s.party, h, p); } },
-    steady:   { name: "Steady", from: ALL, t: "self", say: () => "2 guard and 1 nerve", fx(s, h) { h.guard += 2; calm(h, 1); } }
+      F.half = 0; was.forEach(([p, a, g, b]) => { if (p.hp > a) p.hp = a + Math.ceil((p.hp - a) / 2); if (p.guard > g) p.guard = g + Math.ceil((p.guard - g) / 2); if (p !== h && p.boost > b) p.boost = b + Math.ceil((p.boost - b) / 2); }); } },
+    dose:     { name: "Full dose", from: ALL, t: "foe", at: ALL, ok: f => !!f.sour, no: "Nobody poisoned", say: l => `The enemy takes all its poison damage now, plus ${4 + 3 * l}`, fx(s, h, f, l) { const n = f.sour * f.sourN * (worn(s, "cauldron") ? 2 : 1) + 4 + 3 * l; f.sour = 0; wound(s, f, n); } },
+    step:     { name: "Step", from: ALL, t: "next", move: 1, say: () => "Swap places with a neighbor", fx(s, h, p) { swap(s.party, h, p); } },
+    steady:   { name: "Steady", from: ALL, t: "self", say: () => "Get 3 guard", fx(s, h) { h.guard += 3; } }
   };
   /* the second upgrade is a choice: the same skill but stronger, or one of these. post runs after the skill itself.
      from, at, cd and wick replace the skill's own. free: it doesn't use the turn */
@@ -141,132 +141,132 @@ var AS = (() => {
   const kin = (s, f) => { const L = s.fight.foes, i = L.indexOf(f); return i < 0 ? [] : [L[i - 1], L[i + 1]].filter(x => x && !x.husk); };
   const rest = (s, h, f) => s.party.filter(p => p !== h).forEach(f), alive = (s, f) => f && f.hp > 0 && s.fight.foes.includes(f);
   const TW = {
-    mallet: { say: "It knocks the creature all the way to the back", post(s, h, f) { shove(s, f, 9); } },
-    wall: { say: "Everyone else gets 3 more guard", post(s, h) { rest(s, h, p => { p.guard += 3; }); } },
-    hoop: { say: "The creatures next to it do 3 less too", post(s, h, f) { kin(s, f).forEach(x => { x.held = (x.held || 0) + 3; }); } },
-    roll: { say: "Whatever is at the front goes to the back", post(s) { const f = s.fight.foes[0]; if (f) shove(s, f, 9); } },
-    plug: { say: "It doesn't use Barley's turn. Once a round", free: 1, cd: 1 },
-    tally: { say: "The mark stays on for the whole fight", post(s, h, f) { if (alive(s, f)) f.inked = 1; } },
-    redpen: { say: "On a marked creature, it hits again for 4", post(s, h, f) { if (alive(s, f) && f.mark) hit(s, h, f, 4); } },
-    writeoff: { say: "It gives back 2 candle", post(s) { wax(s, 2); } },
+    mallet: { say: "Push the enemy to the back", post(s, h, f) { shove(s, f, 9); } },
+    wall: { say: "Everyone else gets 3 guard", post(s, h) { rest(s, h, p => { p.guard += 3; }); } },
+    hoop: { say: "Weaken neighboring enemies 3", post(s, h, f) { kin(s, f).forEach(x => { x.held = (x.held || 0) + 3; }); } },
+    roll: { say: "Then push the front enemy to the back", post(s) { const f = s.fight.foes[0]; if (f) shove(s, f, 9); } },
+    plug: { say: "Free, once a round", free: 1, cd: 1 },
+    tally: { say: "The mark lasts all fight", post(s, h, f) { if (alive(s, f)) f.inked = 1; } },
+    redpen: { say: "Hit a marked enemy again for 4", post(s, h, f) { if (alive(s, f) && f.mark) hit(s, h, f, 4); } },
+    writeoff: { say: "Get 2 candle back", post(s) { wax(s, 2); } },
     recount: { say: "Their next hit does 7 more, not 3", post(s, h, p) { p.boost = (p.boost || 0) + 4; } },
-    balance: { say: "It heals their wounds as well", post(s, h, p) { mend(p); p.hp = Math.min(p.max, p.hp + 4); } },
-    corkscrew: { say: "Pinot gets back 4 health", post(s, h) { heal(h, 4); } },
-    pour: { say: "Everyone else gets back 2", post(s, h, p) { s.party.forEach(q => { if (q !== p) heal(q, 2); }); } },
-    decant: { say: "It doesn't use Pinot's turn. Once a round", free: 1, cd: 1 },
-    goodyear: { say: "Everyone else who hasn't acted gets 3 more too", post(s, h, p) { s.party.forEach(q => { if (q !== p && q !== h && !q.acted) q.boost = (q.boost || 0) + 3; }); } },
-    salts: { say: "They get 5 guard as well", post(s, h, p) { p.guard += 5; } },
-    terrier: { say: "She bites twice, the second time for 3", post(s, h, f) { if (alive(s, f)) hit(s, h, f, 3); } },
-    hook: { say: "Its blow this round does 4 less", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 4; } },
-    whistle: { say: "She can use it every round", cd: 0 },
-    bait: { say: "It also poisons the creatures next to it, for 2", post(s, h, f) { kin(s, f).forEach(x => { x.sour = 3; x.sourN = Math.max(x.sourN || 0, 2); }); } },
-    flush: { say: "All their blows do 2 less this round", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
-    quarter: { say: "It doesn't use Fizz's turn. Every other round", free: 1, cd: 2 },
+    balance: { say: "It also heals wounds", post(s, h, p) { mend(p); p.hp = Math.min(p.max, p.hp + 4); } },
+    corkscrew: { say: "Pinot heals 4", post(s, h) { heal(h, 4); } },
+    pour: { say: "Everyone else heals 2", post(s, h, p) { s.party.forEach(q => { if (q !== p) heal(q, 2); }); } },
+    decant: { say: "Free, once a round", free: 1, cd: 1 },
+    goodyear: { say: "Everyone else still to act gets 3 more", post(s, h, p) { s.party.forEach(q => { if (q !== p && q !== h && !q.acted) q.boost = (q.boost || 0) + 3; }); } },
+    salts: { say: "Give them 5 more guard", post(s, h, p) { p.guard += 5; } },
+    terrier: { say: "Hit it again for 3", post(s, h, f) { if (alive(s, f)) hit(s, h, f, 3); } },
+    hook: { say: "Weaken it 4", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 4; } },
+    whistle: { say: "It never rests", cd: 0 },
+    bait: { say: "Poison neighboring enemies 2", post(s, h, f) { kin(s, f).forEach(x => { x.sour = 3; x.sourN = Math.max(x.sourN || 0, 2); }); } },
+    flush: { say: "Weaken all enemies 2", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
+    quarter: { say: "Free, every other round", free: 1, cd: 2 },
     pop: { say: "Fizz keeps 2 pressure", post(s, h) { h.press = 2; } },
-    corkshot: { say: "It knocks the creature all the way to the back", post(s, h, f) { shove(s, f, 9); } },
-    shards: { say: "It hits place 3 as well, for 4", post(s, h) { foesAt(s, [3]).forEach(x => hit(s, h, x, 4)); } },
-    rack: { say: "All their blows do 2 less this round", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
-    burn: { say: "It doesn't use any candle", wick: 0 },
-    trim: { say: "Everyone gets back 3 nerve", post(s) { s.party.forEach(p => calm(p, 3)); } },
-    psalm: { say: "Everyone gets back 1 health too", post(s) { s.party.forEach(p => heal(p, 1)); } },
-    snuff: { say: "It doesn't use any candle", wick: 0 },
-    vigil: { say: "Anything that hits them takes 6", post(s, h, p) { p.thorn = (p.thorn || 0) + 6; } },
-    dare: { say: "Its blow also does 3 less", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 3; } },
-    bristle: { say: "Whoever stands behind Hilda gets the same", post(s, h) { const b = s.party[s.party.indexOf(h) + 1]; if (b) { b.guard += 4; b.thorn = (b.thorn || 0) + 6; } } },
-    charge: { say: "It knocks the creature back a place", post(s, h, f) { shove(s, f, 1); } },
-    quills: { say: "Anything that hits Hilda this round takes 5", post(s, h) { h.thorn = (h.thorn || 0) + 5; } },
-    pincushion: { say: "It doesn't use Hilda's turn. Once a round", free: 1, cd: 1 },
-    misdirect: { say: "The creature takes 4 damage", post(s, h, f) { hit(s, h, f, 4); } },
-    siphon: { say: "Whoever is hurt worst gets back 3 health too", post(s) { heal(s.party.slice().sort((a, b) => a.hp / a.max - b.hp / b.max)[0], 3); } },
-    shell: { say: "Its blow this round does 4 less", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 4; } },
-    pocket: { say: "She takes 3 coins as well", post(s) { s.coins += 3; } },
+    corkshot: { say: "Push the enemy to the back", post(s, h, f) { shove(s, f, 9); } },
+    shards: { say: "Place 3 takes 4 damage", post(s, h) { foesAt(s, [3]).forEach(x => hit(s, h, x, 4)); } },
+    rack: { say: "Weaken all enemies 2", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
+    burn: { say: "Uses no candle", wick: 0 },
+    trim: { say: "Everyone heals 2", post(s) { s.party.forEach(p => heal(p, 2)); } },
+    psalm: { say: "Everyone heals 1", post(s) { s.party.forEach(p => heal(p, 1)); } },
+    snuff: { say: "Uses no candle", wick: 0 },
+    vigil: { say: "They get 6 spines", post(s, h, p) { p.thorn = (p.thorn || 0) + 6; } },
+    dare: { say: "Weaken it 3", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 3; } },
+    bristle: { say: "The ally behind her gets 4 guard and 6 spines", post(s, h) { const b = s.party[s.party.indexOf(h) + 1]; if (b) { b.guard += 4; b.thorn = (b.thorn || 0) + 6; } } },
+    charge: { say: "Push the enemy back 1", post(s, h, f) { shove(s, f, 1); } },
+    quills: { say: "Hilda gets 5 spines", post(s, h) { h.thorn = (h.thorn || 0) + 5; } },
+    pincushion: { say: "Free, once a round", free: 1, cd: 1 },
+    misdirect: { say: "It takes 4 damage", post(s, h, f) { hit(s, h, f, 4); } },
+    siphon: { say: "The most hurt ally heals 3", post(s) { heal(s.party.slice().sort((a, b) => a.hp / a.max - b.hp / b.max)[0], 3); } },
+    shell: { say: "Weaken it 4", post(s, h, f) { if (alive(s, f)) f.held = (f.held || 0) + 4; } },
+    pocket: { say: "Get 3 coins", post(s) { s.coins += 3; } },
     slip: { say: "You both get 4 guard", post(s, h, p) { h.guard += 4; p.guard += 4; } },
-    stamp: { say: "It puts on two seals instead of one", post(s, h, f) { seal(s, f, 1); } },
-    crack: { say: "One seal stays on each creature that had any" },
+    stamp: { say: "Put on 1 more seal", post(s, h, f) { seal(s, f, 1); } },
+    crack: { say: "Leave 1 seal on each enemy" },
     slide: { say: "Selma gets 5 guard", post(s, h) { h.guard += 5; } },
-    melt: { say: "Everyone gets back 3 health too", post(s) { s.party.forEach(p => heal(p, 3)); } },
-    hush: { say: "It doesn't use Selma's turn. Every other round", free: 1, cd: 2 },
-    spur: { say: "It poisons the creatures next to it for 2 as well", post(s, h, f) { kin(s, f).forEach(x => { x.sourN = (x.sour ? x.sourN : 0) + 2; x.sour = 3; }); } },
-    mimic: { say: "He does it twice" },
-    bill: { say: "It drags the creature to the front", post(s, h, f) { shove(s, f, -9); } },
-    egg: { say: "Everyone gets back 4 health when it hatches" },
-    sense: { say: "All their blows do 2 less as well", post(s) { s.fight.foes.forEach(f => { f.held = (f.held || 0) + 2; }); } }
+    melt: { say: "Everyone heals 3", post(s) { s.party.forEach(p => heal(p, 3)); } },
+    hush: { say: "Free, every other round", free: 1, cd: 2 },
+    spur: { say: "Poison neighboring enemies 2", post(s, h, f) { kin(s, f).forEach(x => { x.sourN = (x.sour ? x.sourN : 0) + 2; x.sour = 3; }); } },
+    mimic: { say: "Do it twice" },
+    bill: { say: "Pull the enemy to the front", post(s, h, f) { shove(s, f, -9); } },
+    egg: { say: "Everyone heals 4 as it hatches" },
+    sense: { say: "Weaken all enemies 2", post(s) { s.fight.foes.forEach(f => { f.held = (f.held || 0) + 2; }); } }
   };
   Object.keys(SK).forEach(k => SK[k].id = k);
 
   /* ---------- the creatures. Each has one move at the front (1, 2) and another at the back (3, 4) ----------
      at: the places it may aim for, one picked each round and shown. Everything else is fixed. */
-  const M = (name, say, o) => Object.assign({ name, say, at: [[]], dmg: 0, nerve: 0 }, o);
+  const M = (name, say, o) => Object.assign({ name, say, at: [[]], dmg: 0 }, o);
   const FOES = {
     cask:     { name: "Cask", hp: 6, husk: 1, front: M("Nothing", "just in the way", {}), back: M("Nothing", "just in the way", {}) },
     /* somebody is shut in this one. Break it before it's rolled away */
     lock:     { name: "Locked cask", hp: 14, husk: 1, front: M("Nothing", "just in the way", {}), back: M("Nothing", "just in the way", {}) },
-    corkling: { name: "Corkling", hp: 8, front: M("Nip", "", { at: [[1], [2]], dmg: 3 }), back: M("Pop", "3 more to anyone who hasn't moved", { at: [[3], [4]], dmg: 3, still: 3 }) },
-    mustfly:  { name: "Must flies", hp: 8, front: M("Buzz", "", { at: [[1, 2]], nerve: 1 }), back: M("Whine", "", { at: [[3, 4], [2, 3]], nerve: 2 }) },
-    hound:    { name: "Stave hound", hp: 17, front: M("Bite", "3 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 5, still: 3 }), back: M("Bound", "runs to the front", { go: -9 }) },
+    corkling: { name: "Corkling", hp: 8, front: M("Nip", "", { at: [[1], [2]], dmg: 3 }), back: M("Pop", "3 more if you stood still", { at: [[3], [4]], dmg: 3, still: 3 }) },
+    mustfly:  { name: "Must flies", hp: 8, front: M("Buzz", "", { at: [[1], [2]], dmg: 2, thin: 1 }), back: M("Whine", "", { at: [[2], [3], [4]], dmg: 2, thin: 1 }) },
+    hound:    { name: "Stave hound", hp: 17, front: M("Bite", "3 more if you stood still", { at: [[1], [2]], dmg: 5, still: 3 }), back: M("Bound", "runs to the front", { go: -9 }) },
     weeper:   { name: "Weeping cask", hp: 14, front: M("Dribble", "", { at: [[1]], dmg: 2 }), back: M("Drip", "puts out 2 candle", { wick: 2 }) },
-    widow:    { name: "Glass widow", hp: 18, front: M("Scuttle", "runs to the back", { go: 9, armour: 2 }), back: M("Thread", "goes through guard, 3 more to anyone who hasn't moved", { at: [[2, 3], [3, 4]], dmg: 2, still: 3, pierce: 1 }) },
-    racker:   { name: "Racker", hp: 22, front: M("Rake", "", { at: [[1, 2]], dmg: 4 }), back: M("Drag", "pulls whoever is last to the front", { at: [[4]], dmg: 3, drag: 1 }) },
-    hollow:   { name: "Hollow hand", hp: 24, front: M("Swing", "and knocks them back a place", { at: [[1], [2]], dmg: 7, kick: 1 }), back: M("Throw", "goes through guard", { at: [[2], [3], [4]], dmg: 3, pierce: 1 }) },
-    mould:    { name: "Black mold", hp: 18, front: M("Spores", "", { at: [ALL], nerve: 1 }), back: M("Fur over", "gives the others 3 guard", { cover: 3 }) },
-    pressman: { name: "Press hand", hp: 30, front: M("Crush", "and knocks them back a place", { at: [[1, 2]], dmg: 5, kick: 1 }), back: M("Wind the screw", "its next blow does 3 more", { wind: 3 }) },
-    vinegar:  { name: "Vinegar mother", hp: 27, front: M("Splash", "", { at: [[1, 2, 3]], dmg: 4 }), back: M("Feed", "gives the others 4 health", { feed: 4 }) },
-    vine:     { name: "Old vine", hp: 23, front: M("Choke", "3 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 5, still: 3 }), back: M("Root", "goes through guard, and they can't move next round", { at: [[1, 2], [3, 4]], dmg: 2, root: 1, pierce: 1 }) },
-    lees:     { name: "The lees", hp: 34, front: M("Swallow", "and knocks them back a place", { at: [[1], [2]], dmg: 9, kick: 1 }), back: M("Rise", "moves up two places", { go: -2, at: [ALL], nerve: 1 }) },
-    coat:     { name: "Empty coat", hp: 7, front: M("Sleeve", "", { at: [[1], [2]], dmg: 3 }), back: M("Button up", "gives the others 2 guard", { cover: 2 }) },
+    widow:    { name: "Glass widow", hp: 18, front: M("Scuttle", "runs to the back", { go: 9, armour: 2 }), back: M("Thread", "ignores guard, 3 more if you stood still", { at: [[2, 3], [3, 4]], dmg: 2, still: 3, pierce: 1 }) },
+    racker:   { name: "Racker", hp: 22, front: M("Rake", "", { at: [[1, 2]], dmg: 4 }), back: M("Drag", "drags your last to the front", { at: [[4]], dmg: 3, drag: 1 }) },
+    hollow:   { name: "Hollow hand", hp: 24, front: M("Swing", "knocks them back 1", { at: [[1], [2]], dmg: 7, kick: 1 }), back: M("Throw", "ignores guard", { at: [[2], [3], [4]], dmg: 3, pierce: 1 }) },
+    mould:    { name: "Black mold", hp: 18, front: M("Spores", "", { at: [[1, 2]], dmg: 1, thin: 1 }), back: M("Fur over", "3 guard to the others", { cover: 3 }) },
+    pressman: { name: "Press hand", hp: 30, front: M("Crush", "knocks them back 1", { at: [[1, 2]], dmg: 5, kick: 1 }), back: M("Wind the screw", "its next attack does 3 more", { wind: 3 }) },
+    vinegar:  { name: "Vinegar mother", hp: 27, front: M("Splash", "", { at: [[1, 2, 3]], dmg: 4 }), back: M("Feed", "heals the others 4", { feed: 4 }) },
+    vine:     { name: "Old vine", hp: 23, front: M("Choke", "3 more if you stood still", { at: [[1], [2]], dmg: 5, still: 3 }), back: M("Root", "ignores guard, roots them", { at: [[1, 2], [3, 4]], dmg: 2, root: 1, pierce: 1 }) },
+    lees:     { name: "The lees", hp: 34, front: M("Swallow", "knocks them back 1", { at: [[1], [2]], dmg: 9, kick: 1 }), back: M("Rise", "moves up two places", { go: -2 }) },
+    coat:     { name: "Empty coat", hp: 7, front: M("Sleeve", "", { at: [[1], [2]], dmg: 3 }), back: M("Button up", "2 guard to the others", { cover: 2 }) },
 
     /* ---- two that live in each country and nowhere else. local: they grow with each cellar, so they fit wherever the run finds them ---- */
-    clock:    { name: "Cellar clock", hp: 16, local: 1, front: M("Strike", "3 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Tick", "its next blow does 3 more", { wind: 3 }) },
-    icegrape: { name: "Frozen grapes", hp: 11, local: 1, front: M("Nip", "goes through guard", { at: [[1], [2]], dmg: 3, pierce: 1 }), back: M("Chill", "and they can't move next round", { at: [[3, 4]], dmg: 2, root: 1 }) },
-    snail:    { name: "Vineyard snail", hp: 14, local: 1, front: M("Slime", "gives itself 3 guard", { at: [[1, 2]], dmg: 3, armour: 3 }), back: M("Creep", "moves up a place", { go: -1, at: [[3, 4]], nerve: 1 }) },
-    cage:     { name: "Wire cage", hp: 12, local: 1, front: M("Snap", "3 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Tangle", "and they can't move next round", { at: [[2, 3]], dmg: 2, root: 1 }) },
-    cheese:   { name: "Wheel of cheese", hp: 20, local: 1, front: M("Roll", "and knocks them back a place", { at: [[1, 2]], dmg: 4, kick: 1 }), back: M("Crumble", "gives the others 3 health", { feed: 3 }) },
-    flaskling:{ name: "Straw flask", hp: 13, local: 1, front: M("Bump", "and knocks them back a place", { at: [[1], [2]], dmg: 4, kick: 1 }), back: M("Spill", "puts out 1 candle", { at: [[3], [4]], dmg: 3, wick: 1 }) },
-    skin:     { name: "Wine skin", hp: 17, local: 1, front: M("Squirt", "and knocks them back a place", { at: [[1, 2, 3]], dmg: 3, kick: 1 }), back: M("Swell", "its next blow does 4 more", { wind: 4 }) },
-    fan:      { name: "Black fan", hp: 11, local: 1, front: M("Flick", "", { at: [[2], [3]], dmg: 4 }), back: M("Flutter", "puts out 1 candle", { at: [[1, 2], [3, 4]], nerve: 1, wick: 1 }) },
-    rooster:  { name: "Painted rooster", hp: 14, local: 1, front: M("Peck", "3 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Crow", "", { at: [ALL], nerve: 1 }) },
-    sardine:  { name: "Tin of sardines", hp: 13, local: 1, front: M("Dart", "3 more to anyone who hasn't moved", { at: [[1], [2], [3]], dmg: 3, still: 3 }), back: M("Shoal", "gives the others 3 guard", { cover: 3 }) },
-    paprika:  { name: "String of paprika", hp: 13, local: 1, front: M("Sting", "", { at: [[1, 2]], dmg: 3, nerve: 1 }), back: M("Smoke", "", { at: [[2, 3, 4]], nerve: 1 }) },
-    bat:      { name: "Cellar bat", hp: 12, local: 1, front: M("Swoop", "3 more to anyone who hasn't moved", { at: [[3], [4]], dmg: 3, still: 3 }), back: M("Sip", "heals itself 4", { at: [[3, 4]], dmg: 2, self: 4 }) },
+    clock:    { name: "Cellar clock", hp: 16, local: 1, front: M("Strike", "3 more if you stood still", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Tick", "its next attack does 3 more", { wind: 3 }) },
+    icegrape: { name: "Frozen grapes", hp: 11, local: 1, front: M("Nip", "ignores guard", { at: [[1], [2]], dmg: 3, pierce: 1 }), back: M("Chill", "roots them", { at: [[3, 4]], dmg: 2, root: 1 }) },
+    snail:    { name: "Vineyard snail", hp: 14, local: 1, front: M("Slime", "3 guard to itself", { at: [[1, 2]], dmg: 3, armour: 3 }), back: M("Creep", "moves up a place", { go: -1 }) },
+    cage:     { name: "Wire cage", hp: 12, local: 1, front: M("Snap", "3 more if you stood still", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Tangle", "roots them", { at: [[2, 3]], dmg: 2, root: 1 }) },
+    cheese:   { name: "Wheel of cheese", hp: 20, local: 1, front: M("Roll", "knocks them back 1", { at: [[1, 2]], dmg: 4, kick: 1 }), back: M("Crumble", "heals the others 3", { feed: 3 }) },
+    flaskling:{ name: "Straw flask", hp: 13, local: 1, front: M("Bump", "knocks them back 1", { at: [[1], [2]], dmg: 4, kick: 1 }), back: M("Spill", "puts out 1 candle", { at: [[3], [4]], dmg: 3, wick: 1 }) },
+    skin:     { name: "Wine skin", hp: 17, local: 1, front: M("Squirt", "knocks them back 1", { at: [[1, 2, 3]], dmg: 3, kick: 1 }), back: M("Swell", "its next attack does 4 more", { wind: 4 }) },
+    fan:      { name: "Black fan", hp: 11, local: 1, front: M("Flick", "", { at: [[2], [3]], dmg: 4 }), back: M("Flutter", "puts out 1 candle", { at: [[1], [2], [3], [4]], dmg: 2, thin: 1, wick: 1 }) },
+    rooster:  { name: "Painted rooster", hp: 14, local: 1, front: M("Peck", "3 more if you stood still", { at: [[1], [2]], dmg: 4, still: 3 }), back: M("Crow", "its next attack does 3 more", { wind: 3 }) },
+    sardine:  { name: "Tin of sardines", hp: 13, local: 1, front: M("Dart", "3 more if you stood still", { at: [[1], [2], [3]], dmg: 3, still: 3 }), back: M("Shoal", "3 guard to the others", { cover: 3 }) },
+    paprika:  { name: "String of paprika", hp: 13, local: 1, front: M("Sting", "", { at: [[1, 2]], dmg: 3 }), back: M("Smoke", "", { at: [[2, 3], [3, 4]], dmg: 2, thin: 1 }) },
+    bat:      { name: "Cellar bat", hp: 12, local: 1, front: M("Swoop", "3 more if you stood still", { at: [[3], [4]], dmg: 3, still: 3 }), back: M("Sip", "heals itself 4", { at: [[3, 4]], dmg: 2, self: 4 }) },
 
     /* ---- the bosses. One move for each place, and some change in the second half. twist: the one rule to plan around ---- */
-    tun:      { name: "The great tun", hp: 62, boss: 1, calls: ["corkling"], hoops: 3, twist: "It starts with three hoops, and each one gives it 2 guard a round. Every time you push it to a new place, one breaks.", moves: {
+    tun:      { name: "The great tun", hp: 62, boss: 1, calls: ["corkling"], hoops: 3, twist: "Each hoop gives it 2 guard a round. Push it to break one.", moves: {
       1: M("Roll", "", { at: [[1, 2]], dmg: 5 }), 2: M("Slosh", "", { at: [[1, 2, 3]], dmg: 3 }), 3: M("Leak", "puts out 2 candle", { wick: 2 }), 4: M("Fill up", "heals itself 6", { self: 6 }) },
       moves2: { 1: M("Burst", "", { at: [ALL], dmg: 4 }), 2: M("Slosh", "", { at: [[1, 2, 3]], dmg: 4 }) } },
-    stand:    { name: "The coat stand", hp: 60, boss: 1, calls: ["coat"], twist: "Your hits on it do half while an empty coat is up. Finish the coats first.", moves: {
-      1: M("Swing", "", { at: [[1, 2]], dmg: 4 }), 2: M("Fling", "", { at: [[2], [3]], dmg: 7 }), 3: M("Beckon", "", { at: [ALL], nerve: 1 }), 4: M("Hang back", "gives the others 3 guard", { cover: 3 }) },
-      moves2: { 1: M("Swing", "", { at: [[1, 2, 3]], dmg: 5 }), 3: M("Beckon", "", { at: [ALL], nerve: 2 }) } },
-    steward:  { name: "The steward", hp: 106, boss: 1, calls: ["mustfly", "corkling"], twist: "It moves your line around, so plan for where everyone will be next round.", moves: {
-      1: M("Dismiss", "and sends them to the back", { at: [[1]], dmg: 9, back: 1 }), 2: M("Call the roll", "and turns your line back to front", { at: [[1, 2], [3, 4]], dmg: 4, flip: 1 }), 3: M("Ring the bell", "", { at: [ALL], nerve: 2 }), 4: M("Lock up", "and they can't move next round", { at: [[1, 2], [3, 4]], dmg: 3, root: 1 }) },
-      moves2: { 2: M("Call the roll", "and turns your line back to front", { at: [ALL], dmg: 4, flip: 1 }), 3: M("Ring the bell", "", { at: [ALL], nerve: 2, dmg: 2 }) } },
-    riddler:  { name: "The riddling rack", hp: 94, boss: 1, calls: ["mustfly", "corkling"], twist: "It aims one place further along every round, and pushing it turns it one more.", moves: {
+    stand:    { name: "The coat stand", hp: 60, boss: 1, calls: ["coat"], twist: "Takes half damage while an empty coat is up.", moves: {
+      1: M("Swing", "", { at: [[1, 2]], dmg: 4 }), 2: M("Fling", "", { at: [[2], [3]], dmg: 7 }), 3: M("Beckon", "", { at: [ALL], dmg: 1, thin: 1 }), 4: M("Hang back", "3 guard to the others", { cover: 3 }) },
+      moves2: { 1: M("Swing", "", { at: [[1, 2, 3]], dmg: 5 }), 3: M("Beckon", "", { at: [ALL], dmg: 2, thin: 1 }) } },
+    steward:  { name: "The steward", hp: 106, boss: 1, calls: ["mustfly", "corkling"], twist: "It moves your line around.", moves: {
+      1: M("Dismiss", "sends them to the back", { at: [[1]], dmg: 9, back: 1 }), 2: M("Call the roll", "reverses your line", { at: [[1, 2], [3, 4]], dmg: 4, flip: 1 }), 3: M("Ring the bell", "", { at: [ALL], dmg: 1, thin: 1 }), 4: M("Lock up", "roots them", { at: [[1, 2], [3, 4]], dmg: 3, root: 1 }) },
+      moves2: { 2: M("Call the roll", "reverses your line", { at: [ALL], dmg: 4, flip: 1 }), 3: M("Ring the bell", "", { at: [ALL], dmg: 2, thin: 1 }) } },
+    riddler:  { name: "The riddling rack", hp: 94, boss: 1, calls: ["mustfly", "corkling"], twist: "It aims 1 place further along each round. Pushing it turns it 1 more.", moves: {
       1: M("Quarter turn", "", { spin: [0], at: [[1]], dmg: 9 }), 2: M("Quarter turn", "", { spin: [0], at: [[1]], dmg: 9 }), 3: M("Rattle", "", { spin: [0, 1], at: [[1]], dmg: 5 }), 4: M("Rattle", "", { spin: [0, 1], at: [[1]], dmg: 5 }) },
       moves2: { 1: M("Half turn", "", { spin: [0, 2], at: [[1]], dmg: 8 }), 2: M("Half turn", "", { spin: [0, 2], at: [[1]], dmg: 8 }) } },
-    angel:    { name: "The thirsty angel", hp: 108, boss: 1, angel: 1, calls: ["corkling", "hound", "mustfly"], twist: "It paces. After each move it goes one place further back, and from the end of its line it comes to the front.", pace: 1, moves: {
-      1: M("Embrace", "4 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 6, still: 4 }), 2: M("Measure", "", { at: [[1, 3], [2, 4]], dmg: 5 }), 3: M("Breathe in", "puts out 2 candle", { at: [ALL], nerve: 2, wick: 2 }), 4: M("Draw off", "heals itself 5", { at: [ALL], dmg: 3, self: 5 }) },
-      moves2: { 1: M("Gulp", "heals itself 6", { at: [[1, 2]], dmg: 8, self: 6 }), 3: M("Breathe in", "puts out 2 candle", { at: [ALL], nerve: 2, wick: 2, dmg: 2 }) } },
-    burning:  { name: "The burning angel", hp: 112, boss: 1, angel: 1, calls: ["mustfly", "weeper"], twist: "Its blows do 1 more for every 3 candle you have left. A bright candle feeds it, and a dead one hurts you.", moves: {
-      1: M("Scorch", "4 more to anyone who hasn't moved", { at: [[1, 2]], dmg: 4, still: 4 }), 2: M("Flare", "", { at: [[1, 3], [2, 4]], dmg: 4 }), 3: M("Glare", "", { at: [[3, 4]], dmg: 3, nerve: 1 }), 4: M("Glow", "", { at: [ALL], dmg: 2 }) },
+    angel:    { name: "The thirsty angel", hp: 108, boss: 1, angel: 1, calls: ["corkling", "hound", "mustfly"], twist: "It moves back 1 place after each attack, then returns to the front.", pace: 1, moves: {
+      1: M("Embrace", "4 more if you stood still", { at: [[1], [2]], dmg: 6, still: 4 }), 2: M("Measure", "", { at: [[1, 3], [2, 4]], dmg: 5 }), 3: M("Breathe in", "puts out 2 candle", { wick: 2 }), 4: M("Draw off", "heals itself 5", { at: [ALL], dmg: 3, self: 5 }) },
+      moves2: { 1: M("Gulp", "heals itself 6", { at: [[1, 2]], dmg: 8, self: 6 }), 3: M("Breathe in", "puts out 2 candle", { at: [ALL], dmg: 2, wick: 2, thin: 1 }) } },
+    burning:  { name: "The burning angel", hp: 112, boss: 1, angel: 1, calls: ["mustfly", "weeper"], twist: "Does 1 more for every 3 candle you have.", moves: {
+      1: M("Scorch", "4 more if you stood still", { at: [[1, 2]], dmg: 4, still: 4 }), 2: M("Flare", "", { at: [[1, 3], [2, 4]], dmg: 4 }), 3: M("Glare", "", { at: [[3, 4]], dmg: 4 }), 4: M("Glow", "", { at: [ALL], dmg: 2 }) },
       moves2: { 1: M("Blaze", "puts out 1 candle", { at: [[1, 2, 3]], dmg: 6, wick: 1 }), 4: M("Glow", "puts out 1 candle", { at: [ALL], dmg: 3, wick: 1 }) } },
-    counting: { name: "The counting angel", hp: 118, boss: 1, angel: 1, calls: ["corkling", "hollow"], twist: "It counts. Its blow does 1 more for each time you've hit it this round, so a few big hits are better than many small ones.", moves: {
-      1: M("Subtract", "4 more to anyone who hasn't moved", { at: [[1], [2]], dmg: 5, still: 4 }), 2: M("Divide", "", { at: [[1, 2], [3, 4]], dmg: 4 }), 3: M("Carry over", "its next blow does 3 more", { at: [ALL], nerve: 1, wind: 3 }), 4: M("Audit", "", { at: [ALL], dmg: 2 }) },
+    counting: { name: "The counting angel", hp: 118, boss: 1, angel: 1, calls: ["corkling", "hollow"], twist: "Does 1 more for each time you hit it this round.", moves: {
+      1: M("Subtract", "4 more if you stood still", { at: [[1], [2]], dmg: 5, still: 4 }), 2: M("Divide", "", { at: [[1, 2], [3, 4]], dmg: 4 }), 3: M("Carry over", "its next attack does 3 more", { wind: 3 }), 4: M("Audit", "", { at: [ALL], dmg: 2 }) },
       moves2: { 1: M("Subtract", "", { at: [[1], [2], [3]], dmg: 9 }), 4: M("Audit", "", { at: [ALL], dmg: 3 }) } },
-    frost:    { name: "The frozen angel", hp: 104, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "Its blows go straight through guard. Move whoever it aims at, make its blow smaller, or be quick.", moves: {
-      1: M("Bite", "goes through guard", { at: [[1], [2]], dmg: 6, pierce: 1 }), 2: M("Rime", "goes through guard", { at: [[1, 2], [3, 4]], dmg: 3, pierce: 1 }), 3: M("Hush", "and nobody can move next round", { at: [ALL], nerve: 1, root: 1 }), 4: M("Draft", "goes through guard and puts out 1 candle", { at: [[1, 3], [2, 4]], dmg: 3, wick: 1, pierce: 1 }) },
-      moves2: { 1: M("Bite", "goes through guard", { at: [[1, 2]], dmg: 6, pierce: 1 }), 2: M("Rime", "goes through guard", { at: [ALL], dmg: 3, pierce: 1 }) } },
-    sparkling:{ name: "The sparkling angel", hp: 122, boss: 1, angel: 1, calls: ["mustfly", "corkling"], twist: "Its pressure goes up by 2 every round and adds to its blows. Take enough health from it in one round and the pressure is gone.", moves: {
-      1: M("Pop", "and knocks them back a place", { at: [[1], [2]], dmg: 6, kick: 1 }), 2: M("Foam", "", { at: [[1, 2], [2, 3]], dmg: 4 }), 3: M("Fizz", "", { at: [[2, 4], [1, 3]], dmg: 3 }), 4: M("Settle", "gains 2 more pressure", { at: [ALL], nerve: 1, more: 2 }) },
+    frost:    { name: "The frozen angel", hp: 104, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "Its attacks ignore guard.", moves: {
+      1: M("Bite", "ignores guard", { at: [[1], [2]], dmg: 6, pierce: 1 }), 2: M("Rime", "ignores guard", { at: [[1, 2], [3, 4]], dmg: 3, pierce: 1 }), 3: M("Hush", "roots everyone", { at: [ALL], root: 1 }), 4: M("Draft", "ignores guard, puts out 1 candle", { at: [[1, 3], [2, 4]], dmg: 3, wick: 1, pierce: 1 }) },
+      moves2: { 1: M("Bite", "ignores guard", { at: [[1, 2]], dmg: 6, pierce: 1 }), 2: M("Rime", "ignores guard", { at: [ALL], dmg: 3, pierce: 1 }) } },
+    sparkling:{ name: "The sparkling angel", hp: 122, boss: 1, angel: 1, calls: ["mustfly", "corkling"], twist: "Its attacks do 2 more every round. Do enough damage in one round to reset that.", moves: {
+      1: M("Pop", "knocks them back 1", { at: [[1], [2]], dmg: 6, kick: 1 }), 2: M("Foam", "", { at: [[1, 2], [2, 3]], dmg: 4 }), 3: M("Fizz", "", { at: [[2, 4], [1, 3]], dmg: 3 }), 4: M("Settle", "gains 2 more pressure", { more: 2 }) },
       moves2: { 1: M("Pop", "", { at: [[1, 2]], dmg: 6 }), 3: M("Fizz", "", { at: [ALL], dmg: 2 }) } },
-    feasting: { name: "The feasting angel", hp: 116, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "After its move it eats whatever stands in front of it, cask or creature, and heals 10. At the front there's nothing to eat.", moves: {
-      1: M("Carve", "and knocks them back a place", { at: [[1], [2]], dmg: 8, kick: 1 }), 2: M("Reach", "", { at: [[1, 2], [2, 3]], dmg: 5 }), 3: M("Belch", "", { at: [ALL], nerve: 2 }), 4: M("Pick", "", { at: [[3, 4]], dmg: 5 }) },
-      moves2: { 1: M("Carve", "", { at: [[1, 2]], dmg: 9 }), 3: M("Belch", "", { at: [ALL], nerve: 2, dmg: 2 }) } },
+    feasting: { name: "The feasting angel", hp: 116, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "It eats whatever stands in front of it and heals 10.", moves: {
+      1: M("Carve", "knocks them back 1", { at: [[1], [2]], dmg: 8, kick: 1 }), 2: M("Reach", "", { at: [[1, 2], [2, 3]], dmg: 5 }), 3: M("Belch", "", { at: [ALL], dmg: 1, thin: 1 }), 4: M("Pick", "", { at: [[3, 4]], dmg: 5 }) },
+      moves2: { 1: M("Carve", "", { at: [[1, 2]], dmg: 9 }), 3: M("Belch", "", { at: [ALL], dmg: 2, thin: 1 }) } },
     /* the last one. In places 1 to 3 it uses the moves of the three angels you beat, in the order you beat them */
-    first:    { name: "The first angel", hp: 48, boss: 1, angel: 1, pace: 1, calls: ["corkling", "hound", "hollow"], twist: "It taught the others. In places 1, 2 and 3 it uses a move from each angel you've beaten. After each move it goes one place further back, and from the end of its line it comes to the front.", moves: {
-      1: M("", "", {}), 2: M("", "", {}), 3: M("", "", {}), 4: M("Last orders", "goes through guard and puts out 1 candle", { at: [ALL], dmg: 3, wick: 1, pierce: 1 }) }, moves2: {}, next: "first2", stage: 1 },
+    first:    { name: "The first angel", hp: 48, boss: 1, angel: 1, pace: 1, calls: ["corkling", "hound", "hollow"], twist: "It uses an attack from each angel you beat.", moves: {
+      1: M("", "", {}), 2: M("", "", {}), 3: M("", "", {}), 4: M("Last orders", "ignores guard, puts out 1 candle", { at: [ALL], dmg: 3, wick: 1, pierce: 1 }) }, moves2: {}, next: "first2", stage: 1 },
     /* finish the first angel and it gets up again, at full health, twice. These two are only ever reached that way */
-    first2:   { name: "The first angel", of: "first", stage: 2, next: "first3", hp: 48, boss: 1, angel: 1, calls: ["corkling", "hound"], twist: "Its eyes are open. It turns your line around, and it hits anyone who hasn't moved for 4 more.", moves: {
-      1: M("Turn over", "and turns your line back to front", { at: [[1, 2], [3, 4]], dmg: 5, flip: 1 }), 2: M("Stare", "4 more to anyone who hasn't moved", { at: [[1, 2], [2, 3]], dmg: 4, still: 4 }), 3: M("Look through", "goes through guard", { at: [[1, 3], [2, 4]], dmg: 4, pierce: 1 }), 4: M("Weep", "puts out 2 candle", { at: [ALL], nerve: 1, wick: 2 }) }, moves2: {} },
-    first3:   { name: "The first angel", of: "first", stage: 3, hp: 48, boss: 1, angel: 1, calls: [], twist: "It has called back every angel you've beaten. They hit softer than they did, and when it falls they all go.", moves: {
+    first2:   { name: "The first angel", of: "first", stage: 2, next: "first3", hp: 48, boss: 1, angel: 1, calls: ["corkling", "hound"], twist: "It reverses your line, and does 4 more if you stood still.", moves: {
+      1: M("Turn over", "reverses your line", { at: [[1, 2], [3, 4]], dmg: 5, flip: 1 }), 2: M("Stare", "4 more if you stood still", { at: [[1, 2], [2, 3]], dmg: 4, still: 4 }), 3: M("Look through", "ignores guard", { at: [[1, 3], [2, 4]], dmg: 4, pierce: 1 }), 4: M("Weep", "puts out 2 candle", { wick: 2 }) }, moves2: {} },
+    first3:   { name: "The first angel", of: "first", stage: 3, hp: 48, boss: 1, angel: 1, calls: [], twist: "The angels you beat are back. When it falls, they all go.", moves: {
       1: M("Reach out", "", { at: [[1], [2]], dmg: 6 }), 2: M("Reach out", "", { at: [[1, 2], [2, 3]], dmg: 4 }), 3: M("See everyone", "", { at: [ALL], dmg: 2 }), 4: M("See everyone", "", { at: [ALL], dmg: 2 }) }, moves2: {} }
   };
   /* the angel at the bottom of each cellar, and the guardians you may choose to fight on the way */
@@ -276,48 +276,48 @@ var AS = (() => {
   const BOTTLES = {
     brut:    { name: "Champagne Brut", say: "Your first hit each round does 3 more" },
     oldvine: { name: "Priorat, old vines", say: "Everyone gets 3 more health permanently" },
-    magnum:  { name: "Châteauneuf-du-Pape, magnum", say: "The candle holds 4 more permanently, and fills by 4" },
-    reserve: { name: "Rioja Gran Reserva", say: "Everyone starts each fight with 3 guard" },
-    rose:    { name: "Provence rosé", say: "A creature you knock, drag or flush takes 2 damage" },
-    table:   { name: "Chianti in a fiasco", say: "A creature you've turned hits its own side for 4 more" },
-    oak:     { name: "Barolo", say: "When guard stops a whole blow, the attacker takes 3 damage" },
+    magnum:  { name: "Châteauneuf-du-Pape, magnum", say: "The candle holds 4 more permanently, and refills 4" },
+    reserve: { name: "Rioja Gran Reserva", say: "Everyone starts fights with 3 guard" },
+    rose:    { name: "Provence rosé", say: "Enemies you push or pull take 2 damage" },
+    table:   { name: "Chianti in a fiasco", say: "Enemies attacking their own side do 4 more" },
+    oak:     { name: "Barolo", say: "When guard stops an attack, the attacker takes 3 damage" },
     half:    { name: "Sauternes, half bottle", say: "A second free swap every round" },
-    late:    { name: "Mosel Riesling Spätlese", say: "Every creature you finish gives back 1 candle" },
-    night:   { name: "Tokaji Aszú", say: "After each fight, everyone gets back 1 health and 1 nerve" },
-    growth:  { name: "Pauillac, first growth", rare: 1, say: "Whoever stands at the front hits for another 2" },
-    missing: { name: "Vintage Port", rare: 1, say: "In the first round of a fight, every hit does 2 more" },
-    own:     { name: "Vin Jaune", rare: 1, say: "Once a fight, someone who would fall stays up with 1 health" },
-    blanc:   { name: "Blanc de Noirs", rare: 1, say: "While the candle is at 4 or less, every hit does 2 more" },
-    chablis: { name: "Chablis", say: "Hits on creatures in places 3 and 4 do 2 more" },
-    gamay:   { name: "Beaujolais Villages", say: "When you use a free swap, both animals get 3 guard" },
-    malbec:  { name: "Baden Spätburgunder", say: "Whoever finishes a creature gets back 2 health" },
-    sancerre:{ name: "Sancerre", say: "After a round where nobody lost health, your first hit does 5 more" },
-    fino:    { name: "Fino sherry", say: "Breaking a cask does 5 damage to whatever stands behind it" },
-    madeira: { name: "Madeira", say: "For the first three rounds after the candle goes out, you lose nerve but no health" },
-    zin:     { name: "Amarone della Valpolicella", say: "Anyone at half health or less hits for 2 more" },
-    sauv:    { name: "Franken Silvaner", say: "Anyone with full nerve hits for 1 more" },
-    pinot:   { name: "Volnay", say: "The second hit on a creature each round does 3 more" },
-    asti:    { name: "Moscato d'Asti", say: "Skills that need a rest are ready a round sooner" },
-    gruner:  { name: "Rheingau Riesling, dry", rare: 1, say: "Half of the guard you have left carries over to the next round" },
-    hermit:  { name: "Hermitage", rare: 1, say: "Anything that hits whoever is in place 1 takes 3" },
-    ice:     { name: "Nahe Eiswein", rare: 1, say: "In the first round of a fight, every blow against you does 3 less" },
-    comman:  { name: "Vin Santo", rare: 1, say: "The first skill each round that burns candle burns none" },
-    dorn:    { name: "Pfalz Dornfelder", say: "Hits on a thirsty creature do 1 more for each thirst it has" },
-    alba:    { name: "Rías Baixas Albariño", say: "You get 3 coins for every round where nobody lost health" },
-    verde:   { name: "Vinho Verde", say: "Once a round, each animal can Step without using its turn" },
-    dao:     { name: "Dão", say: "Whoever stands in place 2 hits for 2 more" },
-    talha:   { name: "Alentejo, made in clay", say: "Wounded animals hit for 2 more for each wound" },
-    bika:    { name: "Egri Bikavér", say: "For every 4 health your side lost last round, your hits do 1 more" },
-    somlo:   { name: "Somlói Juhfark", say: "Hits from skills that burn candle do 4 more" },
-    vill:    { name: "Villányi Cabernet Franc", say: "Hits on a creature with all its health do 4 more" },
-    brun:    { name: "Brunello di Montalcino", rare: 1, say: "All your hits do 1 more for every 3 fights you've won" },
-    px:      { name: "Pedro Ximénez", rare: 1, say: "When a hit finishes a creature, the damage left over goes into the next one" },
-    ribera:  { name: "Ribera del Duero", rare: 1, say: "The last animal to act each round does double damage" },
-    tawny:   { name: "Tawny Port, 20 years", rare: 1, say: "Every animal can carry a third thing" },
-    eszen:   { name: "Tokaji Eszencia", rare: 1, say: "In the first round of a fight, everyone acts twice" },
-    szam:    { name: "Dry Szamorodni", rare: 1, say: "Your hits do 2 more for each cask in their line" },
-    sap:     { name: "Saperavi from a clay jar", rare: 1, say: "Your hits on an angel do 6 more" },
-    rka:     { name: "Amber Rkatsiteli", rare: 1, say: "Once a fight, when someone drops below half health, everyone gets back all their health and nerve" }
+    late:    { name: "Mosel Riesling Spätlese", say: "Get 1 candle back for each enemy you finish" },
+    night:   { name: "Tokaji Aszú", say: "Everyone heals 2 after each fight" },
+    growth:  { name: "Pauillac, first growth", rare: 1, say: "The ally in front hits for 2 more" },
+    missing: { name: "Vintage Port", rare: 1, say: "In round 1, hits do 2 more" },
+    own:     { name: "Vin Jaune", rare: 1, say: "Once a fight, an ally survives with 1 health" },
+    blanc:   { name: "Blanc de Noirs", rare: 1, say: "At 4 candle or less, hits do 2 more" },
+    chablis: { name: "Chablis", say: "Hits on places 3 and 4 do 2 more" },
+    gamay:   { name: "Beaujolais Villages", say: "When you use a free swap, both allies get 3 guard" },
+    malbec:  { name: "Baden Spätburgunder", say: "When an ally finishes an enemy, they heal 2" },
+    sancerre:{ name: "Sancerre", say: "After a round where nobody is hurt, your first hit does 5 more" },
+    fino:    { name: "Fino sherry", say: "When you break a cask, the enemy behind it takes 5 damage" },
+    madeira: { name: "Madeira", say: "The first 3 rounds with the candle out cost no health" },
+    zin:     { name: "Amarone della Valpolicella", say: "Allies at half health or less hit for 2 more" },
+    sauv:    { name: "Franken Silvaner", say: "Allies at full health hit for 1 more" },
+    pinot:   { name: "Volnay", say: "The second hit on an enemy each round does 3 more" },
+    asti:    { name: "Moscato d'Asti", say: "Skills rest 1 less round" },
+    gruner:  { name: "Rheingau Riesling, dry", rare: 1, say: "Keep half your guard each round" },
+    hermit:  { name: "Hermitage", rare: 1, say: "The ally in place 1 has 3 spines" },
+    ice:     { name: "Nahe Eiswein", rare: 1, say: "In round 1, enemies hit for 3 less" },
+    comman:  { name: "Vin Santo", rare: 1, say: "The first skill that uses candle each round uses none" },
+    dorn:    { name: "Pfalz Dornfelder", say: "Hits do 1 more for each thirst on the enemy" },
+    alba:    { name: "Rías Baixas Albariño", say: "Get 3 coins for every round where nobody is hurt" },
+    verde:   { name: "Vinho Verde", say: "Each ally can Step for free once a round" },
+    dao:     { name: "Dão", say: "The ally in place 2 hits for 2 more" },
+    talha:   { name: "Alentejo, made in clay", say: "Wounded allies hit for 2 more for each wound" },
+    bika:    { name: "Egri Bikavér", say: "Hits do 1 more for every 4 health you lost last round" },
+    somlo:   { name: "Somlói Juhfark", say: "Skills that use candle do 4 more damage" },
+    vill:    { name: "Villányi Cabernet Franc", say: "Hits on an enemy at full health do 4 more" },
+    brun:    { name: "Brunello di Montalcino", rare: 1, say: "Hits do 1 more for every 3 fights won" },
+    px:      { name: "Pedro Ximénez", rare: 1, say: "Extra damage from a finishing hit goes to the next enemy" },
+    ribera:  { name: "Ribera del Duero", rare: 1, say: "The last ally to act each round does double damage" },
+    tawny:   { name: "Tawny Port, 20 years", rare: 1, say: "Everyone can carry a third thing" },
+    eszen:   { name: "Tokaji Eszencia", rare: 1, say: "In round 1, everyone acts twice" },
+    szam:    { name: "Dry Szamorodni", rare: 1, say: "Hits do 2 more for each cask in their line" },
+    sap:     { name: "Saperavi from a clay jar", rare: 1, say: "Hits on angels do 6 more" },
+    rka:     { name: "Amber Rkatsiteli", rare: 1, say: "Once a fight, when someone drops below half health, heal everyone fully" }
   };
 
   /* the cellars. A run goes through three of them and then the oldest one. look: which of the three sets of scenery it uses.
@@ -336,28 +336,28 @@ var AS = (() => {
      It belongs to the creature, so it can be learned. k is what it's bad for ---------- */
   const CAP = [7, 9, 12];
   const COUNTERS = {
-    widow:    { k: "many", name: "Glass", say: () => "Every hit on it after the first each round costs whoever threw it 2 health" },
-    lees:     { k: "big", name: "Thick", say: f => `No single hit does more than ${CAP[Math.min(2, f)]} to it` },
-    cheese:   { k: "big", name: "Thick", say: f => `No single hit does more than ${CAP[Math.min(2, f)]} to it` },
-    pressman: { k: "guard", name: "Presses", say: () => "Its blow does 1 more for every guard on whoever it hits" },
-    hollow:   { k: "move", name: "Grabs", say: () => "Its blow does 3 more to anyone who has moved this round" },
-    racker:   { k: "guard", name: "Strips", say: () => "Whatever guard stops its blow, it takes for itself" },
-    vine:     { k: "turns", name: "Keeps count", say: () => "Every skill your side uses after the fourth in a round adds 2 to its blow" },
-    clock:    { k: "turns", name: "Keeps count", say: () => "Every skill your side uses after the fourth in a round adds 2 to its blow" },
+    widow:    { k: "many", name: "Glass", say: () => "After its first hit each round, hitting it costs 2 health" },
+    lees:     { k: "big", name: "Thick", say: f => `No hit does more than ${CAP[Math.min(2, f)]}` },
+    cheese:   { k: "big", name: "Thick", say: f => `No hit does more than ${CAP[Math.min(2, f)]}` },
+    pressman: { k: "guard", name: "Presses", say: () => "Does 1 more for each guard its target has" },
+    hollow:   { k: "move", name: "Grabs", say: () => "Does 3 more to anyone who moved this round" },
+    racker:   { k: "guard", name: "Strips", say: () => "Steals the guard it breaks" },
+    vine:     { k: "turns", name: "Keeps count", say: () => "Does 2 more for each skill you use after the fourth" },
+    clock:    { k: "turns", name: "Keeps count", say: () => "Does 2 more for each skill you use after the fourth" },
     vinegar:  { k: "poison", name: "Sour", say: () => "Poison heals it" },
-    mould:    { k: "mend", name: "Feeds", say: () => "When any of your side gets back health, it gets back 4" },
-    mustfly:  { k: "burn", name: "Drawn to flame", say: () => "It takes 1 more nerve if you burned any candle this round" },
+    mould:    { k: "mend", name: "Feeds", say: () => "Heals 4 whenever one of you heals" },
+    mustfly:  { k: "burn", name: "Drawn to flame", say: () => "Does 2 more if you used candle this round" },
     /* each country's two locals are bad for two different things, and its fights are filled to match. That's what makes it worth choosing your four for where you're going */
     icegrape: { k: "poison", name: "Rots sweet", say: () => "Poison heals it" },
-    snail:    { k: "guard", name: "Sticky", say: () => "Whatever guard stops its blow, it takes for itself" },
-    cage:     { k: "many", name: "Springs back", say: () => "Every hit on it after the first each round costs whoever threw it 2 health" },
-    flaskling:{ k: "mend", name: "Tops itself up", say: () => "When any of your side gets back health, it gets back 4" },
-    skin:     { k: "guard", name: "Squeezes", say: () => "Its blow does 1 more for every guard on whoever it hits" },
-    fan:      { k: "turns", name: "Keeps time", say: () => "Every skill your side uses after the fourth in a round adds 2 to its blow" },
-    rooster:  { k: "burn", name: "Crows at the light", say: () => "It takes 1 more nerve if you burned any candle this round" },
-    sardine:  { k: "big", name: "Tinned", say: f => `No single hit does more than ${CAP[Math.min(2, f)]} to it` },
-    paprika:  { k: "move", name: "Stings", say: () => "Its blow does 3 more to anyone who has moved this round" },
-    bat:      { k: "many", name: "Bites back", say: () => "Every hit on it after the first each round costs whoever threw it 2 health" }
+    snail:    { k: "guard", name: "Sticky", say: () => "Steals the guard it breaks" },
+    cage:     { k: "many", name: "Springs back", say: () => "After its first hit each round, hitting it costs 2 health" },
+    flaskling:{ k: "mend", name: "Tops itself up", say: () => "Heals 4 whenever one of you heals" },
+    skin:     { k: "guard", name: "Squeezes", say: () => "Does 1 more for each guard its target has" },
+    fan:      { k: "turns", name: "Keeps time", say: () => "Does 2 more for each skill you use after the fourth" },
+    rooster:  { k: "burn", name: "Crows at the light", say: () => "Does 2 more if you used candle this round" },
+    sardine:  { k: "big", name: "Tinned", say: f => `No hit does more than ${CAP[Math.min(2, f)]}` },
+    paprika:  { k: "move", name: "Stings", say: () => "Does 3 more to anyone who moved this round" },
+    bat:      { k: "many", name: "Bites back", say: () => "After its first hit each round, hitting it costs 2 health" }
   };
   /* the ones that live anywhere, and the first cellar each turns up in */
   const KIN = { mustfly: 0, widow: 1, hollow: 1, racker: 1, mould: 1, pressman: 2, vine: 2, vinegar: 2, lees: 2 };
@@ -368,94 +368,94 @@ var AS = (() => {
 
   /* ---------- things to carry. Each animal has room for two, and they can change hands between fights. Many of them feed each other on purpose ---------- */
   const ITEMS = {
-    spindle:  { name: "Spindle", say: "Every time they hit, their hits do 1 more for the rest of the fight" },
-    shoes:    { name: "Red shoes", say: "When they finish a creature, they can act again" },
-    mirror:   { name: "Hand mirror", say: "The first skill they use each round happens twice" },
+    spindle:  { name: "Spindle", say: "Each hit makes their later hits do 1 more this fight" },
+    shoes:    { name: "Red shoes", say: "When they finish an enemy, they act again" },
+    mirror:   { name: "Hand mirror", say: "Their first skill each round happens twice" },
     tooth:    { name: "Wolf's tooth", say: "Their hits do 1 more for every 2 health they're missing" },
-    boots:    { name: "Seven-league boots", say: "They can use every skill from any place" },
-    goose:    { name: "Golden feather", say: "You get 1 coin for every hit they land" },
+    boots:    { name: "Seven-league boots", say: "Their skills work from any place" },
+    goose:    { name: "Golden feather", say: "Get 1 coin for every hit" },
     purse:    { name: "Bottomless purse", say: "Their hits do 1 more for every 10 coins you have" },
-    stove:    { name: "Iron stove", say: "Guard they have left at the end of a round hits the first creature in line" },
-    briar:    { name: "Briar crown", say: "Anything that hits them takes 4 and is poisoned for 2" },
-    bean:     { name: "Magic bean", say: "They gain 2 health permanently after every fight you win" },
-    snuffer:  { name: "Candle snuffer", say: "While the candle is out, their hits do double" },
-    drum:     { name: "Little drum", say: "When they hit, each animal next to them hits the same creature for 2" },
-    thread:   { name: "Needle and thread", say: "Their hits also do half to the creature behind" },
-    apple:    { name: "Poisoned apple", say: "Their hits poison for 2 a round, and it adds up" },
-    bell:     { name: "Cracked bell", say: "A creature they push takes 4 for every place it moves" },
-    box:      { name: "Music box", say: "Their skills never need a rest, and once-a-round skills work any number of times" },
-    doll:     { name: "Straw doll", say: "Once a fight, a blow that would finish them leaves them at 1, and then all your hits do 3 more" },
-    match:    { name: "Box of matches", say: "When anyone burns candle for a skill, their own next hit does 5 more" },
+    stove:    { name: "Iron stove", say: "At the end of a round, their leftover guard hits the front enemy" },
+    briar:    { name: "Briar crown", say: "They have 4 spines, and whatever hits them is poisoned 2" },
+    bean:     { name: "Magic bean", say: "They get 2 more health permanently after every win" },
+    snuffer:  { name: "Candle snuffer", say: "Their hits do double while the candle is out" },
+    drum:     { name: "Little drum", say: "Allies next to them add 2 damage to each of their hits" },
+    thread:   { name: "Needle and thread", say: "Their hits also do half damage to the next enemy" },
+    apple:    { name: "Poisoned apple", say: "Their hits poison 2" },
+    bell:     { name: "Cracked bell", say: "Enemies they push take 4 damage for every place" },
+    box:      { name: "Music box", say: "Their skills never rest, and once-a-round skills have no limit" },
+    doll:     { name: "Straw doll", say: "Once a fight they survive with 1 health, and then all your hits do 3 more" },
+    match:    { name: "Box of matches", say: "When an ally uses candle for a skill, that ally's next hit does 5 more" },
     stick:    { name: "Tally stick", say: "Every fourth hit your side lands does triple" },
-    dance:    { name: "Dancing slippers", say: "Whenever they change places, the first creature in line takes 4" },
-    cauldron: { name: "Small cauldron", say: "Poison does double, and when a poisoned creature is finished it spreads to the rest" },
-    walnut:   { name: "Walnut shell", say: "They start every fight with 5 guard" },
-    ginger:   { name: "Gingerbread heart", say: "Once a fight, when they drop below half health, they get back 6" },
-    thimble:  { name: "Silver thimble", say: "Every blow on them does 1 less" },
-    horn:     { name: "Hunting horn", say: "When they finish a creature, everyone else does 2 more with their next hit" },
-    glass:    { name: "Hourglass", say: "After a round in which they hit nothing, their first hit does double" },
-    snow:     { name: "Snow globe", say: "The first creature they hit each round does 3 less, and can't walk" },
-    cudgel:   { name: "Cudgel in a sack", say: "At the end of every round it hits every creature for 3" },
-    crumbs:   { name: "Breadcrumbs", say: "You find 5 more coins after every fight" },
-    ladle:    { name: "Wooden ladle", say: "Sharing wine doesn't use their turn" },
-    quilt:    { name: "Patchwork quilt", say: "They get back 4 health after every fight" },
-    sugar:    { name: "Sugar lump", say: "They get back all their nerve after every fight" },
-    nail:     { name: "Horseshoe nail", say: "Their first hit in every fight does 6 more" },
-    darn:     { name: "Darning needle", say: "Their hits go straight through guard" },
-    mat:      { name: "Doormat", say: "They start every round with 3 guard while they're on their star" },
-    broom:    { name: "Broomstick", say: "When they break a cask, every creature takes 4" },
-    salt:     { name: "Pinch of salt", say: "Poisoned creatures' blows do 3 less to them" },
-    weather:  { name: "Weathercock", say: "Whenever they change places, their next hit does 4 more" },
-    fishhook: { name: "Fish hook", say: "The first creature they hit each round comes one place forward" },
-    bellows:  { name: "Bellows", say: "The first creature they hit each round goes one place back" },
-    watch:    { name: "Pocket watch", say: "From the third round of a fight, their hits do 4 more" },
-    pin:      { name: "Rolling pin", say: "Their hits on whatever is in place 1 do 3 more" },
+    dance:    { name: "Dancing slippers", say: "When they change places, the front enemy takes 4 damage" },
+    cauldron: { name: "Small cauldron", say: "Poison does double, and spreads when a poisoned enemy is finished" },
+    walnut:   { name: "Walnut shell", say: "They start fights with 5 guard" },
+    ginger:   { name: "Gingerbread heart", say: "Once a fight, they heal 6 when they drop below half health" },
+    thimble:  { name: "Silver thimble", say: "Enemies hit them for 1 less" },
+    horn:     { name: "Hunting horn", say: "When they finish an enemy, everyone else's next hit does 2 more" },
+    glass:    { name: "Hourglass", say: "If they hit nothing in a round, their next hit does double" },
+    snow:     { name: "Snow globe", say: "The first enemy they hit each round is weakened 3 and can't walk" },
+    cudgel:   { name: "Cudgel in a sack", say: "All enemies take 3 damage at the end of every round" },
+    crumbs:   { name: "Breadcrumbs", say: "Get 5 more coins after every fight" },
+    ladle:    { name: "Wooden ladle", say: "Sharing wine is free" },
+    quilt:    { name: "Patchwork quilt", say: "They heal 4 after every fight" },
+    sugar:    { name: "Sugar lump", say: "Everything that heals them heals 2 more" },
+    nail:     { name: "Horseshoe nail", say: "Their first hit each fight does 6 more" },
+    darn:     { name: "Darning needle", say: "Their hits ignore guard" },
+    mat:      { name: "Doormat", say: "They get 3 guard every round on their star" },
+    broom:    { name: "Broomstick", say: "When they break a cask, all enemies take 4 damage" },
+    salt:     { name: "Pinch of salt", say: "Poisoned enemies hit them for 3 less" },
+    weather:  { name: "Weathercock", say: "After changing places, their next hit does 4 more" },
+    fishhook: { name: "Fish hook", say: "The first enemy they hit each round is pulled forward 1" },
+    bellows:  { name: "Bellows", say: "The first enemy they hit each round is pushed back 1" },
+    watch:    { name: "Pocket watch", say: "From round 3, their hits do 4 more" },
+    pin:      { name: "Rolling pin", say: "Their hits on place 1 do 3 more" },
     spyglass: { name: "Spyglass", say: "Their hits on places 3 and 4 do 4 more" },
-    stub:     { name: "Candle stub", say: "The candle gets 1 back after every fight" },
-    cloth:    { name: "Magic tablecloth", say: "Everyone gets back 3 health after every fight" },
-    raven:    { name: "Raven's feather", say: "Once a fight, when they finish a creature, everyone else can act again" },
+    stub:     { name: "Candle stub", say: "Get 1 candle back after every fight" },
+    cloth:    { name: "Magic tablecloth", say: "Everyone heals 3 after every fight" },
+    raven:    { name: "Raven's feather", say: "Once a fight, when they finish an enemy, everyone else acts again" },
     club:     { name: "Giant's club", say: "Their hits do 1 more for every 4 health they have" },
     /* only for one animal, and only found when that animal is with you */
-    band:     { name: "Iron band", who: "cooper", say: "Whenever Barley's own skill gives him guard, the first creature in line takes 4" },
-    blotter:  { name: "Blotting paper", who: "auditor", say: "When Maud uses Tally, the creature behind is marked too" },
-    rind:     { name: "Cheese rind", who: "ratter", say: "Every creature Tess moves is poisoned for 3 a round" },
-    lantern:  { name: "Storm lantern", who: "nun", say: "Once a fight, when the candle goes out, it comes back at 3" },
+    band:     { name: "Iron band", who: "cooper", say: "When Barley gives himself guard, the front enemy takes 4 damage" },
+    blotter:  { name: "Blotting paper", who: "auditor", say: "Tally also marks the next enemy" },
+    rind:     { name: "Cheese rind", who: "ratter", say: "Enemies Tess moves are poisoned 3" },
+    lantern:  { name: "Storm lantern", who: "nun", say: "Once a fight, the candle relights at 3" },
     wire:     { name: "Twist of wire", who: "turner", say: "After Pop, Fizz keeps half his pressure" },
-    skeleton: { name: "Skeleton key", who: "thief", say: "Wanda's first skill in every fight doesn't use her turn" },
-    trumpet:  { name: "Ear trumpet", who: "platy", say: "Once a round, Copy doesn't use Plonk's turn" },
-    cup:      { name: "Tasting cup", who: "somm", say: "Once a fight, the first animal Pinot uses a skill on can act again" },
-    hips:     { name: "Rose hips", who: "hedger", say: "Every time a blow hits Hilda, every creature takes 2" },
-    ring:     { name: "Signet ring", who: "sealer", say: "When Selma uses Stamp, the creature behind gets a seal too" },
-    gloves:   { name: "Thorn gloves", curse: 1, say: "Their hits do 5 more, and each one costs them 1 health" },
-    flute:    { name: "Bone flute", curse: 1, say: "Creatures start their fights with a quarter of their health gone, but not the big ones. Your side starts with 2 nerve gone" },
-    coat:     { name: "Devil's coat", curse: 1, say: "You get double coins from every fight, but they can't get health back" },
+    skeleton: { name: "Skeleton key", who: "thief", say: "Wanda's first skill each fight is free" },
+    trumpet:  { name: "Ear trumpet", who: "platy", say: "Copy is free, once a round" },
+    cup:      { name: "Tasting cup", who: "somm", say: "Once a fight, the first ally Pinot helps acts again" },
+    hips:     { name: "Rose hips", who: "hedger", say: "When Hilda is hit, all enemies take 2 damage" },
+    ring:     { name: "Signet ring", who: "sealer", say: "Stamp also seals the next enemy" },
+    gloves:   { name: "Thorn gloves", curse: 1, say: "Their hits do 5 more, but each one costs them 1 health" },
+    flute:    { name: "Bone flute", curse: 1, say: "Enemies start with a quarter less health, except bosses. Everyone starts with 2 less" },
+    coat:     { name: "Devil's coat", curse: 1, say: "You get double coins, but they can't be healed" },
     chain:    { name: "Miser's chain", curse: 1, say: "Their hits do 5 more, but Moritz won't sell you anything" },
-    cat:      { name: "Black cat", curse: 1, say: "Their first hit each round does double, but everyone else's hits do 2 less" },
-    straw:    { name: "Golden straw", curse: 1, say: "Every fight pays 15 more coins, and costs them 2 health" },
-    slipper:  { name: "Glass slipper", curse: 1, say: "Their hits do double, and so does everything that hits them" },
-    key:      { name: "Bluebeard's key", curse: 1, say: "They act twice every round, but thirst grows by 2 at a time instead of 1" },
-    crown:    { name: "Stolen crown", curse: 1, say: "All your hits do 4 more, but every creature starts its fight with 3 thirst" },
+    cat:      { name: "Black cat", curse: 1, say: "Their first hit each round does double. Everyone else's do 2 less" },
+    straw:    { name: "Golden straw", curse: 1, say: "Get 15 more coins every fight, but it costs them 2 health" },
+    slipper:  { name: "Glass slipper", curse: 1, say: "Their hits do double, and enemies hit them for double" },
+    key:      { name: "Bluebeard's key", curse: 1, say: "They act twice a round, but thirst grows twice as fast" },
+    crown:    { name: "Stolen crown", curse: 1, say: "All your hits do 4 more, but enemies start with 3 thirst" },
     /* fragile: only found in the starter cellar, and they break when it's over */
-    jug:      { name: "Clay jug", frail: 1, say: "Whenever they guard, they get 2 more" },
+    jug:      { name: "Clay jug", frail: 1, say: "They get 2 more guard whenever they guard" },
     ink:      { name: "Glass inkwell", frail: 1, say: "Their first hit each round does 3 more" },
-    chalk:    { name: "Chalk shoes", frail: 1, say: "Once a round, they can swap for free on top of your usual swap" },
-    lamp:     { name: "Lamp glass", frail: 1, say: "The first skill they use in a fight that burns candle burns none" }
+    chalk:    { name: "Chalk shoes", frail: 1, say: "They get their own free swap every round" },
+    lamp:     { name: "Lamp glass", frail: 1, say: "Their first candle skill each fight burns none" }
   };
   /* ---------- paths. The first time an animal improves a skill, it picks one of two, and keeps it for the run. Each is a different job:
      own: the two skills that only this path has. Picking it teaches both and closes off the other path's two, so each animal ends with these and the one
      skill both paths share. It also changes one skill (skill, does) and adds a rule (say, or tell).
      free, cd and at replace the skill's own. swap: words in the skill's line that the path replaces, so does isn't said twice ---------- */
   const PATHS = {
-    cooper: [{ k: "wall1", ult: "door", own: ["wall", "plug"], name: "Wall", skill: "wall", does: "It covers everyone", swap: ["Barley and whoever stands behind", "everyone"], n: [2, 1], tell: n => `Half the guard he has left stays on him, and his hits do 1 more for every ${n > 1 ? n + " guard" : "guard"} he has` }, { k: "ram", ult: "drive", own: ["mallet", "roll"], name: "Ram", skill: "mallet", does: "It knocks the creature two places back", swap: ["knock it back a place", "knock it two places back"], n: [3, 5], tell: n => `Anything he pushes takes ${n} for every place it moves` }],
-    auditor: [{ k: "exec", ult: "warrant", own: ["redpen", "writeoff"], name: "Executioner", skill: "writeoff", does: "Its limit is 6 health higher", plus: 6, n: [0, 1], tell: n => n ? "When she finishes any creature, marked or not, she can act again" : "Tally marks a creature. When she finishes a marked one, she can act again" }, { k: "books", ult: "carry", own: ["recount", "balance"], name: "Bookkeeper", skill: "recount", cd: 0, does: "It never needs a rest", n: [4, 7], tell: n => `Whoever acts right after her does ${n} more with their next hit` }],
-    somm: [{ k: "nurse", ult: "raise", own: ["pour", "salts"], name: "Nurse", skill: "pour", does: "The others get half as much too", n: [1, 2], tell: n => `Health he gives back past full turns into ${n > 1 ? "twice as much guard" : "guard"}` }, { k: "taste", ult: "second", own: ["goodyear", "decant"], name: "Taster", skill: "goodyear", free: 1, cd: 1, does: "It doesn't use his turn. Once a round", n: [3, 5], tell: n => `Anyone else he uses a skill on does ${n} more with their next hit` }],
-    ratter: [{ k: "trap", ult: "snare", own: ["bait", "whistle"], name: "Trapper", skill: "bait", free: 1, cd: 1, does: "It doesn't use her turn. Once a round", n: [0, 1], tell: n => `When a poisoned creature is finished, the poison passes to ${n ? "all the others" : "the ones next to it"}` }, { k: "herd", ult: "muster", own: ["hook", "flush"], name: "Herder", skill: "terrier", does: "It knocks the creature back a place", n: [3, 5], tell: n => `Anything she moves does ${n} less that round` }],
-    turner: [{ k: "saver", ult: "shake", own: ["quarter", "rack"], name: "Saver", skill: "quarter", does: "It builds 2 more pressure", plus: 2, n: [1, 2], tell: n => `He starts each round with ${n} guard for every pressure he has` }, { k: "shaker", ult: "spray", own: ["corkshot", "shards"], name: "Shaker", skill: "corkshot", does: "The creatures next to it take 3 too", n: [2, 4], tell: n => `He gets ${n} pressure each time you move him` }],
-    nun: [{ k: "wild", ult: "burnall", own: ["trim", "snuff"], name: "Wildfire", skill: "burn", cd: 0, does: "It never needs a rest, and it does 1 more for every candle that's gone", n: [1, 2], tell: n => `When she finishes a creature, ${n} candle ${n > 1 ? "come" : "comes"} back` }, { k: "keep", ult: "relight", own: ["psalm", "vigil"], name: "Keeper", skill: "psalm", does: "Everyone who hasn't acted does 3 more with their next hit", n: [2, 4], tell: n => `While the candle is at 6 or more, everyone starts each round with ${n} guard` }],
-    hedger: [{ k: "bramble", ult: "hedge", own: ["bristle", "pincushion"], name: "Bramble", skill: "dare", does: "The creatures next to it are dared too", n: [2, 4], tell: n => `Each blow that hits her gives her ${n} guard` }, { k: "roller", ult: "downline", own: ["charge", "quills"], name: "Roller", skill: "charge", does: "The creature behind it takes half as much", n: [2, 5], tell: n => `If she starts the round behind someone, her hits do ${n} more` }],
-    thief: [{ k: "trick", ult: "cross", own: ["misdirect", "shell"], name: "Trickster", skill: "misdirect", does: "The blow lands two places back", swap: ["one place further back", "two places further back"], n: [6, 12], tell: n => `When a blow she has moved hits nobody, the creature takes ${n}` }, { k: "drink", ult: "allmine", own: ["siphon", "slip"], name: "Drinker", skill: "siphon", does: "She gets back twice as much health", n: [3, 6], tell: n => `While she's at full health, her hits do ${n} more` }],
-    sealer: [{ k: "breaker", ult: "smash", own: ["crack", "slide"], name: "Breaker", skill: "crack", does: "Each seal does 2 more", plus: 2, n: [0, 1], tell: n => `When a sealed creature is finished, its seals pass to ${n ? "both of the ones" : "one"} next to it` }, { k: "notary", ult: "holdto", own: ["melt", "hush"], name: "Notary", skill: "stamp", does: "Its blow this round does 2 less", n: [1, 2], tell: n => `Every seal on a creature takes ${n} off its blows for as long as it stays on` }],
-    platy: [{ k: "echo", ult: "again", own: ["mimic", "egg"], name: "Echo", skill: "mimic", does: "The first hit does 4 more", n: [3, 6], tell: n => `He and whoever he copied get ${n} guard` }, { k: "sting", ult: "dose", own: ["spur", "sense"], name: "Stinger", skill: "spur", at: ALL, does: "It reaches every place", n: [2, 4], tell: n => `Poisoned creatures' blows do ${n} less` }]
+    cooper: [{ k: "wall1", ult: "door", own: ["wall", "plug"], name: "Wall", skill: "wall", does: "Covers everyone", swap: ["Barley and the ally behind him get", "Everyone gets"], n: [2, 1], tell: n => `He keeps half his guard each round. His hits do 1 more for every ${n > 1 ? n + " guard" : "guard"}` }, { k: "ram", ult: "drive", own: ["mallet", "roll"], name: "Ram", skill: "mallet", does: "Pushes the enemy back 2", swap: ["Push the enemy back 1", "Push the enemy back 2"], n: [3, 5], tell: n => `Enemies he pushes take ${n} damage for every place` }],
+    auditor: [{ k: "exec", ult: "warrant", own: ["redpen", "writeoff"], name: "Executioner", skill: "writeoff", does: "Its limit is 6 higher", plus: 6, n: [0, 1], tell: n => n ? "When she finishes any enemy, she acts again" : "When she finishes a marked enemy, she acts again" }, { k: "books", ult: "carry", own: ["recount", "balance"], name: "Bookkeeper", skill: "recount", cd: 0, does: "It never rests", n: [4, 7], tell: n => `The next ally to act hits for ${n} more` }],
+    somm: [{ k: "nurse", ult: "raise", own: ["pour", "salts"], name: "Nurse", skill: "pour", does: "Everyone else heals half as much", n: [1, 2], tell: n => `Extra healing turns into ${n > 1 ? "double the guard" : "guard"}` }, { k: "taste", ult: "second", own: ["goodyear", "decant"], name: "Taster", skill: "goodyear", free: 1, cd: 1, does: "Free, once a round", n: [3, 5], tell: n => `Allies he helps hit for ${n} more` }],
+    ratter: [{ k: "trap", ult: "snare", own: ["bait", "whistle"], name: "Trapper", skill: "bait", free: 1, cd: 1, does: "Free, once a round", n: [0, 1], tell: n => `When a poisoned enemy is finished, its poison spreads to ${n ? "all the others" : "neighboring enemies"}` }, { k: "herd", ult: "muster", own: ["hook", "flush"], name: "Herder", skill: "terrier", does: "Push it back 1", n: [3, 5], tell: n => `Enemies she moves are weakened ${n}` }],
+    turner: [{ k: "saver", ult: "shake", own: ["quarter", "rack"], name: "Saver", skill: "quarter", does: "Fizz gets 2 more pressure", plus: 2, n: [1, 2], tell: n => `He starts rounds with ${n} guard for each pressure` }, { k: "shaker", ult: "spray", own: ["corkshot", "shards"], name: "Shaker", skill: "corkshot", does: "Neighboring enemies take 3 damage", n: [2, 4], tell: n => `He gets ${n} pressure every time he moves` }],
+    nun: [{ k: "wild", ult: "burnall", own: ["trim", "snuff"], name: "Wildfire", skill: "burn", cd: 0, does: "It never rests, and does 1 more for each candle you've used", n: [1, 2], tell: n => `When she finishes an enemy, you get ${n} candle back` }, { k: "keep", ult: "relight", own: ["psalm", "vigil"], name: "Keeper", skill: "psalm", does: "Everyone still to act hits for 3 more this round", n: [2, 4], tell: n => `At 6 candle or more, everyone starts each round with ${n} guard` }],
+    hedger: [{ k: "bramble", ult: "hedge", own: ["bristle", "pincushion"], name: "Bramble", skill: "dare", does: "Neighboring enemies hit Hilda too", n: [2, 4], tell: n => `She gets ${n} guard each time she's hit` }, { k: "roller", ult: "downline", own: ["charge", "quills"], name: "Roller", skill: "charge", does: "The next enemy takes half as much", n: [2, 5], tell: n => `Her hits do ${n} more if she started the round behind an ally` }],
+    thief: [{ k: "trick", ult: "cross", own: ["misdirect", "shell"], name: "Trickster", skill: "misdirect", does: "It hits 2 places back", swap: ["1 place further", "2 places further"], n: [6, 12], tell: n => `When she makes an enemy miss, it takes ${n} damage` }, { k: "drink", ult: "allmine", own: ["siphon", "slip"], name: "Drinker", skill: "siphon", does: "She heals twice as much", n: [3, 6], tell: n => `Her hits do ${n} more while she's at full health` }],
+    sealer: [{ k: "breaker", ult: "smash", own: ["crack", "slide"], name: "Breaker", skill: "crack", does: "2 more for each seal", plus: 2, n: [0, 1], tell: n => `When a sealed enemy is finished, its seals pass to ${n ? "both neighboring enemies" : "a neighboring enemy"}` }, { k: "notary", ult: "holdto", own: ["melt", "hush"], name: "Notary", skill: "stamp", does: "Weaken it 2", n: [1, 2], tell: n => `Each seal weakens its enemy ${n}` }],
+    platy: [{ k: "echo", ult: "again", own: ["mimic", "egg"], name: "Echo", skill: "mimic", does: "Its first hit does 4 more", n: [3, 6], tell: n => `He and the ally he copies get ${n} guard` }, { k: "sting", ult: "dose", own: ["spur", "sense"], name: "Stinger", skill: "spur", at: ALL, does: "It reaches any enemy", n: [2, 4], tell: n => `Poisoned enemies are weakened ${n}` }]
   };
   Object.values(PATHS).forEach(L => L.forEach(P => { P.say = P.tell(P.n[0]); P.more = P.tell(P.n[1]); }));
   /* how much this animal's path does. An animal grows at its third improvement, and then it does more */
@@ -504,12 +504,13 @@ var AS = (() => {
   const HOLDS = 3, FOREVER = ["madeira", "own", "px"], turns = b => !KEEP[b] || FOREVER.includes(b) ? Infinity : KEEP[b][KEEP[b].length - 1] + HOLDS;
   const stage = (b, age) => age >= turns(b) ? 0 : 1 + (KEEP[b] || []).filter(x => age >= x).length, RACK = 3;
   /* what it does at each strength. {3} is a number that grows with it */
-  const AGED = { half: ["A second free swap every round", "Three free swaps every round", "Four free swaps every round"], own: ["Once a fight, someone who would fall stays up with 1 health", "Twice a fight, someone who would fall stays up with 1 health", "Three times a fight, someone who would fall stays up with 1 health"], gruner: ["Half of the guard you have left carries over to the next round", "All the guard you have left carries over to the next round"], comman: ["The first skill each round that burns candle burns none", "The first two skills each round that burn candle burn none", "The first three skills each round that burn candle burn none"],
-    madeira: ["For the first three rounds after the candle goes out, you lose nerve but no health", "For the first six rounds after the candle goes out, you lose nerve but no health", "For the first nine rounds after the candle goes out, you lose nerve but no health"], px: ["When a hit finishes a creature, the damage left over goes into the next one", "When a hit finishes a creature, double the damage left over goes into the next one"], ribera: ["The last animal to act each round does double damage", "The last animal to act each round does triple damage", "The last animal to act each round does four times the damage"], eszen: ["In the first round of a fight, everyone acts twice", "In the first two rounds of a fight, everyone acts twice", "In the first three rounds of a fight, everyone acts twice"],
-    missing: ["In the first round of a fight, every hit does 2 more", "In the first round of a fight, every hit does 4 more", "In the first round of a fight, every hit does 6 more"], ice: ["In the first round of a fight, every blow against you does 3 less", "In the first round of a fight, every blow against you does 6 less", "In the first round of a fight, every blow against you does 9 less"], brun: ["All your hits do 1 more for every 3 fights you've won", "All your hits do 2 more for every 3 fights you've won", "All your hits do 3 more for every 3 fights you've won"], bika: ["For every 4 health your side lost last round, your hits do 1 more", "For every 4 health your side lost last round, your hits do 2 more", "For every 4 health your side lost last round, your hits do 3 more"],
-    chablis: ["Hits on creatures in places 3 and 4 do 2 more", "Hits on creatures in places 3 and 4 do 4 more", "Hits on creatures in places 3 and 4 do 6 more"], hermit: ["Anything that hits whoever is in place 1 takes 3", "Anything that hits whoever is in place 1 takes 6", "Anything that hits whoever is in place 1 takes 9"], dao: ["Whoever stands in place 2 hits for 2 more", "Whoever stands in place 2 hits for 4 more", "Whoever stands in place 2 hits for 6 more"], blanc: ["While the candle is at 4 or less, every hit does 2 more", "While the candle is at 4 or less, every hit does 4 more", "While the candle is at 4 or less, every hit does 6 more"] };
+  const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven"], Cap = x => x[0].toUpperCase() + x.slice(1), TIMES = n => n < 2 ? "Once" : n < 3 ? "Twice" : Cap(WORDS[n]) + " times", three = f => [1, 2, 3].map(f);
+  const AGED = { half: ["A second free swap every round", "Three free swaps every round", "Four free swaps every round"], own: three(n => `${TIMES(n)} a fight, an ally survives with 1 health`), gruner: ["Keep half your guard each round", "Keep all your guard each round"], comman: three(n => `The first ${n < 2 ? "skill that uses" : WORDS[n] + " skills that use"} candle each round ${n < 2 ? "uses" : "use"} none`),
+    madeira: three(n => `The first ${3 * n} rounds with the candle out cost no health`), px: ["Extra damage from a finishing hit goes to the next enemy", "Double the extra damage from a finishing hit goes to the next enemy"], ribera: ["double", "triple", "four times the"].map(x => `The last ally to act each round does ${x} damage`), eszen: three(n => n < 2 ? "In round 1, everyone acts twice" : `In the first ${WORDS[n]} rounds, everyone acts twice`),
+    missing: three(n => `In round 1, hits do ${2 * n} more`), ice: three(n => `In round 1, enemies hit for ${3 * n} less`), brun: three(n => `Hits do ${n} more for every 3 fights won`), bika: three(n => `Hits do ${n} more for every 4 health you lost last round`),
+    chablis: three(n => `Hits on places 3 and 4 do ${2 * n} more`), hermit: three(n => `The ally in place 1 has ${3 * n} spines`), dao: three(n => `The ally in place 2 hits for ${2 * n} more`), blanc: three(n => `At 4 candle or less, hits do ${2 * n} more`) };
   /* past what age alone can do, which takes a second glass. Some of these are said in words, so they're written out */
-  const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven"], PAST = { half: n => `${WORDS[n + 1][0].toUpperCase() + WORDS[n + 1].slice(1)} free swaps every round`, own: n => `${WORDS[n][0].toUpperCase() + WORDS[n].slice(1)} times a fight, someone who would fall stays up with 1 health`, madeira: n => `For the first ${3 * n} rounds after the candle goes out, you lose nerve but no health`, comman: n => `The first ${WORDS[n]} skills each round that burn candle burn none`, eszen: n => `In the first ${WORDS[n]} rounds of a fight, everyone acts twice`, px: n => `When a hit finishes a creature, ${WORDS[n]} times the damage left over goes into the next one`, ribera: n => `The last animal to act each round does ${WORDS[n + 1] || n + 1} times the damage`, gruner: () => AGED.gruner[AGED.gruner.length - 1] };
+  const PAST = { half: n => `${Cap(WORDS[n + 1])} free swaps every round`, own: n => `${TIMES(n)} a fight, an ally survives with 1 health`, madeira: n => `The first ${3 * n} rounds with the candle out cost no health`, comman: n => `The first ${WORDS[n]} skills that use candle each round use none`, eszen: n => `In the first ${WORDS[n]} rounds, everyone acts twice`, px: n => `${Cap(WORDS[n])} times the extra damage from a finishing hit goes to the next enemy`, ribera: n => `The last ally to act each round does ${WORDS[n + 1] || n + 1} times the damage`, gruner: () => AGED.gruner[AGED.gruner.length - 1] };
   const past = (b, n) => { if (PAST[b]) return PAST[b](n); const A = AGED[b][0].match(/\d+/g), B = AGED[b][1].match(/\d+/g); let i = 0; return AGED[b][0].replace(/\d+/g, () => { const a = +A[i], c = +B[i++]; return a + (c - a) * (n - 1); }); };
   const sayAt = (b, n) => AGED[b] ? AGED[b][n - 1] || past(b, n) : n < 2 ? BOTTLES[b].say : BOTTLES[b].say.replace(/\d+/g, x => x * n);
   const wears = (h, i) => !!(h.items && h.items.includes(i)), worn = (s, i) => s.party.some(p => wears(p, i));
@@ -531,14 +532,14 @@ var AS = (() => {
       if (x === "doll") return F.doll ? { t: "+3", on: 1, say: "It has gone off. All your hits do 3 more" } : { t: "ready", say: "It hasn't gone off in this fight" };
       if (x === "nail") return h.nailed ? { t: "used", off: 1, say: "Used this fight" } : { t: "+6", on: 1, say: `${PEOPLE[h.id].name}'s next hit does 6 more` }; if (x === "watch") return F.round > 2 ? { t: "+4", on: 1, say: "Hits do 4 more now" } : { t: `${F.round}/3`, off: 1, say: "It starts in the third round" }; if (x === "raven") return h.ravened ? { t: "used", off: 1, say: "Used this fight" } : { t: "ready", say: "It hasn't gone off in this fight" }; if (x === "skeleton") return h.keyed ? { t: "used", off: 1, say: "Used this fight" } : { t: "free", on: 1, say: "Wanda's next skill doesn't use her turn" }; if (x === "trumpet") return h.trumped ? { t: "used", off: 1, say: "Used this round" } : { t: "free", on: 1, say: "The next Copy doesn't use Plonk's turn" }; if (x === "lantern") return F.relit ? { t: "used", off: 1, say: "Used this fight" } : { t: "ready", say: "It hasn't gone off in this fight" }; if (x === "club") return num(Math.floor(h.hp / 4)); if (x === "cat") return h.catted ? { t: "used", off: 1, say: "Used this round" } : { t: "×2", on: 1, say: `${PEOPLE[h.id].name}'s next hit does double` };
       if (x === "glass") return h.rest1 ? { t: "×2", on: 1, say: `${PEOPLE[h.id].name}'s next hit does double` } : { t: "×2", off: 1, say: "Only after a round of hitting nothing" }; if (x === "cup") return h.cupd ? { t: "used", off: 1, say: "Used this fight" } : { t: "ready", on: 1, say: "The next animal Pinot uses a skill on can act again" }; if (x === "ginger") return h.ging ? { t: "used", off: 1, say: "Used this fight" } : { t: "+6", say: "It hasn't gone off in this fight" };
-      if (x === "stove") return h.guard ? { t: String(h.guard), say: `${h.guard} guard right now. Whatever is left when the round ends hits the first creature` } : { t: "0", off: 1, say: "No guard right now" };
+      if (x === "stove") return h.guard ? { t: String(h.guard), say: `${h.guard} guard right now. Whatever is left when the round ends hits the first enemy` } : { t: "0", off: 1, say: "No guard right now" };
       if (x === "key") { const n = h.acted ? 0 : 2 - (h.again || 0); return n > 0 ? { t: n + (n === 1 ? " turn" : " turns"), on: n > 1, say: n === 1 ? "1 turn left this round" : `${n} turns left this round` } : { t: "used", off: 1, say: "No turns left this round" }; }
       return null;
     }
     const m = has(s, x) || 1, one = F.round === 1, first = (t, a, b) => one ? { t, on: 1, say: a } : { t: "over", off: 1, say: b || "Only in the first round of a fight" };
     if (x === "brut") return F.first ? { t: "used", off: 1, say: "Used this round" } : { t: "+" + 3 * m, on: 1, say: `Your next hit does ${3 * m} more` };
     if (x === "sancerre") return F.first ? { t: "used", off: 1, say: "Your first hit this round has landed" } : F.clean ? { t: "+5", on: 1, say: "Nobody lost health last round, so your next hit does 5 more" } : { t: "+5", off: 1, say: one ? "Get through a round without losing health" : "Someone lost health last round" };
-    if (x === "missing") return first("+" + 2 * m, `Every hit does ${2 * m} more this round`); if (x === "ice") return first("−" + 3 * m, `Every blow against you does ${3 * m} less this round`); if (x === "eszen") return F.round <= m ? { t: "2 turns", on: 1, say: "Everyone acts twice this round" } : { t: "over", off: 1, say: "It has worn off for this fight" };
+    if (x === "missing") return first("+" + 2 * m, `Every hit does ${2 * m} more this round`); if (x === "ice") return first("−" + 3 * m, `Enemies hit for ${3 * m} less this round`); if (x === "eszen") return F.round <= m ? { t: "2 turns", on: 1, say: "Everyone acts twice this round" } : { t: "over", off: 1, say: "It has worn off for this fight" };
     if (x === "own") return (s.saved || 0) >= m ? { t: "used", off: 1, say: "Used in this fight" } : { t: "ready", say: "It hasn't gone off in this fight" };
     if (x === "rka") return F.amber ? { t: "used", off: 1, say: "Used in this fight" } : { t: "ready", say: "It hasn't gone off in this fight" };
     if (x === "comman") return (F.lamp || 0) >= m ? { t: "used", off: 1, say: "Used this round" } : { t: "free", on: 1, say: "The next skill that burns candle burns none" };
@@ -548,19 +549,17 @@ var AS = (() => {
     return null;
   }
   /* a new player meets these one at a time. s.known lists the ones that are on so far, and without it they all are */
-  const RULES = ["home", "nerve", "still", "kick", "thirst", "light", "wound"], rule = (s, k) => !s.lesson && (!s.known || s.known.includes(k));
+  const RULES = ["home", "still", "kick", "thirst", "light", "wound"], rule = (s, k) => !s.lesson && (!s.known || s.known.includes(k));
   /* the next one to bring in for this fight, if there is one that fits it */
   function nextRule(s) {
-    /* nerve can't wait: if something here goes for it, it comes in now */
-    if (s.known && s.fight && !s.known.includes("nerve") && s.fight.foes.some(f => FOES[f.k].angel || ["front", "back", 1, 2, 3, 4].some(q => (FOES[f.k][q] || {}).nerve))) return "nerve";
     if (!s.known || !s.fight || s.fight.boss || s.taught !== undefined && (s.fights || 0) - s.taught < (s.guide ? 1 : 2) || s.fight.foes.some(f => f.boss)) return ""; const has1 = x => s.fight.foes.some(f => FOES[f.k][x] || ["front", "back"].some(m => (FOES[f.k][m] || {})[x]));
     /* the first real run after Heidelberg is a guided one: a new rule with every fight from the second on, in this order, as long as something here shows it */
-    if (s.guide) return ["home", "nerve", "still", "thirst", "light", "wound", "kick"].find(k => !s.known.includes(k) && (k !== "still" && k !== "kick" || has1(k))) || "";
+    if (s.guide) return ["home", "still", "thirst", "light", "wound", "kick"].find(k => !s.known.includes(k) && (k !== "still" && k !== "kick" || has1(k))) || "";
     return RULES.find(k => !s.known.includes(k) && (k === "still" || k === "kick" ? has1(k) : k === "light" || k === "wound" ? s.floor > 0 : true)) || "";
   }
   function learn(s, k) { s.taught = s.fights || 0; if (s.known && !s.known.includes(k)) s.known.push(k); if (s.known && RULES.every(x => s.known.includes(x))) delete s.known; }
   /* what a move says, without the parts that aren't on yet */
-  const sayOf = (s, m) => { let t = m.say || ""; if (!rule(s, "still")) t = t.replace(/(, )?\d more to anyone who hasn't moved/, ""); if (!rule(s, "kick")) t = t.replace(/(, )?and knocks them back a place/, ""); return t; };
+  const sayOf = (s, m) => { let t = m.say || ""; if (!rule(s, "still")) t = t.replace(/(, )?\d more if you stood still/, ""); if (!rule(s, "kick")) t = t.replace(/(, )?knocks them back 1/, ""); return t; };
   /* each animal has one place it does better in. Not in the first fight, which is scripted */
   const home = (s, p) => rule(s, "home") && !test.nohome && !!p && s.party[PEOPLE[p.id].home - 1] === p, homeIs = (s, k) => s.party.some(p => p.id === k && home(s, p));
   /* who is still standing where they stood when the round began */
@@ -573,12 +572,11 @@ var AS = (() => {
   const has2 = (h, k, x) => { if (x === "from" && wears(h, "boots")) return ALL; if (x === "cd" && wears(h, "box")) return 0; const t = twist(h, k), P = bent(h, k); if (P && P[x] !== undefined) return P[x]; return t && t[x] !== undefined ? t[x] : SK[k][x]; };
   const says = (h, k) => { let t = SK[k].say(power(h, k), h); const w = twist(h, k), b = bent(h, k), out = []; /* where a path or a twist replaces a line, the old line goes */
     if (w && w.wick === 0) t = t.replace(/\. Uses \d+ candle/, "");
-    if (w && (k === "mallet" || k === "corkshot")) t = t.replace("knock it back a place", "knock it all the way to the back"); else if (w && k === "recount") t = t.replace("does 3 more", "does 7 more"); else if (w) out.push(w.say);
+    if (w && (k === "mallet" || k === "corkshot")) t = t.replace("Push the enemy back 1", "Push the enemy to the back"); else if (w && k === "recount") t = t.replace("does 3 more", "does 7 more"); else if (w) out.push(w.say);
     if (b && b.swap) t = t.replace(b.swap[0], b.swap[1]); else if (b && b.plus) t = t.replace(/\d+/, x => +x + b.plus); /* one number, not a number and "2 more" */ else if (b) out.push(b.does);
     return [t, ...out].join(". "); };
   const wax = (s, n) => { s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + n)); }, mend = p => { p.max += p.hurt || 0; p.hurt = 0; }, gash = p => { if (p.max > 5) { p.max -= 2; p.hurt = (p.hurt || 0) + 2; p.hp = Math.min(p.hp, p.max); } };
-  const heal = (p, n) => { if (wears(p, "coat")) return; p.hp = Math.min(p.max, p.hp + n); };
-  const calm = (p, n) => { p.nerve = Math.min(p.nmax, p.nerve + n); };
+  const heal = (p, n) => { if (wears(p, "coat")) return; if (n > 0 && wears(p, "sugar")) n += 2; p.hp = Math.min(p.max, p.hp + n); };
   const swap = (line, a, b) => { const i = line.indexOf(a), j = line.indexOf(b); line[i] = b; line[j] = a; };
   const log = (s, e) => { if (s.fight && s.fight.ev) s.fight.ev.push(e); };
   const RISING = M("Gets up", "does nothing this round", {});
@@ -592,10 +590,9 @@ var AS = (() => {
     if (!m.dmg) return 0; let n = baseOf(f, m) + (rule(s, "light") && (f.heat === undefined ? s.candle : f.heat) <= DIM ? pull(s) : 0) + (f.dry || 0) + (f.fizz || 0) + (f.wind || 0);
     if (f.turned) return n + (f.plus || 0) + (has(s, "table") ? 4 : 0);
     if (f.k === "burning") n += Math.floor((f.heat === undefined ? s.candle : f.heat) / 3); if (f.k === "counting") n += f.count || 0; if (bad(s, f, "turns")) n += 2 * Math.max(0, (s.fight.used || 0) - 4);
-    if (FOES[f.k].angel) n += gave(s, "memory"); if (has(s, "ice") && s.fight.round === 1) n -= 3 * has(s, "ice");
+    if (s.fight.burnt && bad(s, f, "burn")) n += 2; if (FOES[f.k].angel) n += gave(s, "memory"); if (has(s, "ice") && s.fight.round === 1) n -= 3 * has(s, "ice");
     if (f.sour && on1(s, "sting")) n -= amt(on1(s, "sting")); if (f.seal && on1(s, "notary")) n -= f.seal * amt(on1(s, "notary")); return Math.max(0, n - (f.held || 0));
   }
-  const nerveOf = (s, f, m) => !rule(s, "nerve") ? 0 : (m.nerve || 0) + (m.nerve && s.fight && s.fight.burnt && bad(s, f, "burn") ? 1 : 0) + (m.dmg && FOES[f.k].angel ? gave(s, "courage") : 0);
   /* who is still to be dealt with. A locked cask only counts once everything guarding it is gone, so the fight goes on until it's open or rolled away */
   const live = s => { if (!s.fight) return []; const L = s.fight.foes.filter(f => !f.husk); return L.length ? L : s.fight.foes.filter(f => f.k === "lock"); };
   const test = { still: 0, nohome: 0, tough: typeof process !== "undefined" && process.env && process.env.TOUGH ? JSON.parse(process.env.TOUGH) : 0, mean: typeof process !== "undefined" && process.env && process.env.MEAN ? JSON.parse(process.env.MEAN) : 0 }; /* the test players can switch pushing off, to see how much it matters */
@@ -604,9 +601,9 @@ var AS = (() => {
      us: what your side gets when somebody spends a turn sharing it. them: what the creature beside it gets if it's still there at the end of the next round */
   const process0 = { dry: typeof process !== "undefined" && process.env && process.env.NOWINE };
   const WINE = {
-    red: { name: "Red wine", say: "everyone gets back 2 health", foe: "gets back 6 health", us(s) { s.party.forEach(p => heal(p, 2)); }, them(f) { f.hp = Math.min(f.max, f.hp + 6); } },
-    white: { name: "White wine", say: "everyone gets 2 guard and 1 nerve", foe: "gets 5 guard", us(s) { s.party.forEach(p => { p.guard += 2; calm(p, 1); }); }, them(f) { f.guard += 5; } },
-    fizz: { name: "Sparkling wine", say: "everyone who hasn't acted does 2 more with their next hit", foe: "hits for 3 more from then on", us(s, h) { s.party.forEach(p => { if (p !== h && !p.acted) p.boost = (p.boost || 0) + 2; }); }, them(f) { f.dry = (f.dry || 0) + 3; } }
+    red: { name: "Red wine", say: "everyone heals 2", foe: "heals 6", us(s) { s.party.forEach(p => heal(p, 2)); }, them(f) { f.hp = Math.min(f.max, f.hp + 6); } },
+    white: { name: "White wine", say: "everyone gets 3 guard", foe: "gets 5 guard", us(s) { s.party.forEach(p => { p.guard += 3; }); }, them(f) { f.guard += 5; } },
+    fizz: { name: "Sparkling wine", say: "everyone still to act hits for 2 more", foe: "hits for 3 more from then on", us(s, h) { s.party.forEach(p => { if (p !== h && !p.acted) p.boost = (p.boost || 0) + 2; }); }, them(f) { f.dry = (f.dry || 0) + 3; } }
   };
   const FIZZ = ["corkling", "mustfly", "widow", "clock", "cage", "fan", "bat"], WHITE = ["weeper", "icegrape", "coat", "mould", "vinegar", "skin", "sardine", "flaskling"], wineOf = k => FIZZ.includes(k) ? "fizz" : WHITE.includes(k) ? "white" : "red";
   /* who gets to a cask first: whoever stands behind it, or in front if there's nobody behind */
@@ -618,7 +615,7 @@ var AS = (() => {
   /* it isn't over: the next stage, on a full bar, with everything that was on it gone. It spends this round getting up */
   function rise(s, f) {
     f.k = FOES[f.k].next; f.hp = f.max = Math.min(f.max, foe(s, f.k).max); /* a fight saved before there were stages has a much longer bar */ f.guard = 0; f.rise = 1; f.half = 1; ["kit", "mask", "sour", "sourN", "seal", "mark", "inked", "held", "hooped", "owe", "tab", "due", "dueN", "vow", "dry", "wind", "lure", "shift", "turned", "stuck", "took", "count", "iced"].forEach(k => { delete f[k]; });
-    s.party.forEach(p => { heal(p, RISE[0]); calm(p, RISE[1]); }); if (f.k === "first3") s.fight.foes = s.beat.filter(k => FOES[k] && FOES[k].angel).slice(-3).map(k => { const x = foe(s, k); x.hp = x.max = Math.max(4, Math.round(f.max * ECHO[0])); x.mean = ECHO[1]; x.half = 1; x.boss = 0; x.echo = 1; x.guard = 0; x.holds = ""; x.rise = 1; x.aim = Math.floor(rnd(s) * 12); return x; }).concat(f); /* the ones you've beaten stand in front of it */
+    s.party.forEach(p => { heal(p, RISE); }); if (f.k === "first3") s.fight.foes = s.beat.filter(k => FOES[k] && FOES[k].angel).slice(-3).map(k => { const x = foe(s, k); x.hp = x.max = Math.max(4, Math.round(f.max * ECHO[0])); x.mean = ECHO[1]; x.half = 1; x.boss = 0; x.echo = 1; x.guard = 0; x.holds = ""; x.rise = 1; x.aim = Math.floor(rnd(s) * 12); return x; }).concat(f); /* the ones you've beaten stand in front of it */
     log(s, { e: "rise", u: f.u, k: f.k });
   }
   function sweep(s) {
@@ -628,7 +625,7 @@ var AS = (() => {
     if (!gone.length) return; const spill = has(s, "fino") ? gone.filter(f => f.husk).map(f => F.foes[F.foes.indexOf(f) + 1]).filter(x => x && !x.husk && x.hp > 0) : [];
     if (worn(s, "cauldron")) gone.forEach(f => { if (f.sour && !f.husk) zapAll(s, "cauldron"), F.foes.forEach(x => { if (x.hp > 0 && !x.husk) { x.sourN = (x.sour ? x.sourN : 0) + f.sourN; x.sour = 3; } }); });
     if (on1(s, "breaker")) gone.forEach(f => { if (!f.seal || f.husk) return; const L = kin(s, f).filter(y => y.hp > 0); (on1(s, "breaker").big ? L : L.slice(0, 1)).forEach(x => { x.seal = (x.seal || 0) + f.seal; }); f.seal = 0; }); if (on1(s, "trap")) gone.forEach(f => { if (!f.sour || f.husk) return; const i = F.foes.indexOf(f); (on1(s, "trap").big ? F.foes : [F.foes[i - 1], F.foes[i + 1]]).forEach(x => { if (x && x !== f && x.hp > 0 && !x.husk) { x.sourN = Math.max(x.sour ? x.sourN : 0, f.sourN); x.sour = 3; } }); });
-    gone.forEach(f => { log(s, { e: "foedown", u: f.u, k: f.k }); if (f.k === "lock") F.freed = 1; if (f.husk) return; s.kills = (s.kills || 0) + 1; if (!s.lesson && f.k !== "lock") spree(s, f); if (rule(s, "nerve")) s.party.forEach(p => { if (p.nerve < p.nmax && p.nerve > 0) { calm(p, FRIGHT.win); log(s, { e: "calm", p: p.id, n: FRIGHT.win }); } }); if (has(s, "late")) s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + has(s, "late"))); });
+    gone.forEach(f => { log(s, { e: "foedown", u: f.u, k: f.k }); if (f.k === "lock") F.freed = 1; if (f.husk) return; s.kills = (s.kills || 0) + 1; if (!s.lesson && f.k !== "lock") spree(s, f); if (has(s, "late")) s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + has(s, "late"))); });
     F.foes = F.foes.map(f => f.hp > 0 ? f : f.husk ? null : { u: s.uid = (s.uid || 0) + 1, k: "cask", husk: 1, hp: FOES.cask.hp, max: FOES.cask.hp, guard: 0, aim: 0, was: f.k, wine: process0.dry ? "" : f.holds || "" }).filter(Boolean);
     spill.forEach(x => { if (F.foes.includes(x)) wound(s, x, 5); });
   }
@@ -641,7 +638,7 @@ var AS = (() => {
     if (has(s, "growth") && s.party[0] === h) n += 2 * has(s, "growth");
     if (has(s, "missing") && s.fight.round === 1) n += 2 * has(s, "missing");
     if (has(s, "blanc") && s.candle <= 4) n += 2 * has(s, "blanc");
-    if (has(s, "chablis") && at > 2) n += 2 * has(s, "chablis"); if (has(s, "zin") && h.hp <= h.max / 2) n += 2 * has(s, "zin"); if (has(s, "sauv") && h.nerve >= h.nmax) n += 1 * has(s, "sauv");
+    if (has(s, "chablis") && at > 2) n += 2 * has(s, "chablis"); if (has(s, "zin") && h.hp <= h.max / 2) n += 2 * has(s, "zin"); if (has(s, "sauv") && h.hp >= h.max) n += 1 * has(s, "sauv");
     if (has(s, "sancerre") && !s.fight.first && s.fight.clean) { n += 5; ZB(s, "sancerre"); } if (has(s, "pinot") && f.count === 1) n += 3 * has(s, "pinot");
     if (f.k === "stand" && s.fight.foes.some(x => x.k === "coat")) n = Math.ceil(n / 2);
     const F = s.fight, next = F.foes[at]; if (rule(s, "light") && s.candle >= BRIGHT) n += pull(s); if (F.doll) n += 3; if (has(s, "dorn")) n += f.dry || 0; if (has(s, "dao") && s.party[1] === h) n += 2 * has(s, "dao"); if (has(s, "talha")) n += h.hurt || 0; if (has(s, "bika")) n += has(s, "bika") * Math.floor((F.bled || 0) / 4);
@@ -655,7 +652,7 @@ var AS = (() => {
     if (F.half) n = Math.ceil(n / 2); if (bad(s, f, "big")) n = Math.min(n, CAP[Math.min(2, s.floor)] + f.guard); const over = n - f.hp - f.guard; wound(s, f, n);
     if (over > 0 && !f.husk && has(s, "px")) { const x = live(s)[0]; if (x) wound(s, x, over * has(s, "px")); }
     if (f.husk && f.hp <= 0 && wears(h, "broom")) { zap(s, h, "broom"); live(s).slice().forEach(x => wound(s, x, 4)); }
-    if (f.hp <= 0 && !f.husk && wears(h, "raven") && !h.ravened) { h.ravened = 1; zap(s, h, "raven"); s.party.forEach(p => { if (p !== h && !p.missed) p.acted = 0; }); }
+    if (f.hp <= 0 && !f.husk && wears(h, "raven") && !h.ravened) { h.ravened = 1; zap(s, h, "raven"); s.party.forEach(p => { if (p !== h) p.acted = 0; }); }
     ["fishhook", "bellows"].forEach((x, i) => { if (wears(h, x) && !((h.tugged || 0) & (i + 1)) && f.hp > 0 && !f.husk && live(s).length > 1) { h.tugged = (h.tugged || 0) | (i + 1); zap(s, h, x); shove(s, f, i ? 1 : -1); } });
     if (wears(h, "snow") && !h.snowed && f.hp > 0 && !f.husk) { h.snowed = 1; f.held = (f.held || 0) + 3; f.iced = 1; zap(s, h, "snow"); }
     if (f.hp <= 0 && !f.husk && wears(h, "horn")) { zap(s, h, "horn"); s.party.forEach(p => { if (p !== h) p.boost = (p.boost || 0) + 2; }); }
@@ -674,15 +671,15 @@ var AS = (() => {
   /* ---------- fights ---------- */
   /* the further you go, the tougher they get: more health lower down, and harder blows in the last rows of a floor */
   const ENV = k => typeof process !== "undefined" && process.env && process.env[k] ? JSON.parse(process.env[k]) : 0;
-  const RISE = [3, 2], ECHO = ENV("ECHO") || [.22, -2]; /* back up between stages: health and nerve for everyone. The echoes: how much of the bar each has, and what it adds to a blow */
+  const RISE = 4, ECHO = ENV("ECHO") || [.22, -2]; /* back up between stages: health for everyone. The echoes: how much of the bar each has, and what it adds to a blow */
   const TOUGH = ENV("TOUGH") || [[1.95, 2.2], [2.65, 2.95], [4.2, 4.65], [4.3, 4.3]], MEAN = ENV("MEAN") || [[0, 0], [1, 1], [2, 3], [3, 3]], SOFT = ENV("SOFT") || [.65, .76, .95, .95], BIG = ENV("BIG") || [1, 1.85, 4.5, 6.3];
   const LOCAL = [1, 1.4, 1.8, 1.8], LOCALHIT = [0, 1, 2, 2];
-  /* what a blow does before anything in the fight changes it */
-  const baseOf = (f, m) => m.dmg ? Math.max(1, Math.round((Math.round((m.dmg + (f.lift || 0)) * (f.soft || 1)) + (f.mean || 0)) * (f.ease || 1)) + (f.old || 0)) : 0;
+  /* what a blow does before anything in the fight changes it. thin: a weak blow over many places, which grows half as fast further down */
+  const baseOf = (f, m) => m.dmg ? Math.max(1, Math.round((Math.round((m.dmg + (f.lift || 0)) * (f.soft || 1)) + (m.thin ? Math.floor((f.mean || 0) / 2) : f.mean || 0)) * (f.ease || 1)) + (f.old || 0)) : 0;
   /* the first levels are gentler. Health and hits, by level: everything is measured against level 2 */
   const EASE = ENV("EASE") || [.84, .88, .88, .92, .98, 1.02, 1.05], GENTLE = ENV("GENTLE") || [.95, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12];
   /* harder levels. Each one keeps everything from the levels before it */
-  const LEVELS = ["The easiest level", "Everything you fight has more health", "Everything hits harder, and everyone starts with 1 less nerve", "Everything has a little more health, and Moritz charges a quarter more", "Everything has a little more health, and the first creature in every fight is an old one", "Everything has a little more health, and angels and guardians have a fifth more", "Everything has a little more health, and every angel takes two things before it fights you"];
+  const LEVELS = ["The easiest level", "Everything you fight has more health", "Everything hits harder", "Everything has a little more health, and Moritz charges a quarter more", "Everything has a little more health, and the first enemy in every fight is an old one", "Everything has a little more health, and angels and guardians have a fifth more", "Everything has a little more health, and every angel takes two things before it fights you"];
   const hard = (s, n) => (s.level || 0) >= n;
   /* what Moritz gives you at the top of the stairs makes a run easier, and so do the coins for finishing several at once, so everything has more health to match */
   const REPAY = ENV("REPAY") || 1.12;
@@ -701,15 +698,15 @@ var AS = (() => {
   /* wine still in the casks when the fight's over. Everyone drinks it, and what can't be felt until there's a fight waits for the next one */
   function drain(s) {
     const L = s.fight.foes.filter(f => f.wine).map(f => f.wine); s.drank = L; if (!L.length) return; const T = s.toast = s.toast || { guard: 0, boost: 0 };
-    L.forEach(w => { if (w === "red") s.party.forEach(p => heal(p, 2)); if (w === "white") { s.party.forEach(p => calm(p, 1)); T.guard += 2; } if (w === "fizz") T.boost += 2; }); s.fight.foes.forEach(f => { f.wine = ""; });
+    L.forEach(w => { if (w === "red") s.party.forEach(p => heal(p, 2)); if (w === "white") T.guard += 3; if (w === "fizz") T.boost += 2; }); s.fight.foes.forEach(f => { f.wine = ""; });
   }
   function startFight(s, pack, tough) {
     s.fight = { foes: pack.map((k, i) => foe(s, k, i === 0 && !pack.some(q => FOES[q].boss) && (tough || hard(s, 4) && !s.lesson && !FOES[k].boss))), round: 1, swaps: 1 + has(s, "half"), first: 0, hard: tough ? 1 : 0, boss: pack.some(k => FOES[k].angel) ? 1 : 0 }; s.fight.foes.forEach(f => plate(s, f));
-    s.party.forEach((p, i) => { p.guard = 3 * has(s, "reserve") + (i ? 0 : LEAD) + dawn(s, p); p.acted = 0; p.cd = {}; p.press = 0; p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.root = 0; p.once = {}; p.missed = 0; p.edge = 0; p.copy = ""; p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.lampd = 0; p.trod = 0; }); trip(s);
+    s.party.forEach((p, i) => { p.guard = 3 * has(s, "reserve") + (i ? 0 : LEAD) + dawn(s, p); p.acted = 0; p.cd = {}; p.press = 0; p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.root = 0; p.once = {}; p.edge = 0; p.copy = ""; p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.lampd = 0; p.trod = 0; }); trip(s);
     s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = 1; });
     if (s.feather) { s.feather = 0; s.party.forEach(p => { p.guard += 4; }); }
     s.party.forEach(p => { p.ging = 0; p.cupd = 0; p.struck = 0; p.rest1 = 0; p.snowed = 0; p.nailed = 0; p.tugged = 0; p.catted = 0; p.ravened = 0; p.keyed = 0; p.trumped = 0; if (wears(p, "walnut")) p.guard += 5; if (wears(p, "mat") && home(s, p)) p.guard += 3; });
-    if (worn(s, "flute")) { s.fight.foes.forEach(f => { if (!f.boss && !f.husk) f.hp = Math.ceil(f.hp * .75); }); s.party.forEach(p => { p.nerve = Math.max(1, p.nerve - 2); }); }
+    if (worn(s, "flute")) { s.fight.foes.forEach(f => { if (!f.boss && !f.husk) f.hp = Math.ceil(f.hp * .75); }); s.party.forEach(p => { p.hp = Math.max(1, p.hp - 2); }); }
     if (s.toast) { s.party.forEach(p => { p.guard += s.toast.guard; p.boost += s.toast.boost; }); s.toast = null; }
     fill(s); s.saved = 0; s.phase = "fight";
   }
@@ -740,7 +737,7 @@ var AS = (() => {
     if (d.t === "friend") return P.map(p => p.id);
     if (d.t === "other") return P.filter(p => p !== h && !(d.move && p.root)).map(p => p.id);
     if (d.t === "ready") return P.filter(p => p !== h && !p.acted).map(p => p.id);
-    if (d.t === "acted") return P.filter(p => p !== h && p.acted && !p.missed).map(p => p.id);
+    if (d.t === "acted") return P.filter(p => p !== h && p.acted).map(p => p.id);
     if (d.t === "next") return [P[i - 1], P[i + 1]].filter(p => p && !p.root).map(p => p.id);
     return [];
   }
@@ -780,25 +777,19 @@ var AS = (() => {
     if (n && f && f.hp > 0 && wears(p, "briar")) { zap(s, p, "briar"); wound(s, f, 4); if (f.hp > 0 && !f.husk) { f.sourN = (f.sour ? f.sourN : 0) + 2; f.sour = 3; } }
     if (n && f && p.path === "bramble") p.guard += amt(p); if (n && p.thorn && f && f.hp > 0) { log(s, { e: "thorn", p: p.id }); wound(s, f, p.thorn); }
     if (n && !d) { log(s, { e: "block", p: p.id }); if (has(s, "oak") && f && f.hp > 0) wound(s, f, 3 * has(s, "oak")); return; }
-    p.hp -= d; log(s, { e: "hurt", p: p.id, n: d }); const had = p.cut || 0; p.cut = had + d; if (f && d >= FRIGHT.big && p.hp > 0) scare(s, p, FRIGHT.hit);
+    p.hp -= d; log(s, { e: "hurt", p: p.id, n: d }); const had = p.cut || 0; p.cut = had + d;
     if (p.hp <= 0 && p.vigil) p.hp = 1;
     if (p.hp <= 0 && wears(p, "doll") && !s.fight.doll) { p.hp = 1; s.fight.doll = 1; zap(s, p, "doll"); }
     if (p.hp <= 0 && has(s, "own") > (s.saved || 0)) { p.hp = 1; s.saved = (s.saved || 0) + 1; ZB(s, "own"); }
     if (p.hp > 0 && p.hp < p.max / 2 && wears(p, "ginger") && !p.ging) { p.ging = 1; heal(p, 6); zap(s, p, "ginger"); }
-    if (p.hp > 0 && p.hp < p.max / 2 && has(s, "rka") && s.fight && !s.fight.amber) { s.fight.amber = 1; s.party.forEach(q => { heal(q, q.max); calm(q, q.nmax); }); ZB(s, "rka"); }
+    if (p.hp > 0 && p.hp < p.max / 2 && has(s, "rka") && s.fight && !s.fight.amber) { s.fight.amber = 1; s.party.forEach(q => { heal(q, q.max); }); ZB(s, "rka"); }
     if (p.hp > 0 && had < DEEP && p.cut >= DEEP && p.max > 5 && (s.lesson && !s.starter || rule(s, "wound"))) { p.max -= 2; p.hurt = (p.hurt || 0) + 2; p.hp = Math.min(p.hp, p.max); log(s, { e: "wound", p: p.id }); }
   }
-  /* nerve goes when something frightening happens, and comes back when a creature goes down */
-  const FRIGHT = { big: 5, hit: 2, friend: 3, win: 1 };
-  function scare(s, p, n) { if (!rule(s, "nerve")) return; p.nerve -= n; log(s, { e: "scare", p: p.id, n }); }
   function fallen(s) {
     const dead = s.party.filter(p => p.hp <= 0); if (!dead.length) return;
     s.party = s.party.filter(p => p.hp > 0);
     if (s.fight) s.fight.dead = (s.fight.dead || []).concat(clone(dead));
-    dead.forEach(p => { s.lost.push({ id: p.id, floor: s.floor }); s.bag.push(...(p.items || [])); log(s, { e: "fall", p: p.id }); s.party.forEach(q => scare(s, q, FRIGHT.friend)); });
-  }
-  function bolts(s) {
-    s.party.slice().forEach(p => { if (p.nerve > 0) return; const P = s.party; P.splice(P.indexOf(p), 1); P.push(p); p.nerve = Math.ceil(p.nmax / 2); p.bolt = 1; log(s, { e: "bolt", p: p.id }); });
+    dead.forEach(p => { s.lost.push({ id: p.id, floor: s.floor }); s.bag.push(...(p.items || [])); log(s, { e: "fall", p: p.id }); });
   }
   const relit = s => { const p = s.candle < 1 && s.party.find(q => wears(q, "lantern")); if (p && !s.fight.relit) { s.fight.relit = 1; s.candle = Math.min(3, s.wax); zap(s, p, "lantern"); } };
   const snap = s => log(s, { e: "snap", party: clone(s.party), foes: clone(s.fight.foes), candle: s.candle });
@@ -811,9 +802,9 @@ var AS = (() => {
       if (n) T.forEach(x => wound(s, x, n)); f.wind = n ? 0 : f.wind; return;
     }
     if (n) { n = blowOf(s, f, m); f.wind = 0; }
-    const fright = nerveOf(s, f, m), met = aim.map(q => s.party[q - 1]).filter(Boolean);
+    const met = aim.map(q => s.party[q - 1]).filter(Boolean);
     aim.map(q => s.party[q - 1]).filter(Boolean).forEach(x => {
-      if (m.dmg && n) hurt(s, x, n + (m.still && F.stay && F.stay.includes(x.id) ? m.still : 0) + (["pressman", "skin"].includes(f.k) && bad(s, f, "guard") ? x.guard : 0) + (bad(s, f, "move") && F.went && F.went.includes(x.id) ? 3 : 0), f, m.pierce); if (fright) scare(s, x, fright);
+      if (m.dmg && n) hurt(s, x, n + (m.still && F.stay && F.stay.includes(x.id) ? m.still : 0) + (["pressman", "skin"].includes(f.k) && bad(s, f, "guard") ? x.guard : 0) + (bad(s, f, "move") && F.went && F.went.includes(x.id) ? 3 : 0), f, m.pierce);
       if (m.root) x.root = 2;
     });
     if (f.shift && !met.length && m.at.some(a => a.length) && on1(s, "trick")) wound(s, f, amt(on1(s, "trick")));
@@ -848,10 +839,9 @@ var AS = (() => {
     F.foes.slice().forEach(f => { if (!f.wine || !f.old) return; const x = drinker(s, f); if (!x) return; log(s, { e: "swig", u: x.u, w: f.wine }); WINE[f.wine].them(x); f.wine = ""; if (!peek) snap(s); });
     if (live(s).length && s.party.length) {
       if (F.round % 2 === 0 && gave(s, "light") && live(s).some(f => FOES[f.k].angel)) { const n = Math.min(s.candle, gave(s, "light")); if (n) { s.candle -= n; log(s, { e: "wick", n }); } }
-      if (s.starter ? s.starter > 5 && F.round % 2 === 0 : s.lesson || F.round % 2 === 0) s.candle = Math.max(0, s.candle - 1); relit(s); if (s.party[3]) calm(s.party[3], 1);
-      if (!s.candle) { log(s, { e: "dark" }); F.dark = F.dark || 0; s.party.slice().forEach(p => { scare(s, p, 1); if (F.dark < 3 * has(s, "madeira")) return; p.guard = 0; hurt(s, p, 2 + F.dark); }); F.dark++; fallen(s); if (!peek) snap(s); }
+      if (s.starter ? s.starter > 5 && F.round % 2 === 0 : s.lesson || F.round % 2 === 0) s.candle = Math.max(0, s.candle - 1); relit(s);
+      if (!s.candle) { log(s, { e: "dark" }); F.dark = F.dark || 0; s.party.slice().forEach(p => { if (F.dark < 3 * has(s, "madeira")) return; p.guard = 0; hurt(s, p, 2 + F.dark); }); F.dark++; fallen(s); if (!peek) snap(s); }
     }
-    if (s.party.length) { const b = s.party.some(p => p.nerve <= 0); bolts(s); if (b && !peek) snap(s); }
     const ev = F.ev; delete F.ev; if (peek) return ev;
     s.rounds = (s.rounds || 0) + 1;
     if (!s.party.length) { if (s.starter) { s.phase = "again"; return ev; } s.phase = "end"; s.won = 0; return ev; }
@@ -863,7 +853,7 @@ var AS = (() => {
       if (!s.lesson && !f.husk) { if (f.k === "sparkling") { if ((f.took || 0) >= POP[s.floor]) { if (f.fizz) ev.push({ e: "flat", u: f.u }); f.fizz = 0; } else f.fizz = (f.fizz || 0) + 2; } else if (!f.sore && !f.echo && rule(s, "thirst")) { f.dry = (f.dry || 0) + (worn(s, "key") ? 2 : 1); ev.push({ e: "thirst", u: f.u }); } } f.sore = 0; f.took = 0; { const q = Math.floor(rnd(s) * 12); f.aim = f.k === "riddler" ? f.aim + 1 : q; } if (f.boss && !f.half && !FOES[f.k].stage && f.hp <= f.max / 2) { f.half = 1; ev.push({ e: "half", u: f.u }); } if (f.vow) { if (f.did) { f.mask = f.did; f.aim = f.did.aim; } f.held = f.vow; f.vow = 0; } plate(s, f); if (s.lesson && !s.starter && f.k === "hound") f.aim = 1; });
     s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = (p.press || 0) + 1; });
     const W = on1(s, "wall1"), wi = W ? s.party.indexOf(W) : -1, spare1 = W ? Math.floor(W.guard / 2) : 0;
-    s.party.forEach((p, i) => { p.guard = (i ? 0 : LEAD) + (W && i === wi ? spare1 : 0) + dawn(s, p) + 2 * Math.max(0, egg - 1) + Math.floor(p.guard * Math.min(2, has(s, "gruner")) / 2); p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.rest1 = p.struck ? 0 : 1; p.struck = 0; p.snowed = 0; p.tugged = 0; p.catted = 0; p.trumped = 0; if (wears(p, "mat") && home(s, p)) p.guard += 3; p.acted = p.bolt ? 1 : 0; p.missed = p.bolt ? 1 : 0; p.bolt = 0; if (p.root) p.root--; for (const k in p.cd) if (p.cd[k]) p.cd[k]--; });
+    s.party.forEach((p, i) => { p.guard = (i ? 0 : LEAD) + (W && i === wi ? spare1 : 0) + dawn(s, p) + 2 * Math.max(0, egg - 1) + Math.floor(p.guard * Math.min(2, has(s, "gruner")) / 2); p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.rest1 = p.struck ? 0 : 1; p.struck = 0; p.snowed = 0; p.tugged = 0; p.catted = 0; p.trumped = 0; if (wears(p, "mat") && home(s, p)) p.guard += 3; p.acted = 0; if (p.root) p.root--; for (const k in p.cd) if (p.cd[k]) p.cd[k]--; });
     if (!s.starter && F.foes.some(f => f.boss) && F.round % 2 === 1 && live(s).length < 3 && FOES[F.foes.find(f => f.boss).k].calls.length) {
       if (F.foes.length > 3) F.foes.splice(F.foes.findIndex(f => f.husk), 1);
       F.foes.unshift(foe(s, pick(s, FOES[F.foes.find(f => f.boss).k].calls))); if (F.round === 5) F.foes[0].holds = wineOf(F.foes[0].k); ev.push({ e: "call" });
@@ -876,11 +866,11 @@ var AS = (() => {
     if (s.fight && s.party.length) drain(s);
     if (s.fight && s.fight.ash) { wax(s, s.fight.ash); s.fight.ash = 0; }
     if (s.starter) return s.party.length ? starterWon(s) : void (s.phase = "again");
-    const F = s.fight, boss = F.boss, gloom = s.candle <= DIM && rule(s, "light"); if (!s.party.length) { s.phase = "end"; s.won = 0; return; } s.party.forEach(p => { p.guard = 0; p.acted = 0; p.root = 0; p.press = 0; p.missed = 0; p.bolt = 0; { const z = has(s, "night"); if (z) { heal(p, z); calm(p, z); } } });
+    const F = s.fight, boss = F.boss, gloom = s.candle <= DIM && rule(s, "light"); if (!s.party.length) { s.phase = "end"; s.won = 0; return; } s.party.forEach(p => { p.guard = 0; p.acted = 0; p.root = 0; p.press = 0; { const z = has(s, "night"); if (z) heal(p, 2 * z); } });
     { const id = saved(F); if (id) { s.freed = id; s.captive = ""; s.met = (s.met || FIRST).concat(id); s.party.forEach(p => { heal(p, 5); }); if (s.party.length < 4) { const h = person(id); h.hp = Math.ceil(h.max * .7); s.party.push(h); } } }
     s.fights = (s.fights || 0) + 1; if (F.hard) s.hards = (s.hards || 0) + 1; s.fight = null;
     if (s.lesson) { s.phase = "taught"; return; }
-    s.party.forEach(p => { if (wears(p, "quilt")) heal(p, 4); if (wears(p, "sugar")) p.nerve = p.nmax; if (wears(p, "stub")) wax(s, 1); if (wears(p, "cloth")) s.party.forEach(q => heal(q, 3)); if (wears(p, "straw")) p.hp = Math.max(1, p.hp - 2); });
+    s.party.forEach(p => { if (wears(p, "quilt")) heal(p, 4); if (wears(p, "stub")) wax(s, 1); if (wears(p, "cloth")) s.party.forEach(q => heal(q, 3)); if (wears(p, "straw")) p.hp = Math.max(1, p.hp - 2); });
     s.party.forEach(p => { if (wears(p, "bean")) { p.max += 2; p.hp += 2; } });
     if (boss) { s.beat = s.beat.concat([s.bosses[s.floor]]); s.taken.filter(o => o.f === s.floor && !o.keep && !o.back).forEach(o => giveBack(s, o)); if (s.floor > 2) { s.phase = "end"; s.won = 1; return; } }
     s.quick = !boss && F.round <= 2 ? 1 : 0; s.deep = (s.deep || 0) + s.floor; if (s.quick) s.quicks = (s.quicks || 0) + 1; { const R = s.ran = s.ran || {}; s.party.forEach(p => { R[p.id] = (R[p.id] || 0) + 1; }); if (s.party.some(p => (p.items || []).some(i => ITEMS[i].curse))) s.hexed = (s.hexed || 0) + 1; }
@@ -933,7 +923,7 @@ var AS = (() => {
   const PURSE = 65;
   /* ---------- Moritz's orders: three small jobs at a time, kept from run to run, each worth two corks. of counts what a run has done so far ---------- */
   const ORDERS = {
-    kill: { n: 15, say: "Finish 15 creatures", of: s => s.kills || 0 }, pair: { n: 2, say: "Twice, finish 2 creatures in one round with others still standing", of: s => s.pairs || 0 }, trio: { n: 1, say: "Finish 3 creatures in one round", of: s => s.trios || 0 },
+    kill: { n: 15, say: "Finish 15 enemies", of: s => s.kills || 0 }, pair: { n: 2, say: "Twice, finish 2 enemies in one round with others still standing", of: s => s.pairs || 0 }, trio: { n: 1, say: "Finish 3 enemies in one round", of: s => s.trios || 0 },
     quick: { n: 2, say: "Win 2 fights in 2 rounds or fewer", of: s => s.quicks || 0 }, dim: { n: 2, say: "Win 2 fights while the candle is dim or out", of: s => s.dims || 0 }, hard: { n: 2, say: "Win 2 hard fights", of: s => s.hards || 0 },
     angel: { n: 1, say: "Beat an angel", of: s => s.beat.length }, grow: { n: 1, say: "Help an animal grow", of: s => s.party.filter(p => p.big).length }, clean: { n: 5, say: "Get through 5 rounds with nobody hurt", of: s => s.cleans || 0 },
     top: { n: 1, say: "Do 14 damage or more with one hit", of: s => (s.top || 0) >= 14 ? 1 : 0 }, hex: { n: 3, say: "Win 3 fights carrying something cursed", of: s => s.hexed || 0 }, wine: { n: 3, say: "Have 3 wines open in one run", once: 1, of: s => s.bottles.length }, rich: { n: 60, say: "Hold 60 coins at once", once: 1, of: s => s.coins }
@@ -943,11 +933,11 @@ var AS = (() => {
   const YEARS = [{ at: 0, name: "A fair year", pts: 0 }, { at: 4, name: "A good year", pts: 400 }, { at: 7, name: "A very good year", pts: 1000 }, { at: 9, name: "A great year", pts: 2000 }, { at: 12, name: "The year of a lifetime", pts: 4000 }];
   function vintage(s) {
     const lost = s.lost.length, rung = (v, steps, less) => steps.filter(x => less ? v <= x : v >= x).length, one = (say, v, steps, less) => { const got = rung(v, steps, less); return { say, v, got, next: got < 3 ? steps[got] : null, less: !!less }; };
-    const L = [one("Animals lost", lost, [2, 1, 0], true), one("Rounds it took", s.rounds || 0, [46, 38, 31], true), one("Hard fights won", s.hards || 0, [3, 5, 7]), one("Times you finished 3 creatures in one round", s.trios || 0, [1, 2, 4])], got = L.reduce((a, x) => a + x.got, 0), n = YEARS.filter(y => got >= y.at).length - 1; return { L, got, n, name: YEARS[n].name, pts: YEARS[n].pts, next: YEARS[n + 1] || null };
+    const L = [one("Animals lost", lost, [2, 1, 0], true), one("Rounds it took", s.rounds || 0, [46, 38, 31], true), one("Hard fights won", s.hards || 0, [3, 5, 7]), one("Times you finished 3 enemies in one round", s.trios || 0, [1, 2, 4])], got = L.reduce((a, x) => a + x.got, 0), n = YEARS.filter(y => got >= y.at).length - 1; return { L, got, n, name: YEARS[n].name, pts: YEARS[n].pts, next: YEARS[n + 1] || null };
   }
   /* the score at the end. It pays for getting further, for hard fights and for finishing several at once, and not for long careful fights. Each level is worth a fifth more */
   function score(s) {
-    const L = [["Fights won", s.fights || 0, 50], ["For the deeper cellars", s.deep || 0, 25], ["Hard fights won", s.hards || 0, 50], ["Fights won in 2 rounds", s.quicks || 0, 40], ["Creatures finished", s.kills || 0, 10], ["Finished 2 in one round", s.pairs || 0, 40], ["Finished 3 in one round", s.trios || 0, 100], ["Angels beaten", (s.beat || []).length, 250], ["Animals who came home", s.won ? s.party.length : 0, 100], ["Won the wine back", s.won ? 1 : 0, 1000]].filter(x => x[1]).map(([say, n, each]) => ({ say, n, pts: n * each })).concat(s.won && vintage(s).pts ? [{ say: vintage(s).name, n: 0, pts: vintage(s).pts }] : []), sum = L.reduce((a, x) => a + x.pts, 0), up = Math.round(sum * .2 * (s.level || 0) / 10) * 10; if (up) L.push({ say: `Level ${s.level}`, n: 0, pts: up }); return { rows: L, sum: sum + up };
+    const L = [["Fights won", s.fights || 0, 50], ["For the deeper cellars", s.deep || 0, 25], ["Hard fights won", s.hards || 0, 50], ["Fights won in 2 rounds", s.quicks || 0, 40], ["Enemies finished", s.kills || 0, 10], ["Finished 2 in one round", s.pairs || 0, 40], ["Finished 3 in one round", s.trios || 0, 100], ["Angels beaten", (s.beat || []).length, 250], ["Animals who came home", s.won ? s.party.length : 0, 100], ["Won the wine back", s.won ? 1 : 0, 1000]].filter(x => x[1]).map(([say, n, each]) => ({ say, n, pts: n * each })).concat(s.won && vintage(s).pts ? [{ say: vintage(s).name, n: 0, pts: vintage(s).pts }] : []), sum = L.reduce((a, x) => a + x.pts, 0), up = Math.round(sum * .2 * (s.level || 0) / 10) * 10; if (up) L.push({ say: `Level ${s.level}`, n: 0, pts: up }); return { rows: L, sum: sum + up };
   }
   /* corks for a run: one for each fight won, three for each angel */
   const corks = s => (s.fights || 0) + 3 * s.beat.length;
@@ -1063,7 +1053,7 @@ if (s.beat.length > s.floor) { roads(s); return; }
   function stock(s, again) {
     const up = n => Math.round(n * (hard(s, 3) ? 1.25 : 1) * (1 + .25 * s.floor)), dear = n => up(n * (1 + .3 * (s.bought || 0))); /* Moritz asks more the deeper you are, and more again for every thing or bottle you've had from him */
     const B = shuffle(s, bottlesLeft(s, false)).slice(0, 1).map(b => ({ t: "bottle", b, cost: dear(30) })), R = shuffle(s, bottlesLeft(s, true)).slice(0, 1).map(b => ({ t: "bottle", b, cost: dear(54) }));
-    const lost = s.taken.filter(o => !o.back && o.keep && (o.t === "light" || o.t === "courage" || o.t === "bottle" || s.party.some(p => p.id === o.p && (o.t !== "memory" || !p.skills.includes(o.k) && kitOf(p).includes(o.k)))))[0];
+    const lost = s.taken.filter(o => !o.back && o.keep && (o.t === "light" || o.t === "bottle" || s.party.some(p => p.id === o.p && (o.t !== "memory" || !p.skills.includes(o.k) && kitOf(p).includes(o.k)))))[0];
     /* it's settled when he puts it out, not when you buy it */
     const left = bottlesLeft(s, true).filter(b => !R.some(x => x.b === b)), dusty = left.length && rnd(s) < .6 ? [{ t: "dusty", b: rnd(s) < CORKED ? "" : pick(s, left), cost: dear(20) }] : [];
     return { of: (lost ? [{ t: "back", o: lost, cost: up(20) }] : []).concat(B, R, dusty, findItems(s, 1).map(o => Object.assign(o, { cost: dear(PRICE[tierOf(o.i)]) })), lessons(s).map(o => Object.assign(o, { cost: up(o.t === "hone" || o.t === "twist" ? 22 : 24) }))), again, mend: up(12), wax: up(8) };
@@ -1082,7 +1072,7 @@ if (s.beat.length > s.floor) { roads(s); return; }
     if (o.p && !s.party.some(p => p.id === o.p)) { o.back = 1; return; }
     const x = s.taken.find(q => !q.back && q.t === o.t && q.p === o.p && q.k === o.k && q.b === o.b), h = s.party.find(p => p.id === o.p); if (x) x.back = 1;
     if (o.t === "years") { h.max += 4; h.hp += 4; } if (o.t === "memory" && kitOf(h).includes(o.k)) { if (!h.skills.includes(o.k)) h.skills.push(o.k); if (o.n) h.up[o.k] = o.n; if (o.tw) (h.tw = h.tw || {})[o.k] = 1; } if (o.t === "bottle") { s.gone = s.gone.filter(b => b !== o.b); gain(s, o.b); }
-    if (o.t === "light") { s.wax += 2; s.candle += 2; } if (o.t === "courage") s.party.forEach(p => { p.nmax++; p.nerve++; });
+    if (o.t === "light") { s.wax += 2; s.candle += 2; }
   }
   /* the label is off, and you know what it is. down lays it on its side */
   function popped(s, down) { const x = s.pop; if (!x) return false; s.pop = null; if (x.b && !(down && lay(s, x.b))) gain(s, x.b); return true; }
@@ -1091,7 +1081,7 @@ if (s.beat.length > s.floor) { roads(s); return; }
   /* ---------- rooms with four spots. Each spot does something to whoever stands there, so the room is the same puzzle as a fight:
      who goes where. Everything is shown first. x lists what happens: [what, how much]. best: someone who's better at it than the rest ---------- */
   const every = (s, f) => s.party.forEach(f);
-  const sting = (p, n) => { p.hp = Math.max(1, p.hp - n); }, fright = (p, n) => { p.nerve = Math.max(1, p.nerve - n); };
+  const sting = (p, n) => { p.hp = Math.max(1, p.hp - n); };
   const NTH = ["the first", "the second", "the third"];
   /* for each puzzle, exactly one cask can hold the bottle if only one of them tells the truth. at(j) names cask j by where it stands */
   const CASKS = [{ says: at => ["It's in me.", "It isn't in me.", `It isn't in ${at(0)}.`], in: 1 }, { says: at => ["It isn't in me.", "It isn't in me.", `It's in ${at(1)}.`], in: 0 }];
@@ -1099,60 +1089,60 @@ if (s.beat.length > s.floor) { roads(s); return; }
   const TALES = {
     supper: { name: "A supper laid for four", say: "There's bread and a roast on the table, and four chairs. The food is still hot.", after: "When you look back, the plates have been washed and stacked.", of: s => s && s.starter ? [{ t: "sleeps by the hearth", x: [["hp", 8]] }, { t: "eats two helpings", x: [["hp", 5]] }, { t: "practices on the plates", x: [["hone"]] }, { t: "keeps watch at the door", x: [["candle", 3]] }] : [
       { t: "sleeps by the hearth", x: [["cure"], ["hp", 8]] },
-      { t: "eats two helpings", x: [["hp", 5], ["nerve", 2]], best: best("somm", "carves for everyone", ["hp", 5], ["nerve", 2], ["allhp", 2]) },
+      { t: "eats two helpings", x: [["hp", 6]], best: best("somm", "carves for everyone", ["hp", 6], ["allhp", 2]) },
       { t: "practices on the plates", x: [["hone"]] },
-      { t: "keeps watch at the door", x: [["nerve", -2], ["candle", 4]], best: best("hedger", "stays up to keep watch", ["nerve", 2], ["candle", 4]) }] },
+      { t: "keeps watch at the door", x: [["candle", 3]], best: best("hedger", "stays up to keep watch", ["candle", 5]) }] },
     well: { name: "A well with no bottom", say: "Someone has dug a well in the cellar floor. You drop a stone in and don't hear it land.", after: "As you leave, you hear the stone hit the water.", of: () => [
       { t: "goes down on the rope", x: [["hp", -4], ["coins", 14]], best: best("turner", "dives in", ["hp", 2], ["coins", 20]) },
-      { t: "holds the rope", x: [["nerve", -2]], best: best("cooper", "holds the rope with one paw", ["nerve", 1]) },
+      { t: "holds the rope and drops the candle", x: [["candle", -1]], best: best("cooper", "holds the rope with one paw", ["hp", 2]) },
       { t: "drinks from the bucket", x: [["cure"], ["hp", 6]], best: best("platy", "feels about in the bucket", ["cure"], ["hp", 6], ["coins", 8]) },
-      { t: "stands well back", x: [["nerve", 2]] }] },
+      { t: "sits down and waits", x: [["hp", 3]] }] },
     door: { name: "A door as high as your knee", say: "It has a brass handle and a doormat. Someone is humming on the other side.", after: "The door shuts and you hear a key turn.", of: () => [
       { t: "crawls through", x: [["hp", -5], ["bottle"]], best: best("ratter", "runs straight through", ["hp", -1], ["bottle"]) },
-      { t: "pulls them out by the feet", x: [["nerve", -2], ["coins", 5]], best: best("platy", "digs them out", ["nerve", 1], ["coins", 9]) },
+      { t: "pulls them out by the feet", x: [["coins", 5]], best: best("platy", "digs them out", ["hp", 2], ["coins", 9]) },
       { t: "knocks and waits", x: [["coins", 7]], best: best("nun", "knocks and is asked in for tea", ["coins", 7], ["hp", 5]) },
-      { t: "sits down on the mat", x: [["nerve", 2]] }] },
-    casks: { name: "Three talking casks", say: "One of the casks has a bottle in it. Only one of them is telling the truth.", after: "", of: s => { const q = CASKS[s.tale.q % 2], turn = s.tale.q % 3; return [0, 1, 2].map(i => { const j = (i + turn) % 3; return { t: `taps ${NTH[i]} cask`, says: q.says(z => NTH[(z - turn + 3) % 3] + " cask")[j], hide: 1, right: j === q.in, x: j === q.in ? [["bottle"], ["hp", 4]] : [["hp", -3]] }; }).concat([{ t: "stays out of it", x: [["nerve", 2]] }]); } },
+      { t: "sits down on the mat", x: [["hp", 3]] }] },
+    casks: { name: "Three talking casks", say: "One of the casks has a bottle in it. Only one of them is telling the truth.", after: "", of: s => { const q = CASKS[s.tale.q % 2], turn = s.tale.q % 3; return [0, 1, 2].map(i => { const j = (i + turn) % 3; return { t: `taps ${NTH[i]} cask`, says: q.says(z => NTH[(z - turn + 3) % 3] + " cask")[j], hide: 1, right: j === q.in, x: j === q.in ? [["bottle"], ["hp", 4]] : [["hp", -3]] }; }).concat([{ t: "stays out of it", x: [["hp", 2]] }]); } },
     face: { name: "A face in the wine", say: "There's an open vat, full to the top. The face looking up at you is yours, thirty years older.", after: "You put the lid back on. Something knocks on it from underneath.", of: () => [
       { t: "drinks and grows older", x: [["max", -3], ["hone"]] },
-      { t: "holds them by the collar", x: [["nerve", -2]], best: best("cooper", "holds them with one paw", ["nerve", 1]) },
-      { t: "skims a cup off the top", x: [["hp", 5]], best: best("somm", "pours a cup for everyone", ["hp", 5], ["allnerve", 2]) },
-      { t: "waits with the lid", x: [["nerve", 1], ["candle", 1]], best: best("sealer", "seals the lid with wax", ["nerve", 3], ["candle", 2]) }] },
+      { t: "drops the candle to hold them", x: [["candle", -1]], best: best("cooper", "holds them with one paw", ["hp", 2]) },
+      { t: "skims a cup off the top", x: [["hp", 5]], best: best("somm", "pours a cup for everyone", ["hp", 5], ["allhp", 2]) },
+      { t: "waits with the lid", x: [["candle", 1]], best: best("sealer", "seals the lid with wax", ["candle", 3]) }] },
     wheel: { name: "The wheel that spins wicks", say: "A spinning wheel is turning by itself in the corner. It makes candle wicks, and it has run out of flax.", after: "The wheel stops when you leave the room.", of: () => [
       { t: "feeds it what they can spare", x: [["hp", -3], ["wax", 2]], best: best("nun", "feeds it some wool", ["wax", 3]) },
-      { t: "works the pedal", x: [["nerve", -2], ["coins", 8]] },
+      { t: "works the pedal", x: [["coins", 6]] },
       { t: "has their wounds sewn up", x: [["cure"], ["hp", 3]] },
-      { t: "stands clear", x: [["nerve", 1]], best: best("hedger", "sells it some quills", ["coins", 9]) }] },
+      { t: "has a rest", x: [["hp", 2]], best: best("hedger", "sells it some quills", ["coins", 9]) }] },
     raven: { name: "A raven with one white feather", say: "It's sitting on a nest full of coins and spoons, and it knows the way down.", after: "It follows you to the stairs, shouting.", of: () => [
       { t: "grabs some coins and gets pecked", x: [["hp", -4], ["coins", 9]] },
-      { t: "asks it the way", x: [["nerve", -2], ["map"]], best: best("auditor", "asks it in its own language", ["nerve", 3], ["map"]) },
-      { t: "robs the nest", x: [["nerve", -3], ["coins", 10]], best: best("thief", "robs the nest without being seen", ["bottle"]) },
+      { t: "asks it the way", x: [["map"]], best: best("auditor", "asks it in its own language", ["hp", 3], ["map"]) },
+      { t: "robs the nest and drops the candle", x: [["candle", -2], ["coins", 12]], best: best("thief", "robs the nest without being seen", ["bottle"]) },
       { t: "asks for the white feather", x: [["feather"]] }] },
     sleeper: { name: "A coat asleep in a chair", say: "There's nobody inside the coat, but it's snoring. It has a purse under its left glove.", after: "The coat turns over in its sleep.", of: () => [
-      { t: "takes the purse", x: [["nerve", -4], ["coins", 20]], best: best("thief", "swaps the purse for a stone", ["coins", 26]) },
-      { t: "watches the hood", x: [["nerve", -2]], best: best("ratter", "watches the hood without blinking", ["nerve", 1]) },
-      { t: "tucks the coat in", x: [["nerve", 3]] },
+      { t: "takes the purse and drops the candle", x: [["candle", -2], ["coins", 18]], best: best("thief", "swaps the purse for a stone", ["coins", 26]) },
+      { t: "holds a candle to the hood", x: [["candle", -1]], best: best("ratter", "watches the hood without blinking", ["hp", 2]) },
+      { t: "shares its blanket", x: [["hp", 3]] },
       { t: "has a nap too", x: [["cure"], ["hp", 4]] }] },
     dice: { name: "Two corks and a cup", say: "A stranger at a small table asks if you'd like to play for money.", after: "The stranger packs up the table and leaves.", of: () => [
-      { t: "plays and loses", x: [["nerve", -3]], best: best("turner", "plays and swallows a cork", ["hp", 4]) },
+      { t: "plays and loses", x: [["coins", -6]], best: best("turner", "plays and swallows a cork", ["hp", 4]) },
       { t: "watches the stranger's hands", x: [["coins", 13]], best: best("auditor", "counts the corks", ["coins", 20]) },
       { t: "shares the stranger's lunch", x: [["hp", 5]] },
-      { t: "borrows the stranger's candle", x: [["nerve", -1], ["candle", 4]], best: best("sealer", "trades wax for the stranger's candle", ["nerve", 1], ["candle", 6]) }] },
+      { t: "borrows the stranger's candle", x: [["candle", 3]], best: best("sealer", "trades wax for the stranger's candle", ["candle", 6]) }] },
     wall: { name: "Names on the wall", say: "Everyone who came down before you has scratched a name here. Some of them left advice.", after: "You leave your own names under the others.", of: () => [
-      { t: "holds up the candle", x: [["candle", -2]], best: best("nun", "holds the candle steady", ["nerve", 1]) },
-      { t: "reads all of it", x: [["nerve", -3], ["learn"]], best: best("auditor", "reads all of it quickly", ["learn"]) },
-      { t: "adds your names", x: [["allnerve", 1]] },
+      { t: "holds up the candle", x: [["candle", -2]], best: best("nun", "holds the candle steady", ["hp", 3]) },
+      { t: "reads all of it", x: [["candle", -1], ["learn"]], best: best("auditor", "reads all of it quickly", ["learn"]) },
+      { t: "adds your names", x: [["allhp", 1]] },
       { t: "sits down against it", x: [["hp", 4]] }] },
     feather: { name: "One white feather", say: "It's lying on the step, and it's as long as your arm.", after: "Further down, something stops singing.", of: () => [
       { t: "picks it up", x: [["max", -2], ["feather"]] },
       { t: "burns one end of it", x: [["hp", -3], ["candle", 6]], best: best("turner", "burns it at arm's length", ["candle", 6]) },
-      { t: "goes the way it points", x: [["map"], ["nerve", -1]] },
-      { t: "looks up", x: [["nerve", -2], ["cure"], ["hp", 6]] }] },
+      { t: "goes the way it points", x: [["map"]] },
+      { t: "looks up", x: [["cure"], ["hp", 5]] }] },
     crumbs: { name: "A trail of crumbs", say: "Someone has left a trail of breadcrumbs so they could find their way back. The bread is fresh.", after: "The trail ends at a small coat on the floor.", of: () => [
       { t: "goes ahead alone", x: [["hp", -4], ["coins", 12]], best: best("hedger", "rolls ahead with spines out", ["coins", 14]) },
-      { t: "eats the trail", x: [["nerve", -1], ["hp", 6]], best: best("somm", "eats the whole trail", ["nerve", 2], ["hp", 6]) },
+      { t: "eats the trail", x: [["hp", 5]], best: best("somm", "eats the whole trail", ["hp", 8]) },
       { t: "leaves a new trail", x: [["map"]] },
-      { t: "keeps looking back", x: [["nerve", -2]], best: best("ratter", "sniffs out who left it", ["nerve", 1], ["coins", 4]) }] }
+      { t: "holds the candle up to look back", x: [["candle", -1]], best: best("ratter", "sniffs out who left it", ["hp", 2], ["coins", 4]) }] }
   };
   /* why that animal is better there. The key is the room and the place */
   const WHY = { well3: "Platypuses find their food by feel.", door2: "Platypuses dig.", face4: "Selma seals things for a living.", dice4: "Selma always has wax.", supper2: "Pinot serves dinner for a living.", supper4: "Hedgehogs are awake at night.", well1: "Frogs can swim.", well2: "Bears are strong.", door1: "Terriers are bred to go down holes.", door3: "Nobody is afraid of a lamb.", face2: "Bears are strong.", face3: "Pinot pours wine for a living.", wheel1: "Lambs have wool.", wheel4: "Hedgehog quills make good needles.", raven2: "Magpies and ravens are related.", raven3: "Weasels rob nests.", sleeper1: "Wanda is a thief.", sleeper2: "Terriers will watch a hole all night.", dice1: "Frogs swallow things whole.", dice2: "Maud counts things for a living.", wall1: "Lucy looks after the lamps.", wall2: "Maud reads for a living.", feather2: "Frogs are wet.", crumbs1: "Nothing wants to bite a hedgehog.", crumbs2: "Pigs eat anything.", crumbs4: "Terriers have good noses." };
@@ -1164,9 +1154,9 @@ if (s.beat.length > s.floor) { roads(s); return; }
   function stay(s) {
     if (s.phase !== "tale") return false; const S = spots(s), P = s.party.slice(), wins = []; let took = "";
     P.forEach((p, i) => S[i].x.forEach(([k, n]) => {
-      if (k === "hp") n > 0 ? heal(p, n) : sting(p, -n); if (k === "nerve") n > 0 ? calm(p, n) : fright(p, -n); if (k === "cure") mend(p); if (k === "wound") gash(p); if (k === "coins") s.coins += n;
+      if (k === "hp") n > 0 ? heal(p, n) : sting(p, -n); if (k === "cure") mend(p); if (k === "wound") gash(p); if (k === "coins") s.coins = Math.max(0, s.coins + n);
       if (k === "candle") s.candle = Math.max(Math.min(1, s.candle), Math.max(n > 0 ? s.candle : 0, Math.min(s.wax, s.candle + n))); if (k === "wax") { s.wax += n; s.candle += n; } if (k === "max") { p.max = Math.max(3, p.max + n); if (n > 0) p.hp += n; p.hp = Math.min(p.hp, p.max); }
-      if (k === "allhp") every(s, q => heal(q, n)); if (k === "allnerve") every(s, q => calm(q, n)); if (k === "map") { s.free = 1; s.lit = ROWS; } if (k === "feather") s.feather = 1; if (k === "bottle") wins.push("bottle"); if (k === "hone") wins.push("own-" + p.id);
+      if (k === "allhp") every(s, q => heal(q, n)); if (k === "map") { s.free = 1; s.lit = ROWS; } if (k === "feather") s.feather = 1; if (k === "bottle") wins.push("bottle"); if (k === "hone") wins.push("own-" + p.id);
       if (k === "learn") { const q = !bare(p) && kitOf(p).find(z => !p.skills.includes(z)); if (q) { p.skills.push(q); took = `${PEOPLE[p.id].name} learns ${SK[q].name.toLowerCase()}. `; } else wins.push("own-" + p.id); }
     }));
     s.due = wins; const c = s.tale.k === "casks" && S.findIndex(o => o.right); s.told = took + (s.tale.k === "casks" ? (P[c] ? `The bottle was in ${NTH[c]} cask, and ${PEOPLE[P[c].id].name} found it.` : `The bottle was in ${NTH[c]} cask.`) : TALES[s.tale.k].after); s.phase = "told"; return true;
@@ -1196,7 +1186,7 @@ if (s.beat.length > s.floor) { roads(s); return; }
     const out = [], h = pick(s, s.party); out.push({ t: "years", p: h.id });
     const m = shuffle(s, s.party.filter(p => p.skills.length > 2))[0]; if (m) out.push({ t: "memory", p: m.id, k: pick(s, m.skills) });
     if (s.bottles.length) out.push({ t: "bottle", b: pick(s, s.bottles) });
-    out.push({ t: "light" }); out.push({ t: "courage" });
+    out.push({ t: "light" });
     return shuffle(s, out).slice(0, 3);
   }
   function lose(s, o) {
@@ -1205,14 +1195,13 @@ if (s.beat.length > s.floor) { roads(s); return; }
     if (o.t === "memory") { o.n = lvl(h, o.k); o.tw = twist(h, o.k) ? 1 : 0; h.skills = h.skills.filter(k => k !== o.k); delete h.up[o.k]; if (h.tw) delete h.tw[o.k]; }
     if (o.t === "bottle") { const z = has(s, o.b); s.bottles = s.bottles.filter(b => b !== o.b); s.gone.push(o.b); if (o.b === "oldvine") s.party.forEach(p => { p.max = Math.max(3, p.max - 3 * z); p.hp = Math.min(p.hp, p.max); }); if (o.b === "magnum") s.wax -= 4 * z; }
     if (o.t === "light") s.wax = Math.max(4, s.wax - 2);
-    if (o.t === "courage") s.party.forEach(p => { p.nmax = Math.max(2, p.nmax - 1); p.nerve = Math.min(p.nerve, p.nmax); });
     s.candle = Math.min(s.candle, s.wax); o.f = s.floor; if (settled(s)) o.keep = 1; s.taken.push(o);
   }
   const settled = s => s.paid >= (hard(s, 6) ? 2 : 1);
   function pay(s, i) {
     if (s.phase !== "share" || !s.share[i]) return false; lose(s, s.share.splice(i, 1)[0]); s.paid++;
     if (s.paid === 1 && hard(s, 6)) { s.share = shares(s); return true; }
-    if (s.paid === (hard(s, 6) ? 2 : 1)) { s.party.forEach(p => calm(p, 3)); return true; }
+    if (s.paid === (hard(s, 6) ? 2 : 1)) return true;
     s.due = ["rare"]; s.phase = "down"; s.step = 9; nextRare(s); return true;
   }
   function nextRare(s) { const of = shuffle(s, bottlesLeft(s, true)).slice(0, 2).map(b => ({ t: "bottle", b })); s.due = []; if (!of.length) { meet(s); return; } s.offer = { t: "rare", of }; s.phase = "reward"; }
@@ -1224,13 +1213,13 @@ if (s.beat.length > s.floor) { roads(s); return; }
     s.offer = null; s.roads = shuffle(s, Object.keys(CELLARS).filter(k => k !== "georgia" && !s.route.includes(k))).slice(0, 2); s.phase = "road";
   }
   function travel(s, i) { if (s.phase !== "road" || !s.roads[i]) return false; cross(s, s.roads[i]); return true; }
-  function cross(s, to) { s.roads = null; s.route.push(to); s.bosses.push(CELLARS[to].angel); s.floor++; s.step = 0; s.offer = null; s.candle = s.wax; s.party.forEach(p => { heal(p, 6); calm(p, 3); }); s.at = null; s.been = []; if (s.floor > 2) { s.shop = stock(s, 8); s.phase = "shop"; return; } s.map = makeMap(s); s.at = null; s.been = []; s.phase = "map"; s.lit = -1; light(s); }
+  function cross(s, to) { s.roads = null; s.route.push(to); s.bosses.push(CELLARS[to].angel); s.floor++; s.step = 0; s.offer = null; s.candle = s.wax; s.party.forEach(p => { heal(p, 6); }); s.at = null; s.been = []; if (s.floor > 2) { s.shop = stock(s, 8); s.phase = "shop"; return; } s.map = makeMap(s); s.at = null; s.been = []; s.phase = "map"; s.lit = -1; light(s); }
   function go(s) { if (s.phase !== "share" || !settled(s)) return false; meet(s); return true; }
 
-  function person(id) { const d = PEOPLE[id]; return { id, hp: d.hp, max: d.hp, nerve: d.nerve, nmax: d.nerve, guard: 0, acted: 0, skills: d.kit.slice(0, 3), up: {}, tw: {}, items: [], cd: {}, once: {}, press: 0 }; }
+  function person(id) { const d = PEOPLE[id]; return { id, hp: d.hp, max: d.hp, guard: 0, acted: 0, skills: d.kit.slice(0, 3), up: {}, tw: {}, items: [], cd: {}, once: {}, press: 0 }; }
   function newRun(seed, ids, o) {
     const s = { v: 4, level: o && o.level || 0, daily: o && o.daily || 0, captive: o && o.save && !ids.includes(o.save) ? o.save : "", met: o && o.met || FIRST.slice(), beat: [], bag: [], found: [], locked: o && o.open ? locks().filter(x => !o.open.includes(x)) : null, seed, r: seed | 0, floor: 0, step: 0, party: ids.map(person), candle: WAX, wax: WAX, bottles: [], gone: [], lost: [], taken: [], seen: [], coins: 0, at: null, been: [], phase: "map" };
-    for (let i = 0; i < 3; i++) rnd(s); s.route = [pick(s, Object.keys(CELLARS).filter(k => k !== "georgia" && !(o && o.from && k === "germany")))]; if (o && o.from) s.from = o.from; /* the tunnel out of Heidelberg has to come out somewhere else */ s.bosses = [CELLARS[s.route[0]].angel]; s.guards = GUARDS.map(L => pick(s, L)); stockUp(s); if (hard(s, 2)) s.party.forEach(p => { p.nerve--; p.nmax--; }); s.map = makeMap(s); light(s); if (o && o.gift) present(s); return s;
+    for (let i = 0; i < 3; i++) rnd(s); s.route = [pick(s, Object.keys(CELLARS).filter(k => k !== "georgia" && !(o && o.from && k === "germany")))]; if (o && o.from) s.from = o.from; /* the tunnel out of Heidelberg has to come out somewhere else */ s.bosses = [CELLARS[s.route[0]].angel]; s.guards = GUARDS.map(L => pick(s, L)); stockUp(s); s.map = makeMap(s); light(s); if (o && o.gift) present(s); return s;
   }
   /* one run a day, the same for everyone: the date picks the party, the map and the bosses */
   function dailyRun(day) {
@@ -1291,11 +1280,11 @@ if (s.beat.length > s.floor) { roads(s); return; }
   /* what one use of a skill does, played out by these same rules, so a picture of it can never be wrong. pal is whoever it's used on */
   function sample(id, k, l) {
     const s = newLesson(), d = SK[k], pal = ["cooper", "auditor", "nun"].find(x => x !== id), P = [id, pal].concat(["ratter", "turner", "somm"].filter(x => x !== id && x !== pal).slice(0, 2)).map(person), at = d.from.filter(n => n > 1)[0] - 1, h = P[0], q = P[1];
-    P.splice(0, 1); P.splice(at, 0, h); s.party = P; P.forEach(p => { p.max = p.nmax = 99; p.hp = 50; p.nerve = 10; p.guard = 0; p.acted = 0; }); h.skills = [k]; h.up = { [k]: l }; h.press = k === "pop" || k === "rack" ? 2 : 0; s.candle = 10; s.wax = 99; if (k === "recount") q.acted = 1; if (["crack", "melt", "hush"].includes(k)) s.fight.foes.forEach(f => { f.seal = 1; }); if (k === "bill") s.fight.foes.forEach(f => { f.sour = 3; f.sourN = 0; }); if (k === "mimic") s.fight.last = { k: "redpen", l: 0, t: 0 }; if (k === "balance") { q.max = 16; q.hp = 6; }
+    P.splice(0, 1); P.splice(at, 0, h); s.party = P; P.forEach(p => { p.max = 99; p.hp = 50; p.guard = 0; p.acted = 0; }); h.skills = [k]; h.up = { [k]: l }; h.press = k === "pop" || k === "rack" ? 2 : 0; s.candle = 10; s.wax = 99; if (k === "recount") q.acted = 1; if (["crack", "melt", "hush"].includes(k)) s.fight.foes.forEach(f => { f.seal = 1; }); if (k === "bill") s.fight.foes.forEach(f => { f.sour = 3; f.sourN = 0; }); if (k === "mimic") s.fight.last = { k: "redpen", l: 0, t: 0 }; if (k === "balance") { q.max = 16; q.hp = 6; }
     s.fight.foes.forEach(f => { f.k = "hound"; f.hp = f.max = 99; f.mean = 0; f.guard = 0; }); const F = s.fight.foes, spot = d.at ? d.at[0] - 1 : 0, f = F[spot], T = d.t === "foe" ? f.u : d.t === "all" || d.t === "self" ? d.t : q.id;
     let top = 0; if (k === "writeoff") { for (let n = 1; n < 30; n++) { f.hp = n; if (targets(s, h, k).includes(f.u)) top = n; } return { top }; }
     if (k === "mimic") s.fight.last.t = f.u; if (!act(s, id, k, T)) return null; const on = d.t === "self" ? h : q, G = s.fight.foes.find(x => x.u === f.u) || f;
-    return { hurt: 99 - G.hp, all: d.t === "all", guard: Math.max(h.guard, on.guard), on: d.t === "self" ? id : on.id, mend: k === "balance" ? on.hp - 6 : Math.max(on.hp, h.hp) - 50, nerve: on.nerve - 10, candle: s.candle - 10, held: G.held || 0, plus: G.plus || 0, turned: G.turned, thorn: on.thorn || 0, boost: on.boost || 0, press: h.press || 0, sour: G.sourN || 0, vigil: on.vigil || 0, pal: q.id };
+    return { hurt: 99 - G.hp, all: d.t === "all", guard: Math.max(h.guard, on.guard), on: d.t === "self" ? id : on.id, mend: k === "balance" ? on.hp - 6 : Math.max(on.hp, h.hp) - 50, candle: s.candle - 10, held: G.held || 0, plus: G.plus || 0, turned: G.turned, thorn: on.thorn || 0, boost: on.boost || 0, press: h.press || 0, sour: G.sourN || 0, vigil: on.vigil || 0, pal: q.id };
   }
   /* what the coming blows will do as things stand */
   function forecast(s) { const c = clone(s); const ev = endRound(c, true); return { ev, after: c }; }
@@ -1308,6 +1297,6 @@ if (s.beat.length > s.floor) { roads(s); return; }
     startFight(s, P.foes); s.fight.foes.forEach((f, i) => { f.hp = f.max = P.hp[i]; f.aim = P.aim[i]; f.guard = 0; f.dry = 0; f.holds = ""; f.old = 0; }); return s;
   }
   const act1 = (s, id, ...r) => { const k = s.kills || 0, v = act(s, id, ...r); if ((s.kills || 0) > k) { s.did = s.did || {}; s.did[id] = (s.did[id] || 0) + s.kills - k; } return v; };
-  return { newPuzzle, KIN, GUARDS, themes, FIRST, ORDER, CAPTIVES, BEYOND, PLENTY, THEFT, caught, COUNTERS, counter, HOLD, nextJoin, guide, seek, lockUp, saved, FRIGHT, clone, rnd, pick, shuffle, PEOPLE, SK, FOES, BOTTLES, glowOf, BRIGHT, DIM, pull, newRun, newLesson, live, test, person, bar, targets, act: act1, settle, freeSwap, endRound, take, lay, open, stage, racked, canLay, KEEP, RACK, turns, popped, CORKED, sayAt, spare, pay, go, reorder, forecast, sample, WINE, wineOf, drinker, tierOf, ORDERS, ORDER_PAY, orderFor, score, vintage, YEARS, findItems, tidy, stale, locks, corks, crate, CRATE, glasses, mate, PATHS, kitOf, shutBy, GROWS, ruleOf, buds, grow, pathOf, bent, AT: (h, k) => has2(h, k, "at"), forks, choose, ups, newStarter, bring, pupils, step, STEPS, START, shod, moveOf, aimOf, place, lvl, has, ROWS, WAYS, TALES, next, enter, light, dark, buy, leave, spots, stay, pass, chairs, join, on, hones, FROM: (h, k) => has2(h, k, "from"), TW, CELLARS, RULES, rule, nextRule, learn, sayOf, gauge, home, stood, baseOf, cellar, travel, GUARDS, ITEMS, SLOTS, POP, equip, wears, LEVELS, says, twist, power, blowOf, nerveOf, gifts, gave, settled, dailyRun, cd: (h, k) => has2(h, k, "cd") || 0 };
+  return { newPuzzle, KIN, GUARDS, themes, FIRST, ORDER, CAPTIVES, BEYOND, PLENTY, THEFT, caught, COUNTERS, counter, HOLD, nextJoin, guide, seek, lockUp, saved, clone, rnd, pick, shuffle, PEOPLE, SK, FOES, BOTTLES, glowOf, BRIGHT, DIM, pull, newRun, newLesson, live, test, person, bar, targets, act: act1, settle, freeSwap, endRound, take, lay, open, stage, racked, canLay, KEEP, RACK, turns, popped, CORKED, sayAt, spare, pay, go, reorder, forecast, sample, WINE, wineOf, drinker, tierOf, ORDERS, ORDER_PAY, orderFor, score, vintage, YEARS, findItems, tidy, stale, locks, corks, crate, CRATE, glasses, mate, PATHS, kitOf, shutBy, GROWS, ruleOf, buds, grow, pathOf, bent, AT: (h, k) => has2(h, k, "at"), forks, choose, ups, newStarter, bring, pupils, step, STEPS, START, shod, moveOf, aimOf, place, lvl, has, ROWS, WAYS, TALES, next, enter, light, dark, buy, leave, spots, stay, pass, chairs, join, on, hones, FROM: (h, k) => has2(h, k, "from"), TW, CELLARS, RULES, rule, nextRule, learn, sayOf, gauge, home, stood, baseOf, cellar, travel, GUARDS, ITEMS, SLOTS, POP, equip, wears, LEVELS, says, twist, power, blowOf, gifts, gave, settled, dailyRun, cd: (h, k) => has2(h, k, "cd") || 0 };
 })();
 if (typeof module !== "undefined") module.exports = AS;

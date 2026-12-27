@@ -1,17 +1,19 @@
 /* The words on the Rules, About and Tips pages. Keep them short. */
 var NOTES = {
+/* the whole game in five lines, over the rules. The first word of each is a picture, by its name in GL */
+gist: [["sword", "Arrows show who gets hit, before it happens."], ["all", "Each animal acts once a round."], ["fwd", "Where you stand decides what you can do. The same goes for them."], ["heart", "At 0 health an animal is gone for the run."], ["candle", "Keep the candle lit."]],
 rules: [
-{ k: "run", t: "A run", pics: [], more: `<ul><li>A run is three countries, then the first angel in Georgia. Each country is one cellar with an angel at the bottom.</li><li>You see the first country before you choose your four. You pick the next two yourself.</li><li>Your skills, bottles, coins and things come with you. An animal that falls is gone for the run.</li></ul>` },
-{ k: "map", t: "Finding your way", pics: ["save"], more: `<ul><li><b>The loud way</b> has fights, a guardian and the most coins. <b>The quiet way</b> has twice the lessons. <b>The wine way</b> has bottles. Few bridges join them.</li><li><b>Your candle lights the map,</b> one row for every 3 wax. Rooms you've seen stay on it.</li><li><b>Tap a fight</b> to see who's inside and what you'd win.</li><li><b>A struck-out badge</b> means a creature there is bad for one way of playing, such as guarding or hitting many times. Each country has two of these, and most of its creatures fit them.</li><li><b>A horned skull</b> is a hard fight. It pays more, and you can go around it.</li><li><b>A face</b> means someone is locked in a cask in that fight. You have three rounds to break it open, and they can join you on your next run.</li></ul>` },
-{ k: "turn", t: "Combat: a round", pics: ["swap"], more: `<ul><li><b>Every blow is shown first.</b> Arrows run to the places it will hit, with the size on them. A dashed arrow takes nerve. A faint one is stopped by guard.</li><li><b>Everyone acts once,</b> in any order.</li><li><b>One swap is free</b> each round, between neighbors.</li><li><b>Pick a skill</b> and every target shows what would happen. Nothing is spent until you tap one.</li><li><b>Undo</b> as much as you like until you end the round. Nothing inside a round is left to luck.</li></ul>` },
-{ k: "place", t: "Combat: places", pics: ["places", "push", "home", "still", "kick"], more: `<ul><li><b>Place 1 is the front.</b> The dots on a skill show where it works from and what it reaches.</li><li><b>Your place 1</b> gets 2 guard each round and hits for 2 more. <b>Place 4</b> gets back 1 nerve.</li><li><b>Some blows go through guard.</b> The creature's card says so.</li></ul>` },
-{ k: "foes", t: "Combat: finishing them", pics: ["cask", "wine", "thirst"], more: `<ul><li><b>Leftover wine:</b> red gives everyone 2 health, white gives 2 guard and 1 nerve, and sparkling adds 2 to the next hit of anyone who hasn't acted.</li><li><b>Finishing two in one round pays 6 coins</b> if others are still standing. A third pays 12 more, and a fourth 18.</li></ul>` },
-{ k: "body", t: "Health, nerve and the candle", pics: ["nerve", "wound", "light"], more: `<ul><li><b>Health.</b> At zero they're gone for the run, and everyone else loses 3 nerve.</li><li><b>Nerve.</b> A blow of 5 or more costs 2. Finishing a creature gives everyone 1 back.</li><li><b>Guard</b> stops damage until the end of the round.</li><li><b>Wounds</b> cost 2 health each until they heal between fights.</li><li><b>The candle</b> starts each cellar at 8. It burns 1 for each room, 1 every second round, and more for some skills.</li></ul><table class="glows"><tr><td><b>Bright,</b> 6 or more</td><td>Your hits do 1 more</td></tr><tr><td><b>Steady,</b> 4 or 5</td><td>Nothing changes</td></tr><tr><td><b>Dim,</b> 3 or less</td><td>Their blows do 1 more, and a win pays double</td></tr><tr><td><b>Out</b></td><td>The same as dim, and everyone loses health and nerve each round</td></tr></table><p>The 1 becomes 2 in the second cellar and 3 after that.</p>` },
-{ k: "rooms", t: "Rooms between fights", pics: [], more: `<ul><li><b>A paw print or a laid table</b> has four spots. Whoever stands in place 1 does the first thing, and so on.</li><li><b>A dusty rack</b> has a bottle, and ages the ones you've laid down by one win.</li><li><b>Moritz</b> sells bottles, lessons, things, mending and wax. He charges more the deeper you are, and more for each thing or bottle you've had from him.</li></ul>` },
-{ k: "grow", t: "Getting stronger", pics: [], more: `<ul><li><b>Paths.</b> An animal's first lesson is a path for the run. It picks one of two. Each has two skills of its own, closes off the other's and improves one skill straight away.</li><li><b>Second improvements.</b> You may be able to make a skill stronger or make it work differently. A skill marked +* works differently.</li><li><b>Growing.</b> At its third improvement an animal grows, and learns a skill only that path has.</li><li><b>Things to carry.</b> Two each: plain, fine or rare. Red ones are cursed, which means strong at a cost. Move them around between fights.</li></ul>` },
-{ k: "bottles", t: "Wine", pics: ["age"], more: `<ul><li><b>Open a bottle now,</b> or lay it down and open it stronger. You can lay down three at a time.</li><li><b>Three wins after its best</b> a wine is worth nothing. Madeira, Vin Jaune and Pedro Ximénez keep for good.</li><li>A country's wines are only found in its own cellar. The wines are real and the labels are made up.</li></ul>` },
-{ k: "angel", t: "The angel", pics: [], more: `<ul><li>It wants a share before the fight, and uses what you give it against you. Win and you get it back.</li><li>Give it something else <b class="perm">permanently</b> and you get a rare bottle.</li><li>The first angel, in Georgia, has a move from each of the three you beat.</li></ul>` },
-{ k: "after", t: "Between runs", pics: ["corks"], more: `<ul><li><b>Jobs for Moritz</b> start after your first run. You have three at a time, and each pays two corks and is replaced when you finish it. What you've done carries over to the next run, except for wines open and coins held, which start again. You can see them in the Menu during a run. They stop once everything in his crates is out.</li><li><b>Friends:</b> animals who go on three runs together become friends. It changes how they talk, not how they fight.</li><li><b>Puzzles</b> open when an animal grows. You get one round to beat everyone without losing anyone, and two corks the first time.</li><li><b>Levels.</b> Winning opens the next one, up to six.</li><li><b>The score</b> pays for fights, angels, finishing several at once and winning.</li><li><b>A win is graded like a wine year,</b> on animals lost, rounds taken, hard fights won and rounds where you finished 3.</li></ul>` }
+{ k: "run", t: "A run", pics: [], more: `<ul><li>Three countries, then the first angel in Georgia. Each has an angel at the bottom.</li><li>Skills, bottles, coins and things last the whole run.</li><li>An animal at 0 health is gone for the run.</li></ul>` },
+{ k: "map", t: "The map", pics: ["save"], more: `<ul><li><b>Loud way:</b> fights and coins. <b>Quiet way:</b> lessons. <b>Wine way:</b> bottles.</li><li><b>Horned skull:</b> a hard fight that pays more.</li><li><b>Struck-out badge:</b> what an enemy is bad for.</li><li>Each room uses 1 candle. Every 3 candle lights one more row.</li></ul>` },
+{ k: "turn", t: "A round", pics: ["swap"], more: `<ul><li>Everyone acts once, in any order.</li><li>Arrows show every attack before it lands. Nothing in a round is luck.</li><li>Pick a skill to see what it would change. Undo as often as you like.</li></ul>` },
+{ k: "place", t: "Places", pics: ["places", "push", "home", "still", "kick"], more: `<ul><li>The dots on a skill show where to stand and what it reaches.</li><li><b>Your place 1:</b> 2 guard a round, and hits do 2 more.</li></ul>` },
+{ k: "foes", t: "Finished enemies", pics: ["cask", "wine", "thirst"], more: `<ul><li><b>Red wine:</b> heals everyone 2. <b>White:</b> 3 guard each. <b>Sparkling:</b> 2 more on the next hit of everyone still to act.</li><li>Finish 2 in one round for 6 coins, a third for 12 more, a fourth for 18.</li></ul>` },
+{ k: "body", t: "Health and the candle", pics: ["wound", "light"], more: `<ul><li><b>Candle:</b> starts each cellar at 8. Burns 1 a room and 1 every second round.</li></ul><table class="glows"><tr><td><b>Bright,</b> 6 or more</td><td>Your hits do 1 more</td></tr><tr><td><b>Steady,</b> 4 or 5</td><td>Nothing changes</td></tr><tr><td><b>Dim,</b> 3 or less</td><td>Their attacks do 1 more. A win pays double</td></tr><tr><td><b>Out</b></td><td>Like dim, and everyone loses health each round</td></tr></table><p>The 1 becomes 2 in the second cellar and 3 after that.</p>` },
+{ k: "rooms", t: "Other rooms", pics: [], more: `<ul><li><b>Paw print or laid table:</b> four spots. Where you stand decides what you get.</li><li><b>Dusty rack:</b> a bottle.</li><li><b>Moritz:</b> sells things, bottles, lessons, mending and wax. Prices go up as you buy.</li></ul>` },
+{ k: "grow", t: "Getting stronger", pics: [], more: `<ul><li><b>First lesson:</b> pick one of two paths for the run. It closes off the other path's skills.</li><li><b>Second improvement of a skill:</b> stronger (++) or different (+*).</li><li><b>Third improvement of an animal:</b> it grows and learns a new skill.</li><li><b>Things:</b> two each. Move them around between fights. Red ones are cursed.</li></ul>` },
+{ k: "bottles", t: "Wine", pics: ["age"], more: `<ul><li>Open a bottle now, or lay it down to open stronger later. Three at a time.</li><li><b>3 wins after its best</b> it is worth nothing. Madeira, Vin Jaune and Pedro Ximénez never go off.</li><li>Each country has its own wines.</li></ul>` },
+{ k: "angel", t: "The angel", pics: [], more: `<ul><li>It takes something before the fight and uses it. Win to get it back.</li><li>Give a second thing <b class="perm">permanently</b> for a rare bottle.</li></ul>` },
+{ k: "after", t: "Between runs", pics: ["corks"], more: `<ul><li><b>Jobs:</b> three at a time, 2 corks each.</li><li><b>Puzzles:</b> open when an animal grows. One round, 2 corks each.</li><li><b>Friends:</b> three runs together. It changes what they say.</li><li><b>Levels:</b> winning opens the next, up to 6.</li></ul>` }
 ],
 
 /* the About page on the site. plan is the one for testers */
@@ -45,11 +47,16 @@ plan: `
 </ul>
 <h2>New in this version</h2>
 <ul>
+<li><b>Nerve is gone.</b> Everything that used it now deals damage, gives guard or heals.</li>
+<li>Much less to read. Words with a rule behind them are colored: point at one, or tap it.</li>
+<li>Watch any skill: tap "Watch it", or hold the skill.</li>
+<li>Puzzles start with a warm-up, and show a move after two tries.</li>
+<li>Supper and the other rooms show the health you'd end up with.</li>
 <li>Angels open their eyes for their second stage, and the last one isn't finished when you finish it.</li>
 <li>The animals have more to say and make friends, the angels talk and remember you, and each run ends with a letter home.</li>
 <li>Moritz explains his jobs, and they're in the Menu during a run.</li>
 <li>Puzzles: one round to beat everyone, one for each grown form, for extra corks.</li>
-<li>The cellar book says what each creature is bad for and where it lives.</li>
+<li>The cellar book says what each enemy is bad for and where it lives.</li>
 <li>Every country is now bad for two ways of playing, and you see which before you choose your four.</li>
 <li>The wine bar remembers your last run.</li>
 <li>Everyone who makes it home has something to say about it.</li>
@@ -59,15 +66,9 @@ plan: `
 </ul>
 `,
 tips: [
-"Read the arrows first. Every blow is shown before it lands.",
-"Push or drag a creature to change what it does. It often beats guarding.",
-"Finish one creature at a time, but hurt the others a little. One you leave alone hits harder every round.",
-"Move whoever is about to be hit. Some blows do more to anyone standing still.",
-"Look at what the first country is bad for before you choose your four, and again whenever the tunnel splits.",
-"Put improvements into two or three animals. Three improvements is enough for one to grow.",
-"Lay wine down early, and drink it before it turns.",
-"Save some candle for the angel.",
-"Spend your coins before the last fight."
+"Read the arrows first. Every attack is shown before it lands.",
+"Push or pull an enemy to change what it does.",
+"Move whoever is about to be hit."
 ],
 /* what each of them says. start, kill, hurt, lost (somebody else has fallen) and win are for fights, bar is for the wine bar,
    back is for the bar after they've fallen, home is for the walk home when you win,
@@ -86,15 +87,15 @@ platy: { start: "I'll do what you do.", kill: "Like that?", hurt: "I didn't like
 moritz: { shop: ["Mind your heads. I dug this for moles.", "Bring the empty bottles back. I use them again."], poor: "Have a look. Looking is free.", last: "This is as far as I dare to dig. The rest is up to you.", bar: ["I washed these glasses this week.", "I can't read the labels, but I know the smells.", "Everybody trips on that rug once."], pour: "Say when. I can't see the glass." }
 },
 animals: {
-cooper: ["Mallet whatever is biting from place 2. One place back and it can't.", "In place 2 he takes 2 off every blow on whoever's in front of him."],
-auditor: ["Tally first, then have everyone hit the same creature.", "Write off finishes anything on 5 health or less, through guard."],
-ratter: ["Long hook drags a creature to the front. Dash in reaches anywhere.", "From place 2, everything she hits is poisoned."],
-nun: ["Burn reaches anywhere, and costs no candle from place 3.", "Trim the wick wins some candle back. Use it before the angel."],
-somm: ["Corkscrew goes straight through guard.", "Finish a black mold before he mends anyone. Healing feeds it."],
-hedger: ["Put her in front and let them hit her. It hurts them.", "Dare pulls a blow meant for somebody weaker."],
-sealer: ["Stamp one creature two or three times, then crack all its seals.", "She puts on an extra seal from place 1."],
-thief: ["Misdirect sends a blow one place back. Past place 4 it hits nobody.", "From place 2, the first blow on her each round does half."],
-turner: ["Build pressure for a few rounds, then Pop.", "Leave him in place 4, where he gains 1 every round."],
-platy: ["Have him go right after your best hit. He copies it, and it costs no candle.", "Spur is there for when nothing is worth copying."]
+cooper: ["Push an enemy back and it often can't reach you."],
+auditor: ["Mark an enemy first, then have everyone hit it."],
+ratter: ["Pull an enemy to the front, where everyone can hit it."],
+nun: ["Burn reaches anywhere. Trim the wick before the angel."],
+somm: ["Corkscrew ignores guard."],
+hedger: ["Put her in front and let them hit her."],
+sealer: ["Stamp one enemy two or three times, then crack the seals."],
+thief: ["Move an attack past place 4 and it misses."],
+turner: ["Build pressure for a few rounds, then Pop."],
+platy: ["Have him go right after your best hit."]
 }
 };
