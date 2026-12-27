@@ -270,8 +270,8 @@ var AS = (() => {
   /* ---------- bottles: they work for the whole party for the rest of the run ---------- */
   const BOTTLES = {
     brut:    { name: "Champagne Brut", say: "Your first hit each round does 3 more" },
-    oldvine: { name: "Priorat, old vines", say: "Everyone gets 3 more health, now and for good" },
-    magnum:  { name: "Châteauneuf-du-Pape, magnum", say: "The candle holds 4 more, and fills by 4" },
+    oldvine: { name: "Priorat, old vines", say: "Everyone gets 3 more health permanently" },
+    magnum:  { name: "Châteauneuf-du-Pape, magnum", say: "The candle holds 4 more permanently, and fills by 4" },
     reserve: { name: "Rioja Gran Reserva", say: "Everyone starts each fight with 3 guard" },
     rose:    { name: "Provence rosé", say: "A creature you knock, drag or flush takes 2 damage" },
     table:   { name: "Chianti in a fiasco", say: "A creature you've turned hits its own side for 4 more" },
@@ -372,7 +372,7 @@ var AS = (() => {
     purse:    { name: "Bottomless purse", say: "Their hits do 1 more for every 10 coins you have" },
     stove:    { name: "Iron stove", say: "Guard they have left at the end of a round hits the first creature in line" },
     briar:    { name: "Briar crown", say: "Anything that hits them takes 4 and is poisoned for 2" },
-    bean:     { name: "Magic bean", say: "They gain 2 health for good after every fight you win" },
+    bean:     { name: "Magic bean", say: "They gain 2 health permanently after every fight you win" },
     snuffer:  { name: "Candle snuffer", say: "While the candle is out, their hits do double" },
     drum:     { name: "Little drum", say: "When they hit, each animal next to them hits the same creature for 2" },
     thread:   { name: "Needle and thread", say: "Their hits also do half to the creature behind" },
