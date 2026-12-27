@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3C6CF">
+<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;document.querySelector('meta[name="color-scheme"]').content="dark";document.querySelector('meta[name="theme-color"]').content="#23281A";})();</script>
+<title>About 14 Points · Bryan&#x27;s Cyber-Physiognomy</title>
+<meta name="description" content="Make sets that add up to 14. Play today&#x27;s deal, the same shuffle for everyone.">
+<link rel="canonical" href="https://www.bryanzhang.fun/games/card-and-board/14-points/">
+<meta property="og:site_name" content="Bryan&#x27;s Cyber-Physiognomy">
+<meta property="og:title" content="About 14 Points · Bryan&#x27;s Cyber-Physiognomy">
+<meta property="og:description" content="Make sets that add up to 14. Play today&#x27;s deal, the same shuffle for everyone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.bryanzhang.fun/games/card-and-board/14-points/">
+<meta property="og:image" content="https://www.bryanzhang.fun/img/og/14-points.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="About 14 Points, on Bryan&#x27;s Cyber-Physiognomy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.bryanzhang.fun/img/og/14-points.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bryan's site">
+<link rel="preload" href="/shared/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="/">Bryan&#x27;s Cyber-Physiognomy</a><nav class="nav" aria-label="Site"><a href="/bryan-xingjia-holiday-card/" data-nav="cards">Holiday Card</a><a href="/games/" aria-current="true" data-nav="games">Games</a><a href="/drink-diary/" data-nav="drink-diary">Drink Diary</a><a href="/about/" data-nav="about">About</a></nav></div></header>
+<main id="main" tabindex="-1"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/games/">Games</a></li><li><a href="/games/card-and-board/">Card and board games</a></li><li aria-current="page">14 Points</li></ol></nav>
+<div class="game wide g-p14 lead">
+  <img class="art" src="/img/hub/14-points.webp" width="1200" height="800" alt="A 9 of spades and a 5 of hearts on green baize, making 14." decoding="async">
+  <div class="body">
+    <div class="meta"><span class="eyebrow">1 to 4 players</span><span class="dstate pill" data-daily="14-points" data-pre="daily: " hidden></span></div>
+    <h1>14 Points</h1>
+    <p>Make sets that add up to 14: one card from the field plus cards from your hand. The number on a card gets you to 14, and its suit is what it scores: spades 4, hearts 3, clubs 2, diamonds 1. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
+    <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
+    <div class="acts"><a class="btn" href="/14-points/">Play 14 Points</a><a class="quiet" href="/14-points/?daily=1">Today's deal</a></div>
+  </div>
+</div>
+<div class="gameinfo">
+  <div>
+    <h2>What's in it</h2>
+    <ul><li>A tutorial that takes two minutes</li><li>A daily deal with the same shuffle for everyone, and a board for the day</li><li>A ladder of three computer opponents</li><li>Our old holiday cards as the card backs</li></ul>
+    <dl><div><dt>Players</dt><dd>1 to 4, on one device or in an online room</dd></div><div><dt>Language</dt><dd>English or <span lang="zh-Hans">中文</span></dd></div></dl>
+  </div>
+  <figure class="shot"><img src="/img/play/14-points.webp" width="1200" height="750" alt="A 14 Points table: cards on the field, the last set made, and four cards in hand." loading="lazy" decoding="async"></figure>
+</div>
+<div class="more"><h2>More games</h2><ul class="names"><li><a href="/games/card-and-board/sheng-ji/">Sheng Ji <span lang="zh-Hans">升级</span></a></li><li><a href="/games/card-and-board/mahjong/">Mahjong <span lang="zh-Hans">麻将</span></a></li><li><a href="/games/card-and-board/euchre/">Euchre <span lang="zh-Hans">尤克牌</span></a></li></ul></div>
+<script>
+(function(){
+  var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function show(id,text){
+    document.getElementById(id).textContent=text;
+    document.getElementById(id+"Row").hidden=false;
+  }
+  /* 15 seconds, then give up: a line that can't be fetched stays hidden */
+  function get(url){
+    var ctl=new AbortController(), tm=setTimeout(function(){ctl.abort();},15000), done=function(){clearTimeout(tm);};
+    var p=fetch(url,{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();});
+    p.then(done,done); return p;
+  }
+  function board(g,id,line){
+    if(!document.getElementById(id))return;   /* a game's own page has only its own line */
+    get("https://bryanzhang.pythonanywhere.com/sj/board/top?g="+g+"&day="+(num-1)).then(function(j){
+      var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
+      show(id,line(top));
+    }).catch(function(){});
+  }
+  function run(top){return top.streak>1?", "+top.streak+" days running":"";}
+  board("14p","liveWin",function(top){return top.name+" topped the 14 Points board with "+top.score+" pts.";});
+  board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
+  board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
+  board("eu","liveEu",function(top){return top.name+" took "+top.score+" of 20 on the Euchre daily"+run(top)+".";});
+})();
+</script><script>
+(function(){
+  var d=new Date(), p=function(n){return (n<10?"0":"")+n;}, day=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  var num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{};}catch(e){return null;}}
+  var done={
+    "14-points":function(){var o=read("14points-daily-v1");return o?o.last===num:null;},
+    "sheng-ji":function(){var o=read("shengji-daily-v1");return o?!!(o.results&&o.results[day]):null;},
+    "mahjong":function(){var o=read("riichi-daily-v1");return o?o.last===day:null;},
+    "euchre":function(){var o=read("euchre-daily-v1");return o?(o.last===num||o.last===day||!!(o.results&&o.results[day])):null;}
+  };
+  function mark(){
+    var els=document.querySelectorAll("[data-daily]");
+    for(var i=0;i<els.length;i++){
+      var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
+      if(v==null){el.hidden=true;continue;}
+      el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
+    }
+  }
+  mark();
+  window.addEventListener("pageshow",mark);
+})();
+</script>
+</div></main>
+<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><div class="theme" role="group" aria-label="Theme"><span>Theme:</span><button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span><button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer><script>
+(function(){
+  var K="sh-theme",root=document.documentElement,mq=null,mem=null;
+  try{mq=matchMedia("(prefers-color-scheme: dark)");}catch(e){}
+  function get(){var t=mem;try{t=localStorage.getItem(K);}catch(e){}return t==="dark"||t==="light"?t:"auto";}
+  function meta(n,v){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m);}if(m.getAttribute("content")!==v)m.setAttribute("content",v);}
+  function apply(){
+    var t=get(),d=t==="dark"||(t!=="light"&&!!mq&&mq.matches),v=d?"dark":"light";
+    if(root.dataset.theme!==v)root.dataset.theme=v;
+    meta("theme-color",d?"#23281A":"#F3C6CF");meta("color-scheme",v);
+    var bs=document.querySelectorAll("[data-set-theme]");
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-set-theme")===t?"true":"false");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-set-theme]");if(!b)return;
+    mem=b.getAttribute("data-set-theme");try{localStorage.setItem(K,mem);}catch(x){}
+    apply();window.dispatchEvent(new Event("sh-theme"));
+  });
+  window.addEventListener("sh-theme",apply);
+  window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply();});
+  window.addEventListener("pageshow",apply);
+  if(mq){var dev=function(){if(get()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",dev);else if(mq.addListener)mq.addListener(dev);}
+  apply();
+})();
+</script>
+</body>
+</html>

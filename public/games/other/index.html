@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var t=localStorage.getItem("sh-theme"),d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F3C6CF">
+<script>(function(){if(document.documentElement.dataset.theme!=="dark")return;document.querySelector('meta[name="color-scheme"]').content="dark";document.querySelector('meta[name="theme-color"]').content="#23281A";})();</script>
+<title>Other games · Bryan&#x27;s Cyber-Physiognomy</title>
+<meta name="description" content="Two games to play on your own, both about animals.">
+<link rel="canonical" href="https://www.bryanzhang.fun/games/other/">
+<meta property="og:site_name" content="Bryan&#x27;s Cyber-Physiognomy">
+<meta property="og:title" content="Other games · Bryan&#x27;s Cyber-Physiognomy">
+<meta property="og:description" content="Two games to play on your own, both about animals.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.bryanzhang.fun/games/other/">
+<meta property="og:image" content="https://www.bryanzhang.fun/img/og/games.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Other games, on Bryan&#x27;s Cyber-Physiognomy">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.bryanzhang.fun/img/og/games.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Bryan's site">
+<link rel="preload" href="/shared/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><a class="brand" href="/">Bryan&#x27;s Cyber-Physiognomy</a><nav class="nav" aria-label="Site"><a href="/bryan-xingjia-holiday-card/" data-nav="cards">Holiday Card</a><a href="/games/" aria-current="true" data-nav="games">Games</a><a href="/drink-diary/" data-nav="drink-diary">Drink Diary</a><a href="/about/" data-nav="about">About</a></nav></div></header>
+<main id="main" tabindex="-1"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/games/">Games</a></li><li aria-current="page">Other games</li></ol></nav>
+<div class="stack">
+  <h1>Other games</h1>
+  <p class="lede">Two games to play on your own, both about animals.</p>
+</div>
+<div class="games">
+  <div class="game g-lt">
+    <img class="art" src="/img/hub/last-train.webp" width="1200" height="800" alt="A heron, a coyote, a raccoon and a pigeon in the open doors of a subway car, looking at a rat in pink headphones." decoding="async">
+    <div class="body">
+    <div class="meta"><span class="eyebrow">1 player, a story</span></div>
+    <h2><a href="/games/other/last-train/">Last train</a></h2>
+    <p>Four nights on the late subway. Get four friends home before they walk off, then get yourself home before sunrise.</p>
+    
+    <div class="acts"><a class="btn" href="/last-train/">Play Last train</a><a class="quiet" href="/games/other/last-train/">About Last train</a></div>
+    </div>
+  </div>
+  <div class="game g-as">
+    <img class="art" src="/img/hub/angels-share.webp" width="1200" height="800" alt="A sheep, a magpie, a terrier and a bear in a wine cellar, with an angel holding a cup behind them, drawn in ink like an old storybook." decoding="async">
+    <div class="body">
+    <div class="meta"><span class="eyebrow">1 player, a new run every time</span></div>
+    <h2><a href="/games/other/angels-share/">Angels' share</a></h2>
+    <p>Four animals go down three countries' wine cellars to win back what the angels drank. You win fights by changing who stands where.</p>
+    
+    <div class="acts"><a class="btn" href="/angels-share/">Play Angels' share</a><a class="quiet" href="/games/other/angels-share/">About Angels' share</a></div>
+    </div>
+  </div>
+</div>
+
+</div></main>
+<footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><div class="theme" role="group" aria-label="Theme"><span>Theme:</span><button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span><button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer><script>
+(function(){
+  var K="sh-theme",root=document.documentElement,mq=null,mem=null;
+  try{mq=matchMedia("(prefers-color-scheme: dark)");}catch(e){}
+  function get(){var t=mem;try{t=localStorage.getItem(K);}catch(e){}return t==="dark"||t==="light"?t:"auto";}
+  function meta(n,v){var m=document.querySelector('meta[name="'+n+'"]');if(!m){m=document.createElement("meta");m.name=n;document.head.appendChild(m);}if(m.getAttribute("content")!==v)m.setAttribute("content",v);}
+  function apply(){
+    var t=get(),d=t==="dark"||(t!=="light"&&!!mq&&mq.matches),v=d?"dark":"light";
+    if(root.dataset.theme!==v)root.dataset.theme=v;
+    meta("theme-color",d?"#23281A":"#F3C6CF");meta("color-scheme",v);
+    var bs=document.querySelectorAll("[data-set-theme]");
+    for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-set-theme")===t?"true":"false");
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest&&e.target.closest("[data-set-theme]");if(!b)return;
+    mem=b.getAttribute("data-set-theme");try{localStorage.setItem(K,mem);}catch(x){}
+    apply();window.dispatchEvent(new Event("sh-theme"));
+  });
+  window.addEventListener("sh-theme",apply);
+  window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply();});
+  window.addEventListener("pageshow",apply);
+  if(mq){var dev=function(){if(get()==="auto")apply();};if(mq.addEventListener)mq.addEventListener("change",dev);else if(mq.addListener)mq.addListener(dev);}
+  apply();
+})();
+</script>
+</body>
+</html>

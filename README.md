@@ -38,6 +38,12 @@ inside its file. Only `preview.html` still asks Google Fonts, because it can't l
 To add a weight or a subset, copy the file from the package and add a rule in both places.
 
 ## Games
+
+`/games/` has a card for each category. Each category has a page (`/games/card-and-board/`, `/games/other/`), and each
+game has a page under it, such as `/games/other/last-train/`, that says what it is and has the button to play. The
+games themselves stay at `/<game>/`, so old links, room invites and saved games keep working. It all comes from
+`CATEGORIES` and `GAMES` in `build.py`. A new page's address also goes in `PAGES` in `static/sw.js`, and a game's picture
+in play is `static/img/play/<game>.webp`, 1200x750 (a screenshot, made by hand).
 14 Points, Sheng Ji, Mahjong and Euchre are single files: `static/14-points/index.html`,
 `static/sheng-ji/index.html`, `static/mahjong/index.html` and `static/euchre/index.html`. These are now the copies to edit.
 Euchre (Dec 2026) never had a PythonAnywhere copy. The older
@@ -225,7 +231,7 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
-keeps only the six game pages, `/games/`, `site.css`, the files in `/shared/`,
+keeps only the six game pages, `/games/` and the pages under it, `site.css`, the files in `/shared/`,
 the hub's six pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
@@ -288,7 +294,7 @@ machine, serve `public/` on localhost and open a game with `?sw=1`.
     (`ALTER TABLE`, nothing is dropped).
   - `GET /sj/poll` with an `after` or `v` that is not a whole number is
     answered 400 `{"error":"bad"}`.
-- The home page and `/games` mark each daily "done today" or "new" from what the
+- The home page, a category's page and a game's own page mark each daily "done today" or "new" from what the
   games keep on the device (`14points-daily-v1`, `shengji-daily-v1`,
   `riichi-daily-v1`, `euchre-daily-v1`; Euchre's counts as done when its
   `last` is today's deal number or date, or its `results` has today's date). If a game renames its key, change `DAILY_STATE` in

@@ -32,7 +32,7 @@ strong{font-weight:600}
 .brand{font-family:var(--display);font-weight:600;color:var(--olive);text-decoration:none;font-size:1.02rem}
 .nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .nav a{text-decoration:none;font-weight:500;font-size:.95rem;padding:4px 0;border-bottom:2px solid transparent}
-.nav a:hover,.nav a[aria-current="page"]{border-bottom-color:var(--olive)}
+.nav a:hover,.nav a[aria-current]{border-bottom-color:var(--olive)}
 
 main{padding:44px 0 64px}
 .lede{font-size:1.15rem}
@@ -116,7 +116,7 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 
 /* games hub */
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
-.game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.game{--acc:#3C432E;--acc-edge:#23281A;background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .game .art{width:100%;height:auto;aspect-ratio:3/2;background:#1d4a33;color:#f9dde3;font-size:.85rem}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -136,12 +136,29 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
 /* four games: two by two on anything wider than a phone (three across left the fourth alone on a row) */
 .games{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* the hub's two groups: card and board games, then everything else */
-.gameset{margin-top:40px}
-.gameset+.gameset{margin-top:52px;border-top:1.5px solid var(--rule);padding-top:32px}
-.gameset .games{margin-top:18px}
-.game h3{font-size:1.45rem}
-/* a game on its own in a group: one card across, picture beside the words */
+.game h2 a{color:inherit;text-decoration:none}
+.game h2 a:hover{text-decoration:underline;text-underline-offset:.15em}
+/* /games/: a card for each category, with its games' pictures two by two (two games: side by side, cropped) */
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;aspect-ratio:3/2;overflow:hidden;background:var(--rule)}
+.pics img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+.crumbs{margin-bottom:14px;font-size:.92rem;font-weight:500}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}
+.crumbs li+li::before{content:"/";margin:0 .5em;color:var(--olive)}
+/* a game's own page */
+.game.lead h1{font-size:clamp(1.9rem,4.5vw,2.7rem)}
+.gameinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px;margin-top:40px;align-items:start}
+.gameinfo ul{margin:12px 0 0;padding-left:1.2em}
+.gameinfo li+li{margin-top:6px}
+.gameinfo dl{margin:22px 0 0}
+.gameinfo dl div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:12px;padding:10px 0;border-top:1.5px solid var(--rule)}
+.gameinfo dt{font-weight:600;color:var(--olive)}
+.gameinfo dd{margin:0}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid var(--rule)}
+.more{margin-top:44px;border-top:1.5px solid var(--rule);padding-top:24px}
+.more .names{margin-top:12px}
+/* a game's own page: picture beside the words */
 .game.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .game.wide .art{height:100%;object-fit:cover}
 .aside{margin-top:36px;font-size:.92rem}
@@ -201,7 +218,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
-  .hero,.split,.games{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.games,.gameinfo{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-rows:none;row-gap:24px}
   .hero .today{grid-column:1;grid-row:auto}
   .lately{padding:10px 0 18px}
@@ -220,6 +237,11 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
+  .names a,.crumbs a{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
+  .names{gap:0 20px}
+  .crumbs{margin:-12px 0 4px}
+  .crumbs li{display:flex;align-items:center}
+  .crumbs li[aria-current]{display:none}
   .game.wide{display:flex}
   .game.wide .art{height:auto}
   .door{grid-template-columns:minmax(0,1fr)}

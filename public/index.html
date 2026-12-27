@@ -87,7 +87,7 @@
     </div>
   </section>
   <section class="cat">
-    <h2>Card and board games</h2>
+    <h2><a href="/games/card-and-board/">Card and board games</a></h2>
     <div class="doors">
       <div class="door"><h3><a href="/14-points/">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="/sheng-ji/">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
@@ -96,7 +96,7 @@
     </div>
   </section>
   <section class="cat">
-    <h2>Other games</h2>
+    <h2><a href="/games/other/">Other games</a></h2>
     <div class="doors">
       <div class="door"><h3><a href="/last-train/">Last train</a></h3><p>Four nights on the late subway. Get four friends home before they walk off, then get yourself home before sunrise.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="/angels-share/">Angels' share</a></h3><p>Four animals go down three countries' wine cellars to win back what the angels drank. You win fights by changing who stands where.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
@@ -130,6 +130,7 @@
     p.then(done,done); return p;
   }
   function board(g,id,line){
+    if(!document.getElementById(id))return;   /* a game's own page has only its own line */
     get("https://bryanzhang.pythonanywhere.com/sj/board/top?g="+g+"&day="+(num-1)).then(function(j){
       var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
       show(id,line(top));
