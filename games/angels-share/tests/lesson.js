@@ -4,7 +4,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function play(mode) {
   let errs = 0; const vc = new VirtualConsole(); vc.on("jsdomError", e => { errs++; console.log("ERR", e.detail && e.detail.stack || e.message); });
   const w = new JSDOM(html, { url: "https://example.test/", runScripts: "outside-only", virtualConsole: vc }).window, d = w.document; w.matchMedia = q => ({ matches: /hover/.test(q) }); w.scrollTo = () => {}; w.Element.prototype.animate = () => ({});
-  w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
+  w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
   const q = x => d.querySelector(x), T = e => e ? e.textContent.replace(/\s+/g, " ").trim() : "-"; q("#learn").click(); q("#skipStory").click(); let crates = 0, n = 0, wrong = 0, bad = 0, coached = 0; const seen = new Set(), key = () => JSON.parse(w.localStorage.getItem("angels-share-starter") || "null");
   const oops = x => { bad++; console.log("BAD", x); };
   while (key() && n++ < 6000) {
@@ -24,7 +24,7 @@ async function play(mode) {
 let total = 0;
 /* leaving halfway and coming back, and skipping */
 async function leave() {
-  const mk = store => { const vc = new VirtualConsole(); vc.on("jsdomError", e => { total++; console.log("ERR", e.message); }); const w = new JSDOM(html, { url: "https://example.test/", runScripts: "outside-only", virtualConsole: vc }).window; w.matchMedia = () => ({ matches: true }); w.scrollTo = () => {}; Object.entries(store || {}).forEach(([k, v]) => w.localStorage.setItem(k, v)); w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n")); return w; }, dump = w => Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
+  const mk = store => { const vc = new VirtualConsole(); vc.on("jsdomError", e => { total++; console.log("ERR", e.message); }); const w = new JSDOM(html, { url: "https://example.test/", runScripts: "outside-only", virtualConsole: vc }).window; w.matchMedia = () => ({ matches: true }); w.scrollTo = () => {}; Object.entries(store || {}).forEach(([k, v]) => w.localStorage.setItem(k, v)); w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n")); return w; }, dump = w => Object.fromEntries(Object.keys(w.localStorage).map(k => [k, w.localStorage.getItem(k)]));
   let w = mk(), q = x => w.document.querySelector(x); q("#learn").click(); q("#skipStory").click(); q("#on1").click(); q("#enter").click(); w = mk(dump(w)); const back = !!q("#early"); q("#early").click(); const there = !!q("#doit") || !!q("#ok"); q("#skipLesson").click(); const o = JSON.parse(w.localStorage.getItem("angels-share-rough-v4")).s, full = o.party.every(p => p.skills.length === 3);
   /* someone with a run already going keeps it */
   const s2 = dump(w); w = mk(s2); q("#learn").click(); q("#skipStory").click(); q("#skipLesson").click(); const kept = JSON.parse(w.localStorage.getItem("angels-share-rough-v4")).s.seed === o.seed && !!q("#keep");
