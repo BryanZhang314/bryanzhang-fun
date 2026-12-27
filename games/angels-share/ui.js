@@ -1301,7 +1301,5 @@ function boot(d) {
 }
 /* the pen strokes every drawing shares */
 document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${ART.defs()}</svg>`);
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => pack() || {});
-if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+boot();
 })();
