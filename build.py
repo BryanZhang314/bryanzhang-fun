@@ -25,6 +25,7 @@ ROUTES = {
     "mahjong": ("/mahjong/", "mahjong"),
     "euchre": ("/euchre/", "euchre"),
     "last-train": ("/last-train/", "last-train"),
+    "angels-share": ("/angels-share/", "angels-share"),
     "drink-diary": ("/drink-diary/", "drink-diary"),
     "cards": ("/bryan-xingjia-holiday-card/", "cards"),
     "about": ("/about/", "about"),
@@ -33,17 +34,17 @@ ROUTES = {
 
 # These two pages are the game files themselves (static/<name>/index.html), not a
 # shell around a frame, so they load fast and their invite links stay short.
-GAME_FILES = {"14-points", "sheng-ji", "mahjong", "euchre", "last-train"}
+GAME_FILES = {"14-points", "sheng-ji", "mahjong", "euchre", "last-train", "angels-share"}
 
-# Last train is written as separate files in games/last-train/ and put together into one page here, so
-# there is no static/last-train/. See "Last train" in README.md.
-LAST_TRAIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "games", "last-train")
+# Last train and Angels' share are written as separate files in games/<name>/ and put together into one page
+# each here, so there is no static/last-train/ or static/angels-share/. See their parts of README.md.
+SPLIT_GAMES = ["last-train", "angels-share"]
 
 
-def last_train_page():
-    """games/last-train/index.html with its scripts put inside it."""
+def split_page(game):
+    """games/<game>/index.html with its scripts put inside it."""
     def read(name):
-        with open(os.path.join(LAST_TRAIN, name), encoding="utf-8") as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "games", game, name), encoding="utf-8") as f:
             return f.read()
     return re.sub(r'<script src="([\w.-]+)"></script>', lambda m: "<script>\n" + read(m[1]) + "\n</script>", read("index.html"))
 
@@ -56,6 +57,7 @@ EMBEDS = {
     "mahjong": "https://www.bryanzhang.fun/mahjong/",
     "euchre": "https://www.bryanzhang.fun/euchre/",   # the game file is the page, as for Mahjong
     "last-train": "https://www.bryanzhang.fun/last-train/",
+    "angels-share": "https://www.bryanzhang.fun/angels-share/",
     "drink-diary": "https://beverage-journal.onrender.com/public/",
     "cards": "https://bryanzhang.pythonanywhere.com/",
 }
@@ -91,6 +93,11 @@ EUCHRE_TINT = _mix(EUCHRE_ACCENT, 255, .6)     # the small label in the dark the
 TRAIN_ACCENT = "#6A3F63"
 TRAIN_EDGE = _mix(TRAIN_ACCENT, 0, .45)
 TRAIN_TINT = _mix(TRAIN_ACCENT, 255, .6)
+
+# Angels' share's colour, the copper brown of a barrel hoop.
+ANGELS_ACCENT = "#8A4B1F"
+ANGELS_EDGE = _mix(ANGELS_ACCENT, 0, .45)
+ANGELS_TINT = _mix(ANGELS_ACCENT, 255, .6)
 
 CSS = r"""
 :root{
@@ -222,6 +229,7 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
 .game.g-eu{--acc:__EU_ACC__;--acc-edge:__EU_EDGE__}
 .game.g-lt{--acc:__LT_ACC__;--acc-edge:__LT_EDGE__}
+.game.g-as{--acc:__AS_ACC__;--acc-edge:__AS_EDGE__}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
@@ -281,6 +289,7 @@ html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
 html[data-theme="dark"] .game.g-eu{--acc:__EU_TINT__}
 html[data-theme="dark"] .game.g-lt{--acc:__LT_TINT__}
+html[data-theme="dark"] .game.g-as{--acc:__AS_TINT__}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app
@@ -323,7 +332,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .nav{column-gap:8px}
   .nav a{font-size:.84rem}
 }
-""".replace("__EU_ACC__", EUCHRE_ACCENT).replace("__EU_EDGE__", EUCHRE_EDGE).replace("__EU_TINT__", EUCHRE_TINT).replace("__LT_ACC__", TRAIN_ACCENT).replace("__LT_EDGE__", TRAIN_EDGE).replace("__LT_TINT__", TRAIN_TINT)
+""".replace("__EU_ACC__", EUCHRE_ACCENT).replace("__EU_EDGE__", EUCHRE_EDGE).replace("__EU_TINT__", EUCHRE_TINT).replace("__LT_ACC__", TRAIN_ACCENT).replace("__LT_EDGE__", TRAIN_EDGE).replace("__LT_TINT__", TRAIN_TINT).replace("__AS_ACC__", ANGELS_ACCENT).replace("__AS_EDGE__", ANGELS_EDGE).replace("__AS_TINT__", ANGELS_TINT)
 
 # The site's own icon is two files in static/: favicon.svg, and favicon.ico (16, 32 and 48px) for
 # whatever asks for /favicon.ico. To change it, edit the SVG and make the .ico from it again.
@@ -571,6 +580,10 @@ EUCHRE_BLURB = "The Midwest trick-taker: call trump, take three of five, or go a
 TRAIN_BLURB = "Four nights on the late subway. Get four friends home before they walk off, then get yourself home before sunrise."
 
 
+# Angels' share's line, on the home page and the games hub.
+ANGELS_BLURB = "Four animals go down three countries' wine cellars to win back what the angels drank. You win fights by changing who stands where."
+
+
 def home(c):
     past = "#past-cards" if c.preview else ROUTES["cards"][0] + "#past-cards"
     welcome = "" if c.preview else WELCOME
@@ -584,7 +597,7 @@ def home(c):
 <div class="hero">
   <div class="stack intro">
     <h1>This was supposed to be a holiday card sign-up page.</h1>
-    <p class="lede">It got out of hand. Now it has five games and a drink diary.</p>
+    <p class="lede">It got out of hand. Now it has six games and a drink diary.</p>
   </div>
   <div class="today">
     <span class="eyebrow">{list_eyebrow}</span>
@@ -632,6 +645,7 @@ def home(c):
     <h2>Other games</h2>
     <div class="doors">
       <div class="door"><h3><a href="{c.link('last-train')}">Last train</a></h3><p>{TRAIN_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
+      <div class="door"><h3><a href="{c.link('angels-share')}">Angels' share</a></h3><p>{ANGELS_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
     </div>
   </section>
   <section class="cat">
@@ -653,6 +667,7 @@ HUB_ART = {
     "mahjong": "Mahjong tiles on green baize: east, south, red dragon and green dragon, with one tile face down.",
     "euchre": "The two bowers, the jack of spades and the jack of clubs, beside the ace of hearts turned up on the kitty, on green baize.",
     "last-train": "A heron, a coyote, a raccoon and a pigeon in the open doors of a subway car, looking at a rat in pink headphones.",
+    "angels-share": "A sheep, a magpie, a terrier and a bear in a wine cellar, with an angel holding a cup behind them, drawn in ink like an old storybook.",
 }
 
 
@@ -717,13 +732,22 @@ def games(c):
 <section class="gameset">
 <h2>Other games</h2>
 <div class="games">
-  <div class="game g-lt wide">
+  <div class="game g-lt">
     {hub_art(c, 'last-train')}
     <div class="body">
     <div class="meta"><span class="eyebrow">1 player, a story</span></div>
     <h3>Last train</h3>
     <p>{TRAIN_BLURB} Real lines, real stops and real overnight times, with a pigeon, a raccoon, a heron and a coyote. Play with the sound on.</p>
     <div class="acts"><a class="btn" href="{c.link('last-train')}">Play Last train</a></div>
+    </div>
+  </div>
+  <div class="game g-as">
+    {hub_art(c, 'angels-share')}
+    <div class="body">
+    <div class="meta"><span class="eyebrow">1 player, a new run every time</span></div>
+    <h3>Angels' share</h3>
+    <p>{ANGELS_BLURB} Ten animals, 44 real wines and a boss angel at the bottom of each cellar. It is hard, and you will lose some.</p>
+    <div class="acts"><a class="btn" href="{c.link('angels-share')}">Play Angels' share</a></div>
     </div>
   </div>
 </div>
@@ -897,13 +921,14 @@ def privacy(c):
 
 
 PAGES = {
-    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, five games and a drink diary.", body=home),
-    "games": dict(title="Games", desc="14 Points, Sheng Ji, Mahjong, Euchre and Last train, playable in the browser.", body=games),
+    "home": dict(title=SITE, desc="Bryan Zhang's site: a yearly holiday card, six games and a drink diary.", body=home),
+    "games": dict(title="Games", desc="14 Points, Sheng Ji, Mahjong, Euchre, Last train and Angels' share, playable in the browser.", body=games),
     "14-points": dict(title="14 Points", desc="Make sets that add up to 14. Play today's deal, the same shuffle for everyone.", embed_title="14 Points"),
     "sheng-ji": dict(title="Sheng Ji 升级", desc="Sheng Ji (80 points) in the browser, in English or Chinese. Play solo or send a friend the link.", embed_title="Sheng Ji"),
     "mahjong": dict(title="Mahjong 麻将", desc="Five kinds of mahjong in the browser: riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. In English or Chinese. Play solo or send friends the link.", embed_title="Mahjong"),
     "euchre": dict(title="Euchre 尤克牌", desc="Euchre in the browser: call trump, take three of five, or go alone. Play solo against three computers, online with friends, or try the daily deal.", embed_title="Euchre"),
     "last-train": dict(title="Last train", desc="Four nights on the late subway, five New York animals, and one last train. Get your friends home.", embed_title="Last train"),
+    "angels-share": dict(title="Angels' share", desc="Four animals go down three countries' wine cellars to win back what the angels drank.", embed_title="Angels' share"),
     "drink-diary": dict(title="Drink Diary", desc="What Bryan and Xingjia have been drinking, with notes and ratings.", body=drink),
     "cards": dict(title="Holiday Card", desc=f"Get on Bryan and Xingjia's holiday card list, and see every card since {FIRST_CARD_YEAR}.", body=cards),
     "about": dict(title="About", desc="Bryan Zhang's personal site: who runs it and why.", body=about),
@@ -913,6 +938,7 @@ PAGES["14-points"]["body"] = game_page("14-points", "14 Points", "Make sets that
 PAGES["sheng-ji"]["body"] = game_page("sheng-ji", 'Sheng Ji <span lang="zh-Hans">升级</span>', "80 points. Two to four players, or solo against the computers.")
 PAGES["euchre"]["body"] = game_page("euchre", 'Euchre <span lang="zh-Hans">尤克牌</span>', "Standard American Euchre, stick the dealer on. Solo against the computers, or online with friends.")
 PAGES["last-train"]["body"] = game_page("last-train", "Last train", "Four nights on the late subway. Get your friends home.")
+PAGES["angels-share"]["body"] = game_page("angels-share", "Angels' share", "Four animals, three countries, and the wine the angels drank.")
 PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh-Hans">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
 
 
@@ -1053,9 +1079,10 @@ def build_site():
     static = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
     if os.path.isdir(static):
         shutil.copytree(static, OUT, dirs_exist_ok=True)
-    os.makedirs(os.path.join(OUT, "last-train"), exist_ok=True)
-    with open(os.path.join(OUT, "last-train", "index.html"), "w", encoding="utf-8") as f:
-        f.write(last_train_page())
+    for game in SPLIT_GAMES:
+        os.makedirs(os.path.join(OUT, game), exist_ok=True)
+        with open(os.path.join(OUT, game, "index.html"), "w", encoding="utf-8") as f:
+            f.write(split_page(game))
 
 
 def build_preview():
@@ -1117,11 +1144,12 @@ section[hidden]{{display:none}}
 #          i.e. 1200x800, as static/img/hub/<game>.webp. Needs Pillow for WebP.
 #          It reaches into the games by name (cardEl, CARDS, R, G, renderFelt,
 #          tileEl): if a game renames one, change it here.
-ART_GAMES = ["14-points", "sheng-ji", "mahjong", "euchre", "last-train"]
+ART_GAMES = ["14-points", "sheng-ji", "mahjong", "euchre", "last-train", "angels-share"]
 # The page a game's hub picture is made on, when it is not the game's own. Euchre's table uses the same
 # club baize and card faces as Sheng Ji (the Dec sketch), so its picture is built from Sheng Ji's cardEl
 # and backEl: the same white faces, Georgia ranks and card back the game shows.
 ART_PAGE = {"euchre": "sheng-ji"}
+ART_QUALITY = {"angels-share": 50}   # all pen lines, so it is a big file at the usual 86
 ART_BAIZE = "background:radial-gradient(at 50% 30%,#2f7350 0%,#1d4a33 100%);border:9px solid #6b4426;border-radius:22px;box-shadow:inset 0 0 0 2px #d9b76a;"
 ART_STAGE = """(parent, cls, css)=>{
   document.querySelectorAll('.overlay').forEach(o=>o.classList.add('hidden'));
@@ -1189,6 +1217,15 @@ ART_SCENES = {
   document.body.appendChild(st);
   if(!st.querySelector('svg')) throw new Error('the title picture did not draw as expected');
 }""", 900, False),
+    # the game's own title picture, cropped to the four animals
+    "angels-share": ("""()=>{
+  const st=document.createElement('div'); st.id='hubStage';
+  st.style.cssText='position:fixed;left:0;top:0;width:375px;height:250px;z-index:99999;overflow:hidden;background:#efe2c3';
+  st.innerHTML=ART.title(); document.body.appendChild(st);
+  const v=st.querySelector('svg'); if(!v) throw new Error('the title picture did not draw as expected');
+  const b=v.viewBox.baseVal, w=b.height*1.5; v.setAttribute('viewBox',`${b.x+(b.width-w)/2} ${b.y} ${w} ${b.height}`);
+  v.style.cssText='display:block;width:375px;height:250px;max-width:none;max-height:none;margin:0';
+}""", 900, False),
 }
 
 
@@ -1198,12 +1235,13 @@ ART_SCENES = {
 # (title, line under it); a "\n" in a title is a line break.
 OG_CARDS = {
     "home": ("Cards, games,\nand a drink diary", "bryanzhang.fun"),
-    "games": ("Games", "Cards, tiles and a late subway"),
+    "games": ("Games", "Cards, tiles, a subway and a wine cellar"),
     "14-points": ("14 Points", "Play today's deal. Same shuffle for everyone."),
     "sheng-ji": ("Sheng Ji ·\n80 points", "Play solo, or send a friend the link."),
     "mahjong": ("Mahjong ·\nfive games", "Play solo, or send friends the link."),
     "euchre": ("Euchre", "Call trump, take three of five, or go alone."),
     "last-train": ("Last train", "Get your friends home."),
+    "angels-share": ("Angels' share", "Win the wine back."),
     "drink-diary": ("Drink Diary", "What we've been drinking"),
     "cards": ("Holiday Card", "Get on the list"),
     "about": ("About", "One website, and a holiday card habit"),
@@ -1277,7 +1315,7 @@ def build_art(only_og=False):
                 await p.wait_for_timeout(300)
                 shot = Image.open(io.BytesIO(await p.screenshot(clip={"x": 0, "y": 0, "width": 375, "height": 250}))).convert("RGB")
                 assert shot.size == (1200, 800), shot.size
-                shot.save(os.path.join(img, "hub", f"{g}.webp"), "WEBP", quality=86, method=6)
+                shot.save(os.path.join(img, "hub", f"{g}.webp"), "WEBP", quality=ART_QUALITY.get(g, 86), method=6)
                 await ctx.close()
                 print("art:", g)
             # the share images, after the hub pictures because the game cards use them

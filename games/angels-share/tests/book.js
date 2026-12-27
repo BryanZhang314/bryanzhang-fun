@@ -1,0 +1,13 @@
+/* the cellar book, opened from the title page with no run going, and every wine and animal in it */
+const { JSDOM, VirtualConsole } = require("jsdom"), fs = require("fs"), D = require("path").join(__dirname, "..") + "/", A = require(D + "engine.js"); let bad = 0;
+const vc = new VirtualConsole(); vc.on("jsdomError", e => { bad++; console.log("ERR", e.detail && e.detail.message || e.message); });
+const html = fs.readFileSync(D + "index.html", "utf8").replace(/<script src=.*<\/script>/g, "").replace(/<link rel="stylesheet".*>/, "");
+const w = new JSDOM(html, { url: "https://example.test/", runScripts: "outside-only", virtualConsole: vc }).window, q = x => w.document.querySelector(x), all = x => [...w.document.querySelectorAll(x)]; w.matchMedia = () => ({ matches: true }); w.scrollTo = () => {}; w.localStorage.setItem("angels-share-home", '{"corks":4,"boxes":1,"n":0,"open":[]}');
+w.localStorage.setItem("angels-share-seen", JSON.stringify({ lesson: 1, foes: Object.keys(A.FOES), skills: Object.keys(A.SK), things: Object.keys(A.ITEMS), forms: [] })); w.localStorage.setItem("angels-share-wines", JSON.stringify({ open: Object.keys(A.BOTTLES) })); w.localStorage.setItem("angels-share-crew", JSON.stringify({ open: Object.keys(A.PEOPLE) }));
+w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
+q("#cellarb").click(); const n = all(".sheet [data-wine]").length; if (n !== Object.keys(A.BOTTLES).length) { bad++; console.log("wines shown", n); }
+for (let i = 0; i < n; i++) { all(".sheet [data-wine]")[i].click(); if (!q("#turnb") || q(".sheet").textContent.match(/undefined|NaN/)) { bad++; console.log("wine", i); } q("#shelfb").click(); }
+for (const [t, want] of [["foes", Object.keys(A.FOES).length - 2], ["skills", 70], ["things", Object.keys(A.ITEMS).filter(i => !A.ITEMS[i].frail).length]]) { q(`[data-part=${t}]`).click(); const m = all("[data-e]").length; if (m !== want) { bad++; console.log(t, m, "wanted", want); } for (let i = 0; i < m; i++) { const k = all("[data-e]")[i].dataset.e; all("[data-e]")[i].click(); if (!q("#shelfb") || q(".sheet").textContent.match(/undefined|NaN|\[object/)) { bad++; console.log(t, k, (q(".sheet").textContent.match(/.{30}(undefined|NaN).{20}/) || [""])[0]); } q("#shelfb").click(); } console.log(t, m); }
+q("#shut").click();
+all("[data-book]").forEach((b, i, L) => { all("[data-book]")[i].click(); if (!q(".sheet .kitlist")) bad++; q("#shut").click(); });
+console.log("wines", n, "bad", bad); process.exit(bad ? 1 : 0);

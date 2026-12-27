@@ -130,6 +130,7 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game.g-mj{--acc:#2C5C3B;--acc-edge:#17331F}
 .game.g-eu{--acc:#2F4B7C;--acc-edge:#1A2944}
 .game.g-lt{--acc:#6A3F63;--acc-edge:#3A2336}
+.game.g-as{--acc:#8A4B1F;--acc-edge:#4C2911}
 .game .eyebrow,.game .pill,.game .quiet{color:var(--acc)}
 .game .pill{border-color:var(--acc)}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
@@ -189,6 +190,7 @@ html[data-theme="dark"] .game.g-sj{--acc:#F0A79F}
 html[data-theme="dark"] .game.g-mj{--acc:#9FD3AE}
 html[data-theme="dark"] .game.g-eu{--acc:#ACB7CB}
 html[data-theme="dark"] .game.g-lt{--acc:#C3B2C1}
+html[data-theme="dark"] .game.g-as{--acc:#D0B7A5}
 html[data-theme="dark"] .game .pill,html[data-theme="dark"] .game .quiet{color:var(--olive)}
 html[data-theme="dark"] .game .pill{border-color:var(--rule)}
 /* the two framed pages are light apps: in the dark theme their box is light paper from the start, so the app

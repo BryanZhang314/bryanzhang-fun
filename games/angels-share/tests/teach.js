@@ -1,0 +1,4 @@
+/* When does each rule come in for a new player, and how do those runs go? node teach.js <runs> */
+const A = require("../engine.js"), B = require("./bots.js"), at = {}, by = {}; let w = 0; const N = +process.argv[2] || 24;
+for (let i = 0; i < N; i++) { const s = B.run(810001 + i, "greedy", ["std", "both", "plat"][i % 3], s => { if (!s.seen0) { s.seen0 = 1; s.known = []; s.guide = 1; } if (s.phase === "fight" && s.fight.round === 1 && s.fight.tau !== 1) { s.fight.tau = 1; if (s.fights) { const k = A.nextRule(s); if (k) { A.learn(s, k); (at[k] = at[k] || []).push(s.fights + 1); by[s.floor + 1] = (by[s.floor + 1] || 0) + 1; } } } }); w += s.won || 0; }
+Object.entries(at).forEach(([k, L]) => console.log(k.padEnd(7), "in fight", Math.min(...L), "to", Math.max(...L), "average", (L.reduce((a, b) => a + b) / L.length).toFixed(1), "in", L.length, "of", N, "runs")); console.log("taught by cellar", JSON.stringify(by), "won", w, "of", N);
