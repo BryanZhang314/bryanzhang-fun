@@ -1,5 +1,5 @@
 const A=require("../engine.js");let bad=0;const ok=(n,c)=>{if(!c)bad++;console.log(c?"ok  ":"BAD ",n);};
-const F=(ids,foes)=>{const s=A.newRun(5,ids);s.phase="map";s.candle=5;const n=A.next(s)[0];s.map[0][n].t="fight";s.map[0][n].pack=foes;A.enter(s,n);if(s.phase!=="fight")throw Error(s.phase);s.candle=5;s.fight.foes.forEach(f=>{f.hp=f.max=90;f.mean=0;f.soft=1;f.ease=1;f.aim=0;f.guard=0;});s.party.forEach(p=>{p.hp=p.max=60;p.guard=0;p.nerve=p.nmax=20;});return s;};
+const F=(ids,foes)=>{const s=A.newRun(5,ids);s.phase="map";s.candle=5;const n=A.next(s)[0];s.map[0][n].t="fight";s.map[0][n].pack=foes;A.enter(s,n);if(s.phase!=="fight")throw Error(s.phase);s.candle=5;s.fight.foes.forEach(f=>{f.hp=f.max=90;f.mean=0;f.soft=1;f.ease=1;f.aim=0;f.guard=0;});s.party.forEach(p=>{p.hp=p.max=60;p.guard=0;});return s;};
 const put=(s,id,i)=>{const P=s.party,j=P.findIndex(p=>p.id===id),h=P.splice(j,1)[0];P.splice(i-1,0,h);s.fight.stood=P.map(p=>p.id);return h;};
 const dmg=(id,k,i,ids)=>{const s=F(ids,["weeper","weeper"]);put(s,id,i);const f=s.fight.foes[0];A.act(s,id,k,f.u);return [90-s.fight.foes.find(x=>x.u===f.u).hp,s,s.fight.foes.find(x=>x.u===f.u)];};
 const T=["cooper","auditor","ratter","nun"];

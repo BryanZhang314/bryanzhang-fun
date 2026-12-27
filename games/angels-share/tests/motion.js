@@ -5,7 +5,7 @@ const seed = +process.argv[2] || 1; let r = seed * 7919; const rnd = () => (r = 
   let wines = 0, errs = 0, rounds = 0, runs = 0, presses = 0, frozen = 0, full = 0, hi = 0, maps = 0, ev = 0, shop = 0; const vc = new VirtualConsole(); vc.on("jsdomError", e => { errs++; if (errs < 3) console.log("ERR", (e.detail && e.detail.stack || e.cause && e.cause.stack || e.stack || e.message).slice(0, 900)); });
   const w = new JSDOM(html, { url: "https://example.test/", runScripts: "outside-only", virtualConsole: vc }).window, d = w.document; w.matchMedia = q => ({ matches: /hover/.test(q) }); w.scrollTo = () => {}; w.Element.prototype.animate = () => ({ }); w.Element.prototype.getBoundingClientRect = () => ({ left: 10, top: 10, width: 90, height: 120, right: 100, bottom: 130 });
   const T0 = w.setTimeout.bind(w); w.setTimeout = (f, ms) => T0(f, ms / 100); /* playback a hundred times faster */
-  w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
+  w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "words.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n"));
   const q = x => d.querySelector(x), all = x => [...d.querySelectorAll(x)].filter(b => !b.disabled && !b.closest("[hidden]")), end = Date.now() + 45000;
   while (Date.now() < end) {
     presses++; const E = q("#end");

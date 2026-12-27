@@ -20,7 +20,7 @@ ok("no offer unless it's asked for", AS.newRun(3, AS.FIRST, {}).phase === "map")
   { const s = G(["vine"]), x = s.fight.foes[0], w = () => AS.blowOf(s, x, AS.moveOf(x, 1)), a = w(); s.fight.used = 6; L.turns = w() === a + 4; }
   { const s = G(["vinegar"]), x = s.fight.foes[0]; x.hp = 40; x.sour = 2; x.sourN = 5; AS.endRound(s, 1); L.poison = x.hp === 45; }
   { const s = G(["mould"], ["cooper", "somm", "auditor", "nun"]), x = s.fight.foes[0]; x.hp = 30; P(s, "cooper").hp = 5; AS.act(s, "somm", "pour", "cooper"); L.mend = x.hp === 34; }
-  { const s = G(["mustfly"]), x = s.fight.foes[0], w = () => AS.nerveOf(s, x, AS.moveOf(x, 1)), a = w(); AS.act(s, "nun", "burn", x.u); L.burn = w() === a + 1; }
+  { const s = G(["mustfly"]), x = s.fight.foes[0], w = () => AS.blowOf(s, x, AS.moveOf(x, 1)), a = w(); AS.act(s, "nun", "burn", x.u); L.burn = w() === a + 2; }
   ok("every counter does what it says " + JSON.stringify(L), Object.values(L).every(v => v === true)); }
 { const own = Object.values(AS.CELLARS).filter(C => C.folk && C.folk.length), T = own.map(AS.themes); ok("every country has two counters of its own, and no two the same pair " + T.map(x => x.join("+")).join(" "), T.every(x => x.length === 2) && new Set(T.map(x => x.slice().sort().join())).size === own.length && new Set(T.flat()).size === 8);
   let on = 0, off = 0, cork = 0, all = 0; for (let i = 1; i < 150; i++) { const s = AS.newRun(i, AS.FIRST, {}), W = AS.themes(AS.CELLARS[s.route[0]]); s.map.flat().forEach(n => (n.pack || []).forEach(k => { all++; if (k === "corkling") cork++; const c = AS.COUNTERS[k]; if (c) W.includes(c.k) ? on++ : off++; })); } ok(`fights match their country (${on} on, ${off} off, ${Math.round(100 * cork / all)}% corklings)`, on > off * 6); }

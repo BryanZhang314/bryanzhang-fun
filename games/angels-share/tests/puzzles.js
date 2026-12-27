@@ -16,4 +16,6 @@ let bad = 0; const all = []; Object.keys(A.PATHS).forEach(id => A.PATHS[id].forE
 all.forEach(([id, x]) => { if (process.argv[2] && process.argv[2] !== x.k) return; const P = Z[x.k]; if (!P) { bad++; return console.log(x.k, "MISSING"); }
   const a = winnable(x.k, P, 400000), Q = Object.assign({}, P, { team: P.team.map(t => t[0] === id ? [id, "", 0, t[3].filter(k => k !== x.ult), t[4]] : t) }), b = winnable(x.k, Q, 150000), ok = a.out && !b.out && b.full; if (!ok) bad++;
   console.log(x.k, a.out ? "can be won" : "CAN'T BE WON", b.out ? "BUT ALSO WITHOUT THE FORM" : b.full ? "and not without the form" : "(gave up looking without the form)"); });
+/* the answers behind the hints, and the warm-ups */
+for (const k in Z) for (const [w, P] of [["", Z[k]], [" warm-up", Z[k].warm]]) { const s = A.newPuzzle(k, P); let y = !!P && Array.isArray(P.sol); (P.sol || []).forEach(([who, x, to, at]) => { if (who === "swap") { y = A.freeSwap(s, x, to) && y; return; } const f = A.FOES[to] && (at ? s.fight.foes[at - 1] : s.fight.foes.find(q => q.k === to)), T = A.targets(s, s.party.find(p => p.id === who), x); y = !!A.act(s, who, x, f ? f.u : to || T[0]) && y; }); if (s.phase === "fight") A.endRound(s); if (!(y && s.phase === "end" && s.won)) { bad++; console.log("the answer to", k + w, "DOESN'T WORK"); } }
 console.log("bad", bad); process.exit(bad ? 1 : 0);
