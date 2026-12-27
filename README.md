@@ -74,12 +74,12 @@ The copy to edit is `games/angels-share/`, as separate files, put into one page 
 way as Last train.
 
 - `engine.js` the rules, creatures, skills and things to find; `ui.js` the screens; `bar.js` the wine bar;
-  `puzzles.js` the one-round puzzles; `notes.js` the rules, tips, wines, characters' lines and About page;
+  `puzzles.js` the one-round puzzles; `talk.js` what everyone says; `notes.js` the rules, tips, wines, characters' lines and About page;
   `sprites.js`, `looks.js` and `wines.js` the drawings (SVG made in code); `sound.js` and `cries.js` the music,
   sounds and animal calls (made in code).
 - `<html data-site>` in its `index.html` hides the buttons meant for testers (feedback, unlock everything).
 - Tests aren't on the site. `cd games/angels-share/tests && npm install`, then `npm run screens` first (it saves what `rounds` uses), then `npm run paths`, `grown`, `load`,
-  `rounds`, `lesson`, `starter`, `book`, `wine`, `press`, `motion`, `puzzles`. `bots.js` plays whole runs, for balance.
+  `rounds`, `lesson`, `starter`, `book`, `wine`, `press`, `motion`, `puzzles`, `talk`, `last`. `bots.js` plays whole runs, for balance.
 - Its fonts are Grenze Gotisch and Vollkorn (npm `@fontsource-variable`, 6.0.0), in `static/shared/fonts/` with
   their licences and listed in `angels-share.css`.
 - The wines are real; no producer is named and no label is copied. Keep it that way.

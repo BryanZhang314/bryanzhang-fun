@@ -13,7 +13,9 @@
     "paths": "node paths.js",
     "grown": "node grown.js && node learned.js && node things.js",
     "wine": "node wine.js",
-    "puzzles": "node puzzles.js"
+    "puzzles": "node puzzles.js",
+    "talk": "node talk.js",
+    "last": "node last.js"
   },
   "devDependencies": {
     "jsdom": "^31.3.0"

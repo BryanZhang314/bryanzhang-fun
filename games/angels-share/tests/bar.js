@@ -1,8 +1,8 @@
 /* the wine bar, tips, rules and the full unlock open and close cleanly */
 const fs = require("fs"), { JSDOM, VirtualConsole } = require("jsdom"), D = __dirname + "/../"; let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? "ok  " : "BAD ", n); };
 const vc = new VirtualConsole(); vc.on("jsdomError", e => { bad++; console.log("ERR", (e.detail || e).stack || e.message); }); vc.on("error", e => { bad++; console.log("CON", e); });
-const w = new JSDOM(fs.readFileSync(D + "index.html", "utf8"), { url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc }).window; w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {} });
-w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n").replace(/\}\)\(\);\s*$/, "window.__e=c=>eval(c);})();") + ";window.N=NOTES;window.S=SND;window.A=AS;");
+const w = new JSDOM(fs.readFileSync(D + "index.html", "utf8").replace(" data-site", ""), { url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true, virtualConsole: vc }).window; w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; w.matchMedia = () => ({ matches: false, addEventListener() {} });
+w.eval(["engine.js", "sprites.js", "looks.js", "wines.js", "notes.js", "cries.js", "sound.js", "bar.js", "talk.js", "puzzles.js", "ui.js"].map(f => fs.readFileSync(D + f, "utf8")).join("\n").replace(/\}\)\(\);\s*$/, "window.__e=c=>eval(c);})();") + ";window.N=NOTES;window.S=SND;window.A=AS;");
 const e = w.__e, $ = q => w.document.querySelector(q), $$ = q => [...w.document.querySelectorAll(q)];
 e('seen.lesson=1;write(HOME,Object.assign(home0(),{intro:1,n:3}));write(BOOK,Object.assign(book0(),{runs:2}));leafEnd=9;s=null;saved=null;draw();0');
 ok("the rules are in numbered sections", $$("#rulesText .rule").length === w.N.rules.length && $$(".toc button").length === w.N.rules.length && $$("#rulesText figure").length > 12);

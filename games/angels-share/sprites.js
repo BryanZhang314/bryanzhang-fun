@@ -168,6 +168,17 @@ var ART = (() => {
   const defs = () => `<defs><pattern id="hx" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V3" stroke="${INK}" stroke-width="1.05"/></pattern><pattern id="hx2" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V2.4M0 0H2.4" stroke="${INK}" stroke-width=".9"/></pattern><clipPath id="mk"><circle cx="50" cy="34" r="30"/></clipPath></defs>`;
   const rose = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + p("M0 -9Q5 -12 8 -6Q13 -3 9 2Q9 8 3 8Q-1 12 -5 7Q-11 6 -8 0Q-10 -6 -5 -7Q-3 -10 0 -9Z", P.wine) + pen("M1 0q3 -1 1 -4q-5 -1 -5 4q1 5 6 3q5 -3 2 -8M-6 1q1 5 6 5", 1.2) + "</g>";
   const star = (x, y, s) => p(`M${x} ${y - 5 * s}L${x + 1.4 * s} ${y - 1.4 * s}L${x + 5 * s} ${y}L${x + 1.4 * s} ${y + 1.4 * s}L${x} ${y + 5 * s}L${x - 1.4 * s} ${y + 1.4 * s}L${x - 5 * s} ${y}L${x - 1.4 * s} ${y - 1.4 * s}Z`, P.flame);
+  /* an angel's second stage: its eyes open. The first angel has a third, when its jar has broken and its wings open their eyes too */
+  const look = (x, y, w, h, f) => p(`M${x - w} ${y}Q${x} ${y - h * 2} ${x + w} ${y}Q${x} ${y + h * 2} ${x - w} ${y}Z`, "#fffdf2") + c(x, y, h * .86, f, 'stroke="none"') + c(x, y, h * .42, INK) + c(x - h * .3, y - h * .34, h * .2, "#fff");
+  const awake = f => p("M50 18.500 Q61 19.500 61 31 Q60 43.500 50 46.500 Q40 43.500 39 31 Q39 19.500 50 18.500Z", "#fff0c2") + look(44.400, 32.500, 3.900, 2.900, f) + look(55.600, 32.500, 3.900, 2.900, f) + `<g transform="translate(50 24.500) rotate(90)">${look(0, 0, 3.700, 2.200, f)}</g>` + pen("M47.500 41.500h5", 1.3);
+  const TEARS = /<path d="M45 32 q-2 9[^>]*>/g;
+  const lid = (x, y, r, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${look(0, 0, r * 1.600, r * .95, "#97303a")}</g>`;
+  Object.entries({ angel: "#97303a", burning: "#d2691e", counting: "#5b6b52", frost: "#3d7fa0", sparkling: "#b08a2c", feasting: "#97303a", first: "#b0651e" }).forEach(([k, f]) => { const shut = A[k]; A[k + "2"] = () => shut().replace(TEARS, "") + awake(f); });
+  A.first3 = () => p("M50 60Q20 60 2 44Q6 64 14 74L8 78Q20 96 44 92Z", "#b98a5a") + p("M50 60Q80 60 98 44Q94 64 86 74L92 78Q80 96 56 92Z", "#8a5c33")
+    + angelBody(["#e9d2a0", "#b98a4e", "#cfa56b", "#3d0f22"]).replace(/<path d="M(36 64 ?Q32 80|32 12 a18 6|50 2 V-1|45 32 q-2 9)[^>]*>/g, "")
+    + [[17, 24, 4, 24], [12, 43, 3.600, 6], [28, 44, 3.200, 30], [18, 60, 3.400, -8], [20, 82, 3.100, -24], [83, 24, 4, -24], [88, 43, 3.600, -6], [72, 44, 3.200, -30], [82, 60, 3.400, 8], [80, 82, 3.100, 24]].map(q => lid(...q)).join("") + awake("#b0651e")
+    + l("M36 64Q26 80 20 70M64 64Q74 80 80 70", "#cfa56b", 6) + line("M20 7Q26 -4 43 -3M57 2Q72 4 79 -6", INK, 4.6) + line("M20 7Q26 -4 43 -3M57 2Q72 4 79 -6", P.flame, 2.4)
+    + p("M32 124Q40 113 50 114Q62 113 70 124Q50 130 32 124Z", "#6e1f2b") + p("M28 122L32 109L43 113L40 123Z", "#a8683a") + p("M60 123L62 108L73 112L72 122Z", "#a8683a") + p("M47 127L49 117L57 120L55 128Z", "#8a5230") + pen("M32 114L42 118M63 113L72 116", 1);
   const svg = k => `<svg class="art" viewBox="0 -11 100 141" aria-hidden="true" focusable="false">${A[k]()}</svg>`;
 
   /* ---------- one small drawing for every skill, 40 by 40. The same drawing is what flies when the skill is used ---------- */
