@@ -617,7 +617,7 @@ var AS = (() => {
   function spree(s, f) { const F = s.fight, n = F.down = (F.down || 0) + 1, c = SPREE[Math.min(4, n)]; if (!c || n === 2 && !live(s).some(x => x.hp > 0)) return; s.coins += c; F.haul = (F.haul || 0) + c; if (n === 2) s.pairs = (s.pairs || 0) + 1; if (n === 3) s.trios = (s.trios || 0) + 1; log(s, { e: "spree", u: f.u, n, c }); }
   /* it isn't over: the next stage, on a full bar, with everything that was on it gone. It spends this round getting up */
   function rise(s, f) {
-    f.k = FOES[f.k].next; f.hp = f.max; f.guard = 0; f.rise = 1; f.half = 1; ["kit", "mask", "sour", "sourN", "seal", "mark", "inked", "held", "hooped", "owe", "tab", "due", "dueN", "vow", "dry", "wind", "lure", "shift", "turned", "stuck", "took", "count", "iced"].forEach(k => { delete f[k]; });
+    f.k = FOES[f.k].next; f.hp = f.max = Math.min(f.max, foe(s, f.k).max); /* a fight saved before there were stages has a much longer bar */ f.guard = 0; f.rise = 1; f.half = 1; ["kit", "mask", "sour", "sourN", "seal", "mark", "inked", "held", "hooped", "owe", "tab", "due", "dueN", "vow", "dry", "wind", "lure", "shift", "turned", "stuck", "took", "count", "iced"].forEach(k => { delete f[k]; });
     s.party.forEach(p => { heal(p, RISE[0]); calm(p, RISE[1]); }); if (f.k === "first3") s.fight.foes = s.beat.filter(k => FOES[k] && FOES[k].angel).slice(-3).map(k => { const x = foe(s, k); x.hp = x.max = Math.max(4, Math.round(f.max * ECHO[0])); x.mean = ECHO[1]; x.half = 1; x.boss = 0; x.echo = 1; x.guard = 0; x.holds = ""; x.rise = 1; x.aim = Math.floor(rnd(s) * 12); return x; }).concat(f); /* the ones you've beaten stand in front of it */
     log(s, { e: "rise", u: f.u, k: f.k });
   }
