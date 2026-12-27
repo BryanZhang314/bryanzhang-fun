@@ -131,7 +131,7 @@ strong{font-weight:600}
 .brand{font-family:var(--display);font-weight:600;color:var(--olive);text-decoration:none;font-size:1.02rem}
 .nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .nav a{text-decoration:none;font-weight:500;font-size:.95rem;padding:4px 0;border-bottom:2px solid transparent}
-.nav a:hover,.nav a[aria-current="page"]{border-bottom-color:var(--olive)}
+.nav a:hover,.nav a[aria-current]{border-bottom-color:var(--olive)}
 
 main{padding:44px 0 64px}
 .lede{font-size:1.15rem}
@@ -215,7 +215,7 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 
 /* games hub */
 .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
-.game{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.game{--acc:#3C432E;--acc-edge:#23281A;background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .game .art{width:100%;height:auto;aspect-ratio:3/2;background:#1d4a33;color:#f9dde3;font-size:.85rem}
 .game .body{flex:1;padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
 .game .acts{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -235,12 +235,29 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .game .btn{--btn:var(--acc);--btn-edge:var(--acc-edge);--btn-text:var(--paper)}
 /* four games: two by two on anything wider than a phone (three across left the fourth alone on a row) */
 .games{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* the hub's two groups: card and board games, then everything else */
-.gameset{margin-top:40px}
-.gameset+.gameset{margin-top:52px;border-top:1.5px solid var(--rule);padding-top:32px}
-.gameset .games{margin-top:18px}
-.game h3{font-size:1.45rem}
-/* a game on its own in a group: one card across, picture beside the words */
+.game h2 a{color:inherit;text-decoration:none}
+.game h2 a:hover{text-decoration:underline;text-underline-offset:.15em}
+/* /games/: a card for each category, with its games' pictures two by two (two games: side by side, cropped) */
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;aspect-ratio:3/2;overflow:hidden;background:var(--rule)}
+.pics img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px}
+.crumbs{margin-bottom:14px;font-size:.92rem;font-weight:500}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap}
+.crumbs li+li::before{content:"/";margin:0 .5em;color:var(--olive)}
+/* a game's own page */
+.game.lead h1{font-size:clamp(1.9rem,4.5vw,2.7rem)}
+.gameinfo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px;margin-top:40px;align-items:start}
+.gameinfo ul{margin:12px 0 0;padding-left:1.2em}
+.gameinfo li+li{margin-top:6px}
+.gameinfo dl{margin:22px 0 0}
+.gameinfo dl div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:12px;padding:10px 0;border-top:1.5px solid var(--rule)}
+.gameinfo dt{font-weight:600;color:var(--olive)}
+.gameinfo dd{margin:0}
+.shot{margin:0}
+.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid var(--rule)}
+.more{margin-top:44px;border-top:1.5px solid var(--rule);padding-top:24px}
+.more .names{margin-top:12px}
+/* a game's own page: picture beside the words */
 .game.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .game.wide .art{height:100%;object-fit:cover}
 .aside{margin-top:36px;font-size:.92rem}
@@ -300,7 +317,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
-  .hero,.split,.games{grid-template-columns:minmax(0,1fr)}
+  .hero,.split,.games,.gameinfo{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-rows:none;row-gap:24px}
   .hero .today{grid-column:1;grid-row:auto}
   .lately{padding:10px 0 18px}
@@ -319,6 +336,11 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
   .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
+  .names a,.crumbs a{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
+  .names{gap:0 20px}
+  .crumbs{margin:-12px 0 4px}
+  .crumbs li{display:flex;align-items:center}
+  .crumbs li[aria-current]{display:none}
   .game.wide{display:flex}
   .game.wide .art{height:auto}
   .door{grid-template-columns:minmax(0,1fr)}
@@ -405,6 +427,7 @@ YESTERDAY = """  /* 15 seconds, then give up: a line that can't be fetched stays
     p.then(done,done); return p;
   }
   function board(g,id,line){
+    if(!document.getElementById(id))return;   /* a game's own page has only its own line */
     get("%s/top?g="+g+"&day="+(num-1)).then(function(j){
       var top=j.rows&&j.rows[0]; if(!top||!top.name)return;
       show(id,line(top));
@@ -633,7 +656,7 @@ def home(c):
     </div>
   </section>
   <section class="cat">
-    <h2>Card and board games</h2>
+    <h2><a href="{c.link('games-card-and-board')}">Card and board games</a></h2>
     <div class="doors">
       <div class="door"><h3><a href="{c.link('14-points')}">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="{c.link('sheng-ji')}">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
@@ -642,7 +665,7 @@ def home(c):
     </div>
   </section>
   <section class="cat">
-    <h2>Other games</h2>
+    <h2><a href="{c.link('games-other')}">Other games</a></h2>
     <div class="doors">
       <div class="door"><h3><a href="{c.link('last-train')}">Last train</a></h3><p>{TRAIN_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
       <div class="door"><h3><a href="{c.link('angels-share')}">Angels' share</a></h3><p>{ANGELS_BLURB}</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
@@ -678,82 +701,171 @@ def hub_art(c, key, eager=False):
             f'{"" if eager else 'loading="lazy" '}decoding="async">')
 
 
+# The games, by category. Each category has a page at /games/<category>/ and each game a page of its own under it,
+# /games/<category>/<game>/, that says what it is and has the button to play. The games themselves stay at
+# /<game>/, so old links, room invites and saved games keep working. To add a game: an entry here, plus the
+# places ROUTES, GAME_FILES, HUB_ART and OG_CARDS list the others.
+#   cls the card's colour; who the small label; name the title; blurb the card's line; live the id of
+#   yesterday's line and daily the wording of today's link (None for a game with no daily); more the page's
+#   paragraph; facts its short table; list what's in it; shot what the picture of it in play shows
+SJ_NAME = 'Sheng Ji <span lang="zh-Hans">升级</span>'
+ZH = 'English or <span lang="zh-Hans">中文</span>'
+CATEGORIES = [
+    dict(key="card-and-board", name="Card and board games", line="Four games for a table, against the computers or with friends in an online room. Each has a new daily.",
+         games=["14-points", "sheng-ji", "mahjong", "euchre"]),
+    dict(key="other", name="Other games", line="Two games to play on your own, both about animals.", games=["last-train", "angels-share"]),
+]
+GAMES = {
+    "14-points": dict(cls="g-p14", who="1 to 4 players", name="14 Points", plain="14 Points", live="liveWin", daily="Today's deal",
+        blurb="Make sets that add up to 14. Play the daily deal, the same shuffle for everyone, or open a room and send friends the link.",
+        more='Make sets that add up to 14: one card from the field plus cards from your hand. The number on a card gets you to 14, and its suit is what it scores: spades 4, hearts 3, clubs 2, diamonds 1. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.',
+        facts=[("Players", "1 to 4, on one device or in an online room"), ("Language", ZH)],
+        list=["A tutorial that takes two minutes", "A daily deal with the same shuffle for everyone, and a board for the day", "A ladder of three computer opponents", "Our old holiday cards as the card backs"],
+        shot="A 14 Points table: cards on the field, the last set made, and four cards in hand."),
+    "sheng-ji": dict(cls="g-sj", who="4 players, solo or online", name=SJ_NAME, plain="Sheng Ji", live="liveSj", daily="Today's puzzle",
+        blurb="The trick-taking game also known as 80 points. Play the computers, try the daily puzzle, or open a room and send friends the link.",
+        more="Two decks and two teams. The attackers need 80 points in tricks to take over as trump host. Win rounds to climb from 2 to ace, then host at ace and win that round to take the match.",
+        facts=[("Players", "4 at the table: you, friends, and computers in the empty seats"), ("Language", ZH)],
+        list=["Eight short lessons, then a coached hand", "A daily puzzle: one hand, one decision", "A ladder of four tables", "Online rooms, or passing one device around"],
+        shot="A Sheng Ji trick in progress, with a hand of cards below the table."),
+    "mahjong": dict(cls="g-mj", who="Solo, or online with friends", name='Mahjong <span lang="zh-Hans">麻将</span>', plain="Mahjong", live="liveMj", daily="Today's puzzle",
+        blurb=MAHJONG_BLURB,
+        more="Five kinds of mahjong at one table: riichi, race, Hong Kong, Chinese Official and Sichuan. Race is the easiest place to start, and riichi is the hardest.",
+        facts=[("Players", "4 at the table: you, friends, and computers in the empty seats"), ("Length", "About 10 minutes for race, 30 for riichi"), ("Language", ZH)],
+        list=["A tutorial if you've never played", "A daily puzzle with three hands", "A ladder of three tables", "Riichi by Tenhou rules, without red fives"],
+        shot="A mahjong table late in a hand, with the discards laid out and a hand of tiles below."),
+    "euchre": dict(cls="g-eu", who="4 players, solo or online", name='Euchre <span lang="zh-Hans">尤克牌</span>', plain="Euchre", live="liveEu", daily="Today's deal",
+        blurb=EUCHRE_BLURB,
+        more="Call trump and take at least three of the five tricks with your partner. Go alone and take all five for four points. Stick the dealer is on unless you turn it off.",
+        facts=[("Players", "4 at the table: you, friends, and computers in the empty seats"), ("Language", ZH)],
+        list=["Lessons from scratch, then a coached hand", "A daily deal of five hands, the same for everyone", "A ladder of three tables", "House rules you can switch on or off"],
+        shot="A Euchre trick in progress, with two cards left in hand."),
+    "last-train": dict(cls="g-lt", who="1 player, a story", name="Last train", plain="Last train", live=None, daily=None,
+        blurb=TRAIN_BLURB,
+        more="You're the rat with the timetable. A pigeon, a raccoon, a heron and a coyote each have their own stop and their own limit for how late they'll stay. How you treat them carries over to the next night.",
+        facts=[("Players", "1"), ("Sound", "Play with it on"), ("Language", "English")],
+        list=["Real New York lines, stops and overnight times", "Four nights, the last one to the airport", "Secrets that carry over to the next time you play"],
+        shot="Rocco the raccoon asleep on the train while his alarm goes off, with three ways to answer."),
+    "angels-share": dict(cls="g-as", who="1 player, a new run every time", name="Angels' share", plain="Angels' share", live=None, daily=None,
+        blurb=ANGELS_BLURB,
+        more="Pick four animals and go down through the cellars of three countries, with an angel at the bottom of each. Where everyone stands decides which skills work and who gets hit. It's hard, and you'll lose some.",
+        facts=[("Players", "1"), ("Language", "English")],
+        list=["Ten animals, each with two forms to grow into", "44 real wines", "A one-round puzzle for each grown form", "A wine bar for the animals who made it home"],
+        shot="A fight in a Portuguese cellar: a rooster, a tin of sardines and a cloud of flies against a bear, a magpie, a terrier and a lamb."),
+}
+CATEGORY_OF = {g: cat["key"] for cat in CATEGORIES for g in cat["games"]}
+for _cat in CATEGORIES:
+    ROUTES["games-" + _cat["key"]] = (f'/games/{_cat["key"]}/', "games-" + _cat["key"])
+    for _g in _cat["games"]:
+        ROUTES["about-" + _g] = (f'/games/{_cat["key"]}/{_g}/', "about-" + _g)
+
+
+def crumbs(c, here, *keys):
+    """Where a page sits: Games / Card and board games /"""
+    names = {"games": "Games", **{"games-" + x["key"]: x["name"] for x in CATEGORIES}}
+    return ('<nav class="crumbs" aria-label="Breadcrumb"><ol>'
+            + "".join(f'<li><a href="{c.link(k)}">{names[k]}</a></li>' for k in keys) + f'<li aria-current="page">{here}</li></ol></nav>')
+
+
+def live_line(g):
+    i = GAMES[g]["live"]
+    return f'<p class="yday" id="{i}Row" hidden><span class="k">Yesterday</span> <span id="{i}"></span></p>' if i else ""
+
+
+def play_links(c, g):
+    x = GAMES[g]
+    daily = f'<a class="quiet" href="{c.daily(g)}">{x["daily"]}</a>' if x["daily"] else ""
+    return f'<a class="btn" href="{c.link(g)}">Play {x["plain"]}</a>{daily}'
+
+
 def games(c):
+    def card(cat):
+        pics = "" if c.preview else ('<div class="pics" aria-hidden="true">' + "".join(
+            f'<img src="/img/hub/{g}.webp" width="1200" height="800" alt="" decoding="async">' for g in cat["games"]) + '</div>')
+        names = "".join(f'<li><a href="{c.link("about-" + g)}">{GAMES[g]["name"]}</a></li>' for g in cat["games"])
+        return f"""
+  <section class="game">
+    {pics}
+    <div class="body">
+    <h2><a href="{c.link('games-' + cat['key'])}">{cat['name']}</a></h2>
+    <p>{cat['line']}</p>
+    <ul class="names">{names}</ul>
+    <div class="acts"><a class="btn" href="{c.link('games-' + cat['key'])}">See {cat['name'].lower()}</a></div>
+    </div>
+  </section>"""
     return f"""
 <div class="stack">
   <h1>Games</h1>
   <p class="lede">Once you own a website, apparently you have to put games on it. Play them. Someone has to.</p>
 </div>
-<section class="gameset">
-<h2>Card and board games</h2>
-<div class="games">
-  <div class="game g-p14">
-    {hub_art(c, '14-points', eager=True)}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">1 to 4 players</span>{dstate('14-points', 'daily: ', 'pill')}</div>
-    <h3>14 Points</h3>
-    <p>Make sets that add up to 14: one field card plus cards from your hand. Play the daily deal, the same shuffle for everyone, or open a room and send friends the link. The tutorial takes two minutes. The card backs are our old holiday cards. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
-    <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
-    <div class="acts"><a class="btn" href="{c.link('14-points')}">Play 14 Points</a><a class="quiet" href="{c.daily('14-points')}">Today's deal</a></div>
-    </div>
-  </div>
-  <div class="game g-sj">
-    {hub_art(c, 'sheng-ji', eager=True)}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">4 players, solo or online</span>{dstate('sheng-ji', 'daily: ', 'pill')}</div>
-    <h3>Sheng Ji <span lang="zh-Hans">升级</span></h3>
-    <p>The trick-taking game also known as 80 points, with trump hosts, kitties and overtrumps. Play the computers, try the daily puzzle, or open a room and send friends the link.</p>
-    <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
-    <div class="acts"><a class="btn" href="{c.link('sheng-ji')}">Play Sheng Ji</a><a class="quiet" href="{c.daily('sheng-ji')}">Today's deal</a></div>
-    </div>
-  </div>
-  <div class="game g-mj">
-    {hub_art(c, 'mahjong', eager=True)}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">Solo, or online with friends</span>{dstate('mahjong', 'daily: ', 'pill')}</div>
-    <h3>Mahjong <span lang="zh-Hans">麻将</span></h3>
-    <p>{MAHJONG_BLURB}</p>
-    <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
-    <div class="acts"><a class="btn" href="{c.link('mahjong')}">Play Mahjong</a><a class="quiet" href="{c.daily('mahjong')}">Today's puzzle</a></div>
-    </div>
-  </div>
-  <div class="game g-eu">
-    {hub_art(c, 'euchre')}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">4 players &middot; solo or online</span>{dstate('euchre', 'daily: ', 'pill')}</div>
-    <h3>Euchre <span lang="zh-Hans">尤克牌</span></h3>
-    <p>{EUCHRE_BLURB} Stick the dealer is on unless you turn it off.</p>
-    <p class="yday" id="liveEuRow" hidden><span class="k">Yesterday</span> <span id="liveEu"></span></p>
-    <div class="acts"><a class="btn" href="{c.link('euchre')}">Play Euchre</a><a class="quiet" href="{c.daily('euchre')}">Today's deal</a></div>
-    </div>
-  </div>
+<div class="games">{"".join(card(x) for x in CATEGORIES)}
 </div>
-</section>
-<section class="gameset">
-<h2>Other games</h2>
-<div class="games">
-  <div class="game g-lt">
-    {hub_art(c, 'last-train')}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">1 player, a story</span></div>
-    <h3>Last train</h3>
-    <p>{TRAIN_BLURB} Real lines, real stops and real overnight times, with a pigeon, a raccoon, a heron and a coyote. Play with the sound on.</p>
-    <div class="acts"><a class="btn" href="{c.link('last-train')}">Play Last train</a></div>
-    </div>
-  </div>
-  <div class="game g-as">
-    {hub_art(c, 'angels-share')}
-    <div class="body">
-    <div class="meta"><span class="eyebrow">1 player, a new run every time</span></div>
-    <h3>Angels' share</h3>
-    <p>{ANGELS_BLURB} Ten animals, 44 real wines and a boss angel at the bottom of each cellar. It is hard, and you will lose some.</p>
-    <div class="acts"><a class="btn" href="{c.link('angels-share')}">Play Angels' share</a></div>
-    </div>
-  </div>
-</div>
-</section>
-{"" if c.preview else HUB_LIVE + DAILY_STATE}
 """
+
+
+def category_page(cat):
+    def card(c, g, eager):
+        x, about_link = GAMES[g], c.link("about-" + g)
+        return f"""
+  <div class="game {x['cls']}">
+    {hub_art(c, g, eager=eager)}
+    <div class="body">
+    <div class="meta"><span class="eyebrow">{x['who']}</span>{dstate(g, 'daily: ', 'pill') if x['daily'] else ''}</div>
+    <h2><a href="{about_link}">{x['name']}</a></h2>
+    <p>{x['blurb']}</p>
+    {live_line(g)}
+    <div class="acts">{play_links(c, g)}<a class="quiet" href="{about_link}">About {x['plain']}</a></div>
+    </div>
+  </div>"""
+
+    def render(c):
+        live = any(GAMES[g]["live"] for g in cat["games"]) and not c.preview
+        return f"""
+{crumbs(c, cat['name'], 'games')}
+<div class="stack">
+  <h1>{cat['name']}</h1>
+  <p class="lede">{cat['line']}</p>
+</div>
+<div class="games">{"".join(card(c, g, i < 2) for i, g in enumerate(cat['games']))}
+</div>
+{HUB_LIVE + DAILY_STATE if live else ""}
+"""
+    return render
+
+
+def about_game(g):
+    x = GAMES[g]
+    cat = next(k for k in CATEGORIES if k["key"] == CATEGORY_OF[g])
+
+    def render(c):
+        facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in x["facts"])
+        shot = "" if c.preview else (f'<figure class="shot"><img src="/img/play/{g}.webp" width="1200" height="750" alt="{e(x["shot"])}" '
+                                     'loading="lazy" decoding="async"></figure>')
+        rest = "".join(f'<li><a href="{c.link("about-" + o)}">{GAMES[o]["name"]}</a></li>' for o in cat["games"] if o != g)
+        return f"""
+{crumbs(c, x['plain'], 'games', 'games-' + cat['key'])}
+<div class="game wide {x['cls']} lead">
+  {hub_art(c, g, eager=True)}
+  <div class="body">
+    <div class="meta"><span class="eyebrow">{x['who']}</span>{dstate(g, 'daily: ', 'pill') if x['daily'] else ''}</div>
+    <h1>{x['name']}</h1>
+    <p>{x['more']}</p>
+    {live_line(g)}
+    <div class="acts">{play_links(c, g)}</div>
+  </div>
+</div>
+<div class="gameinfo">
+  <div>
+    <h2>What's in it</h2>
+    <ul>{"".join(f"<li>{i}</li>" for i in x["list"])}</ul>
+    <dl>{facts}</dl>
+  </div>
+  {shot}
+</div>
+<div class="more"><h2>More games</h2><ul class="names">{rest}</ul></div>
+{HUB_LIVE + DAILY_STATE if x["live"] and not c.preview else ""}
+"""
+    return render
 
 
 def game_page(key, title, blurb):
@@ -942,12 +1054,23 @@ PAGES["angels-share"]["body"] = game_page("angels-share", "Angels' share", "Four
 PAGES["mahjong"]["body"] = game_page("mahjong", 'Mahjong <span lang="zh-Hans">麻将</span>', "Riichi (Tenhou rules, no red fives), race, Hong Kong, Chinese Official and Sichuan. Solo against the computers, or online with friends.")
 
 
+for _cat in CATEGORIES:
+    PAGES["games-" + _cat["key"]] = dict(title=_cat["name"], desc=_cat["line"], og="games", body=category_page(_cat))
+    for _g in _cat["games"]:
+        PAGES["about-" + _g] = dict(title="About " + PAGES[_g]["title"], desc=PAGES[_g]["desc"], og=_g, body=about_game(_g))
+
+
 SKIP = '<a class="skip" href="#main">Skip to content</a>'
 
 
 def header(c, current):
+    def here(k):
+        # a page under Games keeps Games marked: "true" there, "page" on the page itself
+        if k == current:
+            return ' aria-current="page"'
+        return ' aria-current="true"' if k == "games" and current.startswith(("games-", "about-")) else ""
     items = "".join(
-        f'<a href="{c.link(k)}"{" aria-current=\"page\"" if k == current else ""} data-nav="{ROUTES[k][1]}">{label}</a>'
+        f'<a href="{c.link(k)}"{here(k)} data-nav="{ROUTES[k][1]}">{label}</a>'
         for k, label in NAV)
     return (f'<header class="top"><div class="wrap"><a class="brand" href="{c.link("home")}">{e(SITE)}</a>'
             f'<nav class="nav" aria-label="Site">{items}</nav></div></header>')
@@ -993,7 +1116,7 @@ def real_page(key):
         share = '<meta name="robots" content="noindex">'
     else:
         path = ROUTES[key][0]
-        og_img = f"{ORIGIN}/img/og/{key}.png"
+        og_img = f"{ORIGIN}/img/og/{p.get("og", key)}.png"
         og_alt = SITE if key == "home" else f'{p["title"]}, on {SITE}'
         share = f"""<link rel="canonical" href="{ORIGIN}{path}">
 <meta property="og:site_name" content="{e(SITE)}">
