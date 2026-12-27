@@ -12,7 +12,7 @@ if (!read(HOME)) { const o = {}; [KEY, DAY, BOOK, CREW, FOUND, SEEN, EARLY].forE
 /* for testers. The report is only ever copied, never sent, and they can read it before they paste it */
 /* on bryanzhang.fun the page says so, and the bits for testers stay out of sight */
 const SITE = document.documentElement.hasAttribute("data-site"), OFF = SITE ? " hidden" : "";
-const VERSION = "Alpha 10, 27 December 2026", slips = [];
+const VERSION = "Alpha 10.1, 27 December 2026", slips = [];
 addEventListener("error", e => { if (slips.length < 5) slips.push(`${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})`); }); addEventListener("unhandledrejection", e => { if (slips.length < 5) slips.push("Promise: " + (e.reason && e.reason.message || e.reason)); });
 const note = t => { const S = truth || s; if (S) S.trail = (S.trail || []).concat(t).slice(-14); };
 const home0 = () => Object.assign({ corks: 0, boxes: 0, n: 0, open: [], orders: [], filled: 0 }, read(HOME) || {}), stillShut = H => AS.locks().filter(x => !H.open.includes(x)).length;
@@ -153,10 +153,14 @@ function playMini(e) {
 /* ---------- drawing a fight ---------- */
 const quiet = () => !!s && s.phase === "fight" && (!s.lesson || !!s.starter);
 function hpBar(hp, max, then, nerve) { const a = Math.max(0, Math.min(hp, then)); return `<div class="hp${nerve && quiet() && hp >= max && a >= hp ? " calm" : ""}${nerve ? " nvb" + (a < hp || hp <= 2 ? " low" : "") : ""}"><i class="lose" style="width:${hp / max * 100}%"></i><i class="is" style="width:${a / max * 100}%"></i><span>${quiet() ? hp : `${nerve ? "Nerve " : ""}${hp}/${max}`}</span></div>`; }
+/* what's left for an animal to learn: 0 nothing at all, 1 only improvements, 2 new skills (or a path still to pick) */
+const leftFor = p => AS.PATHS[p.id] && !p.path || AS.kitOf(p).some(k => !p.skills.includes(k)) ? 2 : p.skills.some(k => AS.lvl(p, k) < 2) ? 1 : 0;
+const learnLine = p => { if (AS.PATHS[p.id] && !p.path) return "Learns more after picking a path."; const n = AS.kitOf(p).filter(k => !p.skills.includes(k)).length, ult = p.big ? "" : ` One more comes when ${nm(p.id)} grows.`; return n ? `${n} new ${n > 1 ? "skills" : "skill"} left to learn.${ult}` : `<b class="alls">${leftFor(p) ? "No new skills left to learn." : "Nothing left to learn or improve."}</b>${ult}`; };
 function personCard(p, i, o) {
   const shaky = quiet() && AS.rule(s, "nerve") && p.nerve <= 2;
   const a = o.after, t = [], glow = o.glow ? " glow" : "";
   if (p.guard) t.push(p.guard + " guard"); if (p.press) t.push(p.press + " pressure"); if (p.boost) t.push("+" + p.boost + " hit"); if (p.root) t.push("rooted"); if (p.missed) t.push("shaken"); if (p.vigil) t.push("can't fall"); if (p.thorn) t.push("spines " + p.thorn); if (p.hurt) t.push("wounded");
+  if (o.camp && !s.starter && leftFor(p) < 2) t.push(leftFor(p) ? "all learned" : "fully trained");
   if (o.would) t.unshift(...o.would);
   const nv = a ? a.bolt && !p.bolt ? 0 : a.nerve : p.nerve; /* someone about to panic goes to nothing first */
   return `<button class="who${sel === p.id && !o.camp ? " sel" : ""}${o.can ? " can" : ""}${p.acted && !o.camp ? " done" : ""}${o.camp && fresh === p.id ? " fresh" : ""}${glow}" data-p="${p.id}" data-key="p${p.id}" data-hp="${p.hp}" data-g="${p.guard}" data-nv="${p.nerve}" aria-label="${nm(p.id)}, place ${i + 1}, ${p.hp} of ${p.max} health, ${p.nerve} of ${p.nmax} nerve${p.items && p.items.length ? ", carrying " + p.items.map(x => ITEMS[x].name.toLowerCase()).join(" and ") : ""}${t.length ? ", " + t.join(", ") : ""}${p.acted && !o.camp ? ", has acted" : ""}"><div class="pic${shaky ? " shaky" : ""}">${ART.dressed(p, (o.will || []).filter(x => x.startsWith(p.id + "|")).map(x => x.split("|")[1]))}${p.items && p.items.length && !o.camp ? `<span class="worn">${p.items.map(x => { const g = AS.gauge(s, p, x); return !g ? "" : `<i data-worn="${x}" class="${g && g.on ? "rdy" : g && g.off ? "spent" : ""}${o.will && o.will.includes(p.id + "|" + x) ? " will" : ""}">${ART.item(x)}</i>`; }).join("")}</span>` : ""}</div><b>${nm(p.id)}</b>${hpBar(p.hp, p.max, a ? a.hp : p.hp)}${hpBar(p.nerve, p.nmax, nv, 1)}${t.length ? `<div class="tags">${t.map(x => `<span>${x}</span>`).join("")}</div>` : ""}${o.fires || ""}</button>`;
@@ -613,7 +617,7 @@ function openSheet(i) {
   const x = AS.racked(s)[i]; if (!x) return; const z = AS.stage(x.b, x.age), n = sheet(`<h2>${BOTTLES[x.b].name}</h2>${ages(x.b, z, x.age)}${inWords(x.b, z, x.age)}<p class="row"><button class="btn" id="popit">${x.age >= AS.turns(x.b) ? "Pour it away" : "Open it now"}</button><button class="btn ghost" id="shutit">Leave it</button></p>`, BOTTLES[x.b].name);
   $("#shutit").onclick = () => n.remove(); $("#popit").onclick = () => { AS.open(s, i); SND.play("coin"); n.remove(); const y = window.scrollY; draw(); window.scrollTo(0, y); };
 }
-function bag() { const held1 = s.bag.length + s.party.reduce((a, p) => a + (p.items || []).length, 0), fold = (k, t, n, html) => html ? `<details class="has fold" data-fold="${k}"${openBag === k || held && k === "things" ? " open" : ""}><summary>${t}${n ? ` <span class="count">${n}</span>` : ""}</summary>${html}</details>` : ""; return fold("things", "Things", held1, kitBox()) + fold("bottles", "Bottles", s.bottles.length, shelf()) + `<details class="has fold" data-fold="skills"${openBag === "skills" ? " open" : ""}><summary>Skills</summary>${s.party.map(p => `<p style="margin-top:8px"><b>${nm(p.id)}</b>${p.path ? `<br><span class="small">${pathLine(p)}</span>` : ""}</p><ul class="shelf">${p.skills.map(k => `<li>${ART.icon(k, AS.lvl(p, k))}<span><b>${label(p, k)}</b>: ${own(p, k)}</span></li>`).join("")}</ul>`).join("")}</details>`; }
+function bag() { const held1 = s.bag.length + s.party.reduce((a, p) => a + (p.items || []).length, 0), fold = (k, t, n, html) => html ? `<details class="has fold" data-fold="${k}"${openBag === k || held && k === "things" ? " open" : ""}><summary>${t}${n ? ` <span class="count">${n}</span>` : ""}</summary>${html}</details>` : ""; return fold("things", "Things", held1, kitBox()) + fold("bottles", "Bottles", s.bottles.length, shelf()) + `<details class="has fold" data-fold="skills"${openBag === "skills" ? " open" : ""}><summary>Skills</summary>${s.party.map(p => `<p style="margin-top:8px"><b>${nm(p.id)}</b>${p.path ? `<br><span class="small">${pathLine(p)}</span>` : ""}${s.starter ? "" : `<br><span class="small">${learnLine(p)}</span>`}</p><ul class="shelf">${p.skills.map(k => `<li>${ART.icon(k, AS.lvl(p, k))}<span><b>${label(p, k)}</b>: ${own(p, k)}</span></li>`).join("")}</ul>`).join("")}</details>`; }
 /* corks, at the top of every page between fights. What this run has won counts straight away. Before the first crate, Heidelberg's corks are the ones that count */
 const introOn = () => !!s && !!s.starter && home0().n + home0().boxes === 0 && !home0().intro;
 const corkNow = () => { const H = home0(); return s && s.starter ? introOn() ? s.fights || 0 : H.corks : H.corks + (s && !s.lesson && !s.puzzle && !s.filed ? AS.corks(s) : 0); };
@@ -760,7 +764,7 @@ function prize(x, price) {
   if (x.t === "path") return `<span class="get"><b>${nm(x.p)} picks a path</b></span><span class="evo way2">${AS.PATHS[x.p].map(P => `<span>${ART.dressed({ id: x.p, path: P.k, items: h.items })}<small>${P.name}</small></span>`).join("<i>or</i>")}</span><span class="gives">and improves one skill</span>${tag}`;
   if (x.t === "twist") return `<span class="get">${ART.icon(x.k, 1)}<i class="to" aria-hidden="true"></i>${ART.icon(x.k, 2)}<b>${SK[x.k].name}+*</b></span><span class="gives">${nm(x.p)} changes it${(q => q && q.path && !q.big && AS.ups(q) === AS.GROWS - 1 ? ", then grows" : "")(s.party.find(q => q.id === x.p))}</span><span>${SK[x.k].say(1)}. <b class="plus">${AS.TW[x.k].say}.</b></span>${tag}`;
   const l = AS.lvl(h, x.k), up = x.t === "hone", n = up ? l + 1 : 0;
-  return `<span class="get">${up ? ART.icon(x.k, l) + '<i class="to" aria-hidden="true"></i>' : ""}${ART.icon(x.k, n)}<b>${SK[x.k].name}${"+".repeat(n)}</b></span><span class="gives">${up ? `${nm(x.p)} improves` : `New for ${nm(x.p)}`}${up && h.path && !h.big && AS.ups(h) === AS.GROWS - 1 ? ", then grows" : ""}</span>${cheap ? "" : up ? versus(x.p, x.k, l, 1) : duel(x.p, x.k, 0, 0, "", 0, 1)}<span>${up ? (ULTS.includes(x.k) ? skillInfo(x.k, n).slice(SK[x.k].say(n).length + 2) : gold(SK[x.k].say(l), SK[x.k].say(n)) + skillInfo(x.k, n).slice(SK[x.k].say(n).length)) : skillInfo(x.k, n)}</span>${tag}`;
+  return `<span class="get">${up ? ART.icon(x.k, l) + '<i class="to" aria-hidden="true"></i>' : ""}${ART.icon(x.k, n)}<b>${SK[x.k].name}${"+".repeat(n)}</b></span><span class="gives">${up ? `${nm(x.p)} improves` : `New for ${nm(x.p)}${!s.starter && x.t === "learn" && AS.kitOf(h).filter(k => !h.skills.includes(k)).length === 1 ? ", the last one to learn" : ""}`}${up && h.path && !h.big && AS.ups(h) === AS.GROWS - 1 ? ", then grows" : ""}</span>${cheap ? "" : up ? versus(x.p, x.k, l, 1) : duel(x.p, x.k, 0, 0, "", 0, 1)}<span>${up ? (ULTS.includes(x.k) ? skillInfo(x.k, n).slice(SK[x.k].say(n).length + 2) : gold(SK[x.k].say(l), SK[x.k].say(n)) + skillInfo(x.k, n).slice(SK[x.k].say(n).length)) : skillInfo(x.k, n)}</span>${tag}`;
 }
 
 /* ---------- the story: a picture book at the front, and a page before each floor ---------- */
@@ -1039,16 +1043,18 @@ function cellar(first) {
   n.onclick = e => { if (e.target === n) shut(); }; at ? one() : list(); if (was && !at) $("#shut").focus({ preventScroll: true });
 }
 /* what you give, an arrow, what the angel does with it */
-function toll(x) {
+/* the first thing comes back if you win. Anything after that doesn't, and says so in red */
+const PERM = '<b class="perm">permanently</b>';
+function toll(x, perm) {
   const who = x.p ? `<span class="mini">${ART.svg(x.p)}</span>` : "", ang = `<span class="mini">${ART.svg(s.bosses[s.floor])}</span>`;
   const [name, give, gets, say] = {
-    years: ["Years", who + bit("heart", "−4", "health", 1), bit("heart", "+10", "health"), x.p && `${nm(x.p)} has less health from now on`],
+    years: ["Years", who + bit("heart", "−4", "health", 1), bit("heart", "+10", "health"), x.p && `${nm(x.p)} has less health`],
     memory: ["A memory", x.k ? `${who}<span class="gone1">${ART.icon(x.k, 0)}</span>` : "", bit("sword", "+1", "on every blow"), x.k && `${nm(x.p)} forgets ${SK[x.k].name}`],
-    bottle: ["A bottle", x.b ? `<span class="gone1">${lies(x.b, 1)}</span>` : "", `${bit("shield", "+3", "guard")}<small>a round</small>`, x.b && BOTTLES[x.b].name],
-    light: ["Light", bit("candle", "−2", "candle", 1), `${bit("candle", "−1", "candle")}<small>every other round</small>`, "A smaller candle from now on"],
-    courage: ["Courage", `${gl("all")}${bit("nerve", "−1", "nerve", 1)}`, `${bit("nerve", "−1", "nerve")}<small>on every blow</small>`, "Everyone has less nerve from now on"]
+    bottle: ["A bottle", x.b ? `<span class="gone1">${lies(x.b, 1)}</span>` : "", `${bit("shield", "+3", "guard")}<small>a round</small>`, x.b && `You lose the ${BOTTLES[x.b].name}`],
+    light: ["Light", bit("candle", "−2", "candle", 1), `${bit("candle", "−1", "candle")}<small>every other round</small>`, "Your candle is smaller"],
+    courage: ["Courage", `${gl("all")}${bit("nerve", "−1", "nerve", 1)}`, `${bit("nerve", "−1", "nerve")}<small>on every blow</small>`, "Everyone has less nerve"]
   }[x.t];
-  return `<b>${name}</b><span class="deal">${give}<i class="to" aria-hidden="true"></i>${ang}${gets}</span><span class="small">${say}</span>`;
+  return `<b>${name}</b><span class="deal">${give}<i class="to" aria-hidden="true"></i>${ang}${gets}</span><span class="small">${say} ${perm ? PERM : "until you win"}</span>`;
 }
 /* ---------- the starter cellar, between its fights ---------- */
 const HELLO = { ratter: "\"They've got Lucy too,\" said Tess. \"She has the candle.\"", nun: "\"I kept it lit in there,\" said Lucy. \"There isn't much left.\"" };
@@ -1125,8 +1131,8 @@ function draw1() {
   }
   if (s.phase === "share") {
     const who = s.bosses[s.floor], G = AS.gifts(s), intro = `<div class="angelbox"><span class="face">${ART.svg(who)}</span><p><b>${FOES[who].name} is at the bottom of these stairs.</b> ${twistOf(who)}${G.length ? ` So far it has ${G.map(gift).join(", ")}.` : ""}</p></div>`;
-    if (!AS.settled(s)) return page(s.paid ? "It wants something else too" : "The angel wants its share", "What you give makes it stronger. Win, and you get the first thing back.", s.share.map(toll), { top: intro, pick: i => AS.pay(s, i) });
-    page("Paid", "You can go down now.", s.share.map(x => toll(x).replace("<b>", "<b>Also give: ")), { top: intro + '<p style="margin-top:14px"><button class="btn" id="down">Go down</button></p><p style="margin-top:18px">Give something more, for good, and get a rare bottle.</p>', pick: i => AS.pay(s, i) });
+    if (!AS.settled(s)) return page(s.paid ? "It wants something else too" : "The angel wants its share", `What you give makes it stronger. Win, and you get ${(s.level || 0) >= 6 ? "both things" : "it"} back.`, s.share.map(x => toll(x)), { top: intro, pick: i => AS.pay(s, i) });
+    page("Paid", "You can go down now.", s.share.map(x => toll(x, 1).replace("<b>", "<b>Also give: ")), { top: intro + '<p style="margin-top:14px"><button class="btn" id="down">Go down</button></p><p style="margin-top:18px">Give something else ' + PERM + ' and get a rare bottle. Winning won\'t bring it back.</p>', pick: i => AS.pay(s, i) });
     $("#down").onclick = () => { AS.go(s); sel = null; told = ""; look = null; draw(); window.scrollTo(0, 0); }; return;
   }
   if (s.phase === "end") return drawEnd();
@@ -1295,5 +1301,7 @@ function boot(d) {
 }
 /* the pen strokes every drawing shares */
 document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${ART.defs()}</svg>`);
-boot();
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => pack() || {});
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
 })();
