@@ -15,6 +15,7 @@
     "wine": "node wine.js",
     "puzzles": "node puzzles.js",
     "talk": "node talk.js",
+    "sums": "node sums.js",
     "last": "node last.js"
   },
   "devDependencies": {

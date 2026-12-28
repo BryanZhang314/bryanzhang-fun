@@ -42,12 +42,15 @@ plan: `
 <h2>Good to know</h2>
 <ul>
 <li>Your progress is kept in this browser only. A private window loses it.</li>
-<li>It's been tested in Chrome. Nobody has checked Safari or Firefox properly.</li>
+<li>Not tested in Safari or Firefox yet.</li>
 <li><b>Keys:</b> numbers pick a skill, arrows pick a target, Enter uses it. S is Steady, M is Step, [ and ] swap, U undoes, E ends the round.</li>
 </ul>
 <h2>New in this version</h2>
 <ul>
-<li><b>Nerve is gone.</b> Everything that used it now deals damage, gives guard or heals.</li>
+<li>Pick a skill and you see where its damage comes from.</li>
+<li>You choose what goes in the bag when both places are full.</li>
+<li>Moritz's shop says what you can afford, and items say how rare they are.</li>
+<li>The animals have new lines, and some of them draw.</li>
 <li>Much less to read. Point at a colored word, or tap it, to see what it means.</li>
 <li>Watch any skill: tap "Watch it", or hold the skill.</li>
 <li>Puzzles start with a warm-up, and show a move after two tries.</li>
