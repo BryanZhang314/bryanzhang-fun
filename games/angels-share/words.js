@@ -2,29 +2,31 @@
    So the text around them can stay short. Add one here and it's picked up everywhere. */
 var WORDS = (() => {
   const T = {
-    health: ["Health", "[Hh]ealth|Heals?\\b|[Hh]ealed|heals", "At 0 an animal is gone for the run."],
+    health: ["Health", "[Hh]ealth|Heals?\\b|[Hh]ealed|heals", "At 0, that animal is out for the run."],
     damage: ["Damage", "damage", "Comes off guard first, then health."],
-    guard: ["Guard", "[Gg]uard", "Stops damage. Gone at the end of the round."],
-    candle: ["Candle", "[Cc]andle", "At 6 or more your hits do more. At 3 or less theirs do. At 0 everyone loses health each round."],
-    poison: ["Poison", "[Pp]oison(?:ed|s)?", "That much damage at the end of each round, for 3 rounds. Adds up."],
-    weaken: ["Weaken", "[Ww]eaken(?:ed|s)?", "It hits for that much less this round. Adds up."],
+    guard: ["Guard", "[Gg]uard", "Stops damage until the end of the round."],
+    candle: ["Candle", "[Cc]andle", "At 6 or more, your hits do more. At 3 or less, enemy attacks do. At 0, you all lose health each round."],
+    poison: ["Poison", "[Pp]oison(?:ed|s)?", "Deals that much damage at the end of each round for 3 rounds. Stacks."],
+    weaken: ["Weaken", "[Ww]eaken(?:ed|s)?", "It hits for that much less this round. Stacks."],
     mark: ["Mark", "[Mm]ark(?:ed|s)?", "Every hit on it does that much more this round."],
-    seal: ["Seal", "seals?|sealed", "Selma's wax. Stays on until she uses it. Adds up."],
+    seal: ["Seal", "seals?|sealed", "Selma's wax. Stacks until she breaks it."],
     pressure: ["Pressure", "[Pp]ressure", "Builds up until it's spent, or the fight ends."],
-    spines: ["Spines", "[Ss]pines", "Whatever hits them takes that much."],
-    thirst: ["Thirst", "[Tt]hirst", "Goes up each round you don't hurt the enemy, and adds to its attacks."],
+    spines: ["Spines", "[Ss]pines", "Whoever hits the spines takes that much damage."],
+    thirst: ["Thirst", "[Tt]hirst", "Adds to its attacks, and goes up each round you don't hurt it."],
     wound: ["Wound", "wounds?|[Ww]ounded", "2 less health until it heals. Comes from losing 6 or more in one round."],
-    root: ["Rooted", "[Rr]ooted|roots", "Can't change places for a round."],
+    root: ["Root", "[Rr]ooted|[Rr]oots?", "Stuck in place for a round."],
+    push: ["Push", "[Pp]ush(?:ed|es)?", "Moves an enemy or an ally back. Enemies attack differently from each place."],
+    pull: ["Pull", "[Pp]ull(?:ed|s)?", "Moves an enemy or an ally forward. Enemies attack differently from each place."],
     turn: ["Turned", "Turn it|[Tt]urned", "It hits its own side this round."],
-    cask: ["Cask", "[Cc]asks?", "What a finished enemy leaves. It holds its place until someone breaks it."],
-    free: ["Free", "Free|free", "Doesn't use their turn."],
-    rest: ["Rests", "[Rr]ests?(?= \\d| 1)|[Nn]ever rests?", "How many rounds before it can be used again."],
+    cask: ["Cask", "[Cc]asks?", "What a finished enemy leaves behind. It holds its place until someone breaks it."],
+    free: ["Free", "Free|free", "Doesn't use up a turn."],
+    rest: ["Rests", "[Rr]ests?(?= \\d| 1)|[Nn]ever rests?", "How many rounds before you can use it again."],
     effect: ["Effect", "effects?", "A mark, a seal, poison, thirst, guard, weaken, or an attack you've moved or turned."],
     cork: ["Corks", "[Cc]orks?", "Moritz trades them for crates between runs."]
   };
   const keys = Object.keys(T), ALL = new RegExp("\\b(?:" + keys.map(k => `(${T[k][1]})`).join("|") + ")(?![\\w-])", "g");
   /* names, buttons, pictures and anything somebody says stay as they are */
-  const SKIP = "h1,h2,h3,svg,script,style,textarea,pre,summary,label,header,.kw,.btn,.tool,.menu,.watch,.hud,.hp,.pic,.fl,.tags,.move,.spot,.aims,.tile1,.toc,.crumb,.leaf,.says,.tale,.jobs,.bar,.sr,.stg,.duel .ring,.play2,.kwt,.themes,.coach,.corkc,.crates,.goal,#line1,#say,.tag2,.knack,.does,.price";
+  const SKIP = ".letter,h1,h2,h3,svg,script,style,textarea,pre,summary,label,header,.kw,.btn,.tool,.menu,.watch,.hud,.hp,.pic,.fl,.tags,.move,.spot,.aims,.tile1,.toc,.crumb,.leaf,.says,.tale,.jobs,.bar,.sr,.stg,.duel .ring,.play2,.kwt,.themes,.coach,.corkc,.crates,.goal,#line1,#say,.tag2,.knack,.does,.price";
   const okB = b => b.closest(".plus,.perm,.pname") || b.closest(".txt");
   function tint(root) {
     if (!root || root.nodeType !== 1 && root.nodeType !== 9 || root.closest && root.closest(SKIP)) return;
