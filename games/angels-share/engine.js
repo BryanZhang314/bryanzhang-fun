@@ -22,12 +22,12 @@ var AS = (() => {
     auditor: { name: "Maud", animal: "magpie", job: "auditor",       hp: 11, home: 3, gift: "Her hits do 2 more", best: "Middle", say: "Marks an enemy, then finishes it.", kit: ["tally", "redpen", "writeoff", "recount", "balance"] },
     somm:    { name: "Pinot", animal: "pig", job: "sommelier",     hp: 16, home: 3, gift: "Pour heals 3 more", best: "Anywhere", say: "Heals the others and moves them around.", kit: ["corkscrew", "pour", "decant", "goodyear", "salts"] },
     ratter:  { name: "Tess", animal: "terrier", job: "ratcatcher",    hp: 12, home: 2, gift: "Her hits poison enemies 2", best: "Middle", say: "Drags enemies out of place and poisons them.", kit: ["terrier", "hook", "bait", "whistle", "flush"] },
-    turner:  { name: "Fizz", animal: "frog", job: "bottle turner", hp: 12, home: 4, gift: "He gets 1 pressure every round", best: "Back", say: "Saves up pressure for one big hit.", kit: ["quarter", "pop", "corkshot", "shards", "rack"] },
-    nun:     { name: "Lucy", animal: "lamb", job: "lamp sister",   hp: 11, home: 3, gift: "Burn uses no candle", best: "Back", say: "Burns candle for damage, and gets some back.", kit: ["burn", "psalm", "trim", "snuff", "vigil"] },
+    turner:  { name: "Fizz", animal: "frog", job: "bottle turner", hp: 12, home: 4, gift: "He gets 2 pressure every round", best: "Back", say: "Saves up pressure for one big hit.", kit: ["quarter", "pop", "corkshot", "shards", "rack"] },
+    nun:     { name: "Lucy", animal: "lamb", job: "lamp sister",   hp: 12, home: 3, gift: "Burn uses no candle", best: "Back", say: "Burns candle for damage, and gets some back.", kit: ["burn", "psalm", "trim", "snuff", "vigil"] },
     hedger:  { name: "Hilda", animal: "hedgehog", job: "hedge keeper", hp: 17, home: 1, gift: "She always has 2 spines", best: "Front", say: "Draws attacks and hurts whatever hits her.", kit: ["dare", "bristle", "charge", "quills", "pincushion"] },
     thief:   { name: "Wanda", animal: "weasel", job: "wine thief", hp: 10, home: 2, gift: "The first attack on her each round does half", best: "Middle", say: "Makes attacks land in the wrong place.", kit: ["misdirect", "siphon", "shell", "pocket", "slip"] },
     sealer:  { name: "Selma", animal: "seal", job: "wax sealer", hp: 14, home: 1, gift: "Stamp puts on 1 more seal", best: "Middle", say: "Puts seals on enemies, then cracks them all.", kit: ["stamp", "crack", "slide", "melt", "hush"] },
-    platy:   { name: "Plonk", animal: "platypus", job: "cellar hand", hp: 13, home: 4, gift: "His hits do 2 more", best: "Anywhere", say: "Copies the last animal, and has a venomous spur.", kit: ["spur", "mimic", "bill", "egg", "sense"] }
+    platy:   { name: "Plonk", animal: "platypus", job: "cellar hand", hp: 12, home: 4, gift: "His hits do 1 more", best: "Anywhere", say: "Copies the last animal, and has a venomous spur.", kit: ["spur", "mimic", "bill", "egg", "sense"] }
   };
 
   /* ---------- skills. from: where they must stand. at: which creature places it reaches. n(l): the main number at level l ---------- */
@@ -63,9 +63,9 @@ var AS = (() => {
     shards:   { name: "Shards", from: [2, 3, 4], t: "all", at: [1, 2], say: l => `${3 + l} damage to places 1 and 2`, fx(s, h, _, l) { foesAt(s, [1, 2]).forEach(f => hit(s, h, f, 3 + l)); } },
     rack:     { name: "Blow the rack", from: [4, 3], t: "all", at: ALL, say: (l, h) => `${1 + l} damage to all enemies, plus 1 for each pressure${h ? ` (now ${1 + l + (h.press || 0)})` : ""}. Uses all pressure`, fx(s, h, _, l) { const n = 1 + l + (h.press || 0); h.press = 0; s.fight.foes.slice().forEach(f => hit(s, h, f, n)); } },
     /* lamp sister */
-    burn:     { name: "Burn", from: [2, 3, 4], t: "foe", at: ALL, wick: 1, cd: 2, say: l => `${7 + 2 * l} damage to any enemy. Uses 1 candle`, fx(s, h, f, l) { hit(s, h, f, 7 + 2 * l); } },
+    burn:     { name: "Burn", from: [2, 3, 4], t: "foe", at: ALL, wick: 1, cd: 2, say: l => `${7 + 2 * l} damage to any enemy. Uses 1 candle`, fx(s, h, f, l) { const near = h.tw && h.tw.burn ? kin(s, f) : []; hit(s, h, f, 7 + 2 * l); near.forEach(x => { if (alive(s, x)) wound(s, x, 3); }); } },
     trim:     { name: "Trim the wick", from: [3, 4], t: "self", once: 1, say: l => `Get ${2 + l} candle back. Once a fight`, fx(s, h, _, l) { s.candle = Math.max(s.candle, Math.min(s.wax, s.candle + 2 + l)); } },
-    psalm:    { name: "Psalm", from: [2, 3, 4], t: "self", say: l => `Everyone gets ${3 + l} guard`, fx(s, h, _, l) { s.party.forEach(p => { p.guard += 3 + l; }); } },
+    psalm:    { name: "Psalm", from: [2, 3, 4], t: "self", say: l => `Everyone gets ${4 + l} guard`, fx(s, h, _, l) { s.party.forEach(p => { p.guard += 4 + l; }); } },
     snuff:    { name: "Shade the light", from: ALL, t: "all", at: ALL, wick: 1, say: l => `Weaken all enemies ${4 + l}. Uses 1 candle`, fx(s, h, _, l) { s.fight.foes.forEach(f => f.held = (f.held || 0) + 4 + l); } },
     vigil:    { name: "Vigil", from: ALL, t: "friend", cd: 2, say: l => `An ally gets ${5 + 3 * l} guard and can't fall this round`, fx(s, h, p, l) { p.vigil = 1; p.guard += 5 + 3 * l; } },
     /* hedge keeper. thorn: what a creature takes each time it hits them this round */
@@ -161,12 +161,12 @@ var AS = (() => {
     whistle: { say: "It never rests", cd: 0 },
     bait: { say: "Poison neighboring enemies 2", post(s, h, f) { kin(s, f).forEach(x => { x.sour = 3; x.sourN = Math.max(x.sourN || 0, 2); }); } },
     flush: { say: "Weaken all enemies 2", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
-    quarter: { say: "Free, every other round", free: 1, cd: 2 },
+    quarter: { say: "Free, once a round", free: 1, cd: 1, less: 2, post(s, h) { h.press = Math.max(0, h.press - 2); } }, /* 2 less pressure than Quarter turn+, because it leaves him his turn */
     pop: { say: "Fizz keeps 2 pressure", post(s, h) { h.press = 2; } },
     corkshot: { say: "Push the enemy to the back", post(s, h, f) { shove(s, f, 9); } },
     shards: { say: "Place 3 takes 4 damage", post(s, h) { foesAt(s, [3]).forEach(x => hit(s, h, x, 4)); } },
     rack: { say: "Weaken all enemies 2", post(s) { s.fight.foes.forEach(x => { x.held = (x.held || 0) + 2; }); } },
-    burn: { say: "Uses no candle", wick: 0 },
+    burn: { say: "Neighboring enemies take 3 damage" }, /* in the skill itself, because the one she burns may be gone by then. It was "Uses no candle", which her star already gives */
     trim: { say: "Everyone heals 2", post(s) { s.party.forEach(p => heal(p, 2)); } },
     psalm: { say: "Everyone heals 1", post(s) { s.party.forEach(p => heal(p, 1)); } },
     snuff: { say: "Uses no candle", wick: 0 },
@@ -245,19 +245,19 @@ var AS = (() => {
     angel:    { name: "The thirsty angel", hp: 108, boss: 1, angel: 1, calls: ["corkling", "hound", "mustfly"], twist: "It moves back 1 place after each attack, then returns to the front.", pace: 1, moves: {
       1: M("Embrace", "4 more if you stood still", { at: [[1], [2]], dmg: 6, still: 4 }), 2: M("Measure", "", { at: [[1, 3], [2, 4]], dmg: 5 }), 3: M("Breathe in", "puts out 2 candle", { wick: 2 }), 4: M("Draw off", "heals 5", { at: [ALL], dmg: 3, self: 5 }) },
       moves2: { 1: M("Gulp", "heals 6", { at: [[1, 2]], dmg: 8, self: 6 }), 3: M("Breathe in", "puts out 2 candle", { at: [ALL], dmg: 2, wick: 2, thin: 1 }) } },
-    burning:  { name: "The burning angel", hp: 112, boss: 1, angel: 1, calls: ["mustfly", "weeper"], twist: "Deals 1 more damage for every 3 candle you have.", moves: {
+    burning:  { name: "The burning angel", hp: 106, boss: 1, angel: 1, calls: ["mustfly", "weeper"], twist: "Deals 1 more damage for every 3 candle you have.", moves: {
       1: M("Scorch", "4 more if you stood still", { at: [[1, 2]], dmg: 4, still: 4 }), 2: M("Flare", "", { at: [[1, 3], [2, 4]], dmg: 4 }), 3: M("Glare", "", { at: [[3, 4]], dmg: 4 }), 4: M("Glow", "", { at: [ALL], dmg: 2 }) },
       moves2: { 1: M("Blaze", "puts out 1 candle", { at: [[1, 2, 3]], dmg: 6, wick: 1 }), 4: M("Glow", "puts out 1 candle", { at: [ALL], dmg: 3, wick: 1 }) } },
-    counting: { name: "The counting angel", hp: 118, boss: 1, angel: 1, calls: ["corkling", "hollow"], twist: "Deals 1 more damage for each time you hit it this round.", moves: {
+    counting: { name: "The counting angel", hp: 100, boss: 1, angel: 1, calls: ["corkling", "hollow"], twist: "Deals 1 more damage for each time you hit it this round.", moves: {
       1: M("Subtract", "4 more if you stood still", { at: [[1], [2]], dmg: 5, still: 4 }), 2: M("Divide", "", { at: [[1, 2], [3, 4]], dmg: 4 }), 3: M("Carry over", "its next attack does 3 more", { wind: 3 }), 4: M("Audit", "", { at: [ALL], dmg: 2 }) },
       moves2: { 1: M("Subtract", "", { at: [[1], [2], [3]], dmg: 9 }), 4: M("Audit", "", { at: [ALL], dmg: 3 }) } },
-    frost:    { name: "The frozen angel", hp: 104, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "Its attacks ignore guard.", moves: {
+    frost:    { name: "The frozen angel", hp: 120, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "Its attacks ignore guard.", moves: {
       1: M("Bite", "ignores guard", { at: [[1], [2]], dmg: 6, pierce: 1 }), 2: M("Rime", "ignores guard", { at: [[1, 2], [3, 4]], dmg: 3, pierce: 1 }), 3: M("Hush", "roots everyone", { at: [ALL], root: 1 }), 4: M("Draft", "ignores guard, puts out 1 candle", { at: [[1, 3], [2, 4]], dmg: 3, wick: 1, pierce: 1 }) },
       moves2: { 1: M("Bite", "ignores guard", { at: [[1, 2]], dmg: 6, pierce: 1 }), 2: M("Rime", "ignores guard", { at: [ALL], dmg: 3, pierce: 1 }) } },
-    sparkling:{ name: "The sparkling angel", hp: 122, boss: 1, angel: 1, calls: ["mustfly", "corkling"], twist: "Its attacks deal 2 more damage every round. Hurt it enough in one round to reset that.", moves: {
+    sparkling:{ name: "The sparkling angel", hp: 152, boss: 1, angel: 1, calls: ["mustfly", "corkling"], twist: "Its attacks deal 2 more damage every round. Hurt it enough in one round to reset that.", moves: {
       1: M("Pop", "pushes you back 1", { at: [[1], [2]], dmg: 6, kick: 1 }), 2: M("Foam", "", { at: [[1, 2], [2, 3]], dmg: 4 }), 3: M("Fizz", "", { at: [[2, 4], [1, 3]], dmg: 3 }), 4: M("Settle", "gains 2 more pressure", { more: 2 }) },
       moves2: { 1: M("Pop", "", { at: [[1, 2]], dmg: 6 }), 3: M("Fizz", "", { at: [ALL], dmg: 2 }) } },
-    feasting: { name: "The feasting angel", hp: 116, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "It eats whatever stands in front of it and heals 10.", moves: {
+    feasting: { name: "The feasting angel", hp: 130, boss: 1, angel: 1, calls: ["corkling", "mustfly"], twist: "It eats whatever stands in front of it and heals 10.", moves: {
       1: M("Carve", "pushes you back 1", { at: [[1], [2]], dmg: 8, kick: 1 }), 2: M("Reach", "", { at: [[1, 2], [2, 3]], dmg: 5 }), 3: M("Belch", "", { at: [ALL], dmg: 1, thin: 1 }), 4: M("Pick", "", { at: [[3, 4]], dmg: 5 }) },
       moves2: { 1: M("Carve", "", { at: [[1, 2]], dmg: 9 }), 3: M("Belch", "", { at: [ALL], dmg: 2, thin: 1 }) } },
     /* the last one. In places 1 to 3 it uses the moves of the three angels you beat, in the order you beat them */
@@ -269,6 +269,10 @@ var AS = (() => {
     first3:   { name: "The original angel", of: "first", stage: 3, hp: 48, boss: 1, angel: 1, calls: [], twist: "The angels you beat are back. Beat this one and they all go.", moves: {
       1: M("Reach out", "", { at: [[1], [2]], dmg: 6 }), 2: M("Reach out", "", { at: [[1, 2], [2, 3]], dmg: 4 }), 3: M("See everyone", "", { at: [ALL], dmg: 2 }), 4: M("See everyone", "", { at: [ALL], dmg: 2 }) }, moves2: {} }
   };
+  /* Wanda, when you catch her in your coins. "of" keeps her out of the cellar book's enemies */
+  FOES.thief = { name: "Wanda", of: "thief", who: 1, hp: 165, boss: 1, pace: 1, calls: [], twist: "She moves back 1 place after each attack, then returns to the front. She drinks wine you leave.", moves: {
+    1: M("Siphon", "heals 5", { at: [[1], [2]], dmg: 6, self: 5 }), 2: M("Pick a pocket", "takes 10 coins", { at: [[1, 2], [2, 3]], dmg: 4, purse: 10 }), 3: M("Shell game", "reverses your line", { at: [[1, 2], [3, 4]], dmg: 3, flip: 1 }), 4: M("Pick a pocket", "takes 10 coins", { at: [[3], [4]], dmg: 5, purse: 10 }) },
+    moves2: { 1: M("Siphon", "heals 5", { at: [[1, 2]], dmg: 6, self: 5 }), 3: M("Shell game", "reverses your line", { at: [ALL], dmg: 3, flip: 1 }) } };
   /* the angel at the bottom of each cellar, and the guardians you may choose to fight on the way */
   const GUARDS = [["tun", "stand"], ["steward", "riddler"], ["tun", "stand", "steward", "riddler"]];
 
@@ -383,7 +387,7 @@ var AS = (() => {
     thread:   { name: "Needle and thread", say: "Their hits also deal half damage to the next enemy" },
     apple:    { name: "Poisoned apple", say: "Their hits poison 2" },
     bell:     { name: "Cracked bell", say: "Their pushes deal 4 damage for every place" },
-    box:      { name: "Music box", say: "Their skills never rest, and once-a-round skills have no limit" },
+    box:      { name: "Music box", say: "Their skills never rest, and once-a-round skills work twice a round" },
     doll:     { name: "Straw doll", say: "Once a fight, they stay at 1 health instead of falling. After that, everyone hits for 3 more" },
     match:    { name: "Box of matches", say: "Their next hit does 5 more after an ally uses candle for a skill" },
     stick:    { name: "Tally stick", say: "Every fourth hit you land does triple" },
@@ -571,6 +575,7 @@ var AS = (() => {
   /* a skill as this animal has it */
   const has2 = (h, k, x) => { if (x === "from" && wears(h, "boots")) return ALL; if (x === "cd" && wears(h, "box")) return 0; const t = twist(h, k), P = bent(h, k); if (P && P[x] !== undefined) return P[x]; return t && t[x] !== undefined ? t[x] : SK[k][x]; };
   const says = (h, k) => { let t = SK[k].say(power(h, k), h); const w = twist(h, k), b = bent(h, k), out = []; /* where a path or a twist replaces a line, the old line goes */
+    if (w && w.less) t = t.replace(/\d+/, x => x - w.less);
     if (w && w.wick === 0) t = t.replace(/\. Uses \d+ candle/, "");
     if (w && (k === "mallet" || k === "corkshot")) t = t.replace("Push the enemy back 1", "Push the enemy to the back"); else if (w && k === "recount") t = t.replace("does 3 more", "does 7 more"); else if (w) out.push(w.say);
     if (b && b.swap) t = t.replace(b.swap[0], b.swap[1]); else if (b && b.plus) t = t.replace(/\d+/, x => +x + b.plus); /* one number, not a number and "2 more" */ else if (b) out.push(b.does);
@@ -579,7 +584,7 @@ var AS = (() => {
   const heal = (p, n) => { if (wears(p, "coat")) return; if (n > 0 && wears(p, "sugar")) n += 2; p.hp = Math.min(p.max, p.hp + n); };
   const swap = (line, a, b) => { const i = line.indexOf(a), j = line.indexOf(b); line[i] = b; line[j] = a; };
   const log = (s, e) => { if (s.fight && s.fight.ev) s.fight.ev.push(e); };
-  const RISING = M("Gets up", "does nothing this round", {});
+  const RISING = M("Gets up", "does nothing this round", {}), awake = f => f.rise ? Object.assign({}, f, { rise: 0 }) : f; /* awake: the same creature as it will be next round, to show what it does then */
   const moveOf = (f, p) => f.rise ? RISING : f.mask ? moveOf({ k: f.mask.k, half: f.mask.half, kit: f.mask.kit }, f.mask.p) : f.kit && p < 4 ? moveOf({ k: f.kit[p - 1], half: f.half }, p) : FOES[f.k].moves ? f.half && FOES[f.k].moves2[p] || FOES[f.k].moves[p] : p <= 2 ? FOES[f.k].front : FOES[f.k].back;
   /* where it will land: the places it picked, unless somebody has dared it or fooled it */
   const aimOf = (f, p, s) => { const m = moveOf(f, p); let a = m.spin ? m.spin.map(o => (f.aim + o) % 4 + 1).sort() : m.at[f.aim % m.at.length]; if (!a.length) return a; const i = f.lure && s && !f.turned ? s.party.findIndex(q => q.id === f.lure) : -1; if (i >= 0) a = [i + 1]; if (f.shift && !f.turned) a = a.map(q => q + f.shift).filter(q => q <= 4); return a; };
@@ -636,7 +641,7 @@ var AS = (() => {
   function hit(s, h, f, n) {
     if (f.hp <= 0) return;
     const at = place(s.fight.foes, f), why = tell && { u: f.u, base: n, parts: [] }; let was = n; const mk = x => { if (why && n !== was) why.parts.push([x, n - was]); was = n; }; if (why) tell.push(why); n += f.mark || 0; mk("mark"); n += h.boost || 0; mk("boost"); if (s.party[0] === h) n += 2; mk("front"); h.boost = 0; /* the front hits harder */ if (wears(h, "ink") && !h.inked) { h.inked = 1; n += 3; zap(s, h, "ink"); } mk("i:ink");
-    if ((h.id === "auditor" || h.id === "platy") && home(s, h)) n += 2; mk("home"); if (h.id === "ratter" && home(s, h) && !f.husk) { f.sourN = Math.max(f.sour ? f.sourN : 0, 2); f.sour = 3; }
+    if ((h.id === "auditor" || h.id === "platy") && home(s, h)) n += h.id === "platy" ? 1 : 2; mk("home"); if (h.id === "ratter" && home(s, h) && !f.husk) { f.sourN = Math.max(f.sour ? f.sourN : 0, 2); f.sour = 3; }
     if (has(s, "brut") && !s.fight.first) { n += 3 * has(s, "brut"); ZB(s, "brut"); } mk("b:brut");
     if (has(s, "growth") && s.party[0] === h) n += 2 * has(s, "growth"); mk("b:growth");
     if (has(s, "missing") && s.fight.round === 1) n += 2 * has(s, "missing"); mk("b:missing");
@@ -675,7 +680,7 @@ var AS = (() => {
   /* the further you go, the tougher they get: more health lower down, and harder blows in the last rows of a floor */
   const ENV = k => typeof process !== "undefined" && process.env && process.env[k] ? JSON.parse(process.env[k]) : 0;
   const RISE = 4, ECHO = ENV("ECHO") || [.22, -2]; /* back up between stages: health for everyone. The echoes: how much of the bar each has, and what it adds to a blow */
-  const TOUGH = ENV("TOUGH") || [[1.95, 2.2], [2.65, 2.95], [4.2, 4.65], [4.3, 4.3]], MEAN = ENV("MEAN") || [[0, 0], [1, 1], [2, 3], [3, 3]], SOFT = ENV("SOFT") || [.65, .76, .95, .95], BIG = ENV("BIG") || [1, 1.85, 4.5, 6.3];
+  const TOUGH = ENV("TOUGH") || [[1.95, 2.2], [2.65, 2.95], [4.2, 4.65], [4.3, 4.3]], MEAN = ENV("MEAN") || [[0, 0], [1, 1], [2, 3], [3, 3]], SOFT = ENV("SOFT") || [.65, .76, .95, .95], BIG = ENV("BIG") || [1.3, 2.6, 5.2, 6.3];
   const LOCAL = [1, 1.4, 1.8, 1.8], LOCALHIT = [0, 1, 2, 2];
   /* what a blow does before anything in the fight changes it. thin: a weak blow over many places, which grows half as fast further down */
   const baseOf = (f, m) => m.dmg ? Math.max(1, Math.round((Math.round((m.dmg + (f.lift || 0)) * (f.soft || 1)) + (m.thin ? Math.floor((f.mean || 0) / 2) : f.mean || 0)) * (f.ease || 1)) + (f.old || 0)) : 0;
@@ -686,7 +691,7 @@ var AS = (() => {
   const hard = (s, n) => (s.level || 0) >= n;
   /* what Moritz gives you at the top of the stairs makes a run easier, and so do the coins for finishing several at once, so everything has more health to match */
   const REPAY = ENV("REPAY") || 1.12;
-  function foe(s, k, old) { const d = FOES[k], late = s.at && s.at[0] > 2 ? 1 : 0, up = s.lesson ? 1 : d.boss ? (d.angel ? BIG[s.floor] : (k === "tun" || k === "stand" ? [1, 1.4, 2] : [.7, 1, 1.45])[s.floor]) * (hard(s, 5) ? 1.2 : 1) : TOUGH[s.floor][late] * (d.local ? LOCAL[s.floor] : 1), hp = Math.round(d.hp * up * (s.lesson ? 1 : EASE[s.level || 0] * (s.gift ? REPAY : 1))) + (old ? 4 : 0) + (d.angel ? 10 * gave(s, "years") : 0); return { u: s.uid = (s.uid || 0) + 1, k, hp, max: hp, mean: s.lesson ? 0 : d.boss ? (d.angel ? [-1, 0, 2, 3] : [0, 1, 3])[s.floor] : MEAN[s.floor][late], soft: s.lesson ? 1 : SOFT[s.floor], ease: s.lesson ? 1 : GENTLE[s.level || 0], lift: d.local ? LOCALHIT[s.floor] : 0, guard: 0, aim: Math.floor(rnd(s) * 12), boss: d.boss || 0, old: old ? 1 : 0, hoops: d.hoops || 0, dry: !s.lesson && worn(s, "crown") ? 3 : 0, kit: k === "first" ? s.beat.slice(0, 3) : 0 }; }
+  function foe(s, k, old) { const d = FOES[k], late = s.at && s.at[0] > 2 ? 1 : 0, up = s.lesson ? 1 : d.boss ? (d.angel ? BIG[s.floor] : (k === "tun" || k === "stand" ? [1, 1.4, 2] : [.7, 1, 1.45])[s.floor]) * (hard(s, 5) ? 1.2 : 1) : TOUGH[s.floor][late] * (d.local ? LOCAL[s.floor] : 1), hp = Math.round(d.hp * up * (s.lesson ? 1 : EASE[s.level || 0] * (s.gift ? REPAY : 1))) + (old ? 4 : 0) + (d.angel ? 10 * gave(s, "years") : 0); return { u: s.uid = (s.uid || 0) + 1, k, hp, max: hp, mean: s.lesson ? 0 : d.boss ? (d.angel ? [0, 1, 2, 3] : [0, 1, 3])[s.floor] : MEAN[s.floor][late], soft: s.lesson ? 1 : SOFT[s.floor], ease: s.lesson ? 1 : GENTLE[s.level || 0], lift: d.local ? LOCALHIT[s.floor] : 0, guard: 0, aim: Math.floor(rnd(s) * 12), boss: d.boss || 0, old: old ? 1 : 0, hoops: d.hoops || 0, dry: !s.lesson && worn(s, "crown") ? 3 : 0, kit: k === "first" ? s.beat.slice(0, 3) : 0 }; }
   /* the guard a boss puts up at the start of a round */
   const plate = (s, f) => { if (f.hoops) f.guard += 2 * f.hoops; if (FOES[f.k].angel && !f.echo) f.guard += 3 * gave(s, "bottle"); };
   /* guard that paths give at the start of a round */
@@ -705,8 +710,8 @@ var AS = (() => {
   }
   function startFight(s, pack, tough) {
     s.fight = { foes: pack.map((k, i) => foe(s, k, i === 0 && !pack.some(q => FOES[q].boss) && (tough || hard(s, 4) && !s.lesson && !FOES[k].boss))), round: 1, swaps: 1 + has(s, "half"), first: 0, hard: tough ? 1 : 0, boss: pack.some(k => FOES[k].angel) ? 1 : 0 }; s.fight.foes.forEach(f => plate(s, f));
-    s.party.forEach((p, i) => { p.guard = 3 * has(s, "reserve") + (i ? 0 : LEAD) + dawn(s, p); p.acted = 0; p.cd = {}; p.press = 0; p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.root = 0; p.once = {}; p.edge = 0; p.copy = ""; p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.lampd = 0; p.trod = 0; }); trip(s);
-    s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = 1; });
+    s.party.forEach((p, i) => { p.guard = 3 * has(s, "reserve") + (i ? 0 : LEAD) + dawn(s, p); p.acted = 0; p.cd = {}; p.press = 0; p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.root = 0; p.once = {}; p.edge = 0; p.copy = ""; p.again = 0; p.twice = 0; p.played = 0; p.inked = 0; p.chalked = 0; p.lampd = 0; p.trod = 0; }); trip(s);
+    s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = 2; });
     if (s.feather) { s.feather = 0; s.party.forEach(p => { p.guard += 4; }); }
     s.party.forEach(p => { p.ging = 0; p.cupd = 0; p.struck = 0; p.rest1 = 0; p.snowed = 0; p.nailed = 0; p.tugged = 0; p.catted = 0; p.ravened = 0; p.keyed = 0; p.trumped = 0; if (wears(p, "walnut")) p.guard += 5; if (wears(p, "mat") && home(s, p)) p.guard += 3; });
     if (worn(s, "flute")) { s.fight.foes.forEach(f => { if (!f.boss && !f.husk) f.hp = Math.ceil(f.hp * .75); }); s.party.forEach(p => { p.hp = Math.max(1, p.hp - 2); }); }
@@ -751,9 +756,10 @@ var AS = (() => {
     if (!["step", "steady", "share"].includes(k)) s.fight.used = (s.fight.used || 0) + 1;
     s.fight.zap = []; const T = d.t === "foe" ? s.fight.foes.find(f => f.u === t) : d.t === "all" || d.t === "self" ? null : d.t === "wine" ? t : s.party.find(p => p.id === t);
     const w = twist(h, k), cd = has2(h, k, "cd") || 0, wick = burns(s, h, k), before = s.party.map(p => p.id); s.candle -= wick; if (wick) s.fight.burnt = 1; const g0 = h.guard; if (d.wick && wears(h, "lamp") && !h.lampd) { h.lampd = 1; zap(s, h, "lamp"); } if (d.wick) s.fight.lamp = (s.fight.lamp || 0) + 1; s.fight.by = h.id; s.fight.lit = d.wick ? 1 : 0;
+    if (wears(h, "box") && ((w && w.free) || d.free || (bent(h, k) || {}).free) && ((w && w.cd) || (bent(h, k) || {}).cd || d.cd)) { h.played = h.played || {}; if ((h.played[k] = (h.played[k] || 0) + 1) > 1) h.cd[k] = 1; } /* the music box: twice, not for ever */
     if (cd) h.cd[k] = cd > 1 && has(s, "asti") ? cd - 1 : cd; if (d.once) h.once[k] = 1; if (d.cellar) (h.spent = h.spent || {})[k] = s.floor + 1; if (wick) s.party.forEach(p => { if (wears(p, "match")) { p.boost = (p.boost || 0) + 5; zap(s, p, "match"); } });
     const spare2 = k === "share" && wears(h, "ladle") || wears(h, "skeleton") && !h.keyed && k !== "step" && k !== "steady" || k === "mimic" && wears(h, "trumpet") && !h.trumped; if (spare2) { if (k === "share" && wears(h, "ladle")) zap(s, h, "ladle"); else if (k === "mimic" && wears(h, "trumpet")) { h.trumped = 1; zap(s, h, "trumpet"); } else { h.keyed = 1; zap(s, h, "skeleton"); } }
-    if (!spare2 && !(w && w.free) && !d.free && !(bent(h, k) && bent(h, k).free) && !(k === "step" && has(s, "verde") && !(h.cd.step1 && !wears(h, "box")) && (h.cd.step1 = 1))) { h.acted = 1; const turns = Math.min(1, (wears(h, "key") ? 1 : 0) + (has(s, "eszen") >= s.fight.round ? 1 : 0) + (s.fight.hatched ? 1 : 0)); if ((h.again || 0) < turns) { h.again = (h.again || 0) + 1; h.acted = 0; if (wears(h, "key")) zap(s, h, "key"); } }
+    if (!spare2 && !(w && w.free) && !d.free && !(bent(h, k) && bent(h, k).free) && !(k === "step" && has(s, "verde") && (h.cd.step1 || 0) < (wears(h, "box") ? 2 : 1) && (h.cd.step1 = wears(h, "box") ? (h.cd.step1 || 0) + 1 : 1))) { h.acted = 1; const turns = Math.min(1, (wears(h, "key") ? 1 : 0) + (has(s, "eszen") >= s.fight.round ? 1 : 0) + (s.fight.hatched ? 1 : 0)); if ((h.again || 0) < turns) { h.again = (h.again || 0) + 1; h.acted = 0; if (wears(h, "key")) zap(s, h, "key"); } }
     if (s.fight.led && s.fight.led !== h.id) { h.boost = (h.boost || 0) + amt(s.party.find(p => p.id === s.fight.led) || h); s.fight.led = ""; } const alive0 = live(s).length, marked = h.path === "exec" ? s.fight.foes.filter(f => (f.mark || h.big) && !f.husk).map(f => f.u) : []; const run = () => { d.fx(s, h, T, power(h, k)); if (w && w.post) w.post(s, h, T); }; const press0 = h.press || 0, nb2 = k === "tally" && wears(h, "blotter") && T ? s.fight.foes[s.fight.foes.indexOf(T) + 1] : null, nb = k === "stamp" && wears(h, "ring") && T ? s.fight.foes[s.fight.foes.indexOf(T) + 1] : null; run(); if (nb && alive(s, nb) && !nb.husk) { seal(s, nb, 1); zap(s, h, "ring"); } if (nb2 && alive(s, nb2) && !nb2.husk) { nb2.mark = Math.max(nb2.mark || 0, 2 + power(h, k)); zap(s, h, "blotter"); } if (k === "pop" && wears(h, "wire") && press0 > 1) { h.press = Math.max(h.press || 0, Math.floor(press0 / 2)); zap(s, h, "wire"); } if (wears(h, "band") && h.guard > g0 && live(s).length) { zap(s, h, "band"); wound(s, live(s)[0], 4); } if (wears(h, "cup") && !h.cupd && T && T !== h && ["friend", "other", "ready", "acted"].includes(d.t) && k !== "step" && T.acted) { h.cupd = 1; T.acted = 0; zap(s, h, "cup"); } if (h.path === "keep" && k === "psalm") s.party.forEach(p => { if (!p.acted && p !== h) p.boost = (p.boost || 0) + 3; }); if (h.path === "taste" && T && T !== h && ["friend", "other", "ready"].includes(d.t) && k !== "step") T.boost = (T.boost || 0) + amt(h); if (h.path === "echo" && k === "mimic") [h, s.party.find(p => p.id === s.fight.last.by)].forEach(p => { if (p) p.guard += amt(h); }); if (wears(h, "jug") && h.guard > g0) { h.guard += 2; zap(s, h, "jug"); }
     if (wears(h, "mirror") && !h.twice && !d.solo) { h.twice = 1; if (live(s).length && (d.t !== "foe" || T.hp > 0 && s.fight.foes.includes(T))) { zap(s, h, "mirror"); run(); } }
     if (h.path === "wild" && live(s).length < alive0) wax(s, amt(h)); if (h.path === "exec" && marked.some(u => !s.fight.foes.some(f => f.u === u))) h.acted = 0; if (h.path === "books") s.fight.led = h.id; if (h.path === "herd" && k === "flush") live(s).forEach(f => { f.held = (f.held || 0) + amt(h); });
@@ -820,6 +826,7 @@ var AS = (() => {
     if (m.cover) live(s).forEach(x => { if (x !== f) x.guard += m.cover; });
     if (m.feed) live(s).forEach(x => { if (x !== f) x.hp = Math.min(x.max, x.hp + m.feed); });
     if (m.self) f.hp = Math.min(f.max, f.hp + m.self);
+    if (m.purse) { const x = Math.min(s.coins, m.purse); s.coins -= x; F.took = (F.took || 0) + x; if (x) log(s, { e: "nick", n: x }); }
     if (m.wind) f.wind = (f.wind || 0) + m.wind;
     if (m.armour) f.guard += m.armour;
     if (m.go && !f.stuck && !f.iced) { const L = F.foes, i = L.indexOf(f), j = Math.max(0, Math.min(L.length - 1, i + m.go)); L.splice(i, 1); L.splice(j, 0, f); }
@@ -850,13 +857,14 @@ var AS = (() => {
     if (!s.party.length) { if (s.starter) { s.phase = "again"; return ev; } s.phase = "end"; s.won = 0; return ev; }
     if (!live(s).length) { winFight(s); return ev; }
     if (F.lock && !F.freed && !--F.lock) { F.foes = F.foes.filter(f => f.k !== "lock"); ev.push({ e: "away", p: F.captive }); F.gone = F.captive; F.captive = ""; if (s.starter) { s.phase = "again"; return ev; } if (!live(s).length) { winFight(s); return ev; } }
+    if (F.flee && !--F.flee) { s.fled = F.took; s.robbed = s.fights || 0; s.party.forEach(p => { p.guard = 0; p.acted = 0; p.root = 0; p.press = 0; }); s.fight = null; s.phase = "map"; ev.push({ e: "fled" }); return ev; }
     F.clean = !ev.some(e => e.e === "hurt"); F.bled = ev.reduce((a, e) => a + (e.e === "hurt" ? e.n : 0), 0); if (F.clean && has(s, "alba")) s.coins += 3; F.lamp = 0; F.last = null; F.led = ""; const egg = F.egg || 0; F.hatched = egg ? 1 : 0; F.egg = 0; if (egg) ev.push({ e: "hatch" }); F.round++; F.down = 0; F.used = 0; F.burnt = 0; if (F.clean) s.cleans = (s.cleans || 0) + 1; F.first = 0; F.swaps = 1 + has(s, "half");
     s.party.forEach(p => { p.copy = ""; if (egg && s.party.some(q => twist(q, "egg"))) heal(p, 4); });
-    F.said = []; F.foes.forEach(f => { if (f.tab) { f.owe = Math.ceil((f.took || 0) / 2) + f.tab - 1; f.tab = 0; } if (f.stuck) f.stuck--; f.iced = 0; f.rise = 0; f.mask = 0; if (f.wine) f.old = 1; f.held = 0; f.turned = 0; f.plus = 0; f.mark = f.inked ? f.mark : 0; f.lure = 0; f.shift = 0; f.count = 0; f.heat = undefined;
-      if (!s.lesson && !f.husk) { if (f.k === "sparkling") { if ((f.took || 0) >= POP[s.floor]) { if (f.fizz) ev.push({ e: "flat", u: f.u }); f.fizz = 0; } else f.fizz = (f.fizz || 0) + 2; } else if (!f.sore && !f.echo && rule(s, "thirst")) { f.dry = (f.dry || 0) + (worn(s, "key") ? 2 : 1); ev.push({ e: "thirst", u: f.u }); } } f.sore = 0; f.took = 0; { const q = Math.floor(rnd(s) * 12); f.aim = f.k === "riddler" ? f.aim + 1 : q; } if (f.boss && !f.half && !FOES[f.k].stage && f.hp <= f.max / 2) { f.half = 1; ev.push({ e: "half", u: f.u }); } if (f.vow) { if (f.did) { f.mask = f.did; f.aim = f.did.aim; } f.held = f.vow; f.vow = 0; } plate(s, f); if (s.lesson && !s.starter && f.k === "hound") f.aim = 1; });
-    s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = (p.press || 0) + 1; });
+    F.said = []; F.foes.forEach(f => { if (f.tab) { f.owe = Math.ceil((f.took || 0) / 2) + f.tab - 1; f.tab = 0; } if (f.stuck) f.stuck--; f.iced = 0; const rose = f.rise; f.rise = 0; f.mask = 0; if (f.wine) f.old = 1; f.held = 0; f.turned = 0; f.plus = 0; f.mark = f.inked ? f.mark : 0; f.lure = 0; f.shift = 0; f.count = 0; f.heat = undefined;
+      if (!s.lesson && !f.husk) { if (f.k === "sparkling") { if ((f.took || 0) >= POP[s.floor]) { if (f.fizz) ev.push({ e: "flat", u: f.u }); f.fizz = 0; } else f.fizz = (f.fizz || 0) + 2; } else if (!f.sore && !f.echo && rule(s, "thirst")) { f.dry = (f.dry || 0) + (worn(s, "key") ? 2 : 1); ev.push({ e: "thirst", u: f.u }); } } f.sore = 0; f.took = 0; { const q = Math.floor(rnd(s) * 12); f.aim = rose ? f.aim : f.k === "riddler" ? f.aim + 1 : q; /* the page has already shown what one getting up does next */ } if (f.boss && !f.half && !FOES[f.k].stage && f.hp <= f.max / 2) { f.half = 1; ev.push({ e: "half", u: f.u }); } if (f.vow) { if (f.did) { f.mask = f.did; f.aim = f.did.aim; } f.held = f.vow; f.vow = 0; } plate(s, f); if (s.lesson && !s.starter && f.k === "hound") f.aim = 1; });
+    s.fight.stood = s.party.map(p => p.id); s.party.forEach(p => { if (p.id === "turner" && home(s, p)) p.press = (p.press || 0) + 2; });
     const W = on1(s, "wall1"), wi = W ? s.party.indexOf(W) : -1, spare1 = W ? Math.floor(W.guard / 2) : 0;
-    s.party.forEach((p, i) => { p.guard = (i ? 0 : LEAD) + (W && i === wi ? spare1 : 0) + dawn(s, p) + 2 * Math.max(0, egg - 1) + Math.floor(p.guard * Math.min(2, has(s, "gruner")) / 2); p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.again = 0; p.twice = 0; p.inked = 0; p.chalked = 0; p.rest1 = p.struck ? 0 : 1; p.struck = 0; p.snowed = 0; p.tugged = 0; p.catted = 0; p.trumped = 0; if (wears(p, "mat") && home(s, p)) p.guard += 3; p.acted = 0; if (p.root) p.root--; for (const k in p.cd) if (p.cd[k]) p.cd[k]--; });
+    s.party.forEach((p, i) => { p.guard = (i ? 0 : LEAD) + (W && i === wi ? spare1 : 0) + dawn(s, p) + 2 * Math.max(0, egg - 1) + Math.floor(p.guard * Math.min(2, has(s, "gruner")) / 2); p.boost = 0; p.vigil = 0; p.thorn = i ? 0 : 3 * has(s, "hermit"); p.again = 0; p.twice = 0; p.played = 0; p.inked = 0; p.chalked = 0; p.rest1 = p.struck ? 0 : 1; p.struck = 0; p.snowed = 0; p.tugged = 0; p.catted = 0; p.trumped = 0; if (wears(p, "mat") && home(s, p)) p.guard += 3; p.acted = 0; if (p.root) p.root--; p.cd.step1 = 0; for (const k in p.cd) if (p.cd[k]) p.cd[k]--; });
     if (!s.starter && F.foes.some(f => f.boss) && F.round % 2 === 1 && live(s).length < 3 && FOES[F.foes.find(f => f.boss).k].calls.length) {
       if (F.foes.length > 3) F.foes.splice(F.foes.findIndex(f => f.husk), 1);
       F.foes.unshift(foe(s, pick(s, FOES[F.foes.find(f => f.boss).k].calls))); if (F.round === 5) F.foes[0].holds = wineOf(F.foes[0].k); ev.push({ e: "call" });
@@ -876,6 +884,7 @@ var AS = (() => {
     s.party.forEach(p => { if (wears(p, "quilt")) heal(p, 4); if (wears(p, "stub")) wax(s, 1); if (wears(p, "cloth")) s.party.forEach(q => heal(q, 3)); if (wears(p, "straw")) p.hp = Math.max(1, p.hp - 2); });
     s.party.forEach(p => { if (wears(p, "bean")) { p.max += 2; p.hp += 2; } });
     if (boss) { s.beat = s.beat.concat([s.bosses[s.floor]]); s.taken.filter(o => o.f === s.floor && !o.keep && !o.back).forEach(o => giveBack(s, o)); if (s.floor > 2) { s.phase = "end"; s.won = 1; return; } }
+    if (F.flee) { const k = BEYOND.coins; s.coins += F.took; s.nicked = F.took; s.freed = k; s.met = (s.met || FIRST).concat(k); if (s.party.length < 4) { const h = person(k); h.hp = Math.ceil(h.max * .7); s.party.push(h); } ripen(s, 1); s.phase = "map"; return; }
     s.quick = !boss && F.round <= 2 ? 1 : 0; s.deep = (s.deep || 0) + s.floor; if (s.quick) s.quicks = (s.quicks || 0) + 1; { const R = s.ran = s.ran || {}; s.party.forEach(p => { R[p.id] = (R[p.id] || 0) + 1; }); if (s.party.some(p => (p.items || []).some(i => ITEMS[i].curse))) s.hexed = (s.hexed || 0) + 1; }
     s.hauled = F.haul || 0; s.got = (5 * s.quick + (F.hard || boss ? 20 : 11) + 3 * s.floor + (s.door.gives.includes("purse") ? 12 : 0)) * (gloom ? 2 : 1) * (worn(s, "coat") ? 2 : 1) + (worn(s, "crumbs") ? 5 : 0) + (worn(s, "straw") ? 15 : 0); s.gloom = gloom ? 1 : 0; s.coins += s.got; s.due = s.door.gives.filter(g => g !== "purse"); ripen(s, 1); if (gloom) s.dims = (s.dims || 0) + 1; nextReward(s);
   }
@@ -956,9 +965,10 @@ var AS = (() => {
   }
   /* put a thing on somebody, or in the bag if who is empty. With both paws full, one goes in the bag: the one named, or else the older */
   function equip(s, i, who, off) {
-    if (s.phase === "fight") return false; const h = s.party.find(p => p.id === who), at = s.party.find(p => wears(p, i)); if (!at && !s.bag.includes(i)) return false; if (h && ITEMS[i].who && ITEMS[i].who !== h.id) return false; if (h && h === at) return false;
+    if (s.phase === "fight") return false; const h = s.party.find(p => p.id === who), at = s.party.find(p => wears(p, i)); if (!at && !s.bag.includes(i)) return false; if (h && ITEMS[i].who && ITEMS[i].who !== h.id) return false; if (h && h === at) return false; if (at && ITEMS[i].curse) return false; /* a curse stays on whoever put it on, until they fall (Bryan) */
+    const full = h && (h.items || []).length >= SLOTS + (has(s, "tawny") ? 1 : 0), loose = full ? h.items.filter(x => !ITEMS[x].curse) : []; if (full && !loose.length) return false;
     s.bag = s.bag.filter(x => x !== i); if (at) at.items = at.items.filter(x => x !== i); if (!h) { s.bag.push(i); return true; }
-    h.items = h.items || []; if (h.items.length >= SLOTS + (has(s, "tawny") ? 1 : 0)) s.bag.push(...h.items.splice(Math.max(0, h.items.indexOf(off)), 1)); h.items.push(i); return true;
+    h.items = h.items || []; if (full) s.bag.push(...h.items.splice(h.items.indexOf(loose.includes(off) ? off : loose[0]), 1)); h.items.push(i); return true;
   }
   const bottlesLeft = (s, rare) => Object.keys(BOTTLES).filter(b => !shut(s, b) && !has(s, b) && !racked(s).some(x => x.b === b) && !s.gone.includes(b) && cellar(s).wines.includes(b) && !!BOTTLES[b].rare === !!rare && (b !== "table" || s.party.some(p => p.id === "ratter")));
   function nextReward(s) {
@@ -1177,9 +1187,14 @@ if (s.beat.length > s.floor) { roads(s); return; }
   const ORDER = ["cooper", "hedger", "sealer", "somm", "platy", "auditor", "thief", "ratter", "turner", "nun"];
   const FIRST = ["cooper", "auditor", "ratter", "nun"];
   /* who is waiting to be saved, in this order. One of them is on the map in each run until you get them out */
-  const CAPTIVES = ["sealer", "turner", "hedger"], BEYOND = { coins: "thief", angel: "somm", level: "platy" }; /* The first four are at home in 2, 3, 2 and 3, so the first two to find fill the gaps: Selma in 1, then Fizz in 4 (Bryan). Selma also makes the game easier. Each of these three knows where the next is. The other three are found in ways of their own (Bryan): Wanda goes after a full purse, Pinot was pouring for the first angel, and Plonk is only ever locked up on level 1 and above */
-  const PLENTY = 250, THEFT = 30;
-  function caught(s) { const k = BEYOND.coins; if (s.lesson || s.daily || s.phase !== "map" || !s.at || s.coins < PLENTY || (s.met || FIRST).includes(k) || s.freed) return false; s.coins -= THEFT; s.freed = k; s.met = (s.met || FIRST).concat(k); if (s.party.length < 4) { const h = person(k); s.party.push(h); } return true; }
+  const CAPTIVES = ["sealer", "turner", "hedger"], BEYOND = { coins: "thief", angel: "somm", level: "platy" }; /* The first four are at home in 2, 3, 2 and 3, so the first two to find fill the gaps: Selma in 1, then Fizz in 4 (Bryan). Selma also makes the game easier. Each of these three knows where the next is. The other three are found in ways of their own (Bryan): Wanda goes after a full purse and has to be beaten, Pinot was pouring for the first angel, and Plonk is only ever locked up on level 1 and above */
+  const PLENTY = 250, THEFT = 30, CATCH = 4; /* how many rounds you have before she runs */
+/* she's in your coins: between fights, whenever you carry enough, until you've beaten her. She only tries once after each fight */
+  const robbed = s => !s.lesson && !s.daily && !s.puzzle && s.phase === "map" && !!s.at && s.coins >= PLENTY && !(s.met || FIRST).includes(BEYOND.coins) && !s.freed && s.robbed !== (s.fights || 0);
+  function rob(s, stop) {
+    if (!robbed(s)) return false; s.coins -= THEFT; if (!stop) { s.robbed = s.fights || 0; return true; }
+    startFight(s, [BEYOND.coins]); const F = s.fight, cask = wine => ({ u: s.uid = (s.uid || 0) + 1, k: "cask", husk: 1, hp: FOES.cask.hp, max: FOES.cask.hp, guard: 0, aim: 0, was: BEYOND.coins, wine }); F.foes = [cask("red"), F.foes[0], cask("fizz")]; F.took = THEFT; F.flee = CATCH; return true;
+  }
   const nextJoin = met => CAPTIVES.find(k => !met.includes(k)) || "";
   /* each one is found by the animal you saved before it, so you have to take the new one along (Bryan: "make the player try out the new animals") */
   const guide = k => CAPTIVES[CAPTIVES.indexOf(k) - 1] || "", seek = (met, team, level) => { if (level > 0 && !met.includes(BEYOND.level)) return BEYOND.level; const k = nextJoin(met); return k && (!guide(k) || team.includes(guide(k))) ? k : ""; };
@@ -1300,6 +1315,6 @@ if (s.beat.length > s.floor) { roads(s); return; }
     startFight(s, P.foes); s.fight.foes.forEach((f, i) => { f.hp = f.max = P.hp[i]; f.aim = P.aim[i]; f.guard = 0; f.dry = 0; f.holds = ""; f.old = 0; }); return s;
   }
   const act1 = (s, id, ...r) => { const k = s.kills || 0, v = act(s, id, ...r); if ((s.kills || 0) > k) { s.did = s.did || {}; s.did[id] = (s.did[id] || 0) + s.kills - k; } return v; };
-  return { newPuzzle, KIN, GUARDS, themes, FIRST, ORDER, CAPTIVES, BEYOND, PLENTY, THEFT, caught, COUNTERS, counter, HOLD, nextJoin, guide, seek, lockUp, saved, clone, rnd, pick, shuffle, PEOPLE, SK, FOES, BOTTLES, glowOf, BRIGHT, DIM, pull, newRun, newLesson, live, test, person, bar, targets, act: act1, explain, settle, freeSwap, endRound, take, lay, open, stage, racked, canLay, KEEP, RACK, turns, popped, CORKED, sayAt, spare, pay, go, reorder, forecast, sample, WINE, wineOf, drinker, tierOf, ORDERS, ORDER_PAY, orderFor, score, vintage, YEARS, findItems, tidy, stale, locks, corks, crate, CRATE, glasses, mate, PATHS, kitOf, shutBy, GROWS, ruleOf, buds, grow, pathOf, bent, AT: (h, k) => has2(h, k, "at"), forks, choose, ups, newStarter, bring, pupils, step, STEPS, START, shod, moveOf, aimOf, place, lvl, has, ROWS, WAYS, TALES, next, enter, light, dark, buy, leave, spots, stay, pass, chairs, join, on, hones, FROM: (h, k) => has2(h, k, "from"), TW, CELLARS, RULES, rule, nextRule, learn, sayOf, gauge, home, stood, baseOf, cellar, travel, GUARDS, ITEMS, SLOTS, POP, equip, wears, LEVELS, says, twist, power, blowOf, gifts, gave, settled, dailyRun, cd: (h, k) => has2(h, k, "cd") || 0 };
+  return { newPuzzle, KIN, GUARDS, themes, FIRST, ORDER, CAPTIVES, BEYOND, PLENTY, THEFT, CATCH, WALK, robbed, rob, awake, COUNTERS, counter, HOLD, nextJoin, guide, seek, lockUp, saved, clone, rnd, pick, shuffle, PEOPLE, SK, FOES, BOTTLES, glowOf, BRIGHT, DIM, pull, newRun, newLesson, live, test, person, bar, targets, act: act1, explain, settle, freeSwap, endRound, take, lay, open, stage, racked, canLay, KEEP, RACK, turns, popped, CORKED, sayAt, spare, pay, go, reorder, forecast, sample, WINE, wineOf, drinker, tierOf, ORDERS, ORDER_PAY, orderFor, score, vintage, YEARS, findItems, tidy, stale, locks, corks, crate, CRATE, glasses, mate, PATHS, kitOf, shutBy, GROWS, ruleOf, buds, grow, pathOf, bent, AT: (h, k) => has2(h, k, "at"), forks, choose, ups, newStarter, bring, pupils, step, STEPS, START, shod, moveOf, aimOf, place, lvl, has, ROWS, WAYS, TALES, next, enter, light, dark, buy, leave, spots, stay, pass, chairs, join, on, hones, FROM: (h, k) => has2(h, k, "from"), TW, CELLARS, RULES, rule, nextRule, learn, sayOf, gauge, home, stood, baseOf, cellar, travel, GUARDS, ITEMS, SLOTS, POP, equip, wears, LEVELS, says, twist, power, blowOf, gifts, gave, settled, dailyRun, cd: (h, k) => has2(h, k, "cd") || 0 };
 })();
 if (typeof module !== "undefined") module.exports = AS;

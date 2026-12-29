@@ -23,7 +23,7 @@ two("Nurse: twice the guard", g => { const s = Q("somm", 0, g, "pour", s => { s.
 two("Taster: 5", g => { const s = Q("somm", 1, g, "pour"); A.act(s, "somm", "pour", "cooper"); return who(s, "cooper").boost; }, 2, 3);
 two("Trapper: all the others", g => { const s = Q("ratter", 0, g, 0, s => { Object.assign(at(s, 0), { hp: 1, sour: 3, sourN: 4 }); }); A.act(s, "nun", "burn", at(s, 0).u); return s.fight.foes.filter(f => f.sour).length; }, 2, 1);
 two("Herder: 5 less", g => { const s = Q("ratter", 1, g), u = at(s, 0).u; A.act(s, "ratter", "terrier", u); return s.fight.foes.find(f => f.u === u).held; }, 2, 3);
-two("Saver: 2 a pressure", g => { const s = Q("turner", 0, g, 0, (s, h) => { h.press = 3; hold(s); }); A.endRound(s); return who(s, "turner").guard; }, 4, 4);
+two("Saver: 2 a pressure", g => { const s = Q("turner", 0, g, 0, (s, h) => { h.press = 3; hold(s); }); A.endRound(s); return who(s, "turner").guard; }, 5, 5);
 two("Shaker: 4", g => { const s = Q("turner", 1, g, 0, (s, h) => { h.press = 0; }); A.freeSwap(s, s.party[2].id, "turner"); return who(s, "turner").press; }, 2, 2);
 two("Wildfire: 2 candle", g => { const s = Q("nun", 0, g, 0, s => { at(s, 0).hp = 1; }); A.act(s, "nun", "burn", at(s, 0).u); return s.candle; }, 1);
 two("Keeper: 4 guard", g => { const s = Q("nun", 1, g, 0, s => { s.fight.foes.splice(2); s.candle = 8; hold(s); }); A.endRound(s); return s.party[3].guard; }, 2, 2);

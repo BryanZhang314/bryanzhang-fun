@@ -17,7 +17,7 @@ var WORDS = (() => {
     root: ["Root", "[Rr]ooted|[Rr]oots?", "Stuck in place for a round."],
     push: ["Push", "[Pp]ush(?:ed|es)?", "Moves an enemy or an ally back. Enemies attack differently from each place."],
     pull: ["Pull", "[Pp]ull(?:ed|s)?", "Moves an enemy or an ally forward. Enemies attack differently from each place."],
-    turn: ["Turned", "Turn it|[Tt]urned", "It hits its own side this round."],
+    turn: ["Turned", "[Tt]urned", "It hits its own side this round."],
     cask: ["Cask", "[Cc]asks?", "What a finished enemy leaves behind. It holds its place until someone breaks it."],
     free: ["Free", "Free|free", "Doesn't use up a turn."],
     rest: ["Rests", "[Rr]ests?(?= \\d| 1)|[Nn]ever rests?", "How many rounds before you can use it again."],
@@ -26,7 +26,7 @@ var WORDS = (() => {
   };
   const keys = Object.keys(T), ALL = new RegExp("\\b(?:" + keys.map(k => `(${T[k][1]})`).join("|") + ")(?![\\w-])", "g");
   /* names, buttons, pictures and anything somebody says stay as they are */
-  const SKIP = ".letter,h1,h2,h3,svg,script,style,textarea,pre,summary,label,header,.kw,.btn,.tool,.menu,.watch,.hud,.hp,.pic,.fl,.tags,.move,.spot,.aims,.tile1,.toc,.crumb,.leaf,.says,.tale,.jobs,.bar,.sr,.stg,.duel .ring,.play2,.kwt,.themes,.coach,.corkc,.crates,.goal,#line1,#say,.tag2,.knack,.does,.price";
+  const SKIP = ".letter,h1,h2,h3,svg,script,style,textarea,pre,summary,label,header,.kw,.btn,.tool,.menu,.watch,.hud,.hp,.pic,.fl,.tags,.move,.spot,.aims,.tile1,.toc,.crumb,.leaf,.says,.tale,.jobs,.bar,.sr,.stg,.duel .ring,.play2,.kwt,.themes,.coach,.corkc,.crates,.goal,#line1,#say,.tag2,.knack,.does,.price,.turnb,.hintbox";
   const okB = b => b.closest(".plus,.perm,.pname") || b.closest(".txt");
   function tint(root) {
     if (!root || root.nodeType !== 1 && root.nodeType !== 9 || root.closest && root.closest(SKIP)) return;
