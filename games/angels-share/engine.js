@@ -42,7 +42,7 @@ var AS = (() => {
     tally:    { name: "Tally", from: [2, 3, 4], t: "foe", at: ALL, say: l => `${2 + l} damage. Mark the enemy ${2 + l}`, fx(s, h, f, l) { hit(s, h, f, 2 + l); f.mark = Math.max(f.mark || 0, 2 + l); } },
     redpen:   { name: "Red pen", from: [1, 2, 3], t: "foe", at: [1, 2, 3], say: l => `${4 + 2 * l} damage`, fx(s, h, f, l) { hit(s, h, f, 4 + 2 * l); } },
     writeoff: { name: "Write off", from: ALL, t: "foe", at: ALL, ok: (f, l) => f.hp <= 5 + 2 * l && !f.boss && !f.husk, no: "Nobody weak enough", say: l => `Finish an enemy with ${5 + 2 * l} health or less`, fx(s, h, f) { f.hp = 0; sweep(s); } },
-    recount:  { name: "Recount", from: [2, 3, 4], t: "acted", cd: 2, say: l => `An ally acts again, and their next hit does 3 more${l ? `. They get ${3 * l} guard` : ""}`, fx(s, h, p, l) { p.acted = 0; p.boost = (p.boost || 0) + 3; p.guard += 3 * l; } },
+    recount:  { name: "Recount", from: [2, 3, 4], t: "acted", cd: 2, say: l => `An ally who has acted acts again, and their next hit does 3 more${l ? `. They get ${3 * l} guard` : ""}`, fx(s, h, p, l) { p.acted = 0; p.boost = (p.boost || 0) + 3; p.guard += 3 * l; } },
     balance:  { name: "Balance", from: [2, 3, 4], t: "friend", once: 1, free: 1, say: l => `Heal ${l ? "all" : "half"} of an ally's missing health${l > 1 ? " and give them 5 guard" : ""}. Free, once a fight`, fx(s, h, p, l) { heal(p, Math.ceil((p.max - p.hp) / (l ? 1 : 2))); if (l > 1) p.guard += 5; } },
     /* sommelier */
     corkscrew:{ name: "Corkscrew", from: [1, 2, 3], t: "foe", at: [1, 2], say: l => `${5 + 2 * l} damage that ignores guard. Pinot gets 3 guard`, fx(s, h, f, l) { h.guard += 3; f.guard = 0; hit(s, h, f, 5 + 2 * l); } },
@@ -731,7 +731,7 @@ var AS = (() => {
     if (d.once && h.once && h.once[k]) return "Used"; if (d.cellar && h.spent && h.spent[k] === s.floor + 1) return "Used in this cellar";
     if (burns(s, h, k) && s.candle < burns(s, h, k)) return "Not enough candle";
     if (d.move && h.root) return "Rooted";
-    if (k === "mimic" && !copyable(s, h)) return "Nothing to copy"; if (k === "raise" && !(s.fight.dead || []).length) return "Nobody has fallen"; if (k === "smash" && !s.fight.foes.some(f => f.k === "cask")) return "No casks"; if (k === "again" && !(s.fight.said || []).length) return "Nothing to repeat"; if (k === "burnall" && !s.candle) return "The candle is out"; if (k === "relight" && s.candle >= s.wax) return "The candle is full"; if (k === "second" && !glasses(s).length) return "No wine to pour"; if ((k === "crack" || k === "melt" || k === "hush") && !s.fight.foes.some(f => f.seal)) return "No seals yet";
+    if (k === "mimic" && !copyable(s, h)) return "Nothing to copy"; if (k === "raise" && !(s.fight.dead || []).length) return "Nobody has fallen"; if (k === "smash" && !s.fight.foes.some(f => f.k === "cask")) return "No casks"; if (k === "again" && !(s.fight.said || []).length) return "Nothing to repeat"; if (k === "burnall" && !s.candle) return "The candle is out"; if (k === "relight" && s.candle >= s.wax) return "The candle is full"; if (k === "second" && !glasses(s).length) return "No wine to pour"; if (k === "recount" && !targets(s, h, k).length) return "No ally has acted yet"; if ((k === "crack" || k === "melt" || k === "hush") && !s.fight.foes.some(f => f.seal)) return "No seals yet";
     if (d.t !== "self" && !targets(s, h, k).length) return d.no && foesAt(s, has2(h, k, "at")).length ? d.no : "Nobody in reach";
     return "";
   }
@@ -1251,12 +1251,12 @@ if (s.beat.length > s.floor) { roads(s); return; }
     startFight(s, ["corkling", "hound", "weeper"]); const F = s.fight.foes; F[0].aim = 0; F[1].aim = 1; F[1].hp = F[1].max = 12; F[2].hp = F[2].max = 9; return s;
   }
   /* ---------- the starter cellar: Heidelberg. Eight rooms and the great tun, on a map like any other ----------
-     It brings in the four animals, empty casks, captives, supper, the peddler, the candle and two fragile things.
+     It brings in the four animals, empty casks, captives, a bottle to open or lay down, supper, the peddler, the candle and two fragile things.
      hp and aim are set by hand, so each fight shows what it's there to show */
   const STEPS = [
     { pack: ["corkling", "corkling"], hp: [6, 10], aim: [0, 1] },
     { pack: ["corkling", "hound", "corkling"], hp: [4, 10, 4], aim: [0, 1, 1], lesson: 1 },
-    { pack: ["corkling", "hound"], hp: [6, 8], aim: [0, 0], save: "ratter", lock: 8 },
+    { pack: ["corkling", "hound"], hp: [6, 8], aim: [0, 0], save: "ratter", lock: 8, wine: "malbec" },
     { pack: ["hound", "hound", "corkling"], hp: [9, 9, 5], aim: [1, 1, 0], lesson: 1, frail: ["jug", "ink"] },
     { pack: ["corkling", "hound", "corkling"], hp: [6, 9, 5], aim: [0, 1, 1], save: "nun", lock: 14 },
     { pack: ["hound", "corkling", "corkling", "weeper"], hp: [9, 4, 4, 10], aim: [0, 1, 0, 0], candle: 5, lesson: 1 },
@@ -1274,13 +1274,15 @@ if (s.beat.length > s.floor) { roads(s); return; }
     if (n.t === "shop") { s.shop = { of: [{ t: "item", i: "chalk", cost: 34 }, { t: "item", i: "lamp", cost: 34 }, { t: "hone", p: "auditor", k: "tally", cost: 24 }], again: 0, mend: 10, wax: 6 }; s.phase = "shop"; return true; }
     s.starter = n.n; keep(s); stepFight(s); return true;
   }
-  function starterOn(s) { s.offer = null; if (s.at[0] < s.map.length - 1) s.phase = "map"; else { s.cards = [{ t: "boss" }]; s.phase = "step"; } }
+  function starterOn(s) { s.offer = null; if (s.at[0] < s.map.length - 1) s.phase = "map"; else { s.cards = (racked(s).length ? [{ t: "ripe", last: 1 }] : []).concat({ t: "boss" }); s.phase = "step"; } }
   function stepFight(s) { const S = STEPS[s.starter - 1]; if (S.candle) s.candle = Math.max(s.candle, S.candle); startFight(s, S.pack); s.fight.foes.forEach((f, i) => { f.hp = f.max = S.hp[i]; f.aim = S.aim[i]; if (f.hoops && S.hoops) { f.guard = 2 * S.hoops; f.hoops = S.hoops; } }); if (S.save) lockUp(s, S.save, S.lock, HOLD); }
   function starterWon(s) {
     /* nobody is lost here: whoever fell gets up with half their health, and everyone goes back to their place */
     const id = saved(s.fight), S = STEPS[s.starter - 1], P = s.party; s.party = clone(s.base.party); s.party.forEach(p => { const q = P.find(x => x.id === p.id); p.hp = Math.max(Math.ceil(p.max / 2), q ? q.hp : 0); p.guard = 0; p.acted = 0; p.root = 0; }); s.bag = s.base.bag.slice(); s.lost = []; s.fight = null;
     s.fights = s.starter; s.got = PAID; s.gloom = 0; s.coins += PAID; if (id) { const p = person(id); p.skills = p.skills.slice(0, START); s.party.push(p); s.freed = id; }
-    s.cards = (S.lesson ? [{ t: "lesson" }] : []).concat(S.frail ? [{ t: "frail", of: S.frail }] : []); if (s.starter === 7) s.cards.push({ t: "broke" }); s.phase = s.cards.length ? "step" : "map";
+    /* the bottle they found: laid down, it ages with every win, and the page says so the moment it gets stronger */
+    const z0 = racked(s).map(x => stage(x.b, x.age)); ripen(s, 1); const riper = racked(s).some((x, i) => stage(x.b, x.age) > z0[i]);
+    s.cards = (S.lesson ? [{ t: "lesson" }] : []).concat(S.wine ? [{ t: "wine", b: S.wine }] : [], riper ? [{ t: "ripe" }] : [], S.frail ? [{ t: "frail", of: S.frail }] : []); if (s.starter === 7) s.cards.push({ t: "broke" }); s.phase = s.cards.length ? "step" : "map";
   }
   /* what they practised in Heidelberg comes along to the first real run. The fragile things, coins and wounds don't */
   function bring(run, old) { run.party.forEach(p => { const q = old.party.find(x => x.id === p.id); if (q) { p.up = clone(q.up || {}); p.tw = clone(q.tw || {}); p.base = ups(p); } }); return run; }
@@ -1291,6 +1293,7 @@ if (s.beat.length > s.floor) { roads(s); return; }
     if (s.phase === "again") { const b = clone(s.base); s.party = b.party; s.bag = b.bag; s.candle = b.candle; s.lost = []; s.party.forEach(p => { p.hp = p.max; }); stepFight(s); return true; } if (s.phase !== "step") return false; const c = s.cards[0];
     if (c.t === "lesson") { const o = pupils(s)[i]; if (!o) return false; improve(s.party.find(p => p.id === o.p), o); }
     if (c.t === "frail") { const h = s.party.find(p => p.id === who); if (!c.of[i] || !h) return false; h.items.push(c.of[i]); }
+    if (c.t === "wine" && !(i && lay(s, c.b))) gain(s, c.b); if (c.t === "ripe" && !i) open(s, 0);
     s.cards.shift(); if (s.cards.length) return true; if (c.t === "boss") { s.starter = 7; keep(s); stepFight(s); } else s.phase = c.t === "broke" ? "taught" : "map"; return true;
   }
   function reorder(s, a, b) { if (s.phase === "fight") return false; const P = s.party, i = P.findIndex(p => p.id === a), j = P.findIndex(p => p.id === b); if (i < 0 || j < 0) return false; [P[i], P[j]] = [P[j], P[i]]; return true; }

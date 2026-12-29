@@ -88,7 +88,7 @@ body.infight header{display:none}
 @media(max-width:480px) and (orientation:portrait){.who[data-f] b{margin:0 -4px;font-size:min(14px,calc((25vw - 10px) / (var(--n) * .54)));line-height:17px}}
 .who.sel{border-color:var(--pen);background:rgba(233,176,74,.34)}
 .who.can{border:2px dashed var(--red0);background:rgba(253,246,226,.8)}
-.who.done .pic{opacity:.45}
+.who.done .pic{opacity:.45}.anyone #say{font-weight:600}.anyone .us .who:not(.done):not(.sel){border:2px dashed var(--pen)}.tag2 .kw{cursor:help}
 .who.husk .pic{opacity:.8}
 .who.glow,.skill.glow,.btn.glow,.tool.glow{outline:3px solid #c0392f;outline-offset:1px;animation:glow 1.2s infinite}
 @keyframes glow{50%{outline-offset:4px}}
@@ -432,6 +432,10 @@ button.ahead{width:100%;font:inherit;font-size:16px;color:inherit;cursor:pointer
 .angelbox,.tip1,.sum1,.gs,.newit,.arena,.thing,.plus,.gold,.opt:has(.tag2.curse),.opt:has(.tier3){--kred:var(--red1);--kblue:#235a7a;--kgold:#7d5200;--kgreen:#3f6a1c;--kplum:#6a3a86;--kbrown:#7a4022}
 .barr .btn.main.early{margin-right:0}
 @media(max-width:359px){.giver .gs small{font-size:12px}}
+.ages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:10px 4px;width:100%;box-sizing:border-box}.ages .to{display:none}.ages>span{min-width:0;padding:6px 2px}.ages>span:last-child:not(.was1):not(.now1) b{color:#d98a63}.ages small{white-space:nowrap}.found1{text-align:left}@media(max-width:360px){.ages b{font-size:15px}}
+@media(hover:hover){.tags>span:hover,.spot .mo:hover{outline:1px solid var(--gold1)}}
+@media(max-width:360px){.camp .tags{font-size:11px}.camp .tags span{padding:0 2px}}
+#undo small{display:block;font-size:13px;font-weight:400;line-height:1.1}@media(max-width:560px){#back1~#cellarb{display:none}}
 header a.tab{text-decoration:none;color:inherit;display:inline-flex;align-items:center}@media(max-width:359px){header h1{font-size:21px}header .tab{padding-inline:4px;font-size:14px}}
 </style>
 </head>

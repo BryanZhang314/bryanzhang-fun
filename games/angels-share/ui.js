@@ -12,15 +12,31 @@ if (!read(HOME)) { const o = {}; [KEY, DAY, BOOK, CREW, FOUND, SEEN, EARLY].forE
 /* for testers. The report is only ever copied, never sent, and they can read it before they paste it */
 /* on bryanzhang.fun the page says so, and the bits for testers stay out of sight */
 const SITE = document.documentElement.hasAttribute("data-site"), OFF = SITE ? " hidden" : "";
-const VERSION = "Alpha 16, 28 December 2026", slips = [];
+const VERSION = "Alpha 17, 29 December 2026", slips = [];
 addEventListener("error", e => { if (slips.length < 5) slips.push(`${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})`); }); addEventListener("unhandledrejection", e => { if (slips.length < 5) slips.push("Promise: " + (e.reason && e.reason.message || e.reason)); });
 const note = t => { const S = truth || s; if (S) S.trail = (S.trail || []).concat(t).slice(-14); };
 const home0 = () => Object.assign({ corks: 0, boxes: 0, n: 0, open: [], orders: [], filled: 0 }, read(HOME) || {}), stillShut = H => AS.locks().filter(x => !H.open.includes(x)).length;
+/* ---------- going back. Anything since the last fight can be undone, one choice at a time: a reward, a path, a purchase, a room, and going into a fight until its first round ends, so you can look at the enemies and go back to change your line.
+   Bryan, Dec 29: "I don't want it to be fully forgiving, but any mistakes before the start of a fight should be able to be redone". A round that has ended, a won fight, a lost run and a story room once you've seen how it turned out stay as they are.
+   save() runs after every change, so it's what notices one. past holds how things stood before each ---------- */
+const PAST = "angels-share-back", pastKey = x => PAST + (x.daily ? "-day" : ""), DEEP1 = 40; let past = [], prev = null, hush = 0;
+const backs = x => !!x && !x.lesson && !x.puzzle && !x.filed, canBack = () => backs(s) && past.length > 0;
+const signOf = x => x.phase === "fight" ? `f${x.floor}.${x.fights}.${x.fight.round}` : JSON.stringify([x.phase, x.at, x.floor, x.fights, x.party.map(p => [p.id, p.hp, p.max, p.skills, p.up, p.tw, p.path, p.items]), x.bag, x.bottles, x.str, x.laid, x.coins, x.candle, x.wax, x.offer, x.shop, x.tale, x.pop]);
+const keepPast = () => write(pastKey(s), past.length ? { seed: s.seed, L: past } : null), findPast = x => { const o = x && read(pastKey(x)); return backs(x) && o && o.seed === x.seed && Array.isArray(o.L) ? o.L : []; };
+function remember1(t) {
+  if (!backs(t)) { prev = null; hush = 0; return; } const at = signOf(t); if (prev && prev.at !== at && (prev.phase === "fight" || t.phase === "told")) { past = []; keepPast(); } else if (prev && prev.at !== at && !hush && prev.phase !== "told") { past = past.concat(prev.s).slice(-DEEP1); keepPast(); }
+  hush = 0; prev = { at, phase: t.phase, s: AS.clone(t) };
+}
+/* put things back as they were before the last choice */
+function goBack() {
+  if (!canBack() || busy) return; s = AS.clone(past[past.length - 1]); past = past.slice(0, -1); keepPast(); $$(".sheet").forEach(n => n.remove());
+  undo = []; truth = null; prev = null; skip = null; look = null; picked = ""; held = null; sel = null; arm = null; info = null; sure = false; msg = ""; told = ""; after = ""; paid = ""; SND.play("swap"); draw(); window.scrollTo(0, 0);
+}
 const pack = () => { const t = truth || s; return t && t.phase !== "end" && !t.lesson ? { s: t, undo: undo.slice(-6) } : null; };
 /* the creatures you've met, the skills you've had and the things you've found, for the cellar book. A run you tried costs nothing to remember */
 const keepBook = () => { if (!s || s.puzzle) return; let n = 0; const put = (k, L) => { const have = seen[k] = seen[k] || []; L.forEach(x => { if (!have.includes(x)) { have.push(x); n++; } }); };
   if (s.fight) put("foes", s.fight.foes.filter(f => !f.husk).map(f => f.k)); put("skills", s.party.flatMap(p => p.skills)); put("ways", s.party.map(p => p.path).filter(Boolean)); put("things", (s.found || []).concat(s.party.flatMap(p => p.items || []), s.bag || [])); if (n) write(SEEN, seen); };
-const keyOf = x => x && x.daily ? DAY : KEY, save = () => { if (s && s.puzzle) return; keepBook(); if (s && s.starter) write(EARLY, { s: truth || s }); if (s && !s.lesson) write(keyOf(truth || s), pack()); };
+const keyOf = x => x && x.daily ? DAY : KEY, save = () => { if (s && s.puzzle) return; keepBook(); if (s) remember1(truth || s); if (s && s.starter) write(EARLY, { s: truth || s }); if (s && !s.lesson) write(keyOf(truth || s), pack()); };
 /* what you've done so far: runs, wins, the best at each level, and each day's run */
 const book0 = () => Object.assign({ runs: 0, wins: 0, top: 0, best: {}, days: {} }, read(BOOK) || {});
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -54,7 +70,7 @@ function file(x) {
   if (x.daily) { R.days[x.daily] = { won: x.won ? 1 : 0, floor: x.floor + 1, rounds: x.rounds || 0, score: x.score }; write(DAY, null); } write(BOOK, R);
 }
 /* lending the game to someone: your things are put aside under one key, and come back when you ask */
-const MINE = "angels-share-mine", ALL_KEYS = [KEY, DAY, BOOK, CREW, FOUND, SEEN, EARLY, HOME], lent = () => !!read(MINE);
+const MINE = "angels-share-mine", ALL_KEYS = [KEY, DAY, BOOK, CREW, FOUND, SEEN, EARLY, HOME, PAST, PAST + "-day"], lent = () => !!read(MINE);
 const wipe = () => ALL_KEYS.forEach(k => localStorage.removeItem(k)), again = () => { s = null; truth = null; saved = null; box.innerHTML = '<p class="small" style="padding:40px;text-align:center">One moment.</p>'; location.reload(); };
 function lend() { try { const o = {}; ALL_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; }); localStorage.setItem(MINE, JSON.stringify(o)); if (!lent()) return; wipe(); } catch (e) { return; } again(); }
 function nextGuest() { try { wipe(); } catch (e) { return; } again(); }
@@ -244,7 +260,7 @@ function skillButton(h, k) {
 }
 function detail(k) {
   const h = hero(), F = s.fight, f = info && F.foes.find(x => x.u === info);
-  if (chipOn) { const c = counters(h).find(x => x.key === chipOn); if (c) return `<div><b>${nameOf(chipOn)}</b>${c.who ? `, carried by ${nm(c.who.id)}` : ""}<br>${chipOn.startsWith("b:") ? AS.sayAt(chipOn.slice(2), AS.has(s, chipOn.slice(2)) || 1) : ITEMS[chipOn].say}.<br><b style="font-size:inherit">Now:</b> ${c.g.say[0].toLowerCase() + c.g.say.slice(1)}.</div>`; if (ITEMS[chipOn]) return `<div><b>${nameOf(chipOn)}</b>, carried by ${nm(h.id)}<br>${ITEMS[chipOn].say}.</div>`; }
+  if (chipOn) { const c = counters(h).find(x => x.key === chipOn); if (c) return `<div><b>${nameOf(chipOn)}</b>${c.who ? `, carried by ${nm(c.who.id)}` : ""}<br>${chipOn.startsWith("b:") ? AS.sayAt(chipOn.slice(2), AS.has(s, chipOn.slice(2)) || 1) : ITEMS[chipOn].say}.<br><b style="font-size:inherit">Now:</b> ${c.g.say[0].toLowerCase() + c.g.say.slice(1)}.</div>`; if (ITEMS[chipOn]) return `<div><b>${nameOf(chipOn)}</b>, carried by ${nm(h.id)}${ITEMS[chipOn].frail ? ' <span class="tag2 frail1">Fragile</span>' : ""}<br>${ITEMS[chipOn].say}.</div>`; }
   if (f && !k) {
     const D = FOES[f.k], w = m => [m.dmg ? `${AS.baseOf(f, m)} to ${m.at.map(places).join(" or ")}` : "", AS.sayOf(s, m)].filter(Boolean).join(", ");
     if (D.boss) { const here = F.foes.indexOf(f) + 1, G = D.angel ? AS.gifts(s) : [], next = p => AS.moveOf(AS.awake(f), p), z = m => m.spin ? `${AS.baseOf(f, m)} to ${m.spin.length > 1 ? "two places" : "one place"}` : w(m); const m0 = next(here); return `<div class="bossy"><button class="shutb" id="shutb">Close</button><b>${D.name}</b><br>${f.rise ? "It's getting up, so it won't attack this round.<br>" : ""}${twistOf(f.k, f)}${G.length ? `<br>It has ${G.map(gift).join(", ")}.` : ""}${byPlace(f)}${AS.sayOf(s, m0) ? `<span class="small"><b style="font-size:inherit">${m0.name}</b>: ${AS.sayOf(s, m0)}.</span>` : ""}${FOES[f.k].stage ? FOES[f.k].next && seen["f-" + FOES[f.k].next] ? '<span class="small"> It gets up again.</span>' : "" : f.half ? "" : `<span class="small"> ${D.who ? "Her" : "Its"} moves change at half health.</span>`}</div>`; }
@@ -293,16 +309,16 @@ function drawFight(o) {
     return personCard(p, i, op);
   }).join("");
   if (G && G.scout && !play) scouting(G); const look1 = G && G.scout && !play ? scoutBoard(G) : null;
-  const line = play ? msg : G ? null : msg || (d ? (d.t === "foe" ? `${sumOf(h, arm)}<span>Tap an enemy.</span>` : d.t === "wine" ? "Pick an open wine." : auto ? "The arrows show what would change." : "Tap an animal.") : s.puzzle ? s.hint ? "" : s.warm ? "A warm-up. Beat them all this round." : "Beat them all this round without losing anyone." : hint(fc, left));
+  const anyone = play ? "" : orderTip(left), line = play ? msg : G ? null : msg || (d ? (d.t === "foe" ? `${sumOf(h, arm)}<span>Tap an enemy.</span>` : d.t === "wine" ? "Pick an open wine." : auto ? "The arrows show what would change." : "Tap an animal.") : s.puzzle ? s.hint ? "" : s.warm ? "A warm-up. Beat them all this round." : "Beat them all this round without losing anyone." : anyone || hint(fc, left));
   document.body.classList.add("infight"); if (arm || play) { const b = $("#line1"); if (b && b.className !== "up") b.remove(); }
   const i = s.party.indexOf(h), sw = by => { const n = s.party[i + by]; return h && n && (F.swaps || AS.shod(h, n)) && !h.root && !n.root; };
   const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
-  box.innerHTML = `<div class="fight"><div class="arena night${s.lesson && !s.starter ? "" : " quiet"}${s.starter ? " named" : ""}${!AS.rule(s, "light") ? "" : " " + AS.glowOf(s.candle)}">${backdrop()}<div class="hud"><button class="menu" id="menu" data-key="menu">Menu</button><b>${where()}</b><span>${s.puzzle ? "One round" : `Round ${F.round}`}</span><span class="r">${s.starter && s.starter < 6 ? "" : wax(play ? undefined : end ? end.candle : s.candle)}</span></div>${play ? "" : hintBox()}${strip(h, will, w ? w.c : sure1)}
+  box.innerHTML = `<div class="fight${anyone ? " anyone" : ""}"><div class="arena night${s.lesson && !s.starter ? "" : " quiet"}${s.starter ? " named" : ""}${!AS.rule(s, "light") ? "" : " " + AS.glowOf(s.candle)}">${backdrop()}<div class="hud"><button class="menu" id="menu" data-key="menu">Menu</button><b>${where()}</b><span>${s.puzzle ? "One round" : `Round ${F.round}`}</span><span class="r">${s.starter && s.starter < 6 ? "" : wax(play ? undefined : end ? end.candle : s.candle)}</span></div>${play ? "" : hintBox()}${strip(h, will, w ? w.c : sure1)}
     <div class="line foes">${look1 ? look1.foes : foes}</div><div class="aimbox${w ? " would" : ""}">${play ? aims(o.act || []) + `<div class="mid">${[1, 2, 3, 4].map(n => `<div class="spot"><small>${n}</small></div>`).join("")}</div>` : look1 ? look1.mid : middle(shown, party, w ? w.c.fight.foes : F.foes)}</div><div class="line us">${look1 ? look1.us : us}</div>
     ${G && !play ? "" : `<p id="say" role="status">${line || ""}</p>`}</div>
     <div class="dock${G && !play ? G.free ? " free" : " taught" + (G.ok || G.share ? " reads" : "") + (G.swap ? " swaps" : "") + (G.end ? " ends" : "") + (G.show || G.share && info ? " shows" : "") + (auto ? " uses" : "") : ""}">${G && !play ? coachBox(G) : ""}<div class="detail${info && F.foes.some(f => f.u === info && FOES[f.k].boss) ? " over" : ""}">${h ? detail() : ""}</div>${h ? `<div class="skills" style="--n:${Math.max(s.starter ? 2 : 3, h.skills.length)}">${h.skills.map(k => skillButton(h, k)).join("")}</div>
       ${s.starter && s.starter < 4 ? "" : `<div class="tools${s.starter && s.starter < 7 ? " two2" : ""}">${(s.starter && s.starter < 7 ? [] : ["steady", "step"]).map(k => `<button class="tool${arm === k ? " on" : ""}${lit("k", k) ? " glow" : ""}" data-k="${k}" data-key="k${k}" ${AS.bar(s, h, k) ? "disabled" : ""}>${SK[k].name}<small>${k === "steady" ? "3 guard" : "uses the turn"}</small></button>`).join("")}<button class="tool${lit("swap", -1) ? " glow" : ""}" data-swap="-1" data-key="s-" ${sw(-1) ? "" : "disabled"}>Swap forward<small>${F.swaps ? F.swaps > 1 ? "free, twice" : "free" : "used"}</small></button><button class="tool${lit("swap", 1) ? " glow" : ""}" data-swap="1" data-key="s+" ${sw(1) ? "" : "disabled"}>Swap back<small>${F.swaps ? F.swaps > 1 ? "free, twice" : "free" : "used"}</small></button></div>`}` : ""}
-      <div class="barr"><button class="btn ghost" id="undo" data-key="undo" ${undo.length && !play ? "" : "disabled"}>Undo</button><button class="btn main${play ? "" : sure ? " sure" : left ? " early" : ""}${lit("end") ? " glow" : ""}" id="end" data-key="end">${play ? "Skip" : sure ? `End it with ${left} still to act?` : left ? `End early<small>${left} still to act</small>` : "End round"}</button></div></div></div>`;
+      <div class="barr"><button class="btn ghost" id="undo" data-key="undo" ${(undo.length || canBack()) && !play ? "" : "disabled"}>${!undo.length && !play && canBack() ? "Go back<small>to the map</small>" : "Undo"}</button><button class="btn main${play ? "" : sure ? " sure" : left ? " early" : ""}${lit("end") ? " glow" : ""}" id="end" data-key="end">${play ? "Skip" : sure ? `End it with ${left} still to act?` : left ? `End early<small>${left} still to act</small>` : "End round"}</button></div></div></div>`;
   if (key) { const e = $(`[data-key="${key}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); }
   $("#menu").onclick = menu; pickUp(); $("#end").onclick = () => play ? skip && skip() : endRound(); $("#undo").onclick = back;
   if (!play && !G && h && AS.rule(s, "home") && !arm) mark([PEOPLE[h.id].home], "home1");
@@ -335,6 +351,13 @@ function peekAt(h) {
 }
 /* one line of help, the first time each thing comes up */
 let told = "";
+/* after a turn the next animal in line is picked for you, which looks like a fixed order. So this says it isn't, for the first few rounds
+   or until somebody goes out of line */
+function orderTip(left) {
+  if (!s || s.lesson && !s.starter || s.puzzle || busy || seen.order || left < 2 || coach()) return ""; const F = s.fight, at = (s.fights || 0) + "." + (s.starter || 0) + "." + F.round;
+  if (seen.orderAt !== at) { if ((seen.orderN || 0) > 3) return ""; seen.orderN = (seen.orderN || 0) + 1; seen.orderAt = at; write(SEEN, seen); }
+  return `They can act in any order. Tap who goes ${s.party.some(p => p.acted) ? "next" : "first"}.`;
+}
 function hint(fc, left) {
   const F = s.fight, at = s.floor + "." + s.step + "." + F.round; if (told.startsWith(at + "|")) return told.slice(at.length + 1);
   let t = after; after = ""; if (!t && F.foes.some(f => f.k === "lock") && F.foes.every(f => f.husk)) return `Only the cask is left. ${F.lock === 1 ? "This is the last round." : F.lock + " rounds to break it open."}`; if (s.starter) return t || (s.starter === 7 && F.round === 1 ? "Tap the big one to read how it fights." : "");
@@ -351,7 +374,7 @@ const U = k => { const f = s.fight.foes.find(x => x.k === k); return f && f.u; }
 const LESSON = {
   1: [() => ({ by: "auditor", scout: s.fight.foes[0].u, t: ["The arrow shows who it hits.", "Back here, it hits nobody."], ok: "Got it" }), () => ({ by: "cooper", t: "I'll take the one in front.", act: ["cooper", "mallet", s.fight.foes[0].u] }), () => ({ by: "auditor", t: "", act: ["auditor", "redpen", s.fight.foes[1].u] }), () => ({ by: "auditor", t: "It left some wine.", look: U("cask") }), () => ({ by: "auditor", t: "", end: 1, show: !!info }), () => ({ by: "cooper", t: "That one will drink it at the end of this round. Let's have it first.", share: ["cooper", U("cask")] })],
   2: [() => ({ by: "cooper", scout: U("hound"), t: ["Up front, it bites.", "Back here, it can't."], ok: "Got it" }), () => ({ by: "cooper", t: "I'll knock it back.", act: ["cooper", "mallet", U("hound")] })],
-  3: [() => ({ by: "auditor", t: "Tess is in there. We've got 3 rounds to break it open.", act: ["auditor", "redpen", U("lock")] })],
+  3: [() => ({ by: "auditor", t: "Tess is in there. We've got 3 rounds to break it open.", ok: "Got it" }), () => ({ by: "auditor", t: "I'll go first this time. We can go in any order.", act: ["auditor", "redpen", U("lock")] })],
   4: [() => ({ by: "cooper", t: "They're both after Maud. Swap us.", swap: ["cooper", "auditor"] })],
   5: [() => ({ by: "ratter", t: "That's Lucy at the back. I'll drag her out here.", act: ["ratter", "hook", U("lock")] })],
   6: [() => ({ by: "nun", scout: U("weeper"), t: ["Up front, it spits.", "Here, it drips on the candle."], ok: "Got it" }), () => ({ by: "nun", t: "Burning uses the candle too.", act: ["nun", "burn", U("weeper")] })]
@@ -418,13 +441,13 @@ function byPlace(f, alone) {
 /* light up places on the board */
 const mark = (L, c) => $$(".mid .spot").forEach((e, i) => e.classList.toggle(c, L.includes(i + 1)));
 function tapSkill(k) { if (busy || !may("k", k)) return; const h = hero(), why = AS.bar(s, h, k); sure = false; info = null; msg = ""; if (why) { arm = null; drawFight(); $(".detail").innerHTML = detail(k); if (why.startsWith("Works from")) mark(AS.FROM(h, k), "from1"); return; } arm = arm === k ? null : k; SND.play("tap"); drawFight(); }
-function back() { if (busy || !undo.length || s.lesson && coach()) return; const b = shot(); s = undo.pop(); arm = null; info = null; msg = ""; sure = false; if (!hero()) sel = s.party[0].id; save(); drawFight(); react(b, { quiet: 1 }); }
+function back() { if (busy || s.lesson && coach()) return; if (!undo.length) return goBack(); const b = shot(); s = undo.pop(); arm = null; info = null; msg = ""; sure = false; if (!hero()) sel = s.party[0].id; save(); drawFight(); react(b, { quiet: 1 }); }
 function swapWith(by) {
   const o = s.party[s.party.indexOf(hero()) + by]; if (busy || !o || !may("swap", by)) return; const was = AS.clone(s), b = shot();
   if (AS.freeSwap(s, sel, o.id)) { SND.play("swap"); passed(); undo.push(was); arm = null; msg = ""; sure = false; save(); drawFight(); react(b, {}); flash(s.fight.zap); }
 }
 function perform(t) {
-  if (busy) return; const was = AS.clone(s), b = shot(), who = sel, k = arm, go = landing(b, who, k, t), lv = AS.lvl(hero(), k); if (!AS.act(s, sel, arm, t)) return; note(`${nm(who)} ${SK[k].name}${typeof t === "number" ? " on " + (was.fight.foes.findIndex(f => f.u === t) + 1) : PEOPLE[t] ? " on " + nm(t) : ""}`); passed(); hear(k, was); const plus = extra(was, who, k, t, lv);
+  if (busy) return; { const L = s.party.filter(p => !p.acted); if (!coach() && !s.puzzle && L.length > 1 && L[0].id !== sel) { seen.order = 1; write(SEEN, seen); } } const was = AS.clone(s), b = shot(), who = sel, k = arm, go = landing(b, who, k, t), lv = AS.lvl(hero(), k); if (!AS.act(s, sel, arm, t)) return; note(`${nm(who)} ${SK[k].name}${typeof t === "number" ? " on " + (was.fight.foes.findIndex(f => f.u === t) + 1) : PEOPLE[t] ? " on " + nm(t) : ""}`); passed(); hear(k, was); const plus = extra(was, who, k, t, lv);
   undo.push(was); arm = null; sure = false; msg = wentOff(firesOf(s)); if (k === "share") { seen["s-wine"] = 1; write(SEEN, seen); } if (k === "second") msg = `${BOTTLES[t].name} counts twice until the fight ends.`; if (k === "raise") msg = `${nm(s.party[s.party.length - 1].id)} is back.`; if (s.fight && s.fight.led) msg = `Whoever goes next hits for ${s.party.some(p => p.big && p.path === "books") ? 7 : 4} more.`; if (hero().path === "exec" && !hero().acted && was.fight.foes.some(f => (f.mark || hero().big) && !f.husk && !s.fight.foes.some(x => x.u === f.u))) msg = `${nm(who)} can act again.`; if (s.fight && s.fight.freed && !was.fight.freed) { msg = `${nm(s.fight.captive)} is out.`; SND.play("glass"); } if (hero().acted) { const n = s.party.find(p => !p.acted); if (n) sel = n.id; }
   const up1 = AS.live(s).find(f => FOES[f.k].of && was.fight.foes.some(x => x.u === f.u && x.k !== f.k)); if (up1) { msg = riseSay(up1.k) + "."; seen["f-" + up1.k] = 1; write(SEEN, seen); setTimeout(() => SND.play("half"), 300); }
   if (AS.live(s).length) { save(); drawFight(); { const w = fx($(".arena"), go.from, go.to, k, lv); react(b, { actor: "p" + who, wait: w, plus }); flash(s.fight.zap, w); land1(was, w); if (up1) angelSays(up1, "rise", w + 700); else if (!halfway(was) && was.fight.foes.some(f => !f.husk && f.k !== "lock" && !s.fight.foes.some(x => x.u === f.u && !x.husk))) speak(who, "kill", .3, w + 480); } return; }
@@ -715,7 +738,7 @@ function corkInfo() {
   seen["s-corks"] = 1; write(SEEN, seen); const H = home0(), idle = !s || s.phase === "end"; const n = sheet(`<h2>Corks</h2>${scene("corks")}<p class="scap">${SCENES.corks.say}</p>${!idle && !s.starter && H.boxes + Math.floor(corkNow() / AS.CRATE) ? '<p class="small">Moritz opens crates between runs.</p>' : ""}${idle && H.boxes ? '<button class="btn" id="crate2">Open a crate</button>' : ""}<button class="btn${idle && H.boxes ? " ghost" : ""}" id="gotit">${idle && H.boxes ? "Later" : "Got it"}</button>`, "Corks");
   $("#gotit").onclick = () => n.remove(); if ($("#crate2")) $("#crate2").onclick = () => { n.remove(); openCrate(); };
 }
-const head = () => `<p class="small top"><button class="menu" id="menu" style="background:var(--soft);color:var(--ink);border-color:var(--edge)">Menu</button>${s.starter ? "" : `<button class="menu" id="cellarb" style="background:var(--soft);color:var(--ink);border-color:var(--edge)">Cellar book</button>`}<span>${s.starter ? "" : s.floor > 2 ? "The last cellar. " : `Cellar ${s.floor + 1} of 3. `}${here().land}</span>${corkChip()}</p>`;
+const head = () => `<p class="small top"><button class="menu" id="menu" style="background:var(--soft);color:var(--ink);border-color:var(--edge)">Menu</button>${canBack() ? `<button class="menu" id="back1" style="background:var(--soft);color:var(--ink);border-color:var(--edge)">Undo</button>` : ""}${s.starter ? "" : `<button class="menu" id="cellarb" style="background:var(--soft);color:var(--ink);border-color:var(--edge)">Cellar book</button>`}<span>${s.starter ? "" : s.floor > 2 ? "The last cellar. " : `Cellar ${s.floor + 1} of 3. `}${here().land}</span>${corkChip()}</p>`;
 function crewTaps() { $$(".camp [data-p], .stands [data-p]").forEach(b => b.onclick = () => { const id = b.dataset.p; if (sel && sel !== id) { AS.reorder(s, sel, id); sel = null; if (s.starter) s.moved = 1; SND.play("swap"); } else { sel = sel === id ? null : id; SND.call(id); } const y = window.scrollY; draw(); window.scrollTo(0, y); }); }
 function page(title, sub, opts, o) {
   
@@ -1082,7 +1105,7 @@ function forkCard() {
 const bentSay = (p, P) => gold(SK[P.skill].say(AS.power(p, P.skill)), AS.says(Object.assign({}, p, { path: P.k }), P.skill));
 /* what a path teaches and what it closes off */
 const pathKit = (p, P) => { const have = k => p.skills.includes(k), all = PEOPLE[p.id].kit, shut = AS.shutBy(p.id, P), moved = shut.reduce((a, k) => a + AS.lvl(p, k), 0), one = (k, c) => `<span class="ks ${c}">${ART.icon(k, AS.lvl(p, k))}<span>${SK[k].name}${c === "new" ? '<b class="tag2">New</b>' : ""}</span></span>`;
-  return `<span class="kits2"><small>${nm(p.id)}'s skills from now on</small><span class="ksr">${all.filter(k => !shut.includes(k)).map(k => one(k, have(k) ? "" : "new")).join("")}</span><small>Closed off: ${shut.map(k => SK[k].name).join(" and ")}.${moved ? ` ${moved === 1 ? "The improvement there moves" : "The improvements there move"} to a skill above.` : ""}</small></span>`; };
+  return `<span class="kits2"><small>${nm(p.id)}'s skills from now on</small><span class="ksr">${all.filter(k => !shut.includes(k)).map(k => one(k, have(k) ? "" : "new")).join("")}</span><small><b class="perm">Closed off: ${shut.map(k => SK[k].name).join(" and ")}.</b>${moved ? ` ${moved === 1 ? "The improvement there moves" : "The improvements there move"} to a skill above.` : ""}</small></span>`; };
 /* the grown forms you've seen stay in the animal's book */
 const knows = k => (seen.forms || []).includes(k);
 function growCard() {
@@ -1095,7 +1118,7 @@ function growCard() {
     a.animate(F(0), { duration: T, fill: "forwards" }); b.animate(F(1), { duration: T, fill: "forwards" }).onfinish = () => { if (!b.isConnected) return; b.style.opacity = 1; b.getAnimations().forEach(x => x.cancel()); b.animate([{ transform: "scale(1.12)", filter: "brightness(1.6) drop-shadow(0 0 18px #e9b04a)" }, { transform: "none", filter: "none" }], { duration: 700, easing: "ease-out" }); SND.play("glass"); };
   } else $(".g0", n).style.display = "none"; playStages(n);
   /* it only counts once you've seen it, so a page that's closed halfway shows it again */
-  $("#hi").onclick = () => { s.grew = (s.grew || []).concat(p.id); AS.grow(s); if (!knows(P.k)) { seen.forms = (seen.forms || []).concat(P.k); write(SEEN, seen); } n.remove(); const y = window.scrollY; draw(); window.scrollTo(0, y); };
+  $("#hi").onclick = () => { s.grew = (s.grew || []).concat(p.id); AS.grow(s); hush = 1; if (!knows(P.k)) { seen.forms = (seen.forms || []).concat(P.k); write(SEEN, seen); } n.remove(); const y = window.scrollY; draw(); window.scrollTo(0, y); };
 }
 /* the bottle with no label, once you've paid for it */
 function popCard() {
@@ -1130,7 +1153,7 @@ function book(k) {
   n.onclick = e => { if (e.target === n) n.remove(); }; fill();
 }
 /* ---------- the cellar book: pick a bottle up, turn it round, read what it is ---------- */
-function pickUp() { kitTaps(); corkTap(); $$("#play [data-lie]").forEach(b => b.onclick = () => openSheet(+b.dataset.lie)); $$("#play [data-fold]").forEach(d => d.ontoggle = () => { if (d.open) { openBag = d.dataset.fold; $$("#play [data-fold]").forEach(x => { if (x !== d) x.open = false; }); } else if (openBag === d.dataset.fold) openBag = ""; }); $$("#play [data-wine]").forEach(b => { if (!b.closest(".sheet")) b.onclick = () => cellar(b.dataset.wine); }); if ($("#cellarb")) $("#cellarb").onclick = () => cellar(); }
+function pickUp() { kitTaps(); corkTap(); if ($("#back1")) $("#back1").onclick = () => goBack(); $$("#play [data-lie]").forEach(b => b.onclick = () => openSheet(+b.dataset.lie)); $$("#play [data-fold]").forEach(d => d.ontoggle = () => { if (d.open) { openBag = d.dataset.fold; $$("#play [data-fold]").forEach(x => { if (x !== d) x.open = false; }); } else if (openBag === d.dataset.fold) openBag = ""; }); $$("#play [data-wine]").forEach(b => { if (!b.closest(".sheet")) b.onclick = () => cellar(b.dataset.wine); }); if ($("#cellarb")) $("#cellarb").onclick = () => cellar(); }
 function cellar(first) {
   keepWine(); keepBook(); let tabAt = "wines", at = first || null, turned = 0; const n = sheet("", "Cellar book"), D = $("[role=dialog]", n), direct = !!first; D.classList.add("wide"); const shut = () => n.remove(), was = document.activeElement;
   const pips = x => { const i = { None: 0, Dry: 1, Low: 1, Light: 1, Medium: 2, High: 3, Full: 3, Sweet: 3 }[x]; return `<span class="pips" aria-hidden="true">${[1, 2, 3].map(z => `<i class="${z <= i ? "on1" : ""}"></i>`).join("")}</span>${x}`; };
@@ -1200,10 +1223,13 @@ function drawStep() {
     document.body.classList.remove("infight"); let html = "";
     if (c.t === "lesson") { const L = AS.pupils(s); html = `<h2>${L.length > 1 ? "Who learns something?" : `${nm(L[0].p)} has learned something`}</h2><div class="pick">${L.map((x, i) => `<button class="opt" data-learn="${i}">${prize(x)}</button>`).join("")}</div>`; }
     if (c.t === "frail") html = `<h2>${picked ? "Who carries it?" : "Take one"}</h2><p class="scap small">It breaks after this cellar.</p><div class="pick">${c.of.map((x, i) => `<button class="opt${picked === x ? " on" : ""}" data-frail="${x}" aria-label="${ITEMS[x].name}, fragile. ${ITEMS[x].say}" aria-pressed="${picked === x}"><span class="get">${ART.item(x)}<b>${ITEMS[x].name}</b><span class="tag2 frail1">Fragile</span></span>${mini(x)}</button>`).join("")}</div>${picked ? `<div class="takers">${s.party.map((p, i) => `<button class="opt" data-taker="${p.id}"><span class="mini">${ART.dressed(p)}</span><b>${nm(p.id)}</b>${(p.items || []).map(x => `<i class="has1">${ART.item(x)}</i>`).join("")}</button>`).join("")}</div>` : ""}`;
-    if (c.t === "broke") { const L = s.party.flatMap(p => (p.items || []).map(x => [p.id, x])).concat(s.bag.map(x => ["", x])); html = `<h2>The way down is open</h2><div class="breaks">${L.map(([p, x]) => `<span class="brk"><i class="itm">${ART.item(x)}</i><i class="bits" aria-hidden="true">${ART.mark("glass")}</i><b>${ITEMS[x].name}</b></span>`).join("")}</div><p class="scap">The great tun rolled over ${listOf(L.map(([, x]) => "the " + ITEMS[x].name.toLowerCase()))} on its way down. Behind it was a door, and Moritz's first tunnel.</p>${go("Go through")}`; }
+    const two = b => `<p class="row two1"><button class="btn" data-bot="0">Open it</button><button class="btn ghost" data-bot="1">${b}</button></p>`;
+    if (c.t === "wine") { seen["s-age"] = 1; write(SEEN, seen); html = `<h2>They found a bottle</h2><p class="scap">Wine from a cask is drunk once. An open bottle works in every fight from then on.</p><div class="opt still found1">${prize({ t: "bottle", b: c.b })}</div><p class="scap">Or lay it down. It gets stronger as you win fights, but leave it too long and it's worth nothing.</p>${two("Lay it down")}`; }
+    if (c.t === "ripe") { const x = AS.racked(s)[0], z = AS.stage(x.b, x.age); html = `<h2>${c.last ? "Open the bottle?" : "The bottle got stronger"}</h2>${c.last ? '<p class="scap">The great tun is the last fight in Heidelberg.</p>' : ""}<div class="opt still found1"><b>${BOTTLES[x.b].name}</b>${ages(x.b, z, x.age)}<span>${AS.sayAt(x.b, z)}.</span></div>${two("Leave it")}`; }
+    if (c.t === "broke") { const L = s.party.flatMap(p => (p.items || []).map(x => [p.id, x])).concat(s.bag.map(x => ["", x])), wine = s.bottles.concat(AS.racked(s).map(x => x.b))[0]; html = `<h2>The way down is open</h2><div class="breaks">${L.map(([p, x]) => `<span class="brk"><i class="itm">${ART.item(x)}</i><i class="bits" aria-hidden="true">${ART.mark("glass")}</i><b>${ITEMS[x].name}</b></span>`).join("")}${wine ? `<span class="brk"><i class="itm">${lies(wine, 1)}</i><i class="bits" aria-hidden="true">${ART.mark("glass")}</i><b>${BOTTLES[wine].name}</b></span>` : ""}</div><p class="scap">The great tun rolled over ${listOf(L.map(([, x]) => "the " + ITEMS[x].name.toLowerCase()).concat(wine ? "the bottle" : []))} on its way down. Behind it was a door, and Moritz's first tunnel.</p>${go("Go through")}`; }
     box.innerHTML = `<div class="wrap"><div class="pad"><p class="small top"><span>${here().land}</span>${corkChip()}</p><div class="early">${html}</div>${c.t === "broke" ? "" : skipB}</div></div>`; demo(); corkTap(); $$(".mn").forEach(playMini);
   }
-  if ($("#on1")) { $("#on1").onclick = () => passCard(); } if ($("#skipLesson")) $("#skipLesson").onclick = skipEarly;
+  if ($("#on1")) { $("#on1").onclick = () => passCard(); } if ($("#skipLesson")) $("#skipLesson").onclick = skipEarly; $$("[data-bot]").forEach(b => b.onclick = () => { SND.play(+b.dataset.bot ? "swap" : "coin"); passCard(+b.dataset.bot); });
   $$("[data-learn]").forEach(b => b.onclick = () => passCard(+b.dataset.learn));
   $$("[data-frail]").forEach(b => b.onclick = () => { picked = b.dataset.frail; SND.play("tap"); const y = window.scrollY; draw(); window.scrollTo(0, y); const t = $(".takers"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); $$("[data-taker]").forEach(b => b.onclick = () => passCard(c.of.indexOf(picked), b.dataset.taker));
   if (c.t === "broke") setTimeout(() => { if ($(".breaks")) { $(".breaks").classList.add("gone2"); SND.play("glass"); } }, still() ? 0 : 900);
@@ -1212,7 +1238,7 @@ function start(ns) {
   /* saves from before Dec 27 had nerve, which the angels could take */
   ["share", "taken"].forEach(k => { if (ns[k]) ns[k] = ns[k].filter(o => o.t !== "courage"); }); if (ns.shop) ns.shop.of = ns.shop.of.filter(x => !(x.t === "back" && x.o.t === "courage")); if (ns.teach === "nerve") delete ns.teach;
   if (!ns.lesson && !ns.puzzle && !(ns.fights || ns.at)) sat(1);
-  if (!ns.lesson && !ns.puzzle && !ns.daily && !ns.level && !(ns.fights || ns.at)) { const L = seen.rules || []; if (!AS.RULES.every(k => L.includes(k))) ns.known = L.slice(); } look = null; paid = ""; s = ns; saved = null; undo = []; truth = null; busy = false; sel = null; arm = null; info = null; step = 0; nudge = ""; msg = ""; told = ""; after = ""; draw(); window.scrollTo(0, 0); }
+  if (!ns.lesson && !ns.puzzle && !ns.daily && !ns.level && !(ns.fights || ns.at)) { const L = seen.rules || []; if (!AS.RULES.every(k => L.includes(k))) ns.known = L.slice(); } look = null; paid = ""; past = findPast(ns); prev = null; s = ns; saved = null; undo = []; truth = null; busy = false; sel = null; arm = null; info = null; step = 0; nudge = ""; msg = ""; told = ""; after = ""; draw(); window.scrollTo(0, 0); }
 /* which tune, and how it's played */
 function tune() {
   if (!s) return SND.music("title", "calm"); if (s.phase === "end") return SND.music(s.won ? "title" : null, "calm"); const land = s.lesson || !s.route ? "title" : s.route[s.floor];
@@ -1432,7 +1458,7 @@ $("#rulesText").innerHTML = `<h2>Rules</h2><ul class="gist">${NOTES.gist.map(([k
 const good = o => { try { if (!o || !o.s || o.s.v !== 4 || !o.s.map || !o.s.route || !o.s.party.length) return false; o.s.party.forEach(p => { if (!PEOPLE[p.id] || p.skills.some(k => !SK[k])) throw 0; p.skills = [...new Set(p.skills)]; if (p.big && p.path && !p.ult) { p.ult = 1; const k = AS.pathOf(p).ult; if (!p.skills.includes(k)) p.skills.push(k); } }); if (o.s.fight) { o.s.fight.foes.forEach(f => { if (!FOES[f.k]) throw 0; }); AS.forecast(o.s); } return true; } catch (e) { return false; } };
 function boot(d) {
   const live = d && good(d) ? d : null, kept = read(KEY);
-  if (live) { s = live.s; undo = live.undo || []; } else if (good(kept)) saved = kept; else if (kept) write(KEY, null);
+  if (live) { s = live.s; undo = live.undo || []; past = findPast(s); } else if (good(kept)) saved = kept; else if (kept) write(KEY, null);
   tab(); try { draw(); } catch (e) { s = null; saved = null; write(KEY, null); draw(); }
 }
 /* the pen strokes every drawing shares */
