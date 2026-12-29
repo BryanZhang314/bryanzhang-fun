@@ -1,6 +1,7 @@
 @font-face{font-family:"Poppins";font-style:normal;font-weight:400;font-display:swap;src:url(/shared/fonts/poppins-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Poppins";font-style:normal;font-weight:500;font-display:swap;src:url(/shared/fonts/poppins-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Poppins";font-style:normal;font-weight:600;font-display:swap;src:url(/shared/fonts/poppins-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Grenze Gotisch";font-style:normal;font-weight:100 900;font-display:swap;src:url(/shared/fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2")}
 :root{
   /* layout: one quiet column on blush; each destination is a plain row, the game of the day gets the only dark block */
   --blush:#F3C6CF; --petal:#F4DCE0; --paper:#FCF4F4; --olive:#4C5327; --ink:#2E3220; --rule:rgba(46,50,32,.22);
@@ -47,42 +48,82 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .eyebrow{font-weight:600;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--olive)}
 
-/* home */
-/* the hero in source order is intro, card block, extras, so a phone gets the card block straight after the
-   lede; on a wide screen the card block takes the right column and the other two stack on the left */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:18px 36px;align-items:start}
-.hero .intro,.hero .extras{grid-column:1}
-.hero .today{grid-column:2;grid-row:1/span 2}
-.today{background:var(--ink);color:var(--paper);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
-.today h2,.today .eyebrow{color:var(--paper)}
-.today h2{font-size:1.9rem}
-.today .btn{--btn:var(--paper);--btn-edge:var(--blush);--btn-text:var(--ink);align-self:flex-start}
-.today .quiet{color:var(--paper);font-weight:500}
-.today a:focus-visible{outline-color:var(--paper)}
-.cats{display:flex;flex-direction:column;margin-top:44px;border-bottom:1.5px solid var(--rule)}
-.cat{display:grid;grid-template-columns:minmax(0,8.5rem) minmax(0,1fr);gap:0 28px;border-top:1.5px solid var(--rule)}
-.cat>h2{padding-top:25px;font-size:1rem;letter-spacing:.09em;text-transform:uppercase}
-.doors{display:flex;flex-direction:column}
-/* a row is one link: the title is the link (so that is its whole name), stretched over the row; "Play" and the arrow are decoration */
-.door{position:relative;display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr) auto;gap:8px 24px;align-items:baseline;padding:20px 0}
-.door h3 a{color:inherit;text-decoration:none}
-.door h3 a::after{content:"";position:absolute;inset:0}
-.door h3 a:focus-visible{outline:none}
-.door h3 a:focus-visible::after{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
-.door+.door{border-top:1.5px solid var(--rule)}
-.door h3{font-size:1.3rem}
-.door .go{font-weight:600;color:var(--olive);white-space:nowrap}
-.door:hover h3{text-decoration:underline;text-underline-offset:.15em}
-.lately{padding:22px 0}
-.lately ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.lately li{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:0 8px}
-.lately li[hidden]{display:none}
-.lately .k,.yday .k,.dstate{font-weight:600;color:var(--olive)}
+/* home: full-width bands, not the 1040px column. The holiday cards lie in a pile that spills onto the
+   games table; the table is the games' own baize and rail; the two story games get their own art and
+   colours. The bands keep their colours in the dark theme, only the pink ones change. */
+.home{--gut:max(clamp(20px,4.4vw,56px),calc((100% - 1240px)/2));overflow-x:clip}
+.home .top{border-bottom:0}
+.home .top .wrap,.home .foot .wrap{max-width:none;padding-left:var(--gut);padding-right:var(--gut)}
+.home main{padding:0}
+.home h1,.home h2,.home h3{font-weight:600}
+.home .btn{border-radius:4px;box-shadow:none;padding:13px 24px;font-size:1.1rem}
+.home .btn:hover{text-decoration:underline;text-underline-offset:.2em}
+.home .btn:active{transform:none}
+.link{font:inherit;font-weight:500;color:var(--olive);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.18em}
+.opening{display:flex;flex-wrap:wrap;gap:28px 24px;padding:28px var(--gut) 0}
+.opening .say{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding-bottom:32px}
+.opening h1{font-size:clamp(2.55rem,5.7vw,4.7rem);line-height:1;letter-spacing:-.04em}
+.opening .lede{font-size:1.25rem;line-height:1.45;max-width:25em}
+.opening .past,.nb{white-space:nowrap}
+.pile{flex:1.35 1 340px;min-width:0;align-self:flex-end;position:relative;z-index:2;margin-bottom:-46px;aspect-ratio:1/.96}
+.pile button{position:absolute;left:var(--x);top:var(--y);width:var(--w);padding:0;border:0;background:none;cursor:grab;touch-action:pan-y;
+  transform:translate(var(--dx,0px),var(--dy,0px)) rotate(var(--r));filter:drop-shadow(0 8px 10px rgba(46,30,24,.38));-webkit-user-select:none;user-select:none}
+.pile button:active{cursor:grabbing}
+.pile img{width:100%;height:auto;pointer-events:none}
+.table{background:#265C40;color:#FCF4F4;border-top:16px solid #6B4226;border-bottom:16px solid #6B4226;padding:76px var(--gut) 60px}
+.table .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;margin-bottom:44px}
+.table .head p{flex:1 1 340px;max-width:37em}
+.table h2,.table h3{color:inherit}
+.table h2{font-size:clamp(1.85rem,3.4vw,2.75rem);line-height:1.1;letter-spacing:-.03em}
+.table h3{font-size:1.7rem;line-height:1.15;letter-spacing:-.02em}
+.table h3 a,.story h2 a{color:inherit;text-decoration:none}
+.table h3 a:hover,.story h2 a:hover{text-decoration:underline;text-underline-offset:.12em}
+.table a:focus-visible,.story a:focus-visible{outline-color:currentColor}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 44px}
+.seat{display:flex;flex-direction:column;gap:22px}
+.seat .laid{height:200px;display:flex;align-items:center}
+.seat .laid img{max-height:100%;width:auto;height:auto;filter:drop-shadow(0 5px 5px rgba(8,30,18,.45))}
+.seat .words{flex:1;display:flex;flex-direction:column;gap:8px}
+.seat .acts{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.play{display:inline-block;padding:9px 22px;border-radius:4px;font-weight:600;text-decoration:none;background:#FCF4F4;color:#1F4A34}
+.play:hover{text-decoration:underline;text-underline-offset:.2em}
+.seat .daily{padding:9px 0;font-weight:600;color:#EFD08A}
+.table .dstate,.table .yday .k{color:inherit}
+.stories{display:flex;flex-wrap:wrap}
+.story{flex:1 1 340px;min-width:0;display:flex;flex-direction:column}
+.story .scene{width:100%;height:clamp(250px,37vw,600px);object-fit:cover}
+.story .words{padding:32px var(--gut) 48px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.story h2{color:inherit}
+.story .play{margin-top:10px}
+.story.train{background:#3A2336;color:#FCF4F4}
+.story.train .words{padding-left:max(clamp(20px,4.4vw,56px),calc((100vw - 1240px)/2))}
+.story.train h2{font-size:clamp(2.25rem,4.2vw,3.4rem);line-height:1;letter-spacing:-.04em}
+.story.train .play{color:#3A2336}
+.story.angels{flex-grow:1.3;background:#2B2013;color:#F5E6C4}
+.story.angels .scene{object-position:50% 70%}
+.story.angels h2{font-family:"Grenze Gotisch",serif;font-size:clamp(2.9rem,5.2vw,4.25rem);line-height:.95}
+.story.angels .play{background:#F5E6C4;color:#2B2013}
+.drank{padding:clamp(56px,7vw,92px) var(--gut);display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.drank h2{font-size:1.25rem;font-weight:500;line-height:1.4;color:var(--ink)}
+.drank .what{max-width:none;font-weight:600;font-size:clamp(2.25rem,6.4vw,5.3rem);line-height:1.02;letter-spacing:-.04em;text-wrap:balance;overflow-wrap:anywhere}
+.drank .what a{text-decoration:none}
+.drank .what a:hover{text-decoration:underline;text-decoration-thickness:.05em;text-underline-offset:.1em}
+.home .foot{border-top:0;background:#2E3220;color:#F9DDE3}
+.home .foot a,.home .foot .theme button{color:inherit}
+.home .foot a:focus-visible,.home .foot button:focus-visible{outline-color:currentColor}
+@media (max-width:1020px){.seats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .opening{padding-top:14px}
+  .pile{margin-left:-8px;margin-right:-8px}
+  .seats{grid-template-columns:minmax(0,1fr);row-gap:36px}
+  .seat{display:grid;grid-template-columns:116px minmax(0,1fr);gap:20px;align-items:start}
+  .seat .laid{height:auto}
+}
+
+.yday .k,.dstate{font-weight:600;color:var(--olive)}
 .dstate[hidden]{display:none}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .pill{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;border:1.5px solid var(--rule);border-radius:999px;padding:1px 9px}
-.thanks{display:flex;flex-direction:column;gap:4px;font-size:.95rem;border-left:3px solid var(--olive);padding-left:14px}
-.lately time{font-weight:600;color:var(--olive);font-variant-numeric:tabular-nums}
 
 /* photo and card slots */
 .slot{margin:0;position:relative;background:var(--petal);border:1.5px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;align-items:flex-end}
@@ -193,11 +234,8 @@ button.btn{font:inherit;font-weight:600;letter-spacing:.005em;cursor:pointer}
    setting ("sh-theme": auto, light or dark) is shared with the games. Photos, card scans, the
    hub pictures and the framed pages keep their own colours. */
 html[data-theme="dark"]{--blush:#23281A;--petal:#343B27;--paper:#343B27;--olive:#F3C6CF;--ink:#F9DDE3;--rule:#4A5238;color-scheme:dark}
-html[data-theme="dark"] .btn,html[data-theme="dark"] .today .btn,html[data-theme="dark"] .game .btn{--btn:#F3C6CF;--btn-edge:#B98894;--btn-text:#23281A}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .game .btn{--btn:#F3C6CF;--btn-edge:#B98894;--btn-text:#23281A}
 html[data-theme="dark"] .btn.ghost{--btn:var(--ink)}
-html[data-theme="dark"] .today{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--rule)}
-html[data-theme="dark"] .today h2,html[data-theme="dark"] .today .eyebrow,html[data-theme="dark"] .today .quiet{color:var(--ink)}
-html[data-theme="dark"] .today a:focus-visible{outline-color:var(--ink)}
 html[data-theme="dark"] .skip{background:#F3C6CF;color:#23281A}
 html[data-theme="dark"] .slot figcaption{background:rgba(52,59,39,.92)}
 html[data-theme="dark"] .foot,html[data-theme="dark"] .aside{color:#D9C3C8}
@@ -218,10 +256,7 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
 
 @media (max-width:720px){
   main{padding:28px 0 48px}
-  .hero,.split,.games,.gameinfo{grid-template-columns:minmax(0,1fr)}
-  .hero{grid-template-rows:none;row-gap:24px}
-  .hero .today{grid-column:1;grid-row:auto}
-  .lately{padding:10px 0 18px}
+  .split,.games,.gameinfo{grid-template-columns:minmax(0,1fr)}
   /* tap targets: 44px tall at least. Links that sit in a line of text get the height as padding, which
      doesn't move the line. */
   .top .wrap{padding-top:4px;padding-bottom:4px;row-gap:0}
@@ -231,11 +266,10 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .foot .wrap{row-gap:0}
   .foot .links{row-gap:0}
   .foot .links>*{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
-  .foot .links a,.lately a,.prose p a{padding:11px 0}
+  .foot .links a,.prose p a{padding:11px 0}
   .theme button{min-height:44px;padding:4px 8px}
   .back summary{padding:11px 4px 11px 0}
   .quiet{display:inline-flex;align-items:center;min-height:44px}
-  .door h3 a:focus-visible::after{outline-offset:0}
   .game .acts{gap:2px}
   .names a,.crumbs a{display:inline-flex;align-items:center;min-height:44px;gap:.3em}
   .names{gap:0 20px}
@@ -244,10 +278,6 @@ html[data-theme="dark"] .stage.live .wait a:focus-visible{outline-color:#2E3220}
   .crumbs li[aria-current]{display:none}
   .game.wide{display:flex}
   .game.wide .art{height:auto}
-  .door{grid-template-columns:minmax(0,1fr)}
-  .cat{grid-template-columns:minmax(0,1fr)}
-  .cat>h2{padding-top:18px}
-  .cat .door:first-child{padding-top:10px}
   .year{grid-template-columns:minmax(0,1fr)}
   .stage iframe{height:max(640px,calc(100dvh - 120px))}
 }

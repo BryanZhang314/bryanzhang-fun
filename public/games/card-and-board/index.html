@@ -121,7 +121,7 @@
     var els=document.querySelectorAll("[data-daily]");
     for(var i=0;i<els.length;i++){
       var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
-      if(v==null){el.hidden=true;continue;}
+      if(v==null||(!v&&el.hasAttribute("data-quiet"))){el.hidden=true;continue;}   /* data-quiet: say so when it's done, nothing when it isn't */
       el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
     }
   }
