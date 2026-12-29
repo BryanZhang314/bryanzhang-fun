@@ -1045,7 +1045,7 @@ def scan_box(w, h, box, paired):
 # when the year turns: the home page's dark block reads both. Add the new year at the top of
 # CARD_YEARS and LIST_YEAR follows; set LIST_OPEN to False once the cards are out.
 LIST_YEAR = CARD_YEARS[0][0]
-LIST_OPEN = True
+LIST_OPEN = False
 FIRST_CARD_YEAR = CARD_YEARS[-1][0]
 HOME_PHOTO = "/img/home-photo.webp"
 
