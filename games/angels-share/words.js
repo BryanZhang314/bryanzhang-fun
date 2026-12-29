@@ -41,27 +41,32 @@ var WORDS = (() => {
   }
   /* the small labels under an animal or an enemy, the crack over a place, and what a story choice gives. They keep their own look, but pointing at one explains it */
   const LABEL = ".tags > span,.spot .mo,.one1,.fxs > .bit", keyOf = e => { const t = [e.textContent].concat([...e.querySelectorAll("[aria-label]")].map(x => x.getAttribute("aria-label"))).join(" "); ALL.lastIndex = 0; const m = ALL.exec(t); ALL.lastIndex = 0; return m ? keys[m.slice(1).findIndex(Boolean)] : ""; };
-  const spotOf = e => { const r = e.getBoundingClientRect(), c = e.closest(".tags") && e.closest(".who"), b = c && c.querySelector(".hp"); return { left: r.left, width: r.width, top: r.top, bottom: r.bottom, bar: b ? b.getBoundingClientRect().top : 0, foe: !!c && c.dataset.f !== undefined }; };
+  /* things and bottles: ui.js fills in what to say about one, as [name, what it does] */
+  const OWN = "[data-it],[data-thing],[data-worn],[data-chip],[data-wine],[data-lie],[data-about]", ask = { about: null }, ownOf = e => { const o = e.target && e.target.closest ? e.target.closest(OWN) : null, x = o && ask.about && ask.about(o); return x ? [o, x] : null; };
+  const spotOf = e => { const r = e.getBoundingClientRect(), worn = !!e.closest(".worn"), c = (worn || e.closest(".tags")) && e.closest(".who"), b = c && c.querySelector(".hp"); return { left: r.left, width: r.width, top: r.top, bottom: worn && c ? c.getBoundingClientRect().bottom : r.bottom, bar: b ? b.getBoundingClientRect().top : 0, foe: !!c && c.dataset.f !== undefined }; };
   let tip = null, on = null;
   const hide = () => { if (tip) tip.hidden = true; on = null; };
-  function show(e, key, box1) {
+  function show(e, key, box1, own) {
     key = key || e.dataset.kw; if (on === e) return; if (!tip) { tip = document.createElement("div"); tip.id = "kwt"; tip.className = "kwt"; tip.setAttribute("role", "tooltip"); document.body.append(tip); }
-    const d = T[key]; on = e; tip.innerHTML = `<b class="k-${key}">${d[0]}</b> ${d[2]}`; tip.hidden = false;
+    const d = T[key]; on = e; tip.innerHTML = own ? `<b>${own[0]}</b> ${own[1]}` : `<b class="k-${key}">${d[0]}</b> ${d[2]}`; tip.hidden = false;
     /* a label's line never covers a number: under an animal it goes below, or over the picture if there's no room. Under an enemy, what's coming is just below, so it goes over the picture */
-    const r = box1 || spotOf(e), w = tip.offsetWidth, h = tip.offsetHeight, room = r.bottom + h + 12 < innerHeight, up = r.bar ? r.foe || !room : r.top > h + 14; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = Math.max(4, up ? (r.bar || r.top) - h - 8 : r.bottom + 8) + "px";
+    const r = box1 || spotOf(e), w = tip.offsetWidth, h = tip.offsetHeight, room = r.bottom + h + 12 < innerHeight, up = r.bar || own ? r.foe || !room : r.top > h + 14; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = Math.max(4, up ? (r.bar || r.top) - h - 8 : r.bottom + 8) + "px";
   }
   function start() {
     const at = e => e.target && e.target.closest ? e.target.closest(".kw") : null; tint(document.body);
     new MutationObserver(L => { const S = new Set(); L.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.matches(".kw,.kwt")) S.add(n); else if (n.nodeType === 3 && n.parentElement) S.add(n.parentElement); })); S.forEach(n => n.isConnected && tint(n)); if (on && !on.isConnected) hide(); }).observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const k = at(e), l = !k && e.target.closest && e.target.closest(LABEL), w = l && keyOf(l); if (k) show(k); else if (w) show(l, w); else if (on) hide(); });
+    document.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const k = at(e), l = !k && e.target.closest && e.target.closest(LABEL), w = l && keyOf(l), o = !k && !w && ownOf(e); if (k) show(k); else if (w) show(l, w); else if (o) show(o[0], "", 0, o[1]); else if (on) hide(); });
+    /* the question mark by a heading explains it when tapped, and leaves the heading as it was */
+    const mark1 = e => { const a = e.target.closest && e.target.closest("[data-about]"), o = a && ownOf(e); if (!o) return; e.preventDefault(); e.stopPropagation(); if (on === a && e.type === "click" && !tip.hidden && !e.detail) return; on = null; show(a, "", 0, o[1]); };
+    document.addEventListener("click", mark1, true); document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") mark1(e); }, true);
     /* with a finger, a tap on "wounded" still picks the animal, and the line comes up as well */
     document.addEventListener("click", e => { const l = e.target.closest && e.target.closest(".tags > span"); if (!l || keyOf(l) !== "wound") return; const r = spotOf(l); setTimeout(() => { on = null; show(document.body, "wound", r); }, 0); }, true);
     /* a tag such as Fragile sits on a button people pick things with, so a tap on the tag itself explains it and picks nothing */
     document.addEventListener("click", e => { const k = at(e); if (!k || !k.closest(".tag2") || !k.closest("button")) return; e.stopPropagation(); e.preventDefault(); on = null; show(k); }, true);
     /* a tap on a word that isn't on a button shows its line. On a button the tap belongs to the button */
     document.addEventListener("click", e => { const k = at(e); if (k && !k.closest("button")) { on = null; show(k); } else if (on) hide(); });
-    document.addEventListener("focusin", e => { const k = at(e); if (k) show(k); else if (on) hide(); }); document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); }); addEventListener("scroll", hide, { passive: true, capture: true });
+    document.addEventListener("focusin", e => { const k = at(e), o = !k && ownOf(e); if (k) show(k); else if (o && o[0].matches(":focus-visible")) show(o[0], "", 0, o[1]); else if (!o && on) hide(); }); document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); }); addEventListener("scroll", hide, { passive: true, capture: true });
   }
-  return { T, tint, start, line: k => T[k][2] };
+  return { T, tint, start, ask, line: k => T[k][2] };
 })();
 if (typeof module !== "undefined") module.exports = WORDS;

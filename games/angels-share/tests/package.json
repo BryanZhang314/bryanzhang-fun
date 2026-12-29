@@ -17,7 +17,8 @@
     "talk": "node talk.js",
     "sums": "node sums.js",
     "last": "node last.js",
-    "back": "node back.js"
+    "back": "node back.js",
+    "tips": "node tips.js"
   },
   "devDependencies": {
     "jsdom": "^31.3.0"
