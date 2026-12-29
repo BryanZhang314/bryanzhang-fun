@@ -10,7 +10,7 @@ rules: [
 { k: "foes", t: "Finished enemies", pics: ["cask", "wine", "thirst"], more: `<ul><li><b>Red wine:</b> heals everyone 2. <b>White:</b> 3 guard each. <b>Sparkling:</b> 2 more on the next hit of everyone still to act.</li><li>Finish 2 in one round for 6 coins, a third for 12 more, a fourth for 18.</li></ul>` },
 { k: "body", t: "Health and the candle", pics: ["wound", "light"], more: `<ul><li><b>Candle:</b> starts each cellar at 8. Burns 1 a room and 1 every second round.</li></ul><table class="glows"><tr><td><b>Bright,</b> 6 or more</td><td>Your hits do 1 more</td></tr><tr><td><b>Steady,</b> 4 or 5</td><td>Nothing changes</td></tr><tr><td><b>Dim,</b> 3 or less</td><td>Enemy attacks do 1 more. A win pays double</td></tr><tr><td><b>Out</b></td><td>Like dim, and you all lose health each round</td></tr></table><p>The 1 becomes 2 in the second cellar and 3 after that.</p>` },
 { k: "rooms", t: "Other rooms", pics: [], more: `<ul><li><b>Paw print or laid table:</b> four spots. Where you stand decides what you get.</li><li><b>Dusty rack:</b> a bottle.</li><li><b>Moritz:</b> sells things, bottles, lessons, mending and wax. Prices go up as you buy.</li></ul>` },
-{ k: "grow", t: "Getting stronger", pics: [], more: `<ul><li><b>First lesson:</b> pick one of two paths for the run and give up the other one's skills.</li><li><b>Second improvement of a skill:</b> stronger (++) or different (+*).</li><li><b>Third improvement of an animal:</b> it grows and learns a new skill.</li><li><b>Things:</b> two each. Swap them between fights. Red ones are cursed.</li></ul>` },
+{ k: "grow", t: "Getting stronger", pics: [], more: `<ul><li><b>First lesson:</b> pick one of two paths for the run and give up the other one's skills.</li><li><b>Second improvement of a skill:</b> stronger (++) or different (+*).</li><li><b>Third improvement of an animal:</b> it grows and learns a new skill.</li><li><b>Things:</b> two each. Swap them between fights. Red ones are cursed. Once one is on, it can't come off.</li></ul>` },
 { k: "bottles", t: "Wine", pics: ["age"], more: `<ul><li>Open a bottle now, or lay it down to open stronger later. Three at a time.</li><li><b>3 wins after its best,</b> a wine is worth nothing. Madeira, Vin Jaune and Pedro Ximénez never go off.</li><li>Each country has its own wines.</li></ul>` },
 { k: "angel", t: "The angel", pics: [], more: `<ul><li>It takes something of yours before the fight and uses it. Win to get it back.</li><li>Give a second thing <b class="perm">permanently</b> for a rare bottle.</li></ul>` },
 { k: "after", t: "Between runs", pics: ["corks"], more: `<ul><li><b>Jobs:</b> three at a time, 2 corks each.</li><li><b>Puzzles:</b> a new one opens when an animal grows. 2 corks each.</li><li><b>Friends:</b> after three runs together, animals talk to each other differently.</li><li><b>Levels:</b> winning opens the next, up to 6.</li></ul>` }
@@ -63,7 +63,7 @@ plan: `
 <li>Every country is now bad for two ways of playing, and you see which before you choose your four.</li>
 <li>The wine bar remembers your last run.</li>
 <li>Everyone who makes it home has something to say about it.</li>
-<li>Wanda is harder to find.</li>
+<li>Wanda takes some of your coins once you carry 250. Beat her in a fight and she joins you.</li>
 <li>Every animal has a better voice.</li>
 <li>Animals pick their path before they improve anything, so nothing you've improved gets closed off.</li>
 </ul>

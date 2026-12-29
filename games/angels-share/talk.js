@@ -55,6 +55,8 @@ var TALK = {
     feasting: { hi: "Sit. There's room.", again: "I kept your chair.", beat: "You didn't stay for pudding.", half: "I couldn't eat another thing.", won: "Who's next?", lost: "I was never full." },
     first: { hi: "I taught the others.", again: "You know the way by now.", beat: "I woke up again.", half: "They didn't tell me you were this many.", won: "Go to sleep.", lost: "I'm so tired." }
   },
+  /* Wanda, when you catch her in your coins */
+  caught: "These were just lying around in your bag.",
   /* what the first angel says as it gets up again */
   rise: { first2: "I was only resting my eyes.", first3: "Come back, all of you." },
   /* a letter home. won and gone (somebody fell, but they won) and fell (nobody came back). big: a hit of {n}. grew: {x} grew. met: {x} was saved. bye: the end */
