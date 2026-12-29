@@ -657,14 +657,15 @@ ANGELS_BLURB = "Four animals go down into wine cellars in three countries to win
 # picture shows, then left, top and width in % of the pile and the tilt in degrees. The pictures are
 # static/img/home/card-<year>.webp, made by tools/home_art.py.
 HOME_PILE = [
-    ("2021", "Harlem", "Bryan drinking by candlelight in a yellow shirt that says Corn", 66, 1, 31, 7),
-    ("2022", "New Jersey", "Bryan holding a pumpkin over his head in front of hay bales painted as an American flag", 1, 3, 57, -6),
-    ("2023", "a giant Gundam in Tokyo", "Bryan with his arms crossed in front of a giant Gundam", 37, 21, 33, 3),
-    ("2025", "the Alhambra", "Bryan and Xingjia under a carved arch, with the words Happy Alhambra-lidays", 5, 38, 37, -8),
-    ("2024", "the Harley-Davidson Museum", "Bryan on a motorcycle, with the words Happy Harley days", 60, 40, 37, 6),
+    ("2021", "Harlem", "Bryan drinking by candlelight in a yellow shirt that says Corn", 71, 0, 27, 7),
+    ("2022", "New Jersey", "Bryan holding a pumpkin over his head in front of hay bales painted as an American flag", 0, 1, 51, -6),
+    ("2023", "a giant Gundam in Tokyo", "Bryan with his arms crossed in front of a giant Gundam", 44, 2, 29, 3),
+    ("2025", "the Alhambra", "Bryan and Xingjia under a carved arch, with the words Happy Alhambra-lidays", 1, 44, 34, -8),
+    ("2024", "the Harley-Davidson Museum", "Bryan on a motorcycle, with the words Happy Harley days", 67, 45, 32, 7),
+    ("2026", "Machu Picchu", "Bryan and Xingjia open-mouthed in front of Machu Picchu, with the words Have an Inca-redible holiday!", 31, 42, 38, -2),
 ]
 # The size of each picture in static/img/home/: width and height, for the space it holds while it loads.
-HOME_SIZES = {"card-2021": (560, 715), "card-2022": (900, 574), "card-2023": (554, 772), "card-2024": (554, 772), "card-2025": (560, 779),
+HOME_SIZES = {"card-2021": (560, 715), "card-2022": (900, 574), "card-2023": (554, 772), "card-2024": (554, 772), "card-2025": (560, 779), "card-2026": (560, 778),
               "14-points": (560, 382), "sheng-ji": (560, 483), "mahjong": (560, 173), "euchre": (560, 271)}
 
 
@@ -959,7 +960,7 @@ def drink(c):
 # Card scans and the About photo live in static/img (copied in from Wix, November 2026).
 CARDS = "/img/cards/"
 CARD_YEARS = [
-    ("2026", "On its way", []),
+    ("2026", "Machu Picchu", [("2026-front.webp", 720, 1000, (0, 0, 719, 999)), ("2026-back.webp", 720, 1000, (0, 0, 719, 999))]),
     ("2025", "Alhambra", [("2025-front.webp", 620, 838, (7, 0, 610, 837)), ("2025-back.webp", 624, 855, (12, 7, 615, 845))]),
     ("2024", "HD Museum", [("2024-front.webp", 593, 804, (17, 11, 576, 788)), ("2024-back.webp", 614, 806, (34, 12, 592, 789))]),
     ("2023", "Tokyo", [("2023-front.webp", 606, 798, (26, 10, 585, 787)), ("2023-back.webp", 594, 791, (21, 6, 580, 783))]),
@@ -978,6 +979,17 @@ CARD_YEARS = [
 # lines that stay together (a recipe). The phone number and email on the cards are left out on
 # purpose: they stay in the scan only.
 CARD_BACKS = {
+    "2026": [
+        "This picture was taken at Machu Picchu, an Incan Citadel built on a mountain over 2 km high in Peru",
+        "Hello- you are the recipient of our sixth annual holiday card!",
+        "News: Xingjia and Bryan have both gotten new jobs this year!",
+        "This year's cocktail comes from the same creator as last year's:",
+        ["The Old Cuban:",
+         "Materials: (a) fresh mint leaves; (b) 22.5ml fresh lime juice; (c) 30ml simple syrup; (d) 45ml AGED Cuban rum; (e) Angostura bitters; (f) 60ml Champagne, (g) mint sprig; (h) Coupe glass.",
+         "Preparation: (i) muddle (a) thru (c) in a shaker; (ii) add rum, Angostura, and ice; (iii) shake well and strain into a glass; (iv) top with Champagne and garnish with mint; (v) enjoy!"],
+        "Please continue to keep in touch with us about your lives as well.",
+        "-- Bryan & Xingjia",
+    ],
     "2025": [
         "This picture was taken at the Alhambra in Grenada, Spain, a stunning example of Islamic and Renaissance architecture.",
         "Hello- you are the recipient of our fifth annual holiday card!",
@@ -1183,7 +1195,7 @@ def real_page(key):
     else:
         path = ROUTES[key][0]
         og_img = f"{ORIGIN}/img/og/{OG_FILES.get(key, p.get("og", key) + ".png")}"
-        og_alt = "Five of Bryan's holiday cards in a pile, beside the words: Holiday cards, six games and a drink diary" if key == "home" else f'{p["title"]}, on {SITE}'
+        og_alt = "Six of Bryan's holiday cards in a pile, beside the words: Holiday cards, six games and a drink diary" if key == "home" else f'{p["title"]}, on {SITE}'
         share = f"""<link rel="canonical" href="{ORIGIN}{path}">
 <meta property="og:site_name" content="{e(SITE)}">
 <meta property="og:title" content="{e(full)}">
@@ -1466,7 +1478,7 @@ def og_page(key, picture=""):
     """The page behind one share image. `picture` is a data address for a game's hub picture."""
     title, sub = OG_CARDS[key]
     if key == "home":   # the pile of holiday cards, as on the page itself
-        spots = {"2022": (500, 20, 400, -6), "2021": (945, -20, 235, 7), "2023": (748, 120, 235, 3), "2025": (505, 265, 265, -7), "2024": (905, 275, 265, 6)}
+        spots = {"2022": (500, 20, 400, -6), "2021": (945, -20, 235, 7), "2023": (748, 120, 235, 3), "2025": (490, 285, 250, -8), "2024": (945, 290, 240, 7), "2026": (690, 215, 300, -2)}
         pile = "".join(f'<img src="/img/home/card-{y}.webp" alt="" style="left:{l}px;top:{t}px;width:{w}px;transform:rotate({a}deg)">' for y, (l, t, w, a) in spots.items())
         return (f'<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="utf-8"><link rel="stylesheet" href="/site.css">'
                 f'<style>{OG_CSS}{OG_HOME_CSS}</style></head><body><div class="ogh">{pile}<div class="rail"></div><div class="txt"><h1>{e(title)}</h1><p>{e(sub)}</p></div></div></body></html>')
