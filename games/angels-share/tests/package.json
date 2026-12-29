@@ -16,7 +16,8 @@
     "puzzles": "node puzzles.js",
     "talk": "node talk.js",
     "sums": "node sums.js",
-    "last": "node last.js"
+    "last": "node last.js",
+    "back": "node back.js"
   },
   "devDependencies": {
     "jsdom": "^31.3.0"
