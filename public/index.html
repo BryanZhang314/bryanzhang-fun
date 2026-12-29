@@ -15,12 +15,12 @@
 <meta property="og:description" content="Bryan Zhang&#x27;s site: a yearly holiday card, six games and a drink diary.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.bryanzhang.fun/">
-<meta property="og:image" content="https://www.bryanzhang.fun/img/og/home.png">
+<meta property="og:image" content="https://www.bryanzhang.fun/img/og/home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Bryan&#x27;s Cyber-Physiognomy">
+<meta property="og:image:alt" content="Six of Bryan&#x27;s holiday cards in a pile, beside the words: Holiday cards, six games and a drink diary">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.bryanzhang.fun/img/og/home.png">
+<meta name="twitter:image" content="https://www.bryanzhang.fun/img/og/home.jpg">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
@@ -29,30 +29,21 @@
 <link rel="preload" href="/shared/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap"><a class="brand" href="/">Bryan&#x27;s Cyber-Physiognomy</a><nav class="nav" aria-label="Site"><a href="/bryan-xingjia-holiday-card/" data-nav="cards">Holiday Card</a><a href="/games/" data-nav="games">Games</a><a href="/drink-diary/" data-nav="drink-diary">Drink Diary</a><a href="/about/" data-nav="about">About</a></nav></div></header>
-<main id="main" tabindex="-1"><div class="wrap">
-<div class="hero">
-  <div class="stack intro">
-    <h1>This was supposed to be a holiday card sign-up page.</h1>
-    <p class="lede">It got out of hand. Now it has six games and a drink diary.</p>
-  </div>
-  <div class="today">
-    <span class="eyebrow">2026 card list is open</span>
-    <h2>Holiday Card</h2>
-    <p>Tell us where to send yours, or check we still have your address right. Cards go out before the year ends.</p>
-    <div class="row">
-      <a class="btn" href="/bryan-xingjia-holiday-card/">Get on the card list</a>
-      <a class="quiet" href="/bryan-xingjia-holiday-card/#past-cards">See past cards</a>
-    </div>
-  </div>
-  <div class="stack extras">
-    <div class="row"><button class="btn ghost" type="button" id="welcomeBtn">&#9654; Play welcome</button>
-    <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio></div>
+<main id="main" tabindex="-1">
+<div class="opening">
+  <div class="say">
+    <h1>This was supposed to be a holiday card <span class="nb">sign-up</span> page.</h1>
+    <p class="lede">Then I added six games and a drink diary. The 2026 cards are out, and you can sign up for the next one.</p>
+    <a class="btn" href="/bryan-xingjia-holiday-card/">Get on the 2027 card list</a>
+    <p><span aria-live="polite">On top: <span id="onTop">2026, Machu Picchu</span>.</span> <a class="past" href="/bryan-xingjia-holiday-card/#past-cards">See past cards</a></p>
+    <button class="link" type="button" id="welcomeBtn">Play the welcome clip</button>
+    <audio id="welcomeAudio" src="/audio/welcome.m4a" preload="auto"></audio>
     <script>
     (function(){var b=document.getElementById("welcomeBtn"),a=document.getElementById("welcomeAudio"),KEY="welcome-played";
-    function show(on){b.textContent=on?"\u275A\u275A Pause welcome":"\u25B6 Play welcome";}
+    function show(on){b.textContent=on?"Pause the welcome clip":"Play the welcome clip";}
     function seen(){try{return sessionStorage.getItem(KEY)==="1";}catch(e){return false;}}
     function mark(){try{sessionStorage.setItem(KEY,"1");}catch(e){}}
     var EV=["pointerdown","keydown"];
@@ -64,64 +55,96 @@
     if(!seen()){a.play().catch(function(){EV.forEach(function(n){document.addEventListener(n,first,true);});});}
     })();
     </script>
-    <div class="thanks">
-      <p>Thank you <span lang="zh-Hans">小冰块</span> for teaching us how to play 14 Points.</p>
-      <p>Thank you <span lang="zh-Hans">亚琦</span> for the inspiration behind the Drink Diary.</p>
-    </div>
   </div>
+  <div class="pile" id="pile" role="group" aria-label="Past holiday cards. Pick one to bring it to the top."><button type="button" data-where="2021, Harlem" style="--x:71%;--y:0%;--w:27%;--r:7deg"><img src="/img/home/card-2021.webp" srcset="/img/home/card-2021-sm.webp 280w, /img/home/card-2021.webp 560w" sizes="(max-width:760px) 27vw, 15vw" width="560" height="715" alt="2021 holiday card: Bryan drinking by candlelight in a yellow shirt that says Corn" draggable="false"></button><button type="button" data-where="2022, New Jersey" style="--x:0%;--y:1%;--w:51%;--r:-6deg"><img src="/img/home/card-2022.webp" srcset="/img/home/card-2022-sm.webp 450w, /img/home/card-2022.webp 900w" sizes="(max-width:760px) 51vw, 28vw" width="900" height="574" alt="2022 holiday card: Bryan holding a pumpkin over his head in front of hay bales painted as an American flag" draggable="false"></button><button type="button" data-where="2023, a giant Gundam in Tokyo" style="--x:44%;--y:2%;--w:29%;--r:3deg"><img src="/img/home/card-2023.webp" srcset="/img/home/card-2023-sm.webp 280w, /img/home/card-2023.webp 554w" sizes="(max-width:760px) 29vw, 16vw" width="554" height="772" alt="2023 holiday card: Bryan with his arms crossed in front of a giant Gundam" draggable="false"></button><button type="button" data-where="2025, the Alhambra" style="--x:1%;--y:44%;--w:34%;--r:-8deg"><img src="/img/home/card-2025.webp" srcset="/img/home/card-2025-sm.webp 280w, /img/home/card-2025.webp 560w" sizes="(max-width:760px) 34vw, 19vw" width="560" height="779" alt="2025 holiday card: Bryan and Xingjia under a carved arch, with the words Happy Alhambra-lidays" draggable="false"></button><button type="button" data-where="2024, the Harley-Davidson Museum" style="--x:67%;--y:45%;--w:32%;--r:7deg"><img src="/img/home/card-2024.webp" srcset="/img/home/card-2024-sm.webp 280w, /img/home/card-2024.webp 554w" sizes="(max-width:760px) 32vw, 18vw" width="554" height="772" alt="2024 holiday card: Bryan on a motorcycle, with the words Happy Harley days" draggable="false"></button><button type="button" data-where="2026, Machu Picchu" style="--x:31%;--y:42%;--w:38%;--r:-2deg"><img src="/img/home/card-2026.webp" srcset="/img/home/card-2026-sm.webp 280w, /img/home/card-2026.webp 560w" sizes="(max-width:760px) 38vw, 21vw" width="560" height="778" alt="2026 holiday card: Bryan and Xingjia open-mouthed in front of Machu Picchu, with the words Have an Inca-redible holiday!" draggable="false"></button></div>
 </div>
-
-<div class="cats">
-  <section class="cat">
-    <h2>Today</h2>
-    <div class="lately">
-    <ul>
-      <li><span class="k">Daily deals</span><span><a href="/14-points/?daily=1">14 Points<span id="liveDeal"></span></a><span class="dstate" data-daily="14-points" data-pre=" &middot; " hidden></span>. <a href="/euchre/?daily=1">Euchre</a>, five hands<span class="dstate" data-daily="euchre" data-pre=" &middot; " hidden></span>. The same shuffle for everyone, with a board for the day.</span></li>
-      <li><span class="k">Daily puzzles</span><span><a href="/sheng-ji/?daily=1">Sheng Ji</a>, one hand<span class="dstate" data-daily="sheng-ji" data-pre=" &middot; " hidden></span>. <a href="/mahjong/?daily=1">Mahjong</a>, three hands<span class="dstate" data-daily="mahjong" data-pre=" &middot; " hidden></span>. Same for everyone, new at midnight.</span></li>
-      <li id="liveWinRow" hidden><span class="k">Yesterday</span><span id="liveWin"></span></li>
-      <li id="liveSjRow" hidden><span class="k"></span><span id="liveSj"></span></li>
-      <li id="liveMjRow" hidden><span class="k"></span><span id="liveMj"></span></li>
-      <li id="liveEuRow" hidden><span class="k"></span><span id="liveEu"></span></li>
-      <li id="liveDrinkRow" hidden><span class="k">Latest drink</span><span><a href="/drink-diary/" id="liveDrink"></a><span id="liveDrinkMeta"></span></span></li>
-    </ul>
+<section class="table">
+  <div class="head">
+    <h2>Card and board games</h2>
+    <p>Play the computers, or open a room and send friends the link. Each has a new daily at midnight, the same for everyone.</p>
+  </div>
+  <div class="seats">
+      <div class="seat"><div class="laid"><img src="/img/home/14-points.webp" width="560" height="382" alt="" loading="lazy" decoding="async"></div>
+        <div class="words">
+          <h3><a href="/14-points/">14 Points</a></h3>
+          <p>Make sets that add up to 14. Thank you <span lang="zh-Hans">小冰块</span> for teaching us.</p>
+          <p class="yday" id="liveWinRow" hidden><span class="k">Yesterday</span> <span id="liveWin"></span></p>
+          <div class="acts"><a class="play" href="/14-points/" aria-label="Play 14 Points">Play</a><a class="daily" href="/14-points/?daily=1" aria-label="Today's deal, 14 Points">Today's deal</a><span class="dstate" data-daily="14-points" data-quiet hidden></span></div>
+        </div>
+      </div>
+      <div class="seat"><div class="laid"><img src="/img/home/sheng-ji.webp" width="560" height="483" alt="" loading="lazy" decoding="async"></div>
+        <div class="words">
+          <h3><a href="/sheng-ji/">Sheng Ji <span lang="zh-Hans">升级</span></a></h3>
+          <p>Also called 80 points. You can play it in English or <span lang="zh-Hans">中文</span>.</p>
+          <p class="yday" id="liveSjRow" hidden><span class="k">Yesterday</span> <span id="liveSj"></span></p>
+          <div class="acts"><a class="play" href="/sheng-ji/" aria-label="Play Sheng Ji">Play</a><a class="daily" href="/sheng-ji/?daily=1" aria-label="Today's hand, Sheng Ji">Today's hand</a><span class="dstate" data-daily="sheng-ji" data-quiet hidden></span></div>
+        </div>
+      </div>
+      <div class="seat"><div class="laid"><img src="/img/home/mahjong.webp" width="560" height="173" alt="" loading="lazy" decoding="async"></div>
+        <div class="words">
+          <h3><a href="/mahjong/">Mahjong <span lang="zh-Hans">麻将</span></a></h3>
+          <p>Riichi, race, Hong Kong, Chinese Official or Sichuan. If you're new, start with race.</p>
+          <p class="yday" id="liveMjRow" hidden><span class="k">Yesterday</span> <span id="liveMj"></span></p>
+          <div class="acts"><a class="play" href="/mahjong/" aria-label="Play Mahjong">Play</a><a class="daily" href="/mahjong/?daily=1" aria-label="Today's puzzle, Mahjong">Today's puzzle</a><span class="dstate" data-daily="mahjong" data-quiet hidden></span></div>
+        </div>
+      </div>
+      <div class="seat"><div class="laid"><img src="/img/home/euchre.webp" width="560" height="271" alt="" loading="lazy" decoding="async"></div>
+        <div class="words">
+          <h3><a href="/euchre/">Euchre <span lang="zh-Hans">尤克牌</span></a></h3>
+          <p>The Midwest trick-taking game. Call trump, then take three of the five tricks.</p>
+          <p class="yday" id="liveEuRow" hidden><span class="k">Yesterday</span> <span id="liveEu"></span></p>
+          <div class="acts"><a class="play" href="/euchre/" aria-label="Play Euchre">Play</a><a class="daily" href="/euchre/?daily=1" aria-label="Today's deal, Euchre">Today's deal</a><span class="dstate" data-daily="euchre" data-quiet hidden></span></div>
+        </div>
+      </div>
+  </div>
+</section>
+<div class="stories">
+  <section class="story train"><img class="scene" src="/img/hub/last-train.webp" width="1200" height="800" alt="A heron, a coyote, a raccoon and a pigeon in the open doors of a subway car, looking at a rat in pink headphones." loading="lazy" decoding="async">
+    <div class="words">
+      <h2><a href="/last-train/">Last train</a></h2>
+      <p>You're the rat with the timetable. Over four nights on the late subway, get your friends home before they walk off, then get yourself home before sunrise.</p>
+      <a class="play" href="/last-train/" aria-label="Play Last train">Play</a>
     </div>
   </section>
-  <section class="cat">
-    <h2><a href="/games/card-and-board/">Card and board games</a></h2>
-    <div class="doors">
-      <div class="door"><h3><a href="/14-points/">14 Points</a></h3><p>Make sets that add up to 14. Today's deal is the same shuffle for everyone, so play it and send someone your result.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="/sheng-ji/">Sheng Ji <span lang="zh-Hans">升级</span></a></h3><p>80 points, in English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="/mahjong/">Mahjong <span lang="zh-Hans">麻将</span></a></h3><p>Five kinds of mahjong: riichi, race, Hong Kong, Chinese Official and Sichuan. In English or <span lang="zh-Hans">中文</span>. Play solo, or open a room and send friends the link.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="/euchre/">Euchre</a></h3><p>The Midwest trick-taker: call trump, take three of five, or go alone for four. Play the computers or open a room.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-    </div>
-  </section>
-  <section class="cat">
-    <h2><a href="/games/other/">Other games</a></h2>
-    <div class="doors">
-      <div class="door"><h3><a href="/last-train/">Last train</a></h3><p>Four nights on the late subway. Get four friends home before they walk off, then get yourself home before sunrise.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-      <div class="door"><h3><a href="/angels-share/">Angels' share</a></h3><p>Four animals go down three countries' wine cellars to win back what the angels drank. You win fights by changing who stands where.</p><span class="go" aria-hidden="true">Play &rarr;</span></div>
-    </div>
-  </section>
-  <section class="cat">
-    <h2>Drinks</h2>
-    <div class="doors">
-      <div class="door"><h3><a href="/drink-diary/">Drink Diary</a></h3><p>What we've been drinking, with notes and ratings from both of us.</p><span class="go" aria-hidden="true">Read &rarr;</span></div>
+  <section class="story angels"><img class="scene" src="/img/hub/angels-share.webp" width="1200" height="800" alt="A sheep, a magpie, a terrier and a bear in a wine cellar, with an angel holding a cup behind them, drawn in ink like an old storybook." loading="lazy" decoding="async">
+    <div class="words">
+      <h2><a href="/angels-share/">Angels' share</a></h2>
+      <p>Four animals go down into wine cellars in three countries to win back what the angels drank. You win fights by changing who stands where.</p>
+      <a class="play" href="/angels-share/" aria-label="Play Angels' share">Play</a>
     </div>
   </section>
 </div>
+<section class="drank">
+  <h2>On <span id="liveDrinkDate">December 13</span> we drank</h2>
+  <p class="what"><a id="liveDrink" href="https://beverage-journal.onrender.com/public/entries/47">Domaine Méa, L&#x27;Assemblage, Premier Cru</a></p>
+  <p>Xingjia and I keep notes and ratings in the <a href="/drink-diary/">Drink Diary</a>. Thank you <span lang="zh-Hans">亚琦</span> for the idea.</p>
+</section>
 <script>
 (function(){
+  var pile=document.getElementById("pile"), cap=document.getElementById("onTop"), top=10;
+  pile.querySelectorAll("button").forEach(function(b){
+    var x=0,y=0,from=null;
+    function up(){b.style.zIndex=++top;cap.textContent=b.dataset.where;}
+    b.addEventListener("click",up);
+    b.addEventListener("pointerdown",function(e){
+      if(e.button)return; up(); from={x:e.clientX-x,y:e.clientY-y}; try{b.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    b.addEventListener("pointermove",function(e){
+      if(!from)return;
+      /* the middle of the card stays inside the pile, so none can be lost off the page */
+      var w=pile.clientWidth,h=pile.clientHeight,mx=b.offsetLeft+b.offsetWidth/2,my=b.offsetTop+b.offsetHeight/2;
+      x=Math.max(-mx,Math.min(w-mx,e.clientX-from.x)); y=Math.max(-my,Math.min(h-my,e.clientY-from.y));
+      b.style.setProperty("--dx",x+"px"); b.style.setProperty("--dy",y+"px");
+    });
+    ["pointerup","pointercancel","lostpointercapture"].forEach(function(n){b.addEventListener(n,function(){from=null;});});
+  });
+})();
+</script><script>
+(function(){
   var d=new Date(), num=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2025,0,1))/86400000);
-  document.getElementById("liveDeal").textContent=" #"+num;
-  /* yesterday's boards: one short line a game, each on its own request; the first line showing carries the label */
-  var ROWS=["liveWin","liveSj","liveMj","liveEu"];
   function show(id,text){
     document.getElementById(id).textContent=text;
     document.getElementById(id+"Row").hidden=false;
-    for(var i=0,first=true;i<ROWS.length;i++){
-      var row=document.getElementById(ROWS[i]+"Row"); if(row.hidden)continue;
-      row.querySelector(".k").textContent=first?"Yesterday":""; first=false;
-    }
   }
   /* 15 seconds, then give up: a line that can't be fetched stays hidden */
   function get(url){
@@ -141,14 +164,16 @@
   board("sj","liveSj",function(top){return top.score>=1?top.name+" solved the Sheng Ji daily"+run(top)+".":"No one solved the Sheng Ji daily.";});
   board("mj","liveMj",function(top){return top.name+" got "+top.score+" of 3 on the Mahjong daily"+run(top)+".";});
   board("eu","liveEu",function(top){return top.name+" took "+top.score+" of 20 on the Euchre daily"+run(top)+".";});
-  get("https://beverage-journal.onrender.com/public/latest.json").then(function(j){
-    var e=j.latest; if(!e||!e.name)return;
-    var meta=[]; if(e.category)meta.push(e.category);
-    var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.date_tried||"");
-    if(m)meta.push(new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("en-GB",{day:"numeric",month:"short"}));
-    document.getElementById("liveDrink").textContent=e.name;
-    document.getElementById("liveDrinkMeta").textContent=meta.length?" · "+meta.join(" · "):"";
-    document.getElementById("liveDrinkRow").hidden=false;
+})();
+</script><script>
+(function(){
+  var M="January February March April May June July August September October November December".split(" "), ctl=new AbortController(); setTimeout(function(){ctl.abort();},15000);
+  fetch("https://beverage-journal.onrender.com/public/latest.json",{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+    var e=j.latest, m=/^\d{4}-(\d{2})-(\d{2})/.exec(e&&e.date_tried||""); if(!e||!e.name||!m||!M[m[1]-1])return;
+    var a=document.getElementById("liveDrink");
+    a.textContent=e.name.replace(/ — /g,", ");
+    a.href=/^\/public\/[\w\/-]*$/.test(e.path||"")?"https://beverage-journal.onrender.com"+e.path:"/drink-diary/";
+    document.getElementById("liveDrinkDate").textContent=M[m[1]-1]+" "+(+m[2]);
   }).catch(function(){});
 })();
 </script><script>
@@ -166,7 +191,7 @@
     var els=document.querySelectorAll("[data-daily]");
     for(var i=0;i<els.length;i++){
       var el=els[i],v=null; try{v=done[el.getAttribute("data-daily")]();}catch(e){}
-      if(v==null){el.hidden=true;continue;}
+      if(v==null||(!v&&el.hasAttribute("data-quiet"))){el.hidden=true;continue;}   /* data-quiet: say so when it's done, nothing when it isn't */
       el.textContent=(el.getAttribute("data-pre")||"")+(v?"done today":"new"); el.hidden=false;
     }
   }
@@ -174,7 +199,7 @@
   window.addEventListener("pageshow",mark);
 })();
 </script>
-</div></main>
+</main>
 <footer class="foot"><div class="wrap"><div class="links"><span>Say hello: <a href="mailto:bryanzhang314@gmail.com">bryanzhang314@gmail.com</a></span><a href="/privacy/">Privacy policy (it's short)</a></div><div class="theme" role="group" aria-label="Theme"><span>Theme:</span><button type="button" data-set-theme="auto" aria-pressed="true">auto</button><span aria-hidden="true">/</span><button type="button" data-set-theme="light" aria-pressed="false">light</button><span aria-hidden="true">/</span><button type="button" data-set-theme="dark" aria-pressed="false">dark</button></div><span>&copy; 2666 by Bryan&#x27;s Cyber-Physiognomy</span></div></footer><script>
 (function(){
   var K="sh-theme",root=document.documentElement,mq=null,mem=null;

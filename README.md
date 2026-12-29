@@ -18,9 +18,14 @@ the scan in `static/img/cards/` and add it to `CARD_YEARS` in `build.py`, with i
 its card box (where the card sits inside the scan; the page shows only that, so fronts and backs
 line up and no white paper shows). What a back says goes in `CARD_BACKS` beside it, as text, and
 appears under the pair as a closed "Read the back". Leave phone numbers and email out of it.
-The first entry in `CARD_YEARS` is the year the home page names ("2026 card list is open").
-Set `LIST_OPEN = False` beside it once the cards are out and the home page says the list is
-closed until next year.
+The first entry in `CARD_YEARS` is the year the home page names ("Get on the 2026 card list").
+Set `LIST_OPEN = False` beside it once the cards are out: the home page then says so, and the button
+asks for next year's list.
+
+The pile on the home page uses its own cut-out copies, `static/img/home/`. After adding a card, run
+`python3 tools/home_art.py` (it needs Pillow, numpy and scipy), then give the card a line in `HOME_PILE`
+and its size in `HOME_SIZES`, both in `build.py`. The same command makes the four table games' cut-outs
+from the hub pictures, so run it again when those change.
 
 The site's icon is `static/favicon.svg`, with `static/favicon.ico` (16, 32 and 48px, made
 from the SVG) for anything that asks for `/favicon.ico`. The link-preview pictures are
@@ -225,14 +230,15 @@ Pillow, and a CJK font on the machine; run a normal build first, and one after).
   colours, its Poppins) and photographed. The words are `OG_CARDS` in
   `build.py` and the layout is `OG_CSS`; the six game cards carry that game's
   hub picture, so they are made after it. They are saved with a small fixed
-  palette (32 colours, 96 with a picture) to stay under 60 KB. The command
+  palette (32 colours, 96 with a picture). The home page's is the pile of holiday
+  cards, so it is a JPEG, `home.jpg` (`OG_FILES`). The command
   stops if a card's words don't fit. `python3 build.py art og` makes only these.
 
 ### Offline copy (`static/sw.js`)
 `shell.js` registers `/sw.js` on https. It is network first, so a deploy shows
 up on the next load; with no signal the last copy that loaded is served. It
 keeps only the six game pages, `/games/` and the pages under it, `site.css`, the files in `/shared/`,
-the hub's six pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
+the hub's six pictures, the home page's pictures and the font files in `/shared/fonts/`. Each page is kept once under its path, whatever
 the query string, so room links don't add entries. Nothing from another site
 is kept: calls to the relay always go to the network. To try it on your own
 machine, serve `public/` on localhost and open a game with `?sw=1`.
@@ -241,7 +247,7 @@ machine, serve `public/` on localhost and open a game with `?sw=1`.
 - Card sign-up form, and the online-room relay all four games share (`/sj`): bryanzhang.pythonanywhere.com
 - Drink Diary: beverage-journal.onrender.com
 
-## Daily board and the home page's "Today" rows
+## Daily boards and the home page's live lines
 - `server/shengji_relay.py` is the file that runs on PythonAnywhere at `/sj`. It
   passes messages for online rooms and keeps the four daily boards
   (`/sj/board/post`, `/sj/board/top`). This repo holds the copy to edit;
@@ -302,11 +308,14 @@ machine, serve `public/` on localhost and open a game with `?sw=1`.
 - Only the standard daily deal (you against one medium computer) posts to the
   board. A name is typed once and kept on that device. There are no accounts,
   so anyone can post under any name.
-- The home page fills in the deal number, one "Yesterday" line for each board
-  that has a row (the 14 Points top score, who solved the Sheng Ji daily, the
-  best Mahjong daily, the best Euchre daily) and the newest drink (from the journal's
-  `/public/latest.json`). A row whose source is empty or can't be reached
-  stays hidden.
+- Under each game the home page shows a "Yesterday" line when its board has a
+  row (the 14 Points top score, who solved the Sheng Ji daily, the best Mahjong
+  daily, the best Euchre daily). A board that is empty or can't be reached
+  shows nothing. It says "done today" beside a finished daily and nothing
+  beside an unplayed one.
+- The drink headline is built from `LAST_DRINK` in `build.py`, then replaced by
+  the newest one from the journal's `/public/latest.json`. If the journal can't
+  be reached, `LAST_DRINK` stays, so update it now and then.
 
 ## Deploying the relay
 - The file is `server/shengji_relay.py`. On PythonAnywhere (account

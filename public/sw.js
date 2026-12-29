@@ -8,15 +8,15 @@
    Fonts lines below are left for copies of a page loaded before then).
    Each is stored once under its path, whatever its query string (?room=AB2C,
    ?daily=1, ?v=6), so the cache cannot grow with use. The games' pictures
-   (/img/hub/ and /img/play/<game>.webp) are kept too, so the hub is whole
-   with no signal. Everything else (the relay, the two framed pages: the drink
+   (/img/hub/ and /img/play/<game>.webp) and the home page's (/img/home/) are
+   kept too, so those pages are whole with no signal. Everything else (the relay, the two framed pages: the drink
    diary and the holiday card, every other image, audio) is not touched by
    this file at all. */
-const CACHE = "bzf-v5";
+const CACHE = "bzf-v6";
 const PAGES = ["/", "/about/", "/privacy/", "/14-points/", "/sheng-ji/", "/mahjong/", "/euchre/", "/last-train/", "/angels-share/", "/games/",
   "/games/card-and-board/", "/games/other/", "/games/card-and-board/14-points/", "/games/card-and-board/sheng-ji/", "/games/card-and-board/mahjong/", "/games/card-and-board/euchre/", "/games/other/last-train/", "/games/other/angels-share/"];
 const FIRST = PAGES.concat(["/shared/shell.js", "/shared/shell.css", "/site.css"]);
-const KEEP = /^\/(?:|(?:about|privacy|14-points|sheng-ji|mahjong|euchre|last-train|angels-share|games|games\/(?:card-and-board|other)(?:\/[\w-]+)?)\/|site\.css|shared\/(?:fonts\/)?[\w.-]+|img\/(?:hub|play)\/(?:14-points|sheng-ji|mahjong|euchre|last-train|angels-share)\.webp)$/;
+const KEEP = /^\/(?:|(?:about|privacy|14-points|sheng-ji|mahjong|euchre|last-train|angels-share|games|games\/(?:card-and-board|other)(?:\/[\w-]+)?)\/|site\.css|shared\/(?:fonts\/)?[\w.-]+|img\/(?:hub|play)\/(?:14-points|sheng-ji|mahjong|euchre|last-train|angels-share)\.webp|img\/home\/(?:card-20\d\d(?:-sm)?|14-points|sheng-ji|mahjong|euchre)\.webp)$/;
 /* KEEP's first alternative is empty: it is "/" alone, the home page, and no other path */
 const FONT = /(^|\.)fonts\.(googleapis|gstatic)\.com$/;
 const FONT_MAX = 16;                                   // font files and their stylesheets, newest kept
