@@ -1039,14 +1039,15 @@ var AS = (() => {
   const light = s => { s.lit = Math.max(s.lit === undefined ? -1 : s.lit, (s.at ? s.at[0] : -1) + Math.ceil(Math.min(s.candle, 18) / 3)); return s.lit; };
   const dark = (s, y) => y > (s.lit === undefined ? light(s) : s.lit);
   /* the columns you may go to next */
-  const next = s => { if (s.phase !== "map") return []; if (!s.at || s.free) return s.map[s.at ? s.at[0] + 1 : 0].map((n, x) => x); return s.map[s.at[0]][s.at[1]].to.slice().sort(); };
+  /* s.bound: they looked into a fight and came back to change their line, so that's where they're going */
+  const next = s => { if (s.phase !== "map") return []; if (s.bound !== undefined) return [s.bound]; if (!s.at || s.free) return s.map[s.at ? s.at[0] + 1 : 0].map((n, x) => x); return s.map[s.at[0]][s.at[1]].to.slice().sort(); };
   const HOLD = 3; /* how many rounds you have to get someone out */
   function lockUp(s, id, hp, n) { s.fight.foes.push({ u: s.uid = (s.uid || 0) + 1, k: "lock", husk: 1, who: id, hp, max: hp, guard: 0, aim: 0 }); s.fight.captive = id; s.fight.lock = n; }
   /* the fight is won: is whoever was shut in there out? */
   const saved = F => F.captive && F.freed ? F.captive : "";
   function enter(s, x) {
     if (s.starter) return starterRoom(s, x);
-    if (!next(s).includes(x)) return false; const y = s.at ? s.at[0] + 1 : 0, n = s.map[y][x]; s.at = [y, x]; s.step = y; s.free = 0; s.been = (s.been || []).concat([[y, x]]); s.door = n; s.got = 0; s.candle = Math.max(0, s.candle - WALK);
+    if (!next(s).includes(x)) return false; const y = s.at ? s.at[0] + 1 : 0, n = s.map[y][x]; delete s.bound; s.at = [y, x]; s.step = y; s.free = 0; s.been = (s.been || []).concat([[y, x]]); s.door = n; s.got = 0; s.candle = Math.max(0, s.candle - WALK);
     if (n.t === "fight" || n.t === "hard") { startFight(s, n.pack, n.t === "hard"); if (n.save) lockUp(s, n.save, Math.round([13, 24, 42][s.floor] * EASE[s.level || 0]), HOLD); return true; }
     if (n.t === "shop") { s.shop = stock(s, 8); s.phase = "shop"; }
     if (n.t === "supper" || n.t === "tale") { s.tale = { k: n.k || "supper", q: n.q || 0 }; s.phase = "tale"; }
